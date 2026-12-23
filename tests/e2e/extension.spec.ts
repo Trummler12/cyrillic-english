@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { type BrowserContext, chromium, expect, test as base } from '@playwright/test';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
 
-const PAGE = 'http://fixture.test/';
+// The clipboard API needs a secure origin, which plain http only is on localhost.
+const PAGE = 'http://localhost/';
 
 const test = base.extend<{ context: BrowserContext; extensionId: string }>({
   context: async ({}, use) => {
