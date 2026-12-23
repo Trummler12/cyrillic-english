@@ -7,7 +7,7 @@
 
 Both files are generated: change `scripts/build-dict.ts` or `scripts/dict-convert.ts` and run `npm run build:dict`. Notices are in `public/dict/LICENSES.txt`.
 
-Each line holds a word, a tab, and its pronunciations separated by `|`. Phonemes are separated by spaces and the stress mark sits on the vowel.
+Each line holds a word, a tab, and its pronunciations separated by `|`. Phonemes are separated by spaces and the stress mark sits on the vowel. Full forms come before weak ones, so "you" is "yoo" and not "yə"; only "a", "an" and "the" keep the weak form first.
 
 ## Coverage
 
@@ -18,9 +18,9 @@ Share of running words respelled in Russian Cyrillic, by minimum match:
 | Minimum match | American | British |
 |---|---|---|
 | 70 % | 99 % | 99 % |
-| 80 % (default) | 89 % | 87 % |
-| 90 % | 63 % | 57 % |
-| 95 % | 32 % | 36 % |
+| 80 % (default) | 89 % | 85 % |
+| 90 % | 63 % | 53 % |
+| 95 % | 31 % | 30 % |
 
 ## Not usable
 

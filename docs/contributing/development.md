@@ -1,6 +1,6 @@
 # Development
 
-Needs Node 22 or newer. With [Volta](https://volta.sh) the version from `package.json` is used inside this folder only.
+Needs Node 22.18 or newer. With [Volta](https://volta.sh) the version from `package.json` is used inside this folder only.
 
 ```
 npm ci

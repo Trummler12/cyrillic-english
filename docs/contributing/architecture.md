@@ -2,21 +2,24 @@
 
 ## From page text to respelling
 
-1. `src/dom/blocks.ts` collects text nodes and groups them by block, so that a sentence with links or bold words stays one sentence. Code, inputs, editable areas and anything marked `translate="no"` are left out.
+1. `src/dom/blocks.ts` collects text nodes and groups them by block, so that a sentence with links or bold words stays one sentence. Code, inputs, editable areas, anything marked `translate="no"` and inline elements declared in another language are left out.
 2. `src/lang/detect.ts` decides per sentence whether it is English, by counting function words of twelve languages. Undecided sentences, such as headings, follow their neighbours or the declared page language.
 3. The background script looks the words up. It holds one dictionary for all tabs.
-4. `src/lang/homographs.ts` picks between pronunciations such as "lead" and "lead" by the neighbouring words. If they do not settle it, the word stays in Latin letters: skipping a word is better than teaching a wrong sound.
+4. `src/lang/homographs.ts` picks between pronunciations such as "lead" and "lead" by the neighbouring words. If they do not settle it, the word stays in Latin letters: skipping a word is better than teaching a wrong sound. This covers the words listed there; any other word gets the first pronunciation in the dictionary.
 5. `src/engine/transliterate.ts` finds the letters of the script whose own sounds come closest to the word's IPA, and rates the match. Below the user's minimum the word stays as it is.
 6. `src/dom/renderer.ts` shows the result, and `src/dom/respeller.ts` keeps up with changes to the page.
 
 ## Display without touching the text
 
-The original word stays in the page at font size 0, and the respelling is a CSS pseudo-element, which is never part of a selection. Copying, screen readers, page scripts and extensions like [Read Aloud](https://addons.mozilla.org/firefox/addon/read-aloud/) therefore get the original.
+The original word stays in the page at font size 0, and the respelling is a CSS pseudo-element, which is never part of a selection. Copying, screen readers and extensions like [Read Aloud](https://addons.mozilla.org/firefox/addon/read-aloud/) therefore get the original, and so do page scripts that read `textContent` or `innerText`.
 
-Two cases need extra care:
+Some cases need extra care:
 
-- **Rich text copies** carry computed styles, so pasted words would be invisible. The styles are switched off for the moment in which the browser collects the copy.
-- **Frameworks** such as React keep references to their text nodes. The page's node is emptied but stays where it was; when the page writes to it or removes it, the respelling follows.
+- **Copies** would carry the extension's elements and styles along. The selected text is put back as it was for the moment in which the browser collects the copy. For dragged text only the styles are switched off.
+- **Frameworks** such as React keep references to their text nodes. The page's node is emptied but stays where it was; when the page writes to it or moves it, the respelling follows. A node that leaves the page gets its text back at once, so it is intact if it returns.
+- **Text in progress** is left alone until it has not changed for a quarter of a second, because a page may still be appending to it. For the same reason the first run waits until the page has loaded.
+- **Areas that become editable** are restored, so that an editor does not save the extension's elements.
+- **Clicks** go through the respelled words to the page's own element. The bubble therefore finds its word by position.
 
 ## Matching sounds
 
@@ -30,7 +33,11 @@ The match of a word is 1 minus the root mean square of its distances. Squaring m
 
 - Text inside iframes and shadow roots is not respelled.
 - A page that calls `normalize()` on a respelled paragraph deletes the emptied text nodes, which cannot be told apart from removing the text. The text then disappears until the page is reloaded.
-- A word split over two elements stays as it is.
+- A page script that reads `Text.data`, `nodeValue` or `innerHTML` of respelled text sees the emptied node or the extension's elements. If it appends to such a node after a pause, only the appended part remains; `insertData()` and `splitText()` throw an error.
+- A framework that takes over server HTML in parts, long after the page has loaded, can find it already respelled and render that part again.
+- A word split over two elements stays as it is, and so do links that only a margin keeps apart.
+- The bubble needs a pointer; there is no way to reach it by keyboard yet.
+- Selecting tens of thousands of words at once takes the browser some tenths of a second.
 
 ## Stack
 
