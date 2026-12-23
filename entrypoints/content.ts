@@ -19,7 +19,7 @@ export default defineContentScript({
 
     async function refresh(): Promise<void> {
       const turn = ++latest;
-      const { enabled, dialect, tolerance, showIpa, pausedHosts } = await loadSettings();
+      const { enabled, dialect, minMatch, showIpa, pausedHosts } = await loadSettings();
       if (turn !== latest) return;
       respeller?.stop();
       tooltip?.destroy();
@@ -29,7 +29,7 @@ export default defineContentScript({
       tooltip = new Tooltip(document, showIpa);
       respeller = new Respeller(document.body, {
         transliterate,
-        tolerance,
+        minMatch: minMatch / 100,
         lookup: (words) =>
           browser.runtime.sendMessage({ type: 'lookup', dialect, words } satisfies LookupRequest) as Promise<Pronunciations>,
       });

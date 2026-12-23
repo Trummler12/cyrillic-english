@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { americanToBritish, arpabetToIpa } from '../../scripts/dict-convert.ts';
 import { isPhoneme, parseIpa, stripStress } from '../../src/engine/phonemes.ts';
+import { isSound, toSegments } from '../../src/engine/phonetics.ts';
 import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
 
 const load = (id: string) =>
@@ -13,7 +14,7 @@ describe.each(Object.entries(dictionaries))('%s dictionary', (_id, dict) => {
     const unknown = new Set<string>();
     for (const entry of dict.values()) {
       for (const ipa of entry.split('|')) {
-        for (const p of parseIpa(ipa)) if (!isPhoneme(stripStress(p))) unknown.add(p);
+        for (const p of parseIpa(ipa)) if (!isPhoneme(stripStress(p)) || !toSegments([p]).every((s) => isSound(s.sound))) unknown.add(p);
       }
     }
     expect([...unknown]).toEqual([]);

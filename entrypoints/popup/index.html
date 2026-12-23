@@ -16,12 +16,11 @@
         <option value="en-gb" data-i18n="dialectGb"></option>
       </select>
     </label>
-    <fieldset>
-      <legend data-i18n="tolerance"></legend>
-      <label><input type="radio" name="tolerance" value="1" /><span data-i18n="tolerance1"></span></label>
-      <label><input type="radio" name="tolerance" value="2" /><span data-i18n="tolerance2"></span></label>
-      <label><input type="radio" name="tolerance" value="3" /><span data-i18n="tolerance3"></span></label>
-    </fieldset>
+    <label class="slider">
+      <span class="row"><span data-i18n="minMatch"></span><output id="minMatchValue"></output></span>
+      <input type="range" id="minMatch" min="70" max="95" step="5" />
+      <span class="row hint"><span data-i18n="moreWords"></span><span data-i18n="closerSounds"></span></span>
+    </label>
     <label class="row"><span data-i18n="showIpa"></span><input type="checkbox" id="showIpa" /></label>
     <script type="module" src="./main.ts"></script>
   </body>

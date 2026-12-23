@@ -1,56 +1,52 @@
-import { isVowel, parseIpa, stripStress } from './phonemes.ts';
-import type { Fit, Position, Rule, ScriptPack } from './script-pack.ts';
+import { parseIpa } from './phonemes.ts';
+import { distance, isVowelLike, toSegments } from './phonetics.ts';
+import type { Grapheme, Position, ScriptPack } from './script-pack.ts';
 
 export interface Transliteration {
   text: string;
-  /** The worst fit used anywhere in the word. */
-  fit: Fit;
+  /** How well the spelling sounds like the word, from 0 to 1. */
+  match: number;
 }
 
-export type Transliterator = (ipa: string, tolerance: Fit) => Transliteration | null;
+export type Transliterator = (ipa: string) => Transliteration | null;
 
-// One worse fit must outweigh any number of better ones.
-const COST: Record<Fit, number> = { 0: 0, 1: 1, 2: 100, 3: 10_000 };
-// Breaks ties in favour of fewer, longer rules ("ts" as one letter, not two).
-const RULE_COST = 0.01;
-
-interface Step extends Transliteration {
-  cost: number;
-}
+// Prefers one letter over two that sound the same.
+const LETTER_COST = 1e-6;
 
 export function createTransliterator(pack: ScriptPack): Transliterator {
-  const byFirst = new Map<string, { rule: Rule; from: string[] }[]>();
-  for (const rule of pack.rules) {
-    const from = rule.from.split(' ');
-    const list = byFirst.get(from[0]!) ?? [];
-    list.push({ rule, from });
-    byFirst.set(from[0]!, list);
-  }
+  const graphemes = pack.graphemes.map((grapheme) => ({ grapheme, sounds: grapheme.sounds.split(' ') }));
 
-  return (ipa, tolerance) => {
-    const phonemes = parseIpa(ipa).map(stripStress);
-    const best: (Step | undefined)[] = new Array(phonemes.length + 1);
-    best[0] = { text: '', fit: 0, cost: 0 };
+  return (ipa) => {
+    const segments = toSegments(parseIpa(ipa));
+    const best: ({ text: string; cost: number } | undefined)[] = new Array(segments.length + 1);
+    best[0] = { text: '', cost: 0 };
 
-    for (let i = 0; i < phonemes.length; i++) {
+    for (let i = 0; i < segments.length; i++) {
       const base = best[i];
       if (!base) continue;
-      const position: Position = i === 0 ? 'start' : isVowel(phonemes[i - 1]!) ? 'vowel' : 'consonant';
-      for (const { rule, from } of byFirst.get(phonemes[i]!) ?? []) {
-        if (rule.fit > tolerance) continue;
-        if (rule.after && !rule.after.includes(position)) continue;
-        if (!from.every((p, k) => phonemes[i + k] === p)) continue;
-        const end = i + from.length;
-        const cost = base.cost + COST[rule.fit] + RULE_COST;
-        if (best[end] && best[end].cost <= cost) continue;
-        best[end] = { text: base.text + rule.to, fit: Math.max(base.fit, rule.fit) as Fit, cost };
+      const position: Position = i === 0 ? 'start' : isVowelLike(segments[i - 1]!.sound) ? 'vowel' : 'consonant';
+      for (const { grapheme, sounds } of graphemes) {
+        const end = i + sounds.length;
+        if (end > segments.length || !allowed(grapheme, position)) continue;
+        const covered = segments.slice(i, end);
+        if (grapheme.unstressed && covered.some((s) => s.stressed)) continue;
+        // Squares make one wrong sound weigh more than several slightly shifted ones.
+        const cost =
+          base.cost +
+          sounds.reduce((sum, sound, k) => sum + distance(sound, covered[k]!.sound) ** 2, 0) +
+          (grapheme.penalty ?? 0) ** 2 +
+          LETTER_COST * grapheme.text.length;
+        if (!best[end] || cost < best[end].cost) best[end] = { text: base.text + grapheme.text, cost };
       }
     }
 
-    const done = best[phonemes.length];
-    return done ? { text: done.text, fit: done.fit } : null;
+    const done = best[segments.length];
+    if (!done || segments.length === 0) return null;
+    return { text: done.text, match: 1 - Math.sqrt(done.cost / segments.length) };
   };
 }
+
+const allowed = ({ after }: Grapheme, position: Position): boolean => !after || after.includes(position);
 
 /** Carries "Word" and "WORD" over to the new spelling. */
 export function matchCase(original: string, text: string): string {

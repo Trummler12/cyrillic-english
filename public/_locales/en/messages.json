@@ -22,19 +22,16 @@
   "dialectGb": {
     "message": "British"
   },
-  "tolerance": {
-    "message": "How close must the sound be?"
-  },
-  "tolerance1": {
-    "message": "Strict: only close matches"
-  },
-  "tolerance2": {
-    "message": "Balanced: also rough ones (w, short a, ng)"
-  },
-  "tolerance3": {
-    "message": "Loose: also th, which Cyrillic lacks"
-  },
   "showIpa": {
     "message": "Show IPA in the bubble"
+  },
+  "minMatch": {
+    "message": "Phonetic match at least"
+  },
+  "moreWords": {
+    "message": "more words"
+  },
+  "closerSounds": {
+    "message": "closer sounds"
   }
 }

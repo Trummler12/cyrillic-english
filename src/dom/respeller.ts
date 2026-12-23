@@ -1,6 +1,5 @@
 import type { Transliterator } from '../engine/transliterate.ts';
 import { matchCase } from '../engine/transliterate.ts';
-import type { Fit } from '../engine/script-pack.ts';
 import { judgeBlock } from '../lang/detect.ts';
 import { pickPronunciation } from '../lang/homographs.ts';
 import { findWords, isAcronym, type Word } from '../lang/words.ts';
@@ -11,7 +10,8 @@ import { Renderer, type Replacement } from './renderer.ts';
 export interface RespellerOptions {
   lookup: (words: string[]) => Promise<Pronunciations>;
   transliterate: Transliterator;
-  tolerance: Fit;
+  /** From 0 to 1; words that match worse stay as they are. */
+  minMatch: number;
 }
 
 interface Job {
@@ -122,8 +122,8 @@ export class Respeller {
         const variants = this.#known.get(word.key);
         if (!variants || isAcronym(word.text, sentence)) return [];
         const ipa = pickPronunciation(word.key, variants, { words: keys, at });
-        const result = ipa && this.#options.transliterate(ipa, this.#options.tolerance);
-        if (!result) return [];
+        const result = ipa && this.#options.transliterate(ipa);
+        if (!result || result.match < this.#options.minMatch) return [];
         return [{ start: offset + word.start, end: offset + word.end, text: matchCase(word.text, result.text), ipa }];
       });
     });

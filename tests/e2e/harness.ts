@@ -17,7 +17,7 @@ window.startRespeller = async (tsv) => {
   new Tooltip(document, true);
   window.respeller = new Respeller(document.body, {
     transliterate: createTransliterator(cyrillicRussian),
-    tolerance: 2,
+    minMatch: 0.8,
     lookup: async (words) =>
       Object.fromEntries(words.flatMap((w) => { const p = lookUp(dictionary, w); return p ? [[w, p]] : []; })),
   });

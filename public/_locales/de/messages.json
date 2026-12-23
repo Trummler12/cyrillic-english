@@ -22,19 +22,16 @@
   "dialectGb": {
     "message": "Britisch"
   },
-  "tolerance": {
-    "message": "Wie genau muss der Klang passen?"
-  },
-  "tolerance1": {
-    "message": "Streng: nur nahe Entsprechungen"
-  },
-  "tolerance2": {
-    "message": "Ausgewogen: auch grobe (w, kurzes a, ng)"
-  },
-  "tolerance3": {
-    "message": "Locker: auch th, das im Kyrillischen fehlt"
-  },
   "showIpa": {
     "message": "Lautschrift in der Sprechblase zeigen"
+  },
+  "minMatch": {
+    "message": "Lautliche Übereinstimmung mindestens"
+  },
+  "moreWords": {
+    "message": "mehr Wörter"
+  },
+  "closerSounds": {
+    "message": "genauerer Klang"
   }
 }

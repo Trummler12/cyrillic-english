@@ -32,8 +32,8 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
 
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-  await popup.locator('[name="tolerance"][value="3"]').check();
-  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'За');
+  await popup.locator('#minMatch').fill('70');
+  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
 
   await popup.locator('#dialect').selectOption('en-gb');
   await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'ладж');

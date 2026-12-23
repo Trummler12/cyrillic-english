@@ -1,5 +1,4 @@
 import { browser } from 'wxt/browser';
-import type { Fit } from '../../src/engine/script-pack.ts';
 import type { HostRequest } from '../../src/shared/messages.ts';
 import { type Dialect, loadSettings, saveSettings } from '../../src/shared/settings.ts';
 
@@ -23,10 +22,14 @@ const dialect = byId<HTMLSelectElement>('dialect');
 dialect.value = settings.dialect;
 dialect.addEventListener('change', () => void saveSettings({ dialect: dialect.value as Dialect }));
 
-for (const radio of document.querySelectorAll<HTMLInputElement>('[name="tolerance"]')) {
-  radio.checked = Number(radio.value) === settings.tolerance;
-  radio.addEventListener('change', () => void saveSettings({ tolerance: Number(radio.value) as Fit }));
-}
+const minMatch = byId<HTMLInputElement>('minMatch');
+const showMinMatch = (): void => {
+  byId('minMatchValue').textContent = `${minMatch.value} %`;
+};
+minMatch.value = String(settings.minMatch);
+showMinMatch();
+minMatch.addEventListener('input', showMinMatch);
+minMatch.addEventListener('change', () => void saveSettings({ minMatch: Number(minMatch.value) }));
 
 async function currentHost(): Promise<string | null> {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });

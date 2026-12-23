@@ -1,12 +1,12 @@
 import { browser } from 'wxt/browser';
-import type { Fit } from '../engine/script-pack.ts';
 
 export type Dialect = 'en-us' | 'en-gb';
 
 export interface Settings {
   enabled: boolean;
   dialect: Dialect;
-  tolerance: Fit;
+  /** Lowest phonetic match, in percent, at which a word is respelled. */
+  minMatch: number;
   showIpa: boolean;
   /** Hosts where the user switched the extension off. */
   pausedHosts: string[];
@@ -15,7 +15,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   enabled: true,
   dialect: 'en-us',
-  tolerance: 2,
+  minMatch: 80,
   showIpa: true,
   pausedHosts: [],
 };
