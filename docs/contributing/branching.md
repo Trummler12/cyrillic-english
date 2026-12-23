@@ -1,0 +1,22 @@
+# Branches, commits and releases
+
+| Branch | Holds | Changes through |
+|---|---|---|
+| `main` | the current development state; always builds and passes its tests | a PR from a topic branch |
+| `release` | what was submitted to the stores | a PR from `main` |
+| `<type>/<topic>` | one self-contained piece of work | commits; opened as a draft PR after the first commit |
+
+Types follow [Conventional Commits](https://www.conventionalcommits.org): `feat`, `fix`, `chore`, `docs`, `refactor`, `test`.
+
+## Why no separate deploy branch
+
+A third stage would only repeat a check that exists already. The stores review every upload before users get it, and both offer a stage in between: Chrome can publish to trusted testers, Firefox can sign a version as unlisted.
+
+## Releasing
+
+1. Raise the version in `package.json` on `main`. Stores refuse a version number they have already seen.
+2. Open a PR from `main` to `release` and go through its manual verification in Chrome and Firefox.
+3. Merge it with a merge commit, so that `release` stays an ancestor-compatible copy of `main`.
+4. Tag the merge commit `vX.Y.Z` and upload the packages, see [publishing](publishing.md).
+
+An urgent fix branches off `release`, returns there by PR, and is merged back into `main` right after.
