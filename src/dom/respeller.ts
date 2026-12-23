@@ -33,6 +33,8 @@ const BATCH_SIZE = 8000;
  * text piece by piece would otherwise write to a text node that is already emptied.
  */
 const QUIET = 250;
+/** The same for text that grew at its end, as it does while an answer is streamed. */
+const GROWING_QUIET = 3000;
 const RETRIES = 3;
 const RETRY_AFTER = 1000;
 
@@ -52,6 +54,8 @@ export class Respeller {
   #running = false;
   #stopped = false;
   #failures = 0;
+  /** No lookups before this time, because the last one failed. */
+  #pausedUntil = 0;
 
   /** Watches the root element rather than the body, which some pages replace when they navigate. */
   constructor(doc: Document, options: RespellerOptions) {
@@ -67,7 +71,8 @@ export class Respeller {
       childList: true,
       characterData: true,
       subtree: true,
-      attributeFilter: ['contenteditable', 'translate', 'class'],
+      characterDataOldValue: true,
+      attributeFilter: ['contenteditable', 'translate', 'class', 'lang'],
       attributeOldValue: true,
     });
     this.#queue.set(this.#root, 0);
@@ -77,6 +82,7 @@ export class Respeller {
   stop(): void {
     this.#stopped = true;
     clearTimeout(this.#timer);
+    this.#onMutations(this.#observer.takeRecords());
     this.#observer.disconnect();
     this.#renderer.destroy();
   }
@@ -89,18 +95,21 @@ export class Respeller {
   }
 
   #onMutations(records: MutationRecord[]): void {
+    // Text first: a node the page wrote to must not get its old text back when it was also moved.
+    for (const record of records) if (record.type === 'characterData') this.#onText(record);
     for (const record of records) {
-      if (record.type === 'characterData') this.#onText(record.target as Text);
-      else if (record.type === 'attributes') this.#onAttribute(record);
-      else this.#onChildren(record);
+      if (record.type === 'attributes') this.#onAttribute(record);
+      else if (record.type === 'childList') this.#onChildren(record);
     }
     this.#observer.takeRecords();
     this.#schedule();
   }
 
-  #onText(node: Text): void {
+  #onText({ target, oldValue }: MutationRecord): void {
+    const node = target as Text;
     this.#renderer.forget(node);
-    this.#enqueue(node);
+    const grew = oldValue !== null && oldValue !== '' && node.data.length > oldValue.length && node.data.startsWith(oldValue);
+    this.#enqueue(node, grew ? GROWING_QUIET : QUIET);
   }
 
   #onAttribute({ target, attributeName, oldValue }: MutationRecord): void {
@@ -130,13 +139,16 @@ export class Respeller {
       if (!node.isConnected || node.nodeName === 'CYREN-TIP') continue;
       const before = node.previousSibling;
       if (before && renderer.isAnchor(before)) renderer.reattach(before);
-      if (node instanceof Element) renderer.unwrapCopies(node);
+      if (node instanceof Element) {
+        renderer.unwrapCopies(node);
+        if (isSkipped(node)) renderer.restoreWithin(node);
+      }
       this.#enqueue(node);
     }
   }
 
   #enqueue(node: Node, delay = QUIET): void {
-    this.#queue.set(node, performance.now() + delay);
+    this.#queue.set(node, Math.max(this.#queue.get(node) ?? 0, performance.now() + delay));
   }
 
   #schedule(): void {
@@ -153,9 +165,13 @@ export class Respeller {
     try {
       for (let nodes = this.#takeDue(); nodes.length > 0; nodes = this.#takeDue()) {
         const blocks = collectBlocks(nodes, (node) => this.#renderer.textOf(node));
-        for (const batch of batches(blocks)) {
+        const all = [...batches(blocks)];
+        for (const [i, batch] of all.entries()) {
           if (this.#stopped) return;
-          await this.#respell(batch);
+          if (!(await this.#respell(batch))) {
+            this.#postpone(all.slice(i).flat());
+            return;
+          }
           await nextTask();
         }
       }
@@ -166,24 +182,30 @@ export class Respeller {
   }
 
   #takeDue(): Node[] {
-    if (this.#stopped) return [];
     const now = performance.now();
+    if (this.#stopped || now < this.#pausedUntil) return [];
     const due = [...this.#queue].filter(([, time]) => time <= now).map(([node]) => node);
     for (const node of due) this.#queue.delete(node);
     return due;
   }
 
-  async #respell(blocks: Block[]): Promise<void> {
+  /** Returns false if the dictionary could not be reached. */
+  async #respell(blocks: Block[]): Promise<boolean> {
     const jobs = blocks.map(readBlock);
-    if (!(await this.#lookUp(jobs))) {
-      for (const block of blocks) this.#requeue(block, RETRY_AFTER * this.#failures);
-      return;
-    }
-    if (this.#stopped) return;
+    if (!(await this.#lookUp(jobs))) return false;
+    if (this.#stopped) return true;
     this.#quietly(() => this.#renderer.keepSelection(() => jobs.forEach((job) => this.#apply(job))));
+    return true;
   }
 
-  /** Returns false if the blocks should be tried again later. */
+  /** Counts one failure for all blocks that were waiting, however many batches they fill. */
+  #postpone(blocks: readonly Block[]): void {
+    if (this.#stopped) return;
+    this.#failures++;
+    this.#pausedUntil = performance.now() + RETRY_AFTER * Math.min(this.#failures, RETRIES);
+    if (this.#failures <= RETRIES) for (const block of blocks) this.#requeue(block);
+  }
+
   async #lookUp(jobs: readonly Job[]): Promise<boolean> {
     const words = new Set(jobs.flatMap((job) => job.sentences.flatMap((s) => s.words.map((w) => w.key))));
     const missing = [...words].filter((word) => !this.#known.has(word));
@@ -194,15 +216,14 @@ export class Respeller {
       this.#failures = 0;
       return true;
     } catch (error) {
-      if (this.#stopped) return true;
-      console.warn('Cyrillic English: dictionary lookup failed', error);
-      return ++this.#failures > RETRIES;
+      if (!this.#stopped) console.warn('Cyrillic English: dictionary lookup failed', error);
+      return false;
     }
   }
 
-  #requeue({ pieces }: Block, delay?: number): void {
+  #requeue({ pieces }: Block): void {
     const node = pieces.find((p) => p.node.isConnected)?.node;
-    if (node) this.#enqueue(node, delay);
+    if (node) this.#enqueue(node);
   }
 
   #apply({ block, sentences }: Job): void {
@@ -222,7 +243,8 @@ export class Respeller {
         if (r.start >= start && r.end <= end && !foreign) own.push({ ...r, start: r.start - start, end: r.end - start });
         next++;
       }
-      this.#renderer.render(node, own);
+      // A node that still waits may be growing, even if its neighbours are due.
+      if (!this.#queue.has(node)) this.#renderer.render(node, own);
     }
   }
 

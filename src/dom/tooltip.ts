@@ -52,7 +52,7 @@ export class Tooltip {
   readonly #word: HTMLElement;
   readonly #ipa: HTMLElement;
   readonly #abort = new AbortController();
-  #current: Element | null = null;
+  #current: HTMLElement | null = null;
   #pointer: MouseEvent | null = null;
   /** Hides the bubble when the page takes the word away under a resting pointer. */
   readonly #watcher = new MutationObserver(() => {
@@ -98,10 +98,23 @@ export class Tooltip {
     const pointer = this.#pointer;
     this.#pointer = null;
     if (!pointer || this.#abort.signal.aborted) return;
-    const word = pointer.target instanceof Element ? wordAt(pointer.target, pointer.clientX, pointer.clientY) : null;
+    const word = pointer.target instanceof Element ? this.#wordAt(pointer.target, pointer.clientX, pointer.clientY) : null;
     if (word === this.#current) return;
     if (word) this.#show(word);
     else this.#hide();
+  }
+
+  /** Words take no pointer events, so the one under the pointer is found by its place. */
+  #wordAt(target: Element, x: number, y: number): HTMLElement | null {
+    const hit = (element: Element): boolean =>
+      [...element.getClientRects()].some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+    // The pointer mostly moves within one word.
+    if (this.#current?.parentElement?.parentElement === target && hit(this.#current)) return this.#current;
+    for (const container of target.children) {
+      if (container.tagName !== 'CYREN-T' || !hit(container)) continue;
+      for (const word of container.children) if (hit(word)) return word as HTMLElement;
+    }
+    return null;
   }
 
   #show(word: HTMLElement): void {
@@ -129,15 +142,4 @@ export class Tooltip {
     this.#current = null;
     this.#host.remove();
   }
-}
-
-/** Words take no pointer events, so the one under the pointer is found by its place. */
-function wordAt(target: Element, x: number, y: number): HTMLElement | null {
-  const hit = (element: Element): boolean =>
-    [...element.getClientRects()].some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
-  for (const container of target.children) {
-    if (container.tagName !== 'CYREN-T' || !hit(container)) continue;
-    for (const word of container.children) if (hit(word)) return word as HTMLElement;
-  }
-  return null;
 }

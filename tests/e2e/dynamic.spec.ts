@@ -240,3 +240,110 @@ test('the bubble goes away with its word', async ({ page }) => {
   await live(page).evaluate((e) => e.replaceChildren());
   await expect(page.locator('cyren-tip')).toHaveCount(0);
 });
+
+test('text written in the same tick as another change', async ({ page }) => {
+  await put(page, `<p>${LINE}</p><p>${LINE}</p><p>${LINE}</p>`);
+  await live(page).evaluate((e) => {
+    const [a, b, c] = [...e.children] as HTMLElement[];
+    const [first, second, third] = [a, b, c].map((p) => p!.firstChild as Text);
+    first!.remove();
+    first!.data = 'This is new.';
+    a!.append(first!);
+    b!.setAttribute('contenteditable', 'true');
+    second!.data = 'This is new.';
+    third!.remove();
+    third!.data = '';
+    c!.append(third!);
+  });
+  await settle(page);
+  expect(await live(page).locator('p').allTextContents()).toEqual(['This is new.', 'This is new.', '']);
+});
+
+test('a respelled element moved into an editable area', async ({ page }) => {
+  await put(page, `<p>${LINE}</p><div contenteditable="true"></div>`);
+  await live(page).evaluate((e) => e.lastElementChild!.append(e.firstElementChild!));
+  await settle(page);
+  expect(await live(page).locator('div').innerHTML()).toBe(`<p>${LINE}</p>`);
+});
+
+test('text that grows with pauses', async ({ page }) => {
+  await live(page).evaluate(async (e) => {
+    e.innerHTML = '<p><b>And this is it.</b> </p>';
+    const node = document.createTextNode('This');
+    e.firstElementChild!.append(node);
+    for (const [part, pause] of [[' is', 100], [' a big', 100], [' line', 700], [' of text', 900], [' for you.', 0]] as const) {
+      await new Promise((resolve) => setTimeout(resolve, pause));
+      node.data += part;
+    }
+  });
+  expect(await text(page)).toBe('And this is it. This is a big line of text for you.');
+});
+
+test('lookups that fail for a while on a long page', async ({ page }) => {
+  await page.evaluate(() => {
+    window.lookupFailures = Infinity;
+    setTimeout(() => { window.lookupFailures = 0; }, 2500);
+  });
+  // Each paragraph fills a batch of its own.
+  await live(page).evaluate((e) => {
+    e.innerHTML = ['rabbit', 'wood', 'lake', 'fox', 'milk'].map((w) => `<p>There is a ${w} here. ${'This is it. '.repeat(800)}</p>`).join('');
+  });
+  // The other words are known from the fixture already.
+  await expect.poll(() => respelled(page, '#live'), { timeout: 12_000 }).toEqual(expect.arrayContaining(['rabbit', 'wood', 'lake', 'fox', 'milk']));
+});
+
+test('a language declared later', async ({ page }) => {
+  await put(page, '<p>We like the <i>milk</i> a lot.</p>');
+  await live(page).locator('i').evaluate((e) => e.setAttribute('lang', 'fr'));
+  await expect(live(page).locator('i cyren-w')).toHaveCount(0);
+});
+
+// Every sequence also runs on a detached copy, which the extension never touches.
+test('random changes give the same page as without the extension', async ({ page }) => {
+  const differences = await page.evaluate(async () => {
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const lines = ['This is a big line.', 'We like the lake.', 'And it is good milk.', 'Der Hund ist nicht hier.', ''];
+    const world = () => {
+      const root = document.createElement('section');
+      root.innerHTML = '<p>This is <b>a big</b> day.</p><p>We saw the <i>fox</i> and it ran.</p><div>And then we left.</div>';
+      const texts: Text[] = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) texts.push(walker.currentNode as Text);
+      return { root, texts, elements: [...root.querySelectorAll('p, b, i, div')] };
+    };
+    type World = ReturnType<typeof world>;
+
+    const pairs = await Promise.all(Array.from({ length: 120 }, async (_, run) => {
+      let seed = run + 1;
+      const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+      const [real, plain] = [world(), world()];
+      document.querySelector('#live')!.append(real.root);
+      await wait(random(2) * 400);
+      const steps: string[] = [];
+      for (let i = 0; i < 6; i++) {
+        const [kind, t, other, e, line] = [random(8), random(real.texts.length), random(real.texts.length), random(real.elements.length), lines[random(lines.length)]!];
+        steps.push([kind, t, other, e, line].join(','));
+        for (const w of [real, plain] satisfies World[]) {
+          const [text, near, element] = [w.texts[t]!, w.texts[other]!, w.elements[e]!];
+          if (kind === 0) text.data = line;
+          else if (kind === 1) text.remove();
+          else if (kind === 2) element.append(text);
+          else if (kind === 3 && text !== near) near.after(text);
+          else if (kind === 4 && text !== near) near.before(text);
+          else if (kind === 5) element.toggleAttribute('contenteditable');
+          else if (kind === 6) w.root.append(element);
+          else if (kind === 7) element.remove();
+        }
+        const pause = random(4);
+        if (pause > 1) await wait(pause === 2 ? 10 : 400);
+      }
+      return { real, plain, steps, run };
+    }));
+    await wait(600);
+    const wrong = pairs.filter(({ real, plain }) => real.root.textContent !== plain.root.textContent);
+    window.respeller.stop();
+    const left = pairs.filter(({ real, plain }) => real.root.innerHTML !== plain.root.innerHTML);
+    return [...wrong, ...left].map(({ run, steps, real, plain }) => `${run} [${steps.join(' ; ')}] ${real.root.innerHTML} != ${plain.root.innerHTML}`);
+  });
+  expect(differences).toEqual([]);
+});
