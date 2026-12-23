@@ -29,6 +29,13 @@ describe.each(Object.entries(dictionaries))('%s dictionary', (_id, dict) => {
   });
 });
 
+it.each(Object.entries(dictionaries))('%s lists full forms before weak ones', (_id, dict) => {
+  const first = (word: string) => lookUp(dict, word)![0]!;
+  for (const word of ['you', 'your', 'to', 'for', 'are', 'at', 'and', 'have']) expect(first(word)).toContain('ˈ');
+  expect(first('a')).toBe('ə');
+  expect(first('the')).toBe('ð ə');
+});
+
 describe('conversion', () => {
   it('reads ARPAbet stress', () => {
     expect(arpabetToIpa(['W', 'AO1', 'T', 'ER0'])).toBe('w ˈɔː t ə ɹ');

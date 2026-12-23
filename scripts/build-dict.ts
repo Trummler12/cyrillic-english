@@ -39,6 +39,16 @@ for (const [word, list] of us) {
   if (!gb.has(word)) gb.set(word, [...new Set(list.map(americanToBritish))]);
 }
 
+// Dictionaries often list the weak form of a function word first ("you" as "yə").
+// Learners need the full one; only articles are hardly ever said that way.
+const ARTICLES = new Set(['a', 'an', 'the']);
+for (const dict of [us, gb]) {
+  for (const [word, list] of dict) {
+    if (ARTICLES.has(word)) continue;
+    dict.set(word, [...list.filter((ipa) => ipa.includes('ˈ')), ...list.filter((ipa) => !ipa.includes('ˈ'))]);
+  }
+}
+
 for (const [name, dict] of [['en-us', us], ['en-gb', gb]] as const) {
   const body = [...dict]
     .sort(([a], [b]) => (a < b ? -1 : 1))
