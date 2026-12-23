@@ -17,7 +17,7 @@ Some cases need extra care:
 
 - **Copies** would carry the extension's elements and styles along. The selected text is put back as it was for the moment in which the browser collects the copy. For dragged text only the styles are switched off.
 - **Frameworks** such as React keep references to their text nodes. The page's node is emptied but stays where it was; when the page writes to it or moves it, the respelling follows. A node that leaves the page gets its text back at once, so it is intact if it returns.
-- **Text in progress** is left alone until it has not changed for a quarter of a second, because a page may still be appending to it. For the same reason the first run waits until the page has loaded.
+- **Text in progress** is left alone until it has not changed for a quarter of a second, because a page may still be appending to it. Text that has grown at its end waits three seconds. For the same reason the first run waits until the page has loaded.
 - **Areas that become editable** are restored, so that an editor does not save the extension's elements.
 - **Clicks** go through the respelled words to the page's own element. The bubble therefore finds its word by position.
 
@@ -34,6 +34,8 @@ The match of a word is 1 minus the root mean square of its distances. Squaring m
 - Text inside iframes and shadow roots is not respelled.
 - A page that calls `normalize()` on a respelled paragraph deletes the emptied text nodes, which cannot be told apart from removing the text. The text then disappears until the page is reloaded.
 - A page script that reads `Text.data`, `nodeValue` or `innerHTML` of respelled text sees the emptied node or the extension's elements. If it appends to such a node after a pause, only the appended part remains; `insertData()` and `splitText()` throw an error.
+- A page that moves a text node and clones its new parent right away gets an empty clone.
+- Pages edited as a whole through `document.designMode` are treated like any other page.
 - A framework that takes over server HTML in parts, long after the page has loaded, can find it already respelled and render that part again.
 - A word split over two elements stays as it is, and so do links that only a margin keeps apart.
 - The bubble needs a pointer; there is no way to reach it by keyboard yet.
