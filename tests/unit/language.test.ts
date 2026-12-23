@@ -11,6 +11,7 @@ describe('judgeSentence', () => {
   it.each([
     'The model was trained on a large amount of text.',
     "I don't know what you are talking about.",
+    'A large model is a machine learning model, typically a neural network, trained on a vast amount of text.',
   ])('accepts %s', (s) => expect(judgeSentence(s)).toBe('english'));
 
   it.each([
