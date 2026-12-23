@@ -7,14 +7,14 @@ export interface Context {
 }
 
 /** Tells the pronunciations of one word apart by a sound or by stress. */
-type Sound = string | { stress: 'first' | 'later' } | { last: string } | { lastNot: string };
+type Sound = string | { stress: 'first' | 'later' } | { last: string } | { lastNot: string } | { ending: RegExp };
 
 interface Homograph {
   /** Pronunciation as a noun or adjective. */
   noun: Sound;
   verb: Sound;
   /** Checked first; the first match wins. */
-  cues?: { before?: string; after?: string; is: Sound }[];
+  cues?: { before?: string; after?: string; is: Sound | 'unclear' }[];
   /** Used without any cue. Left out where a guess would be wrong too often. */
   otherwise?: Sound;
 }
@@ -25,7 +25,11 @@ const BEFORE_VERB = set(
   "to will would can could should must may might shall cannot can't couldn't wouldn't shouldn't won't don't didn't doesn't do did does i you we they who let's i'll you'll we'll they'll he'll she'll it'll i'd you'd we'd they'd he'd she'd please",
 );
 const BEFORE_NOUN = set(
-  'the a an this that these those my your his her its our their no any some every each another of in on at by with for from as and or new first last own other such more most many several few all both two three four five one',
+  'the a an this that these those my your his her its our their no any some every each another of in on at by with for from as and or new first last own other such more most many several few all both two three four five',
+);
+const SUBJECT = set('i you we they he she it who');
+const AUXILIARY = set(
+  "do does did will would can could should must may might shall don't doesn't didn't won't wouldn't can't couldn't shouldn't",
 );
 const SKIPPED = set('not also already always never just still often only really then now ever even first both');
 
@@ -61,6 +65,15 @@ define(
 
 // Voiceless ending as a noun, voiced as a verb.
 define('abuse excuse', { noun: { last: 's' }, verb: { last: 'z' } });
+define('uses excuses', {
+  noun: { ending: /s [əɪ] z$/ },
+  verb: { ending: /z [əɪ] z$/ },
+  cues: [
+    { before: 'he she it who which that', is: { ending: /z [əɪ] z$/ } },
+    { after: 'the a an this these it them its their', is: { ending: /z [əɪ] z$/ } },
+    { after: 'of for', is: { ending: /s [əɪ] z$/ } },
+  ],
+});
 define('use', { noun: { last: 's' }, verb: { last: 'z' }, cues: [{ after: 'of', is: { last: 's' } }] });
 define('close', {
   noun: { last: 's' },
@@ -77,6 +90,8 @@ define('read', {
   verb: 'iː',
   cues: [
     { before: "have has had having i've you've we've they've was were is are be been being he she it", is: 'ɛ' },
+    // Present and past are spelled alike.
+    { before: 'i you we they who', is: 'unclear' },
   ],
 });
 define('lead', {
@@ -142,8 +157,10 @@ function choose(entry: Homograph, { words, at }: Context): Sound | undefined {
   const before = words[left];
   const after = words[at + 1];
 
+  // "Does he read", "did they lead": a question takes the plain verb.
+  if (before !== undefined && SUBJECT.has(before) && AUXILIARY.has(words[left - 1] ?? '')) return entry.verb;
   for (const cue of entry.cues ?? []) {
-    if (has(cue.before, before) || has(cue.after, after)) return cue.is;
+    if (has(cue.before, before) || has(cue.after, after)) return cue.is === 'unclear' ? undefined : cue.is;
   }
   if (before !== undefined && BEFORE_VERB.has(before)) return entry.verb;
   if (before !== undefined && BEFORE_NOUN.has(before)) return entry.noun;
@@ -163,6 +180,7 @@ function matches(ipa: string, sound: Sound): boolean {
     const main = vowels.findIndex((v) => v.startsWith('ˈ'));
     return sound.stress === 'first' ? main === 0 : main > 0;
   }
+  if ('ending' in sound) return sound.ending.test(ipa);
   const wanted = 'last' in sound ? sound.last : sound.lastNot;
   const pool = isVowel(wanted) ? plain.filter(isVowel) : plain;
   const found = pool.at(-1) === wanted;
@@ -170,6 +188,11 @@ function matches(ipa: string, sound: Sound): boolean {
 }
 
 export const isHomograph = (word: string): boolean => HOMOGRAPHS.has(word);
+/** Whether the dictionary has each reading that the rules can ask for. */
+export function isResolvable(word: string, variants: readonly string[]): boolean {
+  const { noun, verb } = HOMOGRAPHS.get(word)!;
+  return [noun, verb].every((sound) => variants.some((ipa) => matches(ipa, sound)));
+}
 export const homographWords = (): string[] => [...HOMOGRAPHS.keys()];
 
 /**

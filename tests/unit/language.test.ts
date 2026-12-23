@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
 import { judgeBlock, judgeSentence } from '../../src/lang/detect.ts';
-import { homographWords, pickPronunciation } from '../../src/lang/homographs.ts';
+import { homographWords, isResolvable, pickPronunciation } from '../../src/lang/homographs.ts';
 import { findWords, isAcronym } from '../../src/lang/words.ts';
 
-const us = parseDictionary(readFileSync(new URL('../../public/dict/en-us.tsv', import.meta.url), 'utf8'));
+const load = (id: string) => parseDictionary(readFileSync(new URL(`../../public/dict/${id}.tsv`, import.meta.url), 'utf8'));
+const us = load('en-us');
+const gb = load('en-gb');
 
 describe('judgeSentence', () => {
   it.each([
@@ -43,6 +45,9 @@ describe('findWords', () => {
   it('ignores addresses, handles and mixed tokens', () => {
     expect(keys('see example.com or @name, mail me@site.org, b2b #tag naïve')).toEqual(['see', 'or', 'mail']);
   });
+  it('leaves words with characters inside alone', () => {
+    expect(keys('infor\u00ADmation zero\u200Bwidth re\u0301sume\u0301 fine')).toEqual(['fine']);
+  });
   it('keeps words at the end of a sentence', () => expect(keys('The end. Go on.')).toEqual(['the', 'end', 'go', 'on']));
 });
 
@@ -50,6 +55,7 @@ it('isAcronym spots capitals inside normal text only', () => {
   expect(isAcronym('US', 'The US and us')).toBe(true);
   expect(isAcronym('US', 'TELL US MORE')).toBe(false);
   expect(isAcronym('I', 'and I said')).toBe(false);
+  expect(isAcronym('WHO', 'WHO')).toBe(true);
 });
 
 describe('homographs', () => {
@@ -71,11 +77,23 @@ describe('homographs', () => {
     ['We must record it', 'record', 'ɹ ə k ˈɔː ɹ d'],
     ['The use of force', 'use', 'j ˈuː s'],
     ['You can use it', 'use', 'j ˈuː z'],
+    ['Does he read books', 'read', 'ɹ ˈiː d'],
+    ['He read it', 'read', 'ɹ ˈɛ d'],
+    ['It uses the tool', 'uses', 'j ˈuː z ə z'],
+    ['It has many uses', 'uses', 'j ˈuː s ə z'],
   ])('%s', (sentence, word, expected) => expect(say(sentence, word)).toBe(expected));
 
-  it('skips a word the context does not settle', () => expect(say('Read more', 'read')).toBeNull());
+  it.each([['Read more', 'read'], ['I read the book yesterday', 'read']])('skips the unclear %s', (sentence, word) =>
+    expect(say(sentence, word)).toBeNull());
 
   it('has every listed word in the dictionary', () => {
-    expect(homographWords().filter((w) => !lookUp(us, w))).toEqual([]);
+    for (const dict of [us, gb]) expect(homographWords().filter((w) => !lookUp(dict, w))).toEqual([]);
+  });
+
+  // The sources lack one of the two readings here, so the word is skipped where that one is meant.
+  it('has both readings, apart from known gaps in the data', () => {
+    const gaps = (dict: typeof us) => homographWords().filter((w) => !isResolvable(w, lookUp(dict, w) ?? [])).sort();
+    expect(gaps(us)).toEqual(['duplicates', 'escorts', 'export', 'exports']);
+    expect(gaps(gb)).toEqual(['dove', 'duplicates', 'increases']);
   });
 });

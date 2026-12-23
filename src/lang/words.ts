@@ -6,7 +6,9 @@ export interface Word {
   end: number;
 }
 
-const WORD = /(?<![\p{L}\p{N}_@#/\\]|\p{L}\.)[A-Za-z]+(?:['’][A-Za-z]+)*(?![\p{L}\p{N}_@/\\]|\.\p{L})/gu;
+// Combining accents, soft hyphens and zero-width characters sit inside words.
+const WORD =
+  /(?<![\p{L}\p{N}\p{M}\u00AD\u200B-\u200D_@#/\\]|\p{L}\.)[A-Za-z]+(?:['’][A-Za-z]+)*(?![\p{L}\p{N}\p{M}\u00AD\u200B-\u200D_@/\\]|\.\p{L})/gu;
 
 export function findWords(text: string): Word[] {
   return Array.from(text.matchAll(WORD), (m) => ({
@@ -20,5 +22,6 @@ export function findWords(text: string): Word[] {
 /** "US" or "IT" is spelled out, not read as the word "us" or "it". */
 export function isAcronym(word: string, sentence: string): boolean {
   if (word.length < 2 || word !== word.toUpperCase()) return false;
-  return sentence !== sentence.toUpperCase();
+  // Two capital words on their own, as in a table cell, are not a sentence in capitals yet.
+  return sentence !== sentence.toUpperCase() || findWords(sentence).length < 3;
 }
