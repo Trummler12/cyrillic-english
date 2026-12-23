@@ -13,6 +13,9 @@
       }
     }
   },
+  "notHere": {
+    "message": "Not active in this tab. If it was open before the installation, reload it."
+  },
   "dialect": {
     "message": "Pronunciation"
   },

@@ -34,7 +34,7 @@ export default defineBackground(() => {
     if (message?.type !== 'lookup') return;
     answer(message).then(sendResponse, (error) => {
       console.error('Dictionary lookup failed', error);
-      sendResponse({});
+      sendResponse(null);
     });
     return true;
   });

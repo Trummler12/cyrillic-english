@@ -38,6 +38,12 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   await popup.locator('#dialect').selectOption('en-gb');
   await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'ладж');
 
+  // What does not concern the page leaves it alone.
+  await words.first().evaluate((w) => w.setAttribute('data-mark', ''));
+  await popup.locator('#showIpa').uncheck();
+  await page.waitForTimeout(500);
+  await expect(page.locator('#en cyren-w[data-mark]')).toHaveCount(1);
+
   await popup.locator('#enabled').uncheck();
   await expect(page.locator('cyren-t')).toHaveCount(0);
   await expect(page.locator('#en')).toHaveText(ORIGINAL);
@@ -58,4 +64,5 @@ test('a real copy holds the original as text and visible as rich text', async ({
   });
   expect(text).toBe(ORIGINAL);
   expect(html).not.toMatch(/font-size:\s*0/);
+  expect(html).not.toMatch(/cyren-/);
 });

@@ -13,6 +13,9 @@
       }
     }
   },
+  "notHere": {
+    "message": "In diesem Tab nicht aktiv. War er schon vor der Installation offen, hilft Neuladen."
+  },
   "dialect": {
     "message": "Aussprache"
   },

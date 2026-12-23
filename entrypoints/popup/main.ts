@@ -48,4 +48,6 @@ if (host) {
     await saveSettings({ pausedHosts: box.checked ? others : [...others, host] });
   });
   byId('host-row').hidden = false;
+} else {
+  byId('no-host').hidden = false;
 }
