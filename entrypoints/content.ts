@@ -8,30 +8,69 @@ import { createTransliterator } from '../src/engine/transliterate.ts';
 import type { HostRequest, LookupRequest, Pronunciations } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
+/** Longest wait, in milliseconds, for a page that never finishes loading. */
+const LOAD_LIMIT = 2000;
+
+/**
+ * Frameworks that take over HTML from the server compare it with their own first
+ * render and throw it away if it differs, so they should get to run first.
+ */
+async function pageSettled(): Promise<void> {
+  if (document.readyState !== 'complete') {
+    await new Promise<void>((resolve) => {
+      addEventListener('load', () => resolve(), { once: true });
+      setTimeout(resolve, LOAD_LIMIT);
+    });
+  }
+  await new Promise<void>((resolve) => requestIdleCallback(() => resolve(), { timeout: 500 }));
+}
+
 export default defineContentScript({
   matches: ['http://*/*', 'https://*/*'],
   runAt: 'document_idle',
-  async main() {
+  async main(ctx) {
     const transliterate = createTransliterator(cyrillicRussian);
     let respeller: Respeller | null = null;
     let tooltip: Tooltip | null = null;
+    let shown = '';
     let latest = 0;
+
+    function clear(): void {
+      respeller?.stop();
+      tooltip?.destroy();
+      respeller = tooltip = null;
+    }
 
     async function refresh(): Promise<void> {
       const turn = ++latest;
       const { enabled, dialect, minMatch, showIpa, pausedHosts } = await loadSettings();
       if (turn !== latest) return;
-      respeller?.stop();
-      tooltip?.destroy();
-      respeller = tooltip = null;
-      if (!enabled || pausedHosts.includes(location.hostname)) return;
+      if (tooltip) tooltip.showIpa = showIpa;
+
+      // Most changes, such as pausing another site, leave this page as it is.
+      const active = enabled && !pausedHosts.includes(location.hostname);
+      const wanted = active ? `${dialect} ${minMatch}` : '';
+      if (wanted === shown) return;
+      shown = wanted;
+      clear();
+      if (!active) return;
 
       tooltip = new Tooltip(document, showIpa);
-      respeller = new Respeller(document.body, {
+      respeller = new Respeller(document, {
         transliterate,
         minMatch: minMatch / 100,
-        lookup: (words) =>
-          browser.runtime.sendMessage({ type: 'lookup', dialect, words } satisfies LookupRequest) as Promise<Pronunciations>,
+        lookup: async (words) => {
+          // After an update this script is cut off, and the new one only runs in reloaded tabs.
+          if (ctx.isInvalid) {
+            clear();
+            throw new Error('The extension was updated');
+          }
+          const found: Pronunciations | null = await browser.runtime.sendMessage({
+            type: 'lookup', dialect, words,
+          } satisfies LookupRequest);
+          if (!found) throw new Error('The dictionary did not load');
+          return found;
+        },
       });
       await respeller.start();
     }
@@ -39,6 +78,8 @@ export default defineContentScript({
     browser.runtime.onMessage.addListener((message: HostRequest, _sender, sendResponse) => {
       if (message?.type === 'host') sendResponse(location.hostname);
     });
+    ctx.onInvalidated(clear);
+    await pageSettled();
     onSettingsChanged(() => void refresh());
     await refresh();
   },

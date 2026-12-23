@@ -8,6 +8,6 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
     // Playwright cannot load extensions into Firefox, so only the page layer runs there.
-    { name: 'firefox', use: { browserName: 'firefox' }, testMatch: 'page.spec.ts' },
+    { name: 'firefox', use: { browserName: 'firefox' }, testIgnore: 'extension.spec.ts' },
   ],
 });

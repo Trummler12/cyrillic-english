@@ -2,6 +2,8 @@ cyren-t,
 cyren-w,
 cyren-o {
   display: inline;
+  /* Clicks reach the page's own element, whose scripts may check the event target. */
+  pointer-events: none;
 }
 
 html:not([data-cyren-native]) cyren-o {

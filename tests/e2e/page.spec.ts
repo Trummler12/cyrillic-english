@@ -1,27 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { expect, type Page, test } from '@playwright/test';
-import { build } from 'esbuild';
+import { expect } from '@playwright/test';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
-
-const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-let script: string;
-
-test.beforeAll(async () => {
-  const result = await build({
-    entryPoints: ['tests/e2e/harness.ts'], bundle: true, write: false, format: 'iife', target: 'es2022',
-  });
-  script = result.outputFiles[0]!.text;
-});
-
-test.beforeEach(async ({ page }) => {
-  await page.setContent(FIXTURE);
-  await page.addStyleTag({ content: read('src/dom/page.css') });
-  await page.addScriptTag({ content: script });
-  await page.evaluate((tsv) => window.startRespeller(tsv), read('public/dict/en-us.tsv'));
-});
-
-const shown = (page: Page, selector: string) =>
-  page.locator(`${selector} cyren-w`).evaluateAll((all) => all.map((w) => (w as HTMLElement).dataset.cyren));
+import { shown, test } from './setup.ts';
 
 test('respells English and nothing else', async ({ page }) => {
   expect(await shown(page, '#en')).toContain('лардж');
@@ -59,7 +38,8 @@ test('unstyles the page while the browser collects a copy', async ({ page }) => 
 });
 
 test('shows the original word in a bubble on hover', async ({ page }) => {
-  await page.locator('#en cyren-w', { hasText: 'large' }).hover();
+  // Words let the pointer through to the page's element, which Playwright would wait on.
+  await page.locator('#en cyren-w', { hasText: 'large' }).hover({ force: true });
   const tip = page.locator('cyren-tip .box');
   await expect(tip).toBeVisible();
   await expect(tip).toHaveText('large/lˈɑːɹdʒ/');

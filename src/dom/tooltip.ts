@@ -53,6 +53,11 @@ export class Tooltip {
   readonly #ipa: HTMLElement;
   readonly #abort = new AbortController();
   #current: Element | null = null;
+  #pointer: MouseEvent | null = null;
+  /** Hides the bubble when the page takes the word away under a resting pointer. */
+  readonly #watcher = new MutationObserver(() => {
+    if (!this.#current?.isConnected) this.#hide();
+  });
 
   constructor(doc: Document, showIpa: boolean) {
     this.#doc = doc;
@@ -74,7 +79,7 @@ export class Tooltip {
     shadow.append(style, this.#box);
 
     const signal = this.#abort.signal;
-    doc.addEventListener('mouseover', (e) => this.#onHover(e.target), { signal, passive: true });
+    doc.addEventListener('mousemove', (e) => this.#onMove(e), { signal, passive: true });
     doc.addEventListener('scroll', () => this.#hide(), { signal, passive: true, capture: true });
     doc.documentElement.addEventListener('mouseleave', () => this.#hide(), { signal });
   }
@@ -84,8 +89,16 @@ export class Tooltip {
     this.#abort.abort();
   }
 
-  #onHover(target: EventTarget | null): void {
-    const word = target instanceof Element ? target.closest<HTMLElement>('cyren-w') : null;
+  #onMove(event: MouseEvent): void {
+    if (!this.#pointer) requestAnimationFrame(() => this.#update());
+    this.#pointer = event;
+  }
+
+  #update(): void {
+    const pointer = this.#pointer;
+    this.#pointer = null;
+    if (!pointer || this.#abort.signal.aborted) return;
+    const word = pointer.target instanceof Element ? wordAt(pointer.target, pointer.clientX, pointer.clientY) : null;
     if (word === this.#current) return;
     if (word) this.#show(word);
     else this.#hide();
@@ -96,6 +109,7 @@ export class Tooltip {
     this.#word.textContent = word.textContent;
     this.#ipa.textContent = this.showIpa && word.dataset.ipa ? formatIpa(word.dataset.ipa) : '';
     if (!this.#host.isConnected) this.#doc.documentElement.append(this.#host);
+    this.#watcher.observe(this.#doc.documentElement, { childList: true, subtree: true });
     if (!this.#host.matches(':popover-open')) this.#host.showPopover();
 
     const at = word.getBoundingClientRect();
@@ -111,7 +125,19 @@ export class Tooltip {
   }
 
   #hide(): void {
+    this.#watcher.disconnect();
     this.#current = null;
     this.#host.remove();
   }
+}
+
+/** Words take no pointer events, so the one under the pointer is found by its place. */
+function wordAt(target: Element, x: number, y: number): HTMLElement | null {
+  const hit = (element: Element): boolean =>
+    [...element.getClientRects()].some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+  for (const container of target.children) {
+    if (container.tagName !== 'CYREN-T' || !hit(container)) continue;
+    for (const word of container.children) if (hit(word)) return word as HTMLElement;
+  }
+  return null;
 }
