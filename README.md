@@ -1,2 +1,14 @@
-# cyrillic-english
-Recently, I've got an idea to build a Browser Extention which detects English text and replaces matching phonymes with characters from the cyrillic, kana or any other skript from a chosen set; Status: PoC test powered by Claude Code
+# Cyrillic English
+
+A browser extension for learning to read Cyrillic: it respells English words on web pages by their sound, so "large" shows up as "лардж". Words that Cyrillic cannot express well stay as they are and give context to guess from.
+
+- Hovering over a respelled word shows the original and its IPA transcription.
+- Copying a text, and tools that read pages aloud, still get the original English.
+- American or British pronunciation, and three levels of how closely the sounds must match.
+- Everything runs in the browser; no text is sent anywhere.
+
+It pairs well with [Read Aloud](https://addons.mozilla.org/firefox/addon/read-aloud/), which speaks the text while the respelled words are read along.
+
+**Status:** proof of concept, not in the browser stores yet. More scripts are planned. See [development](docs/contributing/development.md) for how to try it.
+
+Further reading: [architecture](docs/contributing/architecture.md), [pronunciation data](docs/contributing/pronunciation-data.md).
