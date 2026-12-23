@@ -1,0 +1,14 @@
+name: Idea 💡
+description: A new script, language, setting or improvement
+labels: ["Idea 💡"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Which problem does it solve?

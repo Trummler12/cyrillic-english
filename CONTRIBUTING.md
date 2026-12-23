@@ -1,0 +1,7 @@
+# Contributing
+
+- [Branches, commits and releases](docs/contributing/branching.md)
+- [Labels](docs/contributing/labels.md)
+- [Publishing to the browser stores](docs/contributing/publishing.md)
+
+Wrong or missing respellings are the most useful reports. The "Transcription 🔤" issue form asks for everything needed to reproduce one.

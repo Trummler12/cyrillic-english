@@ -1,0 +1,26 @@
+name: Bug 🐛
+description: Something on a page breaks, looks wrong or stops working
+labels: ["Bug 🐛"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what was expected instead?
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Page address
+      description: Leave out anything private, such as tokens in the address.
+  - type: input
+    id: env
+    attributes:
+      label: Browser and extension version
+      placeholder: Firefox 140, extension 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings that differ from the defaults

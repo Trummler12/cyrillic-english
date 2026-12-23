@@ -1,0 +1,29 @@
+# Publishing to the browser stores
+
+Checked against the store documentation in December 2026.
+
+## Chrome Web Store
+
+- A developer account needs a [one-time registration fee](https://developer.chrome.com/docs/webstore/register). New accounts start with [two extension slots](https://developer.chrome.com/blog/cws-review-updates-2026).
+- [Review](https://developer.chrome.com/docs/webstore/review-process) usually takes a few days and up to a few weeks. Broad host permissions can make it longer, and this extension needs them: it has to read the text of any page to respell it.
+- The [privacy tab](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) asks for a single-purpose description, a reason for every permission, data-use disclosures and a privacy policy link.
+- Minified code is allowed, obfuscated code is not.
+
+## Firefox Add-ons (AMO)
+
+- New extensions must declare [`data_collection_permissions`](https://blog.mozilla.org/addons/2025/10/23/data-collection-consent-changes-for-new-firefox-extensions/) in the manifest; an extension that collects nothing declares `"required": ["none"]`.
+- Bundled or minified code has to be submitted together with its [source and build instructions](https://extensionworkshop.com/documentation/publish/source-code-submission/), so the build must be reproducible from the lockfile.
+- The [add-on policies](https://extensionworkshop.com/documentation/publish/add-on-policies/) forbid remote code and unneeded permissions.
+
+## What this means for the code
+
+- Everything ships inside the package: dictionaries, rules, no requests to any server.
+- A new permission needs a reason that fits in one sentence. An update that asks for more permissions can disable the extension until the user agrees.
+- Page text never leaves the browser. That keeps the privacy policy to a few lines.
+
+## Before the first submission
+
+- [ ] Store accounts
+- [ ] Privacy policy at a public address
+- [ ] Icons, screenshots and store description
+- [ ] Manual verification in Chrome and Firefox

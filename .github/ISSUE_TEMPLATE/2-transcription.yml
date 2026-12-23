@@ -1,0 +1,36 @@
+name: Transcription 🔤
+description: A word is respelled wrongly, or not at all although it could be
+labels: ["Transcription 🔤"]
+body:
+  - type: input
+    id: word
+    attributes:
+      label: Word
+      placeholder: lead
+    validations:
+      required: true
+  - type: input
+    id: sentence
+    attributes:
+      label: Sentence it appeared in
+      description: Decides between pronunciations, as in "lead the way" and "a lead pipe".
+    validations:
+      required: true
+  - type: dropdown
+    id: dialect
+    attributes:
+      label: Dialect setting
+      options: [American, British]
+    validations:
+      required: true
+  - type: input
+    id: shown
+    attributes:
+      label: Shown spelling
+  - type: input
+    id: expected
+    attributes:
+      label: Expected spelling or pronunciation
+      description: A dictionary link helps.
+    validations:
+      required: true
