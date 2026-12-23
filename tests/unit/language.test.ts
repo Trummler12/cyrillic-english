@@ -77,13 +77,14 @@ describe('homographs', () => {
     ['We must record it', 'record', 'ɹ ə k ˈɔː ɹ d'],
     ['The use of force', 'use', 'j ˈuː s'],
     ['You can use it', 'use', 'j ˈuː z'],
+    ['Does it use much', 'use', 'j ˈuː z'],
     ['Does he read books', 'read', 'ɹ ˈiː d'],
     ['He read it', 'read', 'ɹ ˈɛ d'],
     ['It uses the tool', 'uses', 'j ˈuː z ə z'],
     ['It has many uses', 'uses', 'j ˈuː s ə z'],
   ])('%s', (sentence, word, expected) => expect(say(sentence, word)).toBe(expected));
 
-  it.each([['Read more', 'read'], ['I read the book yesterday', 'read']])('skips the unclear %s', (sentence, word) =>
+  it.each([['Read more', 'read'], ["We'll do it live", 'live'], ['I read the book yesterday', 'read']])('skips the unclear %s', (sentence, word) =>
     expect(say(sentence, word)).toBeNull());
 
   it('has every listed word in the dictionary', () => {

@@ -31,6 +31,7 @@ const SUBJECT = set('i you we they he she it who');
 const AUXILIARY = set(
   "do does did will would can could should must may might shall don't doesn't didn't won't wouldn't can't couldn't shouldn't",
 );
+const QUESTION = set('what why how when where who which');
 const SKIPPED = set('not also already always never just still often only really then now ever even first both');
 
 const FIRST: Sound = { stress: 'first' };
@@ -158,7 +159,9 @@ function choose(entry: Homograph, { words, at }: Context): Sound | undefined {
   const after = words[at + 1];
 
   // "Does he read", "did they lead": a question takes the plain verb.
-  if (before !== undefined && SUBJECT.has(before) && AUXILIARY.has(words[left - 1] ?? '')) return entry.verb;
+  // In "we'll do it live", "it" is an object, so there the question has to begin the sentence.
+  const opens = before !== 'it' || left === 1 || QUESTION.has(words[left - 2] ?? '');
+  if (before !== undefined && SUBJECT.has(before) && AUXILIARY.has(words[left - 1] ?? '') && opens) return entry.verb;
   for (const cue of entry.cues ?? []) {
     if (has(cue.before, before) || has(cue.after, after)) return cue.is === 'unclear' ? undefined : cue.is;
   }
