@@ -13,11 +13,14 @@ Each line holds a word, a tab, and its pronunciations separated by `|`. Phonemes
 
 Measured on a [subtitle word list](https://github.com/hermitdave/FrequencyWords) with 50,000 entries, by share of running words: CMUdict knows 99.0 %, Britfone alone 95.7 %.
 
-| Tolerance | American | British |
+Share of running words respelled in Russian Cyrillic, by minimum match:
+
+| Minimum match | American | British |
 |---|---|---|
-| 1 strict | 71 % | 74 % |
-| 2 balanced | 89 % | 89 % |
-| 3 loose | 99 % | 99 % |
+| 70 % | 99 % | 99 % |
+| 80 % (default) | 89 % | 87 % |
+| 90 % | 63 % | 57 % |
+| 95 % | 32 % | 36 % |
 
 ## Not usable
 

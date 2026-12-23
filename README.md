@@ -4,7 +4,7 @@ A browser extension for learning to read Cyrillic: it respells English words on 
 
 - Hovering over a respelled word shows the original and its IPA transcription.
 - Copying a text, and tools that read pages aloud, still get the original English.
-- American or British pronunciation, and three levels of how closely the sounds must match.
+- American or British pronunciation, and a slider for how closely the sounds must match.
 - Everything runs in the browser; no text is sent anywhere.
 
 It pairs well with [Read Aloud](https://addons.mozilla.org/firefox/addon/read-aloud/), which speaks the text while the respelled words are read along.
