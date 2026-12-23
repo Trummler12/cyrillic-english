@@ -1,0 +1,21 @@
+cyren-t,
+cyren-w,
+cyren-o {
+  display: inline;
+}
+
+html:not([data-cyren-native]) cyren-o {
+  font-size: 0 !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0 !important;
+}
+
+html:not([data-cyren-native]) cyren-w::before {
+  /* The empty alternative keeps screen readers from reading both spellings. */
+  content: attr(data-cyren) / '';
+}
+
+html:not([data-cyren-native]) cyren-w[data-selected]::before {
+  background: Highlight;
+  color: HighlightText;
+}
