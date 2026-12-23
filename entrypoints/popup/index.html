@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cyrillic English</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <h1>Cyrillic English</h1>
+    <label class="row"><span data-i18n="enabled"></span><input type="checkbox" id="enabled" /></label>
+    <label class="row" id="host-row" hidden><span id="host-label"></span><input type="checkbox" id="host" /></label>
+    <label class="row"><span data-i18n="dialect"></span>
+      <select id="dialect">
+        <option value="en-us" data-i18n="dialectUs"></option>
+        <option value="en-gb" data-i18n="dialectGb"></option>
+      </select>
+    </label>
+    <fieldset>
+      <legend data-i18n="tolerance"></legend>
+      <label><input type="radio" name="tolerance" value="1" /><span data-i18n="tolerance1"></span></label>
+      <label><input type="radio" name="tolerance" value="2" /><span data-i18n="tolerance2"></span></label>
+      <label><input type="radio" name="tolerance" value="3" /><span data-i18n="tolerance3"></span></label>
+    </fieldset>
+    <label class="row"><span data-i18n="showIpa"></span><input type="checkbox" id="showIpa" /></label>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

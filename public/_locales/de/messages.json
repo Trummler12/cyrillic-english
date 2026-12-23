@@ -1,0 +1,40 @@
+{
+  "extDescription": {
+    "message": "Schreibt englische Wörter auf Webseiten nach ihrem Klang in Kyrillisch um, zum Üben der Schrift."
+  },
+  "enabled": {
+    "message": "Englischen Text umschreiben"
+  },
+  "onHost": {
+    "message": "Auf $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "dialect": {
+    "message": "Aussprache"
+  },
+  "dialectUs": {
+    "message": "Amerikanisch"
+  },
+  "dialectGb": {
+    "message": "Britisch"
+  },
+  "tolerance": {
+    "message": "Wie genau muss der Klang passen?"
+  },
+  "tolerance1": {
+    "message": "Streng: nur nahe Entsprechungen"
+  },
+  "tolerance2": {
+    "message": "Ausgewogen: auch grobe (w, kurzes a, ng)"
+  },
+  "tolerance3": {
+    "message": "Locker: auch th, das im Kyrillischen fehlt"
+  },
+  "showIpa": {
+    "message": "Lautschrift in der Sprechblase zeigen"
+  }
+}

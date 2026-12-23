@@ -1,0 +1,40 @@
+{
+  "extDescription": {
+    "message": "Respells English words on web pages in Cyrillic, by sound, to practise reading the script."
+  },
+  "enabled": {
+    "message": "Respell English text"
+  },
+  "onHost": {
+    "message": "On $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "dialect": {
+    "message": "Pronunciation"
+  },
+  "dialectUs": {
+    "message": "American"
+  },
+  "dialectGb": {
+    "message": "British"
+  },
+  "tolerance": {
+    "message": "How close must the sound be?"
+  },
+  "tolerance1": {
+    "message": "Strict: only close matches"
+  },
+  "tolerance2": {
+    "message": "Balanced: also rough ones (w, short a, ng)"
+  },
+  "tolerance3": {
+    "message": "Loose: also th, which Cyrillic lacks"
+  },
+  "showIpa": {
+    "message": "Show IPA in the bubble"
+  }
+}
