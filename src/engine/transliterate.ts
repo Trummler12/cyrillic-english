@@ -16,7 +16,7 @@ const LETTER_COST = 1e-6;
 export function createTransliterator(pack: ScriptPack): Transliterator {
   const graphemes = pack.graphemes.map((grapheme) => ({ grapheme, sounds: grapheme.sounds.split(' ') }));
 
-  return (ipa) => {
+  const spell = (ipa: string): Transliteration | null => {
     const segments = toSegments(parseIpa(ipa));
     const best: ({ text: string; cost: number } | undefined)[] = new Array(segments.length + 1);
     best[0] = { text: '', cost: 0 };
@@ -43,6 +43,14 @@ export function createTransliterator(pack: ScriptPack): Transliterator {
     const done = best[segments.length];
     if (!done || segments.length === 0) return null;
     return { text: done.text, match: 1 - Math.sqrt(done.cost / segments.length) };
+  };
+
+  // Running text repeats a small set of words over and over.
+  const known = new Map<string, Transliteration | null>();
+  return (ipa) => {
+    let result = known.get(ipa);
+    if (result === undefined) known.set(ipa, (result = spell(ipa)));
+    return result;
   };
 }
 
