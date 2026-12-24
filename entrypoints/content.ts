@@ -4,15 +4,12 @@ import '../src/dom/page.css';
 import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
-import { cyrillicRussian } from '../src/engine/packs/cyrillic-russian.ts';
-import type { ScriptPack } from '../src/engine/script-pack.ts';
-import { createTransliterator, type Transliterator } from '../src/engine/transliterate.ts';
-import { known, LANGUAGES, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
+import { PACKS } from '../src/engine/packs/index.ts';
+import { createTransliterator, spellInFirst, type Transliterator } from '../src/engine/transliterate.ts';
+import { known, LANGUAGES, matchOf, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
 import type { AddressRequest, LookupRequest, Pronunciations } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
-
-const PACKS: Record<ScriptVariant, ScriptPack> = { 'cyrillic-russian': cyrillicRussian };
 
 /** Longest wait, in milliseconds, for a page that never finishes loading. */
 const LOAD_LIMIT = 2000;
@@ -59,17 +56,20 @@ export default defineContentScript({
 
     async function refresh(): Promise<void> {
       const turn = ++latest;
-      const { enabled, languages, scripts, showIpa, parts, excluded } = await loadSettings();
+      const { enabled, languages, scripts, matches, showIpa, parts, excluded } = await loadSettings();
       if (turn !== latest) return;
       if (tooltip) tooltip.showIpa = showIpa;
 
       // Most changes, such as leaving out another site, leave this page as it is.
-      // Only one language and one script are on offer so far, so the first of each decides.
+      // English is the only language on offer so far, so the first one that is on decides.
       const language = known(languages, LANGUAGES).find(({ on }) => on);
-      const script = known(scripts, SCRIPTS).find(({ on }) => on);
-      const active = enabled && language && script && !exclusionOf(excluded, new URL(location.href));
+      const wantedScripts = language
+        ? known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant, tint }) => (
+            { id, variant, tint, minMatch: matchOf(matches, language.variant, variant) }))
+        : [];
+      const active = enabled && language && wantedScripts.length > 0 && !exclusionOf(excluded, new URL(location.href));
       const wanted = active
-        ? [language.variant, script.variant, script.minMatch, ...PART_NAMES.filter((part) => parts[part])].join(' ')
+        ? JSON.stringify([language.variant, wantedScripts, PART_NAMES.filter((part) => parts[part])])
         : '';
       if (wanted === shown) return;
       shown = wanted;
@@ -78,8 +78,9 @@ export default defineContentScript({
 
       tooltip = new Tooltip(document, showIpa);
       respeller = new Respeller(document, {
-        transliterate: transliteratorFor(script.variant),
-        minMatch: script.minMatch / 100,
+        spell: spellInFirst(wantedScripts.map(({ id, variant, minMatch }) => (
+          { id, minMatch, transliterate: transliteratorFor(variant) }))),
+        tints: new Map(wantedScripts.flatMap(({ id, tint }) => (tint ? [[id, tint]] : []))),
         scope: scopeOf(parts),
         lookup: async (words) => {
           // After an update this script is cut off, and the new one only runs in reloaded tabs.

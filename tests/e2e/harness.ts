@@ -3,7 +3,8 @@ import { DEFAULT_PARTS, type Parts, scopeOf } from '../../src/dom/parts.ts';
 import { Respeller } from '../../src/dom/respeller.ts';
 import { Tooltip } from '../../src/dom/tooltip.ts';
 import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
-import { createTransliterator } from '../../src/engine/transliterate.ts';
+import { createTransliterator, spellInFirst } from '../../src/engine/transliterate.ts';
+import type { Tint } from '../../src/shared/catalog.ts';
 import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
 
 declare global {
@@ -13,6 +14,8 @@ declare global {
     startAgain: () => Promise<void>;
     /** Changes the settings of the running extension. */
     chooseParts: (parts: Partial<Parts>) => Promise<void>;
+    /** Starts again with a colour shift. */
+    chooseTint: (tint: Tint) => Promise<void>;
     respeller: Respeller;
     /** Milliseconds that each dictionary lookup takes. */
     lookupDelay?: number;
@@ -25,11 +28,12 @@ declare global {
 window.startRespeller = async (tsv) => {
   const dictionary = parseDictionary(tsv);
   new Tooltip(document, true);
+  let tint: Tint | undefined;
   const start = (parts: Partial<Parts>, waiting?: ReadonlyMap<Node, number>) => {
     window.respeller = new Respeller(document, {
       scope: scopeOf({ ...DEFAULT_PARTS, ...parts }),
-      transliterate: createTransliterator(cyrillicRussian),
-      minMatch: 0.8,
+      spell: spellInFirst([{ id: 'cyrillic', transliterate: createTransliterator(cyrillicRussian), minMatch: 80 }]),
+      tints: new Map(tint ? [['cyrillic', tint]] : []),
       lookup: async (words) => {
         window.lookupsRunning = (window.lookupsRunning ?? 0) + 1;
         if (window.lookupDelay) await new Promise((resolve) => setTimeout(resolve, window.lookupDelay));
@@ -46,6 +50,11 @@ window.startRespeller = async (tsv) => {
   window.chooseParts = (parts) => {
     const waiting = window.respeller.stop();
     return start(parts, waiting);
+  };
+  window.chooseTint = (next) => {
+    tint = next;
+    window.respeller.stop();
+    return start({});
   };
   window.startAgain = () => start({});
   await start({});

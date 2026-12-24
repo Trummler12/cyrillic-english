@@ -209,5 +209,77 @@
         "content": "$1"
       }
     }
+  },
+  "colors": {
+    "message": "Farben"
+  },
+  "arrange": {
+    "message": "Anordnen"
+  },
+  "arrangeHint": {
+    "message": "Passt ein Wort zu mehreren Schriften, bekommt es die oberste."
+  },
+  "hue": {
+    "message": "Farbton"
+  },
+  "strength": {
+    "message": "Stärke"
+  },
+  "marksHint": {
+    "message": "▾ zeigt, wo etwa gleich viele Wörter umgeschrieben würden wie bei der anderen Schrift oder Sprache (Schätzung)."
+  },
+  "evenWith": {
+    "message": "etwa gleich viele Wörter wie $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveUp": {
+    "message": "$NAME$ nach oben",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveDown": {
+    "message": "$NAME$ nach unten",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "looksLike": {
+    "message": "Diese Schrift sieht sehr ähnlich aus wie: $NAME$\nBeide gleichzeitig zu aktivieren ist nur empfohlen, wenn sie sich farblich unterscheiden.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingOf": {
+    "message": "$NAME$ für $OTHER$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "other": {
+        "content": "$2"
+      }
+    }
+  },
+  "partCount": {
+    "message": "$NAME$ von $OTHER$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "other": {
+        "content": "$2"
+      }
+    }
   }
 }

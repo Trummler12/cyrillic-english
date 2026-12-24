@@ -1,5 +1,6 @@
-import { type Choice, known } from '../shared/catalog.ts';
+import { type Choice, known, type Lookalikes } from '../shared/catalog.ts';
 import { make } from './make.ts';
+import { unfold } from './unfold.ts';
 
 /** From this many entries on, only the first few are shown until asked for. */
 const FOLD_ABOVE = 4;
@@ -14,39 +15,67 @@ export interface ChoicesOptions<T extends Choice> {
   nameOf: (id: string) => string;
   variantName: (variant: string) => string;
   /** Settings of a single entry: a button for its row, and what it unfolds. */
-  settings?: (entry: T, save: () => void) => { button: HTMLButtonElement; panel: HTMLElement };
+  settings?: (entry: T) => { button: HTMLButtonElement; panel: HTMLElement; onOpen: () => void };
+  /** Colour settings of an entry, shown for all of them at once. */
+  colors?: (entry: T, save: () => void) => HTMLElement;
+  /** Set where the order matters. */
+  arrange?: { button: string; hint: string; up: (name: string) => string; down: (name: string) => string };
+  /** An entry already in the list that a new one would be mistaken for. */
+  lookalike?: (id: string, present: readonly string[]) => { id: string; degree: Lookalikes['degree'] } | null;
   texts: {
     add: string;
     /** Shown when no entry is on. */
     none: string;
     more: string;
     less: string;
+    colors?: string;
     remove: (name: string) => string;
     variantOf: (name: string) => string;
+    looksLike?: (name: string) => string;
   };
 }
 
 /** A list of languages or scripts that can be added, removed and switched on and off. */
 export function showChoices<T extends Choice>(root: HTMLElement, options: ChoicesOptions<T>): void {
-  const { catalog, nameOf, variantName, texts } = options;
+  const { catalog, nameOf, variantName, texts, arrange } = options;
   // Entries that a later version synced stay in the list, but cannot be shown.
   let entries = [...options.entries];
   const shown = (): T[] => known(entries, catalog);
   let unfolded = false;
+  let arranging = false;
+  let coloring = false;
 
   const list = make('ul', { className: 'choices' });
   const none = make('p', { className: 'hint', textContent: texts.none });
+  const order = make('p', { className: 'hint', textContent: arrange?.hint ?? '' });
   const more = make('button', { type: 'button', className: 'more' });
-  const add = make('select', { className: 'add', ariaLabel: texts.add });
-  root.append(list, more, none, add);
+  // A list of buttons rather than a <select>, whose options cannot explain themselves, and
+  // which on Windows would add the first one at a mere press of an arrow key.
+  const add = make('button', { className: 'plain add', textContent: texts.add });
+  const offers = make('ul', { className: 'offers' });
+  const tools = make('div', { className: 'tools' }, add);
+  root.append(list, more, none, order, tools, offers);
+  // The list comes after the other buttons, so the focus is taken there.
+  const showOffers = unfold(add, offers, () => offers.querySelector<HTMLElement>('button:enabled')?.focus());
+  root.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || offers.hidden) return;
+    // Otherwise the whole popup would close.
+    event.preventDefault();
+    showOffers(false);
+    add.focus();
+  });
+
+  const colorsButton = make('button', { type: 'button', className: 'plain', textContent: texts.colors ?? '' });
+  const arrangeButton = make('button', { type: 'button', className: 'plain', textContent: arrange?.button ?? '' });
+  if (options.colors) tools.append(colorsButton);
+  if (arrange) tools.append(arrangeButton);
 
   const save = (): void => {
     none.hidden = shown().some(({ on }) => on);
     options.save(entries);
   };
 
-  function rowOf(entry: T): HTMLElement {
-    const name = nameOf(entry.id);
+  function removeButton(entry: T, name: string): HTMLElement {
     const remove = make('button', { type: 'button', className: 'remove', textContent: '×', title: texts.remove(name) });
     remove.ariaLabel = remove.title;
     remove.addEventListener('click', ({ detail }) => {
@@ -54,18 +83,41 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
       if (detail > 1) return;
       const at = shown().indexOf(entry);
       entries.splice(entries.indexOf(entry), 1);
-      draw();
       save();
+      draw();
       // The button that had the focus is gone.
       const buttons = [...list.querySelectorAll<HTMLElement>('li:not([hidden]) .remove')];
       (buttons[Math.min(at, buttons.length - 1)] ?? add).focus();
     });
+    return remove;
+  }
 
+  function moveButtons(entry: T, name: string): HTMLElement {
+    const button = (step: -1 | 1): HTMLButtonElement => {
+      const other = shown()[shown().indexOf(entry) + step];
+      const title = (step < 0 ? arrange!.up : arrange!.down)(name);
+      const move = make('button', { type: 'button', className: step < 0 ? 'up' : 'down', title, ariaLabel: title, disabled: !other });
+      move.addEventListener('click', () => {
+        const [from, to] = [entries.indexOf(entry), entries.indexOf(other!)];
+        [entries[from], entries[to]] = [entries[to]!, entries[from]!];
+        save();
+        draw();
+        const moved = list.querySelector(`[data-id="${CSS.escape(entry.id)}"]`)!;
+        const same = moved.querySelector<HTMLButtonElement>(step < 0 ? '.up' : '.down')!;
+        (same.disabled ? moved.querySelector<HTMLElement>('.move :enabled')! : same).focus();
+      });
+      return move;
+    };
+    return make('span', { className: 'move' }, button(-1), button(1));
+  }
+
+  function rowOf(entry: T): HTMLElement {
+    const name = nameOf(entry.id);
     const box = make('input', { type: 'checkbox', checked: entry.on, ariaLabel: name });
     const variants = catalog[entry.id]!;
     // The colon announces the choice of a variant.
     const label = make('span', { className: 'name', title: name }, make('span', { textContent: name }), variants.length > 0 ? ':' : '');
-    const row = make('div', { className: 'choice' }, remove, box, label);
+    const row = make('div', { className: 'choice' }, arranging ? moveButtons(entry, name) : removeButton(entry, name), box, label);
     const item = make('li', {}, row);
     item.dataset.id = entry.id;
     item.classList.toggle('off', !entry.on);
@@ -87,17 +139,12 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     }
     // Last in the row, as its width hardly differs between entries, so that the columns line up.
     if (options.settings) {
-      const { button, panel } = options.settings(entry, save);
-      button.type = 'button';
-      button.setAttribute('aria-expanded', 'false');
-      panel.hidden = true;
-      button.addEventListener('click', () => {
-        panel.hidden = !panel.hidden;
-        button.setAttribute('aria-expanded', String(!panel.hidden));
-      });
+      const { button, panel, onOpen } = options.settings(entry);
+      unfold(button, panel, onOpen);
       row.append(button);
       item.append(panel);
     }
+    if (options.colors && coloring) item.append(options.colors(entry, save));
     return item;
   }
 
@@ -111,29 +158,57 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     more.setAttribute('aria-expanded', String(unfolded));
   }
 
+  function offerOf(id: string): HTMLElement {
+    const present = shown().map((entry) => entry.id);
+    const offer = make('button', { type: 'button', textContent: nameOf(id), disabled: present.includes(id) });
+    offer.dataset.id = id;
+    const lookalike = offer.disabled ? null : options.lookalike?.(id, present);
+    if (lookalike) {
+      offer.className = lookalike.degree;
+      offer.title = texts.looksLike!(nameOf(lookalike.id));
+      offer.setAttribute('aria-description', offer.title);
+    }
+    offer.addEventListener('click', () => {
+      entries = [...entries.filter((entry) => entry.id !== id), options.create(id)];
+      // The new entry is the last one, which would be folded away.
+      unfolded = true;
+      showOffers(false);
+      save();
+      draw();
+      list.querySelector<HTMLElement>('li:last-child input')!.focus();
+    });
+    return make('li', {}, offer);
+  }
+
   function draw(): void {
+    if (shown().length < 2) arranging = false;
+    // What was open stays open.
+    const open = [...list.querySelectorAll<HTMLElement>('li:has([aria-expanded="true"])')].map((item) => item.dataset.id);
     list.replaceChildren(...shown().map(rowOf));
+    for (const id of open) list.querySelector<HTMLElement>(`[data-id="${CSS.escape(id!)}"] [aria-expanded]`)?.click();
     fold();
     none.hidden = shown().some(({ on }) => on);
-    add.replaceChildren(
-      make('option', { value: '', textContent: texts.add, hidden: true }),
-      ...Object.keys(catalog).map((id) =>
-        make('option', { value: id, textContent: nameOf(id), disabled: shown().some((entry) => entry.id === id) })),
-    );
-    add.value = '';
+    order.hidden = !arranging;
+    offers.replaceChildren(...Object.keys(catalog).map(offerOf));
+    colorsButton.disabled = shown().length === 0;
+    colorsButton.setAttribute('aria-pressed', String(coloring));
+    arrangeButton.disabled = shown().length < 2;
+    arrangeButton.setAttribute('aria-pressed', String(arranging));
   }
 
   more.addEventListener('click', () => {
     unfolded = !unfolded;
     fold();
   });
-  add.addEventListener('change', () => {
-    entries = [...entries.filter(({ id }) => id !== add.value), options.create(add.value)];
-    // The new entry is the last one, which would be folded away.
-    unfolded = true;
+  colorsButton.addEventListener('click', () => {
+    coloring = !coloring;
     draw();
-    save();
-    list.querySelector<HTMLElement>('li:last-child input')!.focus();
+  });
+  arrangeButton.addEventListener('click', () => {
+    arranging = !arranging;
+    // Moving something out of the shown part would make it vanish.
+    unfolded ||= arranging;
+    draw();
   });
   draw();
 }

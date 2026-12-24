@@ -25,7 +25,8 @@ test('folds everything after the third entry once there are more than four', asy
   await expect(more).toBeHidden();
 
   // An entry just added must not vanish behind the fold.
-  await page.locator('.add').selectOption('e');
+  await page.locator('.add').click();
+  await page.locator('.offers [data-id="e"]').click();
   await expect(rows).toHaveText(['a:', 'b:', 'c:', 'd:', 'e:']);
   await expect(more).toHaveText('show less');
   await more.click();
@@ -33,7 +34,7 @@ test('folds everything after the third entry once there are more than four', asy
   await expect(more).toHaveText('show more');
   await more.click();
   await expect(rows).toHaveCount(5);
-  await expect(page.locator('.add option:disabled')).toHaveText(['a', 'b', 'c', 'd', 'e']);
+  await expect(page.locator('.offers button:disabled')).toHaveText(['a', 'b', 'c', 'd', 'e']);
 });
 
 test('removing shows on hover, saves, and keeps the keyboard focus in the list', async ({ page }) => {
@@ -47,10 +48,10 @@ test('removing shows on hover, saves, and keeps the keyboard focus in the list',
 
   await page.locator('[type="checkbox"]').last().uncheck();
   expect(await page.evaluate(() => window.saved)).toEqual(['a', 'b off']);
-  await expect(page.locator('.hint')).toBeHidden();
+  await expect(page.locator('.hint').first()).toBeHidden();
   await remove.first().click();
   expect(await page.evaluate(() => window.saved)).toEqual(['b off']);
-  await expect(page.locator('.hint')).toBeVisible();
+  await expect(page.locator('.hint').first()).toBeVisible();
   await expect(remove).toBeFocused();
   await remove.click();
   await expect(page.locator('.add')).toBeFocused();
@@ -68,7 +69,8 @@ test('entries of a later version are hidden but saved along', async ({ page }) =
   await expect(page.locator('.name')).toHaveText(['a:', 'b:']);
   await page.locator('[type="checkbox"]').last().uncheck();
   expect(await page.evaluate(() => window.saved)).toEqual(['a', 'later', 'b off']);
-  await page.locator('.add').selectOption('c');
+  await page.locator('.add').click();
+  await page.locator('.offers [data-id="c"]').click();
   await page.locator('.remove').nth(1).focus();
   await page.keyboard.press('Enter');
   expect(await page.evaluate(() => window.saved)).toEqual(['a', 'later', 'c']);
@@ -91,7 +93,7 @@ test('long texts are shortened only where the space ends', async ({ page }) => {
     return boxes.filter((box, i) => box.right > (boxes[i + 1]?.left ?? end) + 0.5);
   }));
   expect(overlaps).toEqual([]);
-  // The menu for adding grows with its text, but not out of its container.
+  // The button for adding grows with its text, but not out of its container.
   const width = async () => (await page.locator('.add').boundingBox())!.width;
   const natural = await width();
   const text = await page.locator('.add').evaluate((e) => {

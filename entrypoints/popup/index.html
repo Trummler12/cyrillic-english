@@ -35,11 +35,11 @@
       <h2 data-i18n="display"></h2>
       <section>
         <div class="row"><span id="showIpa-name" data-i18n="showIpa"></span><input type="checkbox" id="showIpa" aria-labelledby="showIpa-name" /></div>
-        <details>
-          <summary data-i18n="parts"></summary>
+        <div class="row"><span data-i18n="parts"></span><button type="button" class="match" id="parts-button"></button></div>
+        <div class="panel" id="parts-panel">
           <div id="parts"></div>
           <p class="hint" data-i18n="neverFields"></p>
-        </details>
+        </div>
       </section>
     </main>
     <script type="module" src="./main.ts"></script>

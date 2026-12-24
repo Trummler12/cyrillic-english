@@ -2,6 +2,15 @@ body {
   width: 22rem;
   padding: 0.9rem;
 }
+/* A long list of scripts scrolls below it. */
+header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin: -0.9rem -0.9rem 0;
+  padding: 0.9rem 0.9rem 0.4rem;
+  background: var(--page);
+}
 #enabled {
   display: flex;
   align-items: center;
@@ -79,12 +88,8 @@ select:enabled:hover {
   fill: none;
   stroke: currentColor;
 }
-/* As wide as its text, so that the empty space beside it does not react. */
-summary {
-  width: fit-content;
-  padding: 0.25rem 0;
-  cursor: pointer;
-}
 #parts {
-  padding-left: 1rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 0.75rem;
 }

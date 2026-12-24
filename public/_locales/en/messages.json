@@ -209,5 +209,77 @@
         "content": "$1"
       }
     }
+  },
+  "colors": {
+    "message": "Colors"
+  },
+  "arrange": {
+    "message": "Rearrange"
+  },
+  "arrangeHint": {
+    "message": "A word that suits several scripts goes to the topmost one."
+  },
+  "hue": {
+    "message": "Hue"
+  },
+  "strength": {
+    "message": "Strength"
+  },
+  "marksHint": {
+    "message": "▾ marks where the same number of words would be respelled as with the other script or language (estimate)."
+  },
+  "evenWith": {
+    "message": "about as many words as $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveUp": {
+    "message": "Move $NAME$ up",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveDown": {
+    "message": "Move $NAME$ down",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "looksLike": {
+    "message": "This script looks very similar to: $NAME$\nIt is not recommended to have both active at the same time without telling them apart by color.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingOf": {
+    "message": "$NAME$ for $OTHER$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "other": {
+        "content": "$2"
+      }
+    }
+  },
+  "partCount": {
+    "message": "$NAME$ of $OTHER$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "other": {
+        "content": "$2"
+      }
+    }
   }
 }

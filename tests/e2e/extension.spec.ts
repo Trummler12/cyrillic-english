@@ -45,10 +45,10 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   await expect(match).toHaveText('≥ 71 %');
   await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
 
-  await popup.locator('#languages li select').selectOption('en-gb');
+  await popup.locator('#languages .choice select').selectOption('en-gb');
   await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'ладж');
 
-  await popup.locator('summary').click();
+  await popup.locator('#parts-button').click();
   await expect(popup.locator('#part-code')).not.toBeChecked();
   await popup.locator('#part-code').check();
   await expect(page.locator('#code cyren-w').first()).toBeAttached();
@@ -58,8 +58,12 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   await popup.reload();
   await expect(popup.locator('#part-code')).toBeChecked();
   await expect(popup.locator('#part-links')).not.toBeChecked();
+  // The minimum was set for the American pronunciation.
+  await expect(popup.locator('#languages .choice select')).toHaveValue('en-gb');
+  await expect(match).toHaveText('≥ 85 %');
+  await popup.locator('#languages .choice select').selectOption('en-us');
   await expect(match).toHaveText('≥ 71 %');
-  await expect(popup.locator('#languages li select')).toHaveValue('en-gb');
+  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
 
   // What does not concern the page leaves it alone.
   await words.first().evaluate((w) => w.setAttribute('data-mark', ''));
@@ -167,15 +171,15 @@ test('the slider stays below the write limit of the browser and saves its last v
     sync.set = (items) => { counter.writes++; return set(items); };
   });
   const slider = popup.locator('#scripts [type="range"]');
-  await popup.locator('.match').click();
+  await popup.locator('#scripts .match').click();
   await slider.focus();
   for (let i = 0; i < 15; i++) await popup.keyboard.press(i < 10 ? 'ArrowRight' : 'ArrowLeft');
-  await expect(popup.locator('.match')).toHaveText('≥ 90 %');
+  await expect(popup.locator('#scripts .match')).toHaveText('≥ 90 %');
   expect(await popup.evaluate(() => (window as unknown as { counter: { writes: number } }).counter.writes)).toBeLessThan(5);
   // Closing right after the change must not lose it.
   await popup.goto('about:blank');
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-  await expect(popup.locator('.match')).toHaveText('≥ 90 %');
+  await expect(popup.locator('#scripts .match')).toHaveText('≥ 90 %');
 });
 
 test('languages and scripts can be switched off, removed and added again', async ({ context, extensionId }) => {
@@ -187,20 +191,24 @@ test('languages and scripts can be switched off, removed and added again', async
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   for (const [list, id] of [['#languages', 'en'], ['#scripts', 'cyrillic']] as const) {
     const root = popup.locator(list);
-    await expect(root.locator(`.add option[value="${id}"]`)).toBeDisabled();
+    const offer = root.locator(`.offers [data-id="${id}"]`);
+    await root.locator('.add').click();
+    await expect(offer).toBeDisabled();
+    await root.locator('.add').click();
     await root.locator('[type="checkbox"]').uncheck();
     await expect(words).toHaveCount(0);
-    await expect(root.locator('.hint').last()).toBeVisible();
+    await expect(root.locator(':scope > .hint').first()).toBeVisible();
     await root.locator('[type="checkbox"]').check();
     await expect(words.first()).toBeAttached();
-    await root.locator('li').hover();
+    await root.locator('.choices > li').hover();
     await root.locator('.remove').click();
-    await expect(root.locator('li')).toHaveCount(0);
+    await expect(root.locator('.choices > li')).toHaveCount(0);
     await expect(words).toHaveCount(0);
     await popup.reload();
     await expect(root.locator('.add')).toBeVisible();
-    await expect(root.locator('li')).toHaveCount(0);
-    await root.locator('.add').selectOption(id);
+    await expect(root.locator('.choices > li')).toHaveCount(0);
+    await root.locator('.add').click();
+    await offer.click();
     await expect(words.first()).toBeAttached();
   }
 });
@@ -210,8 +218,24 @@ test('keeps the pronunciation and match from before there were lists', async ({ 
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.evaluate(() => chrome.storage.sync.set({ dialect: 'en-gb', minMatch: 72 }));
   await popup.reload();
-  await expect(popup.locator('#languages li select')).toHaveValue('en-gb');
+  await expect(popup.locator('#languages .choice select')).toHaveValue('en-gb');
   await expect(popup.locator('#scripts .match')).toHaveText('≥ 72 %');
+});
+
+test('colours can be chosen in the popup and show on the page', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  const word = page.locator('#en cyren-w').first();
+  await expect(word).toBeAttached();
+  const plain = await word.evaluate((w) => getComputedStyle(w, '::before').color);
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.locator('#scripts .tools button').nth(1).click();
+  await popup.locator('.hue').fill('200');
+  await expect.poll(() => word.evaluate((w) => getComputedStyle(w, '::before').color)).not.toBe(plain);
+  expect(await popup.evaluate(async () => (await chrome.storage.sync.get()).scripts[0].tint)).toEqual({ hue: 200, strength: 35 });
+  await popup.locator('.strength').fill('0');
+  await expect.poll(() => word.evaluate((w) => getComputedStyle(w, '::before').color)).toBe(plain);
 });
 
 test('controls in the popup react only to the pointer on themselves', async ({ context, extensionId }) => {
@@ -222,15 +246,15 @@ test('controls in the popup react only to the pointer on themselves', async ({ c
   await expect(popup.locator('#filter')).toBeVisible();
   // Browsers hardly draw tabs in the background, which hovering waits for.
   await popup.bringToFront();
-  await popup.locator('summary').click();
-  await popup.locator('.match').click();
+  await popup.locator('#parts-button').click();
+  await popup.locator('#scripts .match').click();
   const names = popup.locator('.row:has(input, select) > span, .choice > span, .panel > span');
   await expect(names).toHaveCount(12);
   for (const name of await names.all()) {
     await name.hover();
     await expect(popup.locator('input:hover, select:hover, .match:hover')).toHaveCount(0);
   }
-  await popup.locator('#languages li select').hover();
+  await popup.locator('#languages .choice select').hover();
   await expect(popup.locator('select:hover')).toHaveCount(1);
 });
 

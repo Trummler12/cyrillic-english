@@ -1,8 +1,12 @@
+import type { Tint } from '../shared/catalog.ts';
+
 export interface Replacement {
   start: number;
   end: number;
   text: string;
   ipa: string;
+  /** Fixed for the lifetime of a renderer. */
+  tint?: Tint | undefined;
 }
 
 interface Rendering {
@@ -73,11 +77,16 @@ export class Renderer {
     const original = node.data;
     const container = this.#doc.createElement('cyren-t');
     let at = 0;
-    for (const { start, end, text, ipa } of replacements) {
+    for (const { start, end, text, ipa, tint } of replacements) {
       if (start > at) container.append(original.slice(at, start));
       const word = this.#doc.createElement('cyren-w');
       word.dataset.cyren = text;
       word.dataset.ipa = ipa;
+      if (tint && tint.strength > 0) {
+        word.dataset.tinted = '';
+        word.style.setProperty('--cyren-hue', String(tint.hue));
+        word.style.setProperty('--cyren-tint', `${tint.strength}%`);
+      }
       const source = this.#doc.createElement('cyren-o');
       source.textContent = original.slice(start, end);
       word.append(source);

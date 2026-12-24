@@ -14,15 +14,55 @@ export interface Choice<Variant extends string = string> {
 
 export type LanguageChoice = Choice<Dialect>;
 
-export interface ScriptChoice extends Choice<ScriptVariant> {
-  /**
-   * Lowest phonetic match, in percent, at which a word is respelled. Each script has
-   * its own, because scripts differ a lot in how well they can express a language.
-   */
-  minMatch: number;
+/** Shifts the page's own text colour towards a hue, so that scripts can be told apart. */
+export interface Tint {
+  /** From 0 to 359, as in OKLCH. */
+  hue: number;
+  /** In percent; 0 leaves the colour alone. */
+  strength: number;
 }
 
-const DEFAULT_MIN_MATCH = 85;
+export interface ScriptChoice extends Choice<ScriptVariant> {
+  tint?: Tint;
+}
+
+/**
+ * Lowest phonetic match, in percent, at which a word is respelled, by "dialect/variant".
+ * It belongs to the pair, because the same value means something else for each: German
+ * suits kana far better than English does. Only values that were changed are listed.
+ */
+export type Matches = Record<string, number>;
+
+export const LOWEST_MATCH = 70;
+export const HIGHEST_MATCH = 95;
+const DEFAULT_MATCH = 85;
+
+const pair = (dialect: Dialect, variant: ScriptVariant): string => `${dialect}/${variant}`;
+export const matchOf = (matches: Matches, dialect: Dialect, variant: ScriptVariant): number =>
+  matches[pair(dialect, variant)] ?? DEFAULT_MATCH;
+export const withMatch = (matches: Matches, dialect: Dialect, variant: ScriptVariant, value: number): Matches =>
+  ({ ...matches, [pair(dialect, variant)]: value });
+
+/** Scripts that are easily mistaken for each other. */
+export interface Lookalikes {
+  scripts: readonly [string, string];
+  /** "close" for nearly the same letters, "some" if only part of them look alike. */
+  degree: 'some' | 'close';
+}
+
+// Nothing to compare yet. Expected first entries: Cyrillic and Greek (some), Devanagari and Bengali (close).
+export const LOOKALIKES: readonly Lookalikes[] = [];
+
+/** The entry in a list that a script is most easily mistaken for. */
+export function lookalikeOf(
+  id: string, present: readonly string[], all: readonly Lookalikes[] = LOOKALIKES,
+): { id: string; degree: Lookalikes['degree'] } | null {
+  const found = all.flatMap(({ scripts: [a, b], degree }) => {
+    const other = a === id ? b : b === id ? a : null;
+    return other && present.includes(other) ? [{ id: other, degree }] : [];
+  });
+  return found.find(({ degree }) => degree === 'close') ?? found[0] ?? null;
+}
 
 /** Regions whose English is closer to the British than to the American dictionary. */
 const BRITISH = /^en-(AU|GB|IE|IN|NZ|ZA)\b/i;
@@ -33,9 +73,7 @@ export function newLanguage(id: string, systemLanguage: string): LanguageChoice 
   return { id, on: true, variant };
 }
 
-export const newScript = (id: string): ScriptChoice => ({
-  id, on: true, variant: SCRIPTS[id]![0]!, minMatch: DEFAULT_MIN_MATCH,
-});
+export const newScript = (id: string): ScriptChoice => ({ id, on: true, variant: SCRIPTS[id]![0]! });
 
 /** The list before anyone changed it: the system's language if it is on offer, otherwise English. */
 export function defaultLanguages(systemLanguage: string): LanguageChoice[] {

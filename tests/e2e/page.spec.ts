@@ -24,6 +24,27 @@ test('selection, innerText and textContent give the original', async ({ page }) 
   await expect(page.locator('#en cyren-w[data-selected]').first()).toBeAttached();
 });
 
+test('a tint shifts the colour of the page and leaves the text alone', async ({ page }) => {
+  await page.addStyleTag({ content: '#en { color: rgb(0, 0, 0) } #inline a { color: rgb(0, 0, 238) }' });
+  // Read through a canvas, as browsers write mixed colours in different ways.
+  const color = (selector: string) => page.locator(`${selector} cyren-w`).first().evaluate((w) => {
+    const pen = document.createElement('canvas').getContext('2d')!;
+    pen.fillStyle = getComputedStyle(w, '::before').color;
+    pen.fillRect(0, 0, 1, 1);
+    return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3) as [number, number, number];
+  });
+  expect(await color('#en')).toEqual([0, 0, 0]);
+  await page.evaluate(() => window.chooseTint({ hue: 30, strength: 40 }));
+  const [red, green, blue] = await color('#en');
+  expect(red).toBeGreaterThan(Math.max(green, blue) + 30);
+  // A link is still told apart from the text around it.
+  const link = await color('#inline a');
+  expect(link[2]).toBeGreaterThan(blue + 60);
+  await expect(page.locator('#en')).toHaveText(ORIGINAL);
+  await page.evaluate(() => window.chooseTint({ hue: 30, strength: 0 }));
+  expect(await color('#en')).toEqual([0, 0, 0]);
+});
+
 test('unstyles the page while the browser collects a copy', async ({ page }) => {
   const sizes = await page.evaluate(async () => {
     const source = document.querySelector('#en cyren-o')!;

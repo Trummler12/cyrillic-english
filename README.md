@@ -5,6 +5,7 @@ A browser extension for learning to read Cyrillic: it respells English words on 
 - Hovering over a respelled word shows the original and its IPA transcription.
 - Copying a text, and tools that read pages aloud, still get the original English.
 - American or British pronunciation, and for each script a slider for how closely the sounds must match.
+- Respelled words can take on a slight colour, relative to the colour of the page.
 - Headings, links, buttons, menus, form labels, tables and code can each be switched on or off.
 - Single pages or whole sites can be left out, with a list to manage them.
 - Everything runs in the browser; no text is sent anywhere.

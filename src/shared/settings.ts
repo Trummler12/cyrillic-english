@@ -1,7 +1,7 @@
 import { browser } from 'wxt/browser';
 import { DEFAULT_PARTS, type Parts } from '../dom/parts.ts';
 import {
-  defaultLanguages, type Dialect, type LanguageChoice, newScript, type ScriptChoice,
+  defaultLanguages, type Dialect, type LanguageChoice, LANGUAGES, type Matches, newScript, type ScriptChoice, withMatch,
 } from './catalog.ts';
 import { type Exclusion, siteOf } from './exclusions.ts';
 
@@ -9,8 +9,9 @@ export interface Settings {
   enabled: boolean;
   /** Languages whose words are respelled. May hold entries of a later version; see `known`. */
   languages: LanguageChoice[];
-  /** Scripts they are respelled in, with the same reservation. */
+  /** Scripts they are respelled in, with the same reservation. A word goes to the first one that suits it. */
   scripts: ScriptChoice[];
+  matches: Matches;
   showIpa: boolean;
   /** Kinds of page elements that are respelled. */
   parts: Parts;
@@ -23,6 +24,7 @@ const SYNCED = {
   enabled: true,
   languages: null as LanguageChoice[] | null,
   scripts: null as ScriptChoice[] | null,
+  matches: null as Matches | null,
   showIpa: true,
   parts: DEFAULT_PARTS,
   // From before there were lists of languages and scripts.
@@ -38,14 +40,15 @@ export async function loadSettings(): Promise<Settings> {
   const { enabled, showIpa, dialect, minMatch } = stored;
   const languages = stored.languages ??
     defaultLanguages(browser.i18n.getUILanguage()).map((entry) => ({ ...entry, variant: dialect ?? entry.variant }));
-  const scripts = stored.scripts ??
-    [newScript('cyrillic')].map((entry) => ({ ...entry, minMatch: minMatch ?? entry.minMatch }));
+  const matches = stored.matches ??
+    (minMatch === null ? {} : LANGUAGES.en!.reduce<Matches>((all, d) => withMatch(all, d, 'cyrillic-russian', minMatch), {}));
   return {
     enabled,
     showIpa,
     excluded,
     languages,
-    scripts,
+    scripts: stored.scripts ?? [newScript('cyrillic')],
+    matches,
     // A stored choice lacks the kinds that a later version added.
     parts: { ...DEFAULT_PARTS, ...stored.parts },
   };

@@ -8,6 +8,7 @@
   --card: #fff;
   --control: #ececf1;
   --danger: #c62828;
+  --warn: #8a6100;
   font: 0.9rem/1.4 system-ui, sans-serif;
   accent-color: var(--accent);
 }
@@ -20,6 +21,7 @@
     --card: #2a2a30;
     --control: #3a3a42;
     --danger: #ff8a80;
+    --warn: #f0c04a;
   }
 }
 body {
