@@ -21,6 +21,10 @@ Some cases need extra care:
 - **Areas that become editable** are restored, so that an editor does not save the extension's elements.
 - **Clicks** go through the respelled words to the page's own element. The bubble therefore finds its word by position.
 
+## Excluded sites and pages
+
+`src/shared/exclusions.ts` holds the rules. A site covers its subdomains, a page is one address. A page entry without a query fits every query, one with a query only that one. "www." and the fragment never matter. The popup asks the content script for the address of the tab, which avoids the `tabs` permission and its warning at installation. The list is stored on the device and not synced.
+
 ## Matching sounds
 
 English and the script never meet directly; both are described in IPA. The dictionary gives the sounds of an English word, and a script pack in `src/engine/packs/` gives the sounds of each letter or letter group as readers of that script pronounce it. A new script or source language therefore needs no table for each pair.
@@ -47,4 +51,4 @@ The match of a word is 1 minus the root mean square of its distances. Squaring m
 
 ## Stack
 
-[WXT](https://wxt.dev) builds the Chrome and Firefox packages from one TypeScript source, both on Manifest V3. There is no UI framework, as the popup is a single short form. The extension asks for the `storage` permission and access to web pages, and sends no requests to any server.
+[WXT](https://wxt.dev) builds the Chrome and Firefox packages from one TypeScript source, both on Manifest V3. There is no UI framework, as the popup and the list of excluded sites are two short forms. The extension asks for the `storage` permission and access to web pages, and sends no requests to any server.
