@@ -2,7 +2,7 @@ import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { type Dictionary, lookUp, parseDictionary } from '../src/lang/dictionary.ts';
 import type { LookupRequest, Pronunciations } from '../src/shared/messages.ts';
-import type { Dialect } from '../src/shared/settings.ts';
+import { type Dialect, loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 // One copy here serves all tabs; in the content script every tab would parse its own.
 const dictionaries = new Map<Dialect, Promise<Dictionary>>();
@@ -29,7 +29,23 @@ async function answer({ dialect, words }: LookupRequest): Promise<Pronunciations
   return found;
 }
 
+const ICON_SIZES = [16, 32, 48, 96, 128];
+
+async function showState(): Promise<void> {
+  const { enabled } = await loadSettings();
+  const name = enabled ? '' : 'inactive-';
+  await Promise.all([
+    browser.action.setIcon({ path: Object.fromEntries(ICON_SIZES.map((size) => [size, `/icon/${name}${size}.png`])) }),
+    browser.action.setTitle({ title: enabled ? 'Cyrillic English' : `Cyrillic English (${browser.i18n.getMessage('inactive')})` }),
+  ]);
+}
+
 export default defineBackground(() => {
+  // The browser forgets the icon when it closes, and only starts this script for an event.
+  browser.runtime.onStartup.addListener(() => {});
+  onSettingsChanged(() => void showState());
+  void showState();
+
   browser.runtime.onMessage.addListener((message: LookupRequest, _sender, sendResponse) => {
     if (message?.type !== 'lookup') return;
     answer(message).then(sendResponse, (error) => {
