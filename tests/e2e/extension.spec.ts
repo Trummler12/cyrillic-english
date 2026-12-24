@@ -93,7 +93,7 @@ test('leaves out a page or a whole site', async ({ context, extensionId }) => {
 
   const popup = await popupFor(page, extensionId);
   const here = popup.locator('#here');
-  await expect(popup.locator('#site')).toHaveText('localhost:');
+  await expect(popup.locator('.name:has(#site)')).toHaveText('localhost:');
   await expect(here).toHaveValue('');
   await here.selectOption('page');
   await expect(words).toHaveCount(0);

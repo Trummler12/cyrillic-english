@@ -39,8 +39,6 @@ section {
   background: var(--card);
 }
 .row {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.25rem 0;
@@ -49,14 +47,7 @@ section {
   margin: 0;
   padding: 0;
 }
-#site {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 select {
-  flex: none;
-  max-width: 10rem;
   padding: 0.15rem 0.3rem;
   border: 1px solid transparent;
   border-radius: 0.4rem;

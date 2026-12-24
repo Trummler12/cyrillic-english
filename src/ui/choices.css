@@ -4,21 +4,12 @@
   list-style: none;
 }
 .choice {
-  display: flex;
-  align-items: center;
   gap: 0.4rem;
   padding: 0.25rem 0;
 }
 .choice input {
+  flex: none;
   margin: 0;
-}
-/* Pushes the controls behind it to the right edge. */
-.choice span {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .off .choice > :not(.remove, input),
 .off .panel {
@@ -40,6 +31,10 @@
 }
 .remove:hover {
   background: color-mix(in srgb, var(--danger) 18%, transparent);
+}
+.match,
+.remove {
+  flex: none;
 }
 .match {
   padding: 0.15rem 0.4rem;
@@ -87,6 +82,7 @@
 }
 .add {
   display: block;
+  max-width: calc(100% + 0.3rem);
   margin: 0.25rem 0 0.25rem -0.3rem;
   background-color: transparent;
   color: var(--accent);

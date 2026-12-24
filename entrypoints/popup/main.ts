@@ -116,7 +116,7 @@ function showExcluded(entries: readonly string[], address: URL): void {
 
 if (address) {
   showExcluded(settings.excluded, address);
-  byId('site').textContent = `${siteOf(address)}:`;
+  byId('site').textContent = siteOf(address);
   byId('site').title = siteOf(address);
   byId('filter').hidden = false;
   here.addEventListener('change', async () => {

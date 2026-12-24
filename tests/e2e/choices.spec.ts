@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 
 test('folds everything after the third entry once there are more than four', async ({ page }) => {
   await page.evaluate(() => window.showList(['a', 'b', 'c', 'd'], ['a', 'b', 'c', 'd', 'e', 'f']));
-  const rows = page.locator('li:visible .choice > span');
+  const rows = page.locator('li:visible .name');
   const more = page.locator('.more');
   await expect(rows).toHaveText(['a:', 'b:', 'c:', 'd:']);
   await expect(more).toBeHidden();
@@ -54,4 +54,35 @@ test('removing shows on hover, saves, and keeps the keyboard focus in the list',
   await expect(remove).toBeFocused();
   await remove.click();
   await expect(page.locator('.add')).toBeFocused();
+});
+
+test('long texts are shortened only where the space ends', async ({ page }) => {
+  const long = 'a name that is far too long for the width of the popup';
+  await page.addStyleTag({ content: 'body { width: 20rem; }' });
+  const names = ['short', long, 'plain', `plain ${long}`];
+  await page.evaluate((all) => window.showList(all, all, '+ add something with a longer text'), names);
+  // The colon stays outside the part that is shortened, and is only there in front of a variant.
+  await expect(page.locator('.name')).toHaveText(['short:', `${long}:`, 'plain', `plain ${long}`]);
+  const cut = await page.locator('.name > span').evaluateAll((all) => all.map((e) => e.scrollWidth > e.clientWidth));
+  expect(cut).toEqual([false, true, false, true]);
+
+  const overlaps = await page.locator('.choice').evaluateAll((rows) => rows.flatMap((row) => {
+    const boxes = [...row.children].map((e) => e.getBoundingClientRect());
+    const end = row.getBoundingClientRect().right;
+    return boxes.filter((box, i) => box.right > (boxes[i + 1]?.left ?? end) + 0.5);
+  }));
+  expect(overlaps).toEqual([]);
+  // The menu for adding grows with its text, but not out of its container.
+  const width = async () => (await page.locator('.add').boundingBox())!.width;
+  const natural = await width();
+  const text = await page.locator('.add').evaluate((e) => {
+    const pen = document.createElement('canvas').getContext('2d')!;
+    pen.font = getComputedStyle(e).font;
+    return pen.measureText('+ add something with a longer text').width;
+  });
+  expect(natural).toBeGreaterThan(text);
+  await page.addStyleTag({ content: 'body { width: 10rem; }' });
+  expect(await width()).toBeLessThan(natural);
+  const right = await page.locator('.add').evaluate((e) => e.getBoundingClientRect().right - document.body.getBoundingClientRect().right);
+  expect(right).toBeLessThanOrEqual(0.5);
 });

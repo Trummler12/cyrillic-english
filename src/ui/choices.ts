@@ -58,7 +58,10 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     });
 
     const box = make('input', { type: 'checkbox', checked: entry.on, ariaLabel: name });
-    const row = make('div', { className: 'choice' }, remove, box, make('span', { textContent: `${name}:` }));
+    const variants = catalog[entry.id]!;
+    // The colon announces the choice of a variant.
+    const label = make('span', { className: 'name', title: name }, make('span', { textContent: name }), variants.length > 0 ? ':' : '');
+    const row = make('div', { className: 'choice' }, remove, box, label);
     const item = make('li', {}, row);
     item.dataset.id = entry.id;
     item.classList.toggle('off', !entry.on);
@@ -68,6 +71,17 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
       save();
     });
 
+    if (variants.length > 0) {
+      const select = make('select', { ariaLabel: texts.variantOf(name) },
+        ...variants.map((value) => make('option', { value, textContent: variantName(value) })));
+      select.value = entry.variant;
+      select.addEventListener('change', () => {
+        entry.variant = select.value;
+        save();
+      });
+      row.append(select);
+    }
+    // Last in the row, as its width hardly differs between entries, so that the columns line up.
     if (options.settings) {
       const { button, panel } = options.settings(entry, save);
       button.type = 'button';
@@ -79,18 +93,6 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
       });
       row.append(button);
       item.append(panel);
-    }
-
-    const variants = catalog[entry.id]!;
-    if (variants.length > 0) {
-      const select = make('select', { ariaLabel: texts.variantOf(name) },
-        ...variants.map((value) => make('option', { value, textContent: variantName(value) })));
-      select.value = entry.variant;
-      select.addEventListener('change', () => {
-        entry.variant = select.value;
-        save();
-      });
-      row.append(select);
     }
     return item;
   }
