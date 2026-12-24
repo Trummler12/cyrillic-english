@@ -64,7 +64,11 @@ console.log(`en-gb: ${native.size} native, the rest derived from en-us`);
 // The most frequent words as they are, then evenly spaced picks that stand for the words around them.
 const HEAD = 500;
 const PICKS = 500;
-const counts = (await download(FREQUENCIES)).map((line) => line.split(' ')).map(([word, count]) => [word!, Number(count)] as const);
+// The list splits "don't" into "don" and "'t". The other halves, such as "can" and "won", are words too.
+const HALVES = new Set(['ain', 'aren', 'couldn', 'didn', 'doesn', 'don', 'hadn', 'hasn', 'isn', 'shouldn', 'wasn', 'weren', 'wouldn']);
+const counts = (await download(FREQUENCIES))
+  .map((line) => line.split(' '))
+  .map(([word, count]) => [HALVES.has(word!) ? `${word}'t` : word!, Number(count)] as const);
 await mkdir(new URL('../public/sample/', import.meta.url), { recursive: true });
 
 for (const [name, dict] of [['en-us', us], ['en-gb', gb]] as const) {

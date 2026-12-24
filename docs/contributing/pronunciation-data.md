@@ -12,7 +12,7 @@ Each line holds a word, a tab, and its pronunciations separated by `|`. Phonemes
 
 ## Sample
 
-`public/sample/` holds 1000 words per dialect that stand for running text: word, pronunciation, and occurrences per million. The first 500 are the most frequent words. The other 500 are picked at even distances along the rest of the list, so that each stands for the words around it. The counts come from film subtitles, so shares on web pages differ a little. The licence covers these files only and asks for nothing from the code.
+`public/sample/` holds 1000 words per dialect that stand for running text: word, pronunciation, and occurrences per million. The first 500 are the most frequent words. The other 500 are picked at even distances along the rest of the list, so that each stands for the words around it. Contractions such as "don't", which the list splits, are put together again. The counts come from film subtitles, so shares on web pages differ a little. The licence covers these files only and asks for nothing from the code.
 
 ## Coverage
 
