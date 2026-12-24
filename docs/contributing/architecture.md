@@ -23,11 +23,11 @@ Some cases need extra care:
 
 ## Excluded sites and pages
 
-`src/shared/exclusions.ts` holds the rules. A site covers its subdomains, a page is one address. A page entry without a query fits every query, one with a query only that one. "www." and the fragment never matter. The popup asks the content script for the address of the tab, which avoids the `tabs` permission and its warning at installation. The list is stored on the device and not synced.
+`src/shared/exclusions.ts` holds the rules. A site covers its subdomains, a page is one address. A page entry without a query fits every query, one with a query only that one. "www.", a slash at the end of the path and the fragment never matter. The popup asks the content script for the address of the tab, which avoids the `tabs` permission and its warning at installation. The list is stored on the device and not synced.
 
 ## Languages and scripts
 
-`src/shared/catalog.ts` lists what the popup offers, each with its variants (dialects, or alphabets such as Russian within Cyrillic). The user's own lists are synced. As long as there is one language and one script, the first one switched on decides; combining several is still to come.
+`src/shared/catalog.ts` lists what the popup offers, each with its variants (dialects, or alphabets such as Russian within Cyrillic). The user's own lists are synced. Entries that only a later version knows are not shown, but stay in the list, as an older version on another device would otherwise delete them everywhere. As long as there is one language and one script, the first one switched on decides; combining several is still to come.
 
 The minimum match belongs to the script, not to all scripts together, because the same value means something else for each. In a trial with rough letter tables, 85 % left 88 % of running American text for Russian, 89 % for Ukrainian, 78 % for Greek and only 27 to 42 % for hiragana, depending on how much the vowels it has to insert are held against it. Variants of one script are close enough to share a value.
 
