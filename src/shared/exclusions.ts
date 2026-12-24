@@ -29,6 +29,8 @@ export function parseAddress(input: string): URL | null {
     return null;
   }
   const isWeb = url.protocol === 'https:' || url.protocol === 'http:';
+  // "user@example.com" is no page, and "3.14" would be read as 3.0.0.14.
+  if (url.username !== '' || (/^[\d.]+$/.test(url.hostname) && !text.includes(url.hostname))) return null;
   // A single word is far more likely a typo than a host in the local network.
   const isHost = /[^.]\.[^.]/.test(url.hostname) || url.hostname === 'localhost' || url.hostname.startsWith('[');
   return isWeb && isHost ? url : null;
@@ -37,12 +39,15 @@ export function parseAddress(input: string): URL | null {
 /** Whether an address names more than the site itself. */
 export const hasPage = (url: URL): boolean => url.pathname !== '/' || url.search !== '';
 
+/** Servers hardly ever tell "/path" and "/path/" apart. */
+const withoutSlash = (entry: Exclusion): string => entry.replace(/^([^?]*)\/(?=\?|$)/, '$1');
+
 export function covers(entry: Exclusion, url: URL): boolean {
   if (reachOf(entry) === 'site') {
     const host = hostOf(url);
     return host === entry || host.endsWith(`.${entry}`);
   }
-  return entry === (entry.includes('?') ? pageOf(url) : hostOf(url) + url.pathname);
+  return withoutSlash(entry) === withoutSlash(entry.includes('?') ? pageOf(url) : hostOf(url) + url.pathname);
 }
 
 /** The entry that leaves a page out; one for the site comes before one for the page. */

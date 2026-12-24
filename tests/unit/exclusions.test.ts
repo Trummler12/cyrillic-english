@@ -18,7 +18,7 @@ describe('addresses', () => {
     expect(hasPage(address)).toBe(page);
   });
 
-  it.each(['', ' ', 'example', 'two words', 'exa mple.com', 'https://', 'ftp://example.com', 'chrome://extensions', 'javascript:alert(1)', '.com', 'a..'])(
+  it.each(['', ' ', 'example', 'two words', 'exa mple.com', 'https://', 'ftp://example.com', 'chrome://extensions', 'javascript:alert(1)', '.com', 'a..', '3.14', 'user@example.com'])(
     'refuses "%s"',
     (input) => expect(parseAddress(input)).toBeNull(),
   );
@@ -38,6 +38,10 @@ describe('exclusions', () => {
     ['example.com/a', 'https://docs.example.com/a', false],
     ['example.com/a?b=1', 'https://example.com/a?b=1#c', true],
     ['example.com/a?b=1', 'https://example.com/a?b=2', false],
+    ['example.com/a', 'https://example.com/a/', true],
+    ['example.com/a/', 'https://example.com/a?b=1', true],
+    ['example.com/a/?b=1', 'https://example.com/a?b=1', true],
+    ['example.com/a?b=1/', 'https://example.com/a?b=1', false],
   ])('%s and %s: %s', (entry, page, expected) => expect(covers(entry, url(page))).toBe(expected));
 
   it('names the entry that decides', () => {
