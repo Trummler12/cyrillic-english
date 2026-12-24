@@ -37,6 +37,8 @@ const BATCH_SIZE = 8000;
 const QUIET = 250;
 /** The same for text that grew at its end, as it does while an answer is streamed. */
 const GROWING_QUIET = 3000;
+/** How many texts are remembered to show them again at once. */
+const REMEMBERED = 2000;
 const RETRIES = 3;
 const RETRY_AFTER = 1000;
 
@@ -52,6 +54,10 @@ export class Respeller {
   readonly #known = new Map<string, string[] | null>();
   /** Changed nodes and the time from which they can be handled. */
   readonly #queue = new Map<Node, number>();
+  /** Texts of blocks that were shown respelled. */
+  readonly #shown = new Set<string>();
+  /** Whether respelled text left the page in the changes handled last. */
+  #removed = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
   #running = false;
   #stopped = false;
@@ -64,7 +70,10 @@ export class Respeller {
     this.#root = doc.documentElement;
     this.#options = options;
     this.#renderer = new Renderer(doc, (change) => this.#quietly(change));
-    this.#observer = new MutationObserver((records) => this.#onMutations(records));
+    this.#observer = new MutationObserver((records) => {
+      this.#onMutations(records);
+      this.#showAgain(records);
+    });
   }
 
   start(): Promise<void> {
@@ -96,7 +105,27 @@ export class Respeller {
     this.#observer.takeRecords();
   }
 
+  /**
+   * Pages often replace a whole area to change a detail in it. Text that was just
+   * shown is respelled before the browser paints, so that it does not flicker.
+   * Without a removal it could be the beginning of a longer text, which has to wait.
+   */
+  #showAgain(records: readonly MutationRecord[]): void {
+    if (!this.#removed || this.#stopped) return;
+    const added = new Set(records.flatMap((r) => [...r.addedNodes]).filter((node) => node.isConnected));
+    let size = 0;
+    for (const node of added) size += node.textContent?.length ?? 0;
+    if (size === 0 || size > BATCH_SIZE) return;
+    const blocks = collectBlocks(added, (node) => this.#renderer.textOf(node), this.#options.scope).filter(
+      ({ text, pieces }) => this.#shown.has(text) && pieces.every(({ node }) => added.has(node) || !this.#queue.has(node)),
+    );
+    if (blocks.length === 0) return;
+    for (const { node } of blocks.flatMap((b) => b.pieces)) this.#queue.delete(node);
+    this.#show(blocks.map(readBlock));
+  }
+
   #onMutations(records: MutationRecord[]): void {
+    this.#removed = false;
     // Text first: a node the page wrote to must not get its old text back when it was also moved.
     for (const record of records) if (record.type === 'characterData') this.#onText(record);
     for (const record of records) {
@@ -133,8 +162,9 @@ export class Respeller {
         if (!node.isConnected && owner.isConnected) renderer.forget(owner);
       } else if (renderer.isAnchor(node)) {
         renderer.restore(node);
+        this.#removed ||= !node.isConnected;
       } else if (node instanceof Element && !node.isConnected) {
-        renderer.restoreWithin(node);
+        if (renderer.restoreWithin(node)) this.#removed = true;
       }
     }
     for (const node of addedNodes) {
@@ -196,8 +226,12 @@ export class Respeller {
     const jobs = blocks.map(readBlock);
     if (!(await this.#lookUp(jobs))) return false;
     if (this.#stopped) return true;
-    this.#quietly(() => this.#renderer.keepSelection(() => jobs.forEach((job) => this.#apply(job))));
+    this.#show(jobs);
     return true;
+  }
+
+  #show(jobs: readonly Job[]): void {
+    this.#quietly(() => this.#renderer.keepSelection(() => jobs.forEach((job) => this.#apply(job))));
   }
 
   /** Counts one failure for all blocks that were waiting, however many batches they fill. */
@@ -235,6 +269,7 @@ export class Respeller {
     if (!current) return this.#requeue(block);
 
     const all = sentences.flatMap((sentence) => this.#replace(sentence));
+    if (all.length > 0) this.#remember(block.text);
     let next = 0;
     for (const { node, text, start, kept } of block.pieces) {
       const end = start + text.length;
@@ -248,6 +283,12 @@ export class Respeller {
       // A node that still waits may be growing, even if its neighbours are due.
       if (!this.#queue.has(node)) this.#renderer.render(node, own);
     }
+  }
+
+  #remember(text: string): void {
+    this.#shown.delete(text);
+    this.#shown.add(text);
+    if (this.#shown.size > REMEMBERED) this.#shown.delete(this.#shown.values().next().value!);
   }
 
   #replace({ text: sentence, words, offset }: Sentence): Replacement[] {

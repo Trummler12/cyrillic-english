@@ -102,13 +102,15 @@ export class Renderer {
     this.#anchors.delete(node);
   }
 
-  /** Restores everything inside an element, including copies the page made of respelled text. */
-  restoreWithin(root: Element): void {
-    for (const container of containersIn(root)) {
+  /** Restores everything inside an element, including copies the page made of respelled text. Returns whether there was anything. */
+  restoreWithin(root: Element): boolean {
+    const containers = containersIn(root);
+    for (const container of containers) {
       const anchor = this.#owners.get(container);
       if (anchor && this.#anchors.get(anchor)?.container === container) this.restore(anchor);
       else unwrap(container);
     }
+    return containers.length > 0;
   }
 
   /** Turns respelled text that the page cloned or inserted as HTML back into plain text. */

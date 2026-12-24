@@ -259,6 +259,19 @@ test('text written in the same tick as another change', async ({ page }) => {
   expect(await live(page).locator('p').allTextContents()).toEqual(['This is new.', 'This is new.', '']);
 });
 
+test('an element emptied and filled with the same node again', async ({ page }) => {
+  await put(page, `<p>${LINE}</p>`);
+  await live(page).evaluate((e) => {
+    const p = e.firstElementChild!;
+    const node = p.firstChild!;
+    p.textContent = '';
+    p.append(node);
+  });
+  await settle(page);
+  expect(await text(page)).toBe(LINE);
+  expect(await respelled(page, '#live')).toContain('big');
+});
+
 test('a respelled element moved into an editable area', async ({ page }) => {
   await put(page, `<p>${LINE}</p><div contenteditable="true"></div>`);
   await live(page).evaluate((e) => e.lastElementChild!.append(e.firstElementChild!));
@@ -298,6 +311,36 @@ test('a language declared later', async ({ page }) => {
   await expect(live(page).locator('i cyren-w')).toHaveCount(0);
 });
 
+/** Changes the live area and lists the words that are respelled before the browser paints again. */
+const beforePaint = (page: Page, change: (e: HTMLElement) => void) =>
+  page.evaluate(async (source) => {
+    const area = document.querySelector<HTMLElement>('#live')!;
+    (new Function(`return ${source}`)() as typeof change)(area);
+    await new Promise(requestAnimationFrame);
+    return [...area.querySelectorAll('cyren-w')].map((w) => w.textContent);
+  }, change.toString());
+
+test('text that is replaced by the same text does not flicker', async ({ page }) => {
+  const html = `<ul><li><input type="checkbox"> ${LINE}</li><li>We like <b>the lake</b>.</li></ul>`;
+  await put(page, html);
+  const words = await respelled(page, '#live');
+  expect(await beforePaint(page, (e) => { e.innerHTML = '<ul><li><input type="checkbox" checked> This is a big line of text for you.</li><li>We like <b>the lake</b>.</li></ul>'; })).toEqual(words);
+  await settle(page);
+  expect(await respelled(page, '#live')).toEqual(words);
+  expect(await beforePaint(page, (e) => { e.firstElementChild!.replaceWith(e.firstElementChild!.cloneNode(true)); })).toEqual(words);
+  await page.evaluate(() => window.respeller.stop());
+  expect(await live(page).innerHTML()).toBe(html.replace('type="checkbox"', 'type="checkbox" checked=""'));
+});
+
+test('new text and text that only looks familiar wait as before', async ({ page }) => {
+  await put(page, `<p>${LINE}</p>`);
+  // Nothing was replaced, so this may be the beginning of a longer text.
+  expect(await beforePaint(page, (e) => { e.append(e.firstElementChild!.textContent!); })).toHaveLength((await respelled(page, '#live')).length);
+  await settle(page);
+  expect(await beforePaint(page, (e) => { e.innerHTML = '<p>We like the lake.</p>'; })).toEqual([]);
+  await expect.poll(() => respelled(page, '#live')).toContain('lake');
+});
+
 // Every sequence also runs on a detached copy, which the extension never touches.
 test('random changes give the same page as without the extension', async ({ page }) => {
   const differences = await page.evaluate(async () => {
@@ -321,8 +364,9 @@ test('random changes give the same page as without the extension', async ({ page
       await wait(random(2) * 400);
       const steps: string[] = [];
       for (let i = 0; i < 6; i++) {
-        const [kind, t, other, e, line] = [random(8), random(real.texts.length), random(real.texts.length), random(real.elements.length), lines[random(lines.length)]!];
+        const [kind, t, other, e, line] = [random(9), random(real.texts.length), random(real.texts.length), random(real.elements.length), lines[random(lines.length)]!];
         steps.push([kind, t, other, e, line].join(','));
+        const same = plain.elements[e]!.textContent;
         for (const w of [real, plain] satisfies World[]) {
           const [text, near, element] = [w.texts[t]!, w.texts[other]!, w.elements[e]!];
           if (kind === 0) text.data = line;
@@ -333,6 +377,10 @@ test('random changes give the same page as without the extension', async ({ page
           else if (kind === 5) element.toggleAttribute('contenteditable');
           else if (kind === 6) w.root.append(element);
           else if (kind === 7) element.remove();
+          else if (kind === 8) {
+            element.textContent = same;
+            if (element.firstChild) w.texts[t] = element.firstChild as Text;
+          }
         }
         const pause = random(4);
         if (pause > 1) await wait(pause === 2 ? 10 : 400);
