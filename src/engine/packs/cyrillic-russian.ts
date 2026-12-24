@@ -21,8 +21,6 @@ const graphemes: Grapheme[] = [
   { text: 'х', sounds: 'x' },
   { text: 'ц', sounds: 't͡ s', leaves: 'hard' },
   { text: 'ч', sounds: 't͡ ɕ', leaves: 'soft' },
-  // Held longer than an English consonant.
-  { text: 'щ', sounds: 'ɕ', leaves: 'soft', penalty: 0.2 },
   { text: 'м', sounds: 'm' },
   { text: 'н', sounds: 'n' },
   { text: 'л', sounds: 'l' },
@@ -42,19 +40,25 @@ const graphemes: Grapheme[] = [
   { text: 'у', sounds: 'u' },
   { text: 'и', sounds: 'i', after: [...APART, 'soft'] },
 
+  // Russian has no ɜ; without a consonant to soften, names such as "Эрл" (Earl) use э.
+  { text: 'э', sounds: 'ɜ', after: ['start'], penalty: 0.2 },
+
   // These soften the consonant before them.
   { text: 'и', sounds: 'i', after: PAIRED, softens: true },
   { text: 'е', sounds: 'e', after: PAIRED, softens: true },
   { text: 'ё', sounds: 'ɵ', after: PAIRED, softens: true },
   { text: 'ю', sounds: 'u', after: PAIRED, softens: true },
   { text: 'я', sounds: 'a', after: PAIRED, softens: true },
-  // ч and щ are always soft, so nothing changes there.
+  // ч is always soft, so nothing changes there.
   { text: 'е', sounds: 'e', after: ['soft'] },
   { text: 'е', sounds: 'ɛ', after: ['soft'] },
   { text: 'ё', sounds: 'ɵ', after: ['soft'] },
   // ш, ж and ц are always hard, so и and е are read like ы and э, and ё comes close to о.
   { text: 'и', sounds: 'ɨ', after: ['hard'] },
+  // Readers still know и there for a foreign i, from loanwords such as "суши".
+  { text: 'и', sounds: 'i', after: ['hard'], penalty: 0.1 },
   { text: 'е', sounds: 'ɛ', after: ['hard'] },
+  { text: 'ей', sounds: 'e j', after: ['hard'] },
   { text: 'ё', sounds: 'ɵ', after: ['hard'], penalty: 0.2 },
 
   // At a word start and after a vowel these letters begin with j; after a consonant ь restores it.
