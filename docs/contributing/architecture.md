@@ -31,11 +31,11 @@ Some cases need extra care:
 
 **Several scripts:** a word goes to the first script in the list that matches it well enough. No word is ever shown in two scripts. As long as English is the only language, the first language that is on decides.
 
-**Minimum match:** every pair of dialect and variant has its own, because the same value means something else for each. In a trial with rough letter tables, 85 % left 88 % of running American text for Russian, 89 % for Ukrainian, 78 % for Greek and only 27 to 42 % for hiragana, depending on how much the vowels it has to insert are held against it. Only changed values are stored, so the storage grows with what the user touches and not with the number of possible pairs.
+**Minimum match:** every pair of dialect and variant has its own, because the same value means something else for each. In a trial with rough letter tables, 85 % left 88 % of running American text for Russian, 78 % for Greek and only 24 % for hiragana, which has to insert vowels. Only changed values are stored, so the storage grows with what the user touches and not with the number of possible pairs.
 
-**Even shares:** marks on a slider show where a script would get as many words as another one, or as it gets itself in another language. What a script gets depends on all scripts above it and their minimums, so a table of all combinations is out of the question, and a table for pairs would only approximate three scripts or more. `src/engine/coverage.ts` instead goes through a sample of 1000 weighted words per dialect and gives each word to its script, as on a page. This takes any number of scripts in any order into account. Compared with 50,000 words, the shares of three scripts were off by one percentage point at most and by 0.3 on average. Matching the sample with a script happens once, when a panel with something to compare opens; trying all positions of a slider then takes about a millisecond.
+**Even shares:** marks on a slider show where a script would get as many words as another one, or as it gets itself in another language. What a script gets depends on all scripts above it and their minimums, so a table of all combinations is out of the question, and a table for pairs would only approximate three scripts or more. `src/engine/coverage.ts` instead goes through a sample of 1000 weighted words per dialect and gives each word to its script, as on a page. This takes any number of scripts in any order into account. Compared with 50,000 words, the shares of three scripts were off by less than one percentage point and by 0.15 on average. There is no mark where the shares jump past each other or hardly any words are left. Matching the sample with a script happens once, when a panel with something to compare opens; trying all positions of a slider then takes about a millisecond.
 
-**Colour:** a script can shift the colour of its words. The hue is mixed into the page's own colour, so that links stay links and dark pages stay readable.
+**Colour:** a script can shift the colour of its words. The hue is mixed into the page's own colour, so that links stay links. Its lightness follows that of the text: black text shows no hue unless it gets lighter, while white text on a coloured button must not get much darker. Text with a contrast of 4.5:1 keeps at least 3:1 even at full strength. Browsers that cannot derive one colour from another use a fixed lightness, which costs more contrast and lets transparent text shine through.
 
 ## Matching sounds
 
@@ -47,6 +47,7 @@ The match of a word is 1 minus the root mean square of its distances. Squaring m
 
 ## Known limits
 
+- Text that a page hides by giving it the colour of its background shines through faintly once a script has a colour.
 - Text inside iframes and shadow roots is not respelled.
 - A page that calls `normalize()` on a respelled paragraph deletes the emptied text nodes, which cannot be told apart from removing the text. The text then disappears until the page is reloaded.
 - A page script that reads `Text.data`, `nodeValue` or `innerHTML` of respelled text sees the emptied node or the extension's elements. If it appends to such a node after a pause, only the appended part remains; `insertData()` and `splitText()` throw an error.
