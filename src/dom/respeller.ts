@@ -39,8 +39,8 @@ const QUIET = 250;
 const GROWING_QUIET = 3000;
 /** How many texts are remembered to show them again at once. */
 const REMEMBERED = 2000;
-const RETRIES = 3;
 const RETRY_AFTER = 1000;
+const LONGEST_RETRY = 10_000;
 
 const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
 const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
@@ -58,6 +58,8 @@ export class Respeller {
   readonly #shown = new Set<string>();
   /** Whether respelled text left the page in the changes handled last. */
   #removed = false;
+  /** No text is shown again at once before this time. */
+  #againFrom = 0;
   #timer: ReturnType<typeof setTimeout> | undefined;
   #running = false;
   #stopped = false;
@@ -76,26 +78,34 @@ export class Respeller {
     });
   }
 
-  start(): Promise<void> {
+  /**
+   * `waiting` is what `stop()` of the respeller before this one returned. Without
+   * it, text may be growing already, which only shows after a moment.
+   */
+  async start(waiting?: ReadonlyMap<Node, number>): Promise<void> {
     this.#renderer.unwrapCopies(this.#root);
     this.#observer.observe(this.#root, {
       childList: true,
       characterData: true,
       subtree: true,
       characterDataOldValue: true,
-      attributeFilter: ['contenteditable', 'translate', 'class', 'lang'],
+      attributeFilter: ['contenteditable', 'translate', 'class', 'lang', 'role'],
       attributeOldValue: true,
     });
+    if (waiting) for (const [node, time] of waiting) this.#queue.set(node, time);
+    else await new Promise((resolve) => setTimeout(resolve, QUIET));
     this.#queue.set(this.#root, 0);
     return this.#run();
   }
 
-  stop(): void {
+  /** Returns the changed nodes that were still waiting. */
+  stop(): ReadonlyMap<Node, number> {
     this.#stopped = true;
     clearTimeout(this.#timer);
     this.#onMutations(this.#observer.takeRecords());
     this.#observer.disconnect();
     this.#renderer.destroy();
+    return this.#queue;
   }
 
   /** Handles what the page did so far, then hides our own changes from the observer. */
@@ -108,19 +118,23 @@ export class Respeller {
   /**
    * Pages often replace a whole area to change a detail in it. Text that was just
    * shown is respelled before the browser paints, so that it does not flicker.
-   * Without a removal it could be the beginning of a longer text, which has to wait.
+   * Without a removal it could be the beginning of a longer text, which has to wait,
+   * and so could a text node that comes without an element of its own.
+   *
+   * This runs before the page gets a turn. If the page answers by replacing the
+   * text once more, the two would go on forever, so the next round has to wait.
    */
   #showAgain(records: readonly MutationRecord[]): void {
-    if (!this.#removed || this.#stopped) return;
-    const added = new Set(records.flatMap((r) => [...r.addedNodes]).filter((node) => node.isConnected));
+    if (!this.#removed || this.#stopped || performance.now() < this.#againFrom) return;
+    const added = new Set(records.flatMap((r) => [...r.addedNodes]).filter((node) => node instanceof Element && node.isConnected));
     let size = 0;
     for (const node of added) size += node.textContent?.length ?? 0;
     if (size === 0 || size > BATCH_SIZE) return;
     const blocks = collectBlocks(added, (node) => this.#renderer.textOf(node), this.#options.scope).filter(
-      ({ text, pieces }) => this.#shown.has(text) && pieces.every(({ node }) => added.has(node) || !this.#queue.has(node)),
+      ({ text, pieces }) => this.#shown.has(text) && pieces.every(({ node }) => !this.#queue.has(node)),
     );
     if (blocks.length === 0) return;
-    for (const { node } of blocks.flatMap((b) => b.pieces)) this.#queue.delete(node);
+    this.#againFrom = performance.now() + QUIET;
     this.#show(blocks.map(readBlock));
   }
 
@@ -238,8 +252,8 @@ export class Respeller {
   #postpone(blocks: readonly Block[]): void {
     if (this.#stopped) return;
     this.#failures++;
-    this.#pausedUntil = performance.now() + RETRY_AFTER * Math.min(this.#failures, RETRIES);
-    if (this.#failures <= RETRIES) for (const block of blocks) this.#requeue(block);
+    this.#pausedUntil = performance.now() + Math.min(RETRY_AFTER * this.#failures, LONGEST_RETRY);
+    for (const block of blocks) this.#requeue(block);
   }
 
   async #lookUp(jobs: readonly Job[]): Promise<boolean> {

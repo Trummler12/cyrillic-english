@@ -9,7 +9,9 @@ import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
 declare global {
   interface Window {
     startRespeller: (tsv: string) => Promise<void>;
-    /** Starts again with some kinds of elements switched on or off. */
+    /** Starts after a stop, as if on a new page. */
+    startAgain: () => Promise<void>;
+    /** Changes the settings of the running extension. */
     chooseParts: (parts: Partial<Parts>) => Promise<void>;
     respeller: Respeller;
     /** Milliseconds that each dictionary lookup takes. */
@@ -23,7 +25,7 @@ declare global {
 window.startRespeller = async (tsv) => {
   const dictionary = parseDictionary(tsv);
   new Tooltip(document, true);
-  const start = (parts: Partial<Parts>) => {
+  const start = (parts: Partial<Parts>, waiting?: ReadonlyMap<Node, number>) => {
     window.respeller = new Respeller(document, {
       scope: scopeOf({ ...DEFAULT_PARTS, ...parts }),
       transliterate: createTransliterator(cyrillicRussian),
@@ -39,11 +41,12 @@ window.startRespeller = async (tsv) => {
         return Object.fromEntries(words.flatMap((w) => { const p = lookUp(dictionary, w); return p ? [[w, p]] : []; }));
       },
     });
-    return window.respeller.start();
+    return window.respeller.start(waiting);
   };
   window.chooseParts = (parts) => {
-    window.respeller.stop();
-    return start(parts);
+    const waiting = window.respeller.stop();
+    return start(parts, waiting);
   };
+  window.startAgain = () => start({});
   await start({});
 };

@@ -38,10 +38,11 @@ export default defineContentScript({
     let shown = '';
     let latest = 0;
 
-    function clear(): void {
-      respeller?.stop();
+    function clear(): ReadonlyMap<Node, number> | undefined {
+      const waiting = respeller?.stop();
       tooltip?.destroy();
       respeller = tooltip = null;
+      return waiting;
     }
 
     async function refresh(): Promise<void> {
@@ -55,7 +56,7 @@ export default defineContentScript({
       const wanted = active ? [dialect, minMatch, ...PART_NAMES.filter((part) => parts[part])].join(' ') : '';
       if (wanted === shown) return;
       shown = wanted;
-      clear();
+      const waiting = clear();
       if (!active) return;
 
       tooltip = new Tooltip(document, showIpa);
@@ -76,13 +77,13 @@ export default defineContentScript({
           return found;
         },
       });
-      await respeller.start();
+      await respeller.start(waiting);
     }
 
     browser.runtime.onMessage.addListener((message: HostRequest, _sender, sendResponse) => {
       if (message?.type === 'host') sendResponse(location.hostname);
     });
-    ctx.onInvalidated(clear);
+    ctx.onInvalidated(() => void clear());
     await pageSettled();
     let timer: ReturnType<typeof setTimeout> | undefined;
     onSettingsChanged(() => {

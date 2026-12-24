@@ -341,6 +341,75 @@ test('new text and text that only looks familiar wait as before', async ({ page 
   await expect.poll(() => respelled(page, '#live')).toContain('lake');
 });
 
+test('a page that puts its own content back does not freeze', async ({ page }) => {
+  await put(page, `<p>${LINE}</p><section><p>${LINE}</p></section>`);
+  const resets = page.evaluate(async () => {
+    const [first, second] = [document.querySelector<HTMLElement>('#live > p')!, document.querySelector<HTMLElement>('#live > section')!];
+    let count = 0;
+    const html = '<b>This is a big line of text for you.</b>';
+    const guard = () => { if (first.innerHTML !== html) { count++; first.innerHTML = html; } };
+    new MutationObserver(guard).observe(first, { childList: true, subtree: true });
+    new MutationObserver(() => requestAnimationFrame(() => {
+      if (second.querySelector('cyren-t')) { count++; second.innerHTML = '<p>This is a big line of text for you.</p>'; }
+    })).observe(second, { childList: true, subtree: true });
+    guard();
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    return count;
+  });
+  const result = await Promise.race([resets, new Promise((resolve) => setTimeout(resolve, 8000, 'frozen'))]);
+  expect(result).not.toBe('frozen');
+  // Without a limit there is one round per frame.
+  expect(result).toBeLessThan(50);
+});
+
+test('settings changed while text grows', async ({ page }) => {
+  await live(page).evaluate(async (e) => {
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    e.innerHTML = '<p>This</p>';
+    const node = e.querySelector('p')!.firstChild as Text;
+    for (const part of [' is', ' a big line', ' of']) { await wait(100); node.data += part; }
+    void window.chooseParts({ code: true });
+    // Longer than text has to be unchanged when it did not grow.
+    for (const part of [' text for you', ' and it', ' is good.']) { await wait(400); node.data += part; }
+  });
+  expect(await text(page)).toBe('This is a big line of text for you and it is good.');
+  await expect.poll(() => respelled(page, '#live'), { timeout: 8000 }).toContain('big');
+});
+
+test('text that already grows at the start', async ({ page }) => {
+  await live(page).evaluate(async (e) => {
+    window.respeller.stop();
+    const node = document.createTextNode('We like a big');
+    e.append(node);
+    void window.startAgain();
+    for (const part of [' line', ' of', ' good', ' text.']) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      node.data += part;
+    }
+  });
+  expect(await text(page)).toBe('We like a big line of good text.');
+});
+
+test('text replaced by the same text and then continued', async ({ page }) => {
+  await put(page, LINE);
+  await live(page).evaluate(async (e) => {
+    const node = document.createTextNode(e.textContent!);
+    e.replaceChildren(node);
+    for (const part of [' And it', ' is good.']) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      node.data += part;
+    }
+  });
+  expect(await text(page)).toBe(`${LINE} And it is good.`);
+});
+
+test('a role that makes an element a text field later', async ({ page }) => {
+  await put(page, `<p>${LINE}</p>`);
+  await live(page).evaluate((e) => e.firstElementChild!.setAttribute('role', 'textbox'));
+  await expect(live(page).locator('cyren-t')).toHaveCount(0);
+  expect(await live(page).innerHTML()).toBe(`<p role="textbox">${LINE}</p>`);
+});
+
 // Every sequence also runs on a detached copy, which the extension never touches.
 test('random changes give the same page as without the extension', async ({ page }) => {
   const differences = await page.evaluate(async () => {
