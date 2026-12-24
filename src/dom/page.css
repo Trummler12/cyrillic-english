@@ -30,9 +30,9 @@ html:not([data-cyren-native]) cyren-w[data-tinted]::before {
  * of light text, which keeps more contrast. Dark text gets lighter and more colourful, as a
  * hue hardly shows near black. Text the page made transparent stays invisible.
  */
-@supports (color: oklch(from currentColor clamp(0.9 - 0.5 * l, l, 0.85) calc(0.2 + 0.25 * max(0, 0.6 - l)) 30 / alpha)) {
+@supports (color: oklch(from currentColor clamp(0.7 - 0.17 * l, l, 0.85) calc(0.2 + 0.25 * max(0, 0.6 - l)) 30 / alpha)) {
   html:not([data-cyren-native]) cyren-w[data-tinted]::before {
-    color: color-mix(in oklab, currentColor, oklch(from currentColor clamp(0.9 - 0.5 * l, l, 0.85) calc(0.2 + 0.25 * max(0, 0.6 - l)) var(--cyren-hue) / alpha) var(--cyren-tint));
+    color: color-mix(in oklab, currentColor, oklch(from currentColor clamp(0.7 - 0.17 * l, l, 0.85) calc(0.2 + 0.25 * max(0, 0.6 - l)) var(--cyren-hue) / alpha) var(--cyren-tint));
   }
 }
 

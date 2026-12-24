@@ -239,8 +239,8 @@ button:disabled {
   font-size: 1.3em;
   color: color-mix(in oklab, currentColor, oklch(0.62 0.2 var(--hue)) var(--strength));
 }
-@supports (color: oklch(from currentColor clamp(0.9 - 0.5 * l, l, 0.85) calc(0.2 + 0.25 * max(0, 0.6 - l)) 30 / alpha)) {
+@supports (color: oklch(from currentColor clamp(0.7 - 0.17 * l, l, 0.85) calc(0.2 + 0.25 * max(0, 0.6 - l)) 30 / alpha)) {
   .example {
-    color: color-mix(in oklab, currentColor, oklch(from currentColor clamp(0.9 - 0.5 * l, l, 0.85) calc(0.2 + 0.25 * max(0, 0.6 - l)) var(--hue) / alpha) var(--strength));
+    color: color-mix(in oklab, currentColor, oklch(from currentColor clamp(0.7 - 0.17 * l, l, 0.85) calc(0.2 + 0.25 * max(0, 0.6 - l)) var(--hue) / alpha) var(--strength));
   }
 }

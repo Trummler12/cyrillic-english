@@ -101,6 +101,45 @@ test('a tint shows on dark text as clearly as on light text', async ({ page }) =
   expect(dark).toBeGreaterThanOrEqual(light!);
 });
 
+test('a tint of the suggested strength keeps dark text on coloured buttons readable', async ({ page }) => {
+  const lowest = await page.locator('#en cyren-w').first().evaluate((word) => {
+    const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const luminance = (color: string): number => {
+      pen.fillStyle = color;
+      pen.fillRect(0, 0, 1, 1);
+      const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const pairs = [['#0f1111', '#ffa41c'], ['#212529', '#ffc107'], ['#212529', '#0dcaf0'], ['#000', '#28a745'], ['#212529', '#adb5bd']];
+    return Math.min(...pairs.flatMap(([color, background]) => {
+      document.querySelector<HTMLElement>('#en')!.style.color = color!;
+      return Array.from({ length: 24 }, (_, i) => {
+        window.chooseTint({ hue: i * 15, strength: 35 });
+        return (luminance(background!) + 0.05) / (luminance(getComputedStyle(word, '::before').color) + 0.05);
+      });
+    }));
+  });
+  expect(lowest).toBeGreaterThan(3.8);
+});
+
+test('tinted text and tinted links stay apart', async ({ page }) => {
+  const closest = await page.locator('#en cyren-w').first().evaluate((word) => {
+    // The mix is computed in OKLab, where equal distances look about equally large.
+    const shown = (color: string): number[] => {
+      document.querySelector<HTMLElement>('#en')!.style.color = color;
+      const { color: mixed } = getComputedStyle(word, '::before');
+      if (!mixed.startsWith('oklab(')) throw new Error(mixed);
+      return mixed.match(/-?[\d.]+(e-?\d+)?/g)!.slice(0, 3).map(Number);
+    };
+    return Math.min(...Array.from({ length: 36 }, (_, i) => {
+      window.chooseTint({ hue: i * 10, strength: 35 });
+      const link = shown('#3366cc');
+      return Math.hypot(...shown('#202122').map((v, k) => v - link[k]!));
+    }));
+  });
+  expect(closest).toBeGreaterThan(0.17);
+});
+
 test('a new tint does not respell the page again', async ({ page }) => {
   await page.locator('#en cyren-w').first().evaluate((w) => w.setAttribute('data-mark', ''));
   await page.evaluate(() => window.chooseTint({ hue: 200, strength: 30 }));

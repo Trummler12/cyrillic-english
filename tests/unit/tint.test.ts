@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { newScript, type ScriptChoice } from '../../src/shared/catalog.ts';
 import { huesOf } from '../../src/ui/tint-settings.ts';
@@ -22,4 +23,12 @@ test('suggested hues keep away from chosen ones and from each other', () => {
 
 test('many scripts still get different hues', () => {
   expect(closest(huesOf(Array.from({ length: 15 }, () => script())))).toBeGreaterThan(5);
+});
+
+test('the example in the popup is mixed like the words on a page', () => {
+  const mixes = (file: string): string[] => (readFileSync(file, 'utf8').match(/oklch\((from currentColor|0\.62).*/g) ?? [])
+    .map((mix) => mix.replaceAll(/var\(--[\w-]+\)/g, 'var'))
+    .filter((mix) => mix.includes('0.62') ? mix.includes('var) var') : true);
+  expect(mixes('src/dom/page.css')).toHaveLength(3);
+  expect(mixes('src/ui/choices.css')).toEqual(mixes('src/dom/page.css'));
 });
