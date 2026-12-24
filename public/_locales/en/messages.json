@@ -1,0 +1,67 @@
+{
+  "extDescription": {
+    "message": "Respells English words on web pages in Cyrillic, by sound, to practise reading the script."
+  },
+  "enabled": {
+    "message": "Respell English text"
+  },
+  "onHost": {
+    "message": "On $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "notHere": {
+    "message": "Not active in this tab. If it was open before the installation, reload it."
+  },
+  "dialect": {
+    "message": "Pronunciation"
+  },
+  "dialectUs": {
+    "message": "American"
+  },
+  "dialectGb": {
+    "message": "British"
+  },
+  "showIpa": {
+    "message": "Show IPA in the bubble"
+  },
+  "minMatch": {
+    "message": "Phonetic match at least"
+  },
+  "moreWords": {
+    "message": "more words"
+  },
+  "closerSounds": {
+    "message": "closer sounds"
+  },
+  "parts": {
+    "message": "Respell in"
+  },
+  "neverFields": {
+    "message": "Text fields always stay as they are."
+  },
+  "part_headings": {
+    "message": "Headings"
+  },
+  "part_links": {
+    "message": "Links"
+  },
+  "part_buttons": {
+    "message": "Buttons"
+  },
+  "part_menus": {
+    "message": "Menus and navigation"
+  },
+  "part_labels": {
+    "message": "Form labels"
+  },
+  "part_tables": {
+    "message": "Tables"
+  },
+  "part_code": {
+    "message": "Code"
+  }
+}

@@ -1,0 +1,130 @@
+import { stripStress } from './phonemes.ts';
+
+/** A single sound. Diphthongs and affricates are split, so that scripts can spell their parts. */
+export interface Segment {
+  sound: string;
+  stressed: boolean;
+}
+
+interface Vowel {
+  kind: 'vowel';
+  /** 0 open to 1 close. */
+  height: number;
+  /** 0 front to 1 back. */
+  back: number;
+  rounded: boolean;
+  /** Set for j and w, which are i and u without a syllable of their own. */
+  glide: boolean;
+}
+
+type Articulator = 'lips' | 'tip' | 'body' | 'throat';
+type Hiss = 'none' | 'sharp' | 'dull';
+type Manner = 'stop' | 'affricate' | 'fricative' | 'nasal' | 'approximant' | 'trill' | 'lateral';
+
+interface Consonant {
+  kind: 'consonant';
+  articulator: Articulator;
+  /** 0 lips to 1 throat. */
+  place: number;
+  manner: Manner;
+  voiced: boolean;
+  /** Sharp hiss as in s, dull hiss as in ʃ, or none. The ear keeps these well apart. */
+  hiss: Hiss;
+}
+
+const vowel = (height: number, back: number, rounded = false, glide = false): Vowel => ({
+  kind: 'vowel', height, back, rounded, glide,
+});
+const consonant = (articulator: Articulator, place: number, manner: Manner, voiced: boolean, hiss: Hiss = 'none'): Consonant => ({
+  kind: 'consonant', articulator, place, manner, voiced, hiss,
+});
+
+const SOUNDS: Record<string, Vowel | Consonant> = {
+  i: vowel(1, 0), ɪ: vowel(0.83, 0.2), ɨ: vowel(1, 0.5), e: vowel(0.6, 0), ɛ: vowel(0.33, 0), æ: vowel(0.17, 0),
+  a: vowel(0, 0.5), ɑ: vowel(0, 0.8), ɐ: vowel(0.17, 0.5), ʌ: vowel(0.25, 0.6), ə: vowel(0.5, 0.5),
+  ɜ: vowel(0.4, 0.5), ɵ: vowel(0.6, 0.5, true), ɒ: vowel(0, 1, true), ɔ: vowel(0.33, 1, true),
+  o: vowel(0.55, 1, true), ʊ: vowel(0.83, 0.8, true), u: vowel(1, 1, true),
+  j: vowel(1, 0, false, true), w: vowel(1, 1, true, true),
+
+  p: consonant('lips', 0, 'stop', false), b: consonant('lips', 0, 'stop', true),
+  f: consonant('lips', 0.1, 'fricative', false), v: consonant('lips', 0.1, 'fricative', true),
+  m: consonant('lips', 0, 'nasal', true),
+  θ: consonant('tip', 0.3, 'fricative', false), ð: consonant('tip', 0.3, 'fricative', true),
+  t: consonant('tip', 0.35, 'stop', false), d: consonant('tip', 0.35, 'stop', true),
+  't͡': consonant('tip', 0.35, 'affricate', false), 'd͡': consonant('tip', 0.35, 'affricate', true),
+  s: consonant('tip', 0.35, 'fricative', false, 'sharp'), z: consonant('tip', 0.35, 'fricative', true, 'sharp'),
+  ʃ: consonant('tip', 0.45, 'fricative', false, 'dull'), ʒ: consonant('tip', 0.45, 'fricative', true, 'dull'),
+  ʂ: consonant('tip', 0.5, 'fricative', false, 'dull'), ʐ: consonant('tip', 0.5, 'fricative', true, 'dull'),
+  ɕ: consonant('tip', 0.55, 'fricative', false, 'dull'),
+  n: consonant('tip', 0.35, 'nasal', true), l: consonant('tip', 0.35, 'lateral', true),
+  ɹ: consonant('tip', 0.45, 'approximant', true), r: consonant('tip', 0.35, 'trill', true),
+  k: consonant('body', 0.8, 'stop', false), ɡ: consonant('body', 0.8, 'stop', true),
+  x: consonant('body', 0.8, 'fricative', false), ŋ: consonant('body', 0.8, 'nasal', true),
+  h: consonant('throat', 1, 'fricative', false),
+};
+
+const SPLIT: Record<string, string> = {
+  eɪ: 'e j', aɪ: 'a j', ɔɪ: 'ɔ j', aʊ: 'a w', oʊ: 'o w', əʊ: 'ə w', ɪə: 'ɪ ə', ɛə: 'ɛ ə', ʊə: 'ʊ ə',
+  tʃ: 't͡ ʃ', dʒ: 'd͡ ʒ',
+};
+
+/** Turns dictionary phonemes into segments. Vowel length is dropped, as no script so far writes it. */
+export function toSegments(phonemes: readonly string[]): Segment[] {
+  return phonemes.flatMap((phoneme) => {
+    const plain = stripStress(phoneme).replace('ː', '');
+    const stressed = /^[ˈˌ]/.test(phoneme);
+    return (SPLIT[plain] ?? plain).split(' ').map((sound) => ({ sound, stressed }));
+  });
+}
+
+export const isSound = (sound: string): boolean => sound in SOUNDS;
+export const isVowelLike = (sound: string): boolean => SOUNDS[sound]?.kind === 'vowel';
+
+const MANNER_GAP = 0.45;
+/** Pairs of manners that sound closer than two unrelated ones. */
+const NEAR_MANNERS: Record<string, number> = {
+  'affricate stop': 0.1,
+  'approximant trill': 0.1,
+  'affricate fricative': 0.3,
+  'approximant lateral': 0.35,
+};
+
+function compute(a: Vowel | Consonant, b: Vowel | Consonant): number {
+  if (a.kind === 'vowel' && b.kind === 'vowel') {
+    return (
+      0.6 * Math.abs(a.height - b.height) +
+      0.45 * Math.abs(a.back - b.back) +
+      (a.rounded === b.rounded ? 0 : 0.1) +
+      (a.glide === b.glide ? 0 : 0.1)
+    );
+  }
+  if (a.kind === 'vowel' || b.kind === 'vowel') return 1;
+
+  const throaty = a.articulator === 'throat' || b.articulator === 'throat';
+  const moved = a.articulator === b.articulator ? 0 : throaty ? 0.1 : 0.35;
+  const manner = a.manner === b.manner ? 0 : (NEAR_MANNERS[[a.manner, b.manner].sort().join(' ')] ?? MANNER_GAP);
+  return Math.min(
+    1,
+    moved +
+      0.3 * Math.abs(a.place - b.place) +
+      manner +
+      (a.voiced === b.voiced ? 0 : 0.25) +
+      (a.hiss === b.hiss ? 0 : 0.4),
+  );
+}
+
+const cache = new Map<string, number>();
+
+/** How different two sounds are, from 0 (the same) to 1 (nothing in common). */
+export function distance(a: string, b: string): number {
+  if (a === b) return 0;
+  const key = a < b ? `${a} ${b}` : `${b} ${a}`;
+  let value = cache.get(key);
+  if (value === undefined) {
+    const [first, second] = [SOUNDS[a], SOUNDS[b]];
+    if (!first || !second) throw new Error(`Unknown sound in ${key}`);
+    value = compute(first, second);
+    cache.set(key, value);
+  }
+  return value;
+}

@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
+import { distance, isSound, toSegments } from '../../src/engine/phonetics.ts';
+import { createTransliterator, matchCase } from '../../src/engine/transliterate.ts';
+
+const respell = createTransliterator(cyrillicRussian);
+const GOOD_MATCH = 0.8;
+
+describe('Russian Cyrillic', () => {
+  it.each([
+    ['l ˈɑː ɹ dʒ', 'лардж'],
+    ['m ˈɑː d ə l', 'мадал'],
+    ['f j ˈuː', 'фью'],
+    ['j ˈuː', 'ю'],
+    ['b ˈɛ d', 'бэд'],
+    ['k ˈæ t s', 'кэтс'],
+    ['t ˈiː tʃ ə ɹ', 'тичар'],
+    ['s ˈɪ ŋ', 'синг'],
+    ['ɡ ˈɜː ɹ l', 'гёрл'],
+    ['j ˈɛ s', 'ес'],
+  ])('writes %s as %s', (ipa, expected) => {
+    const result = respell(ipa);
+    expect(result?.text).toBe(expected);
+    expect(result?.match).toBeGreaterThanOrEqual(GOOD_MATCH);
+  });
+
+  it.each(['ð ə', 'ð ˈɪ s', 'w ˈɪ ð', 'θ ˈɪ ŋ k'])('rates %s as no good match, as th has no letter', (ipa) => {
+    expect(respell(ipa)!.match).toBeLessThan(GOOD_MATCH);
+  });
+
+  it('rates a missing sound worse in a short word than in a long one', () => {
+    expect(respell('ð ə')!.match).toBeLessThan(respell('s ˈʌ m θ ɪ ŋ')!.match);
+  });
+
+  it('only uses known sounds', () => {
+    const unknown = cyrillicRussian.graphemes.flatMap((g) => g.sounds.split(' ')).filter((s) => !isSound(s));
+    expect(unknown).toEqual([]);
+  });
+});
+
+describe('distance', () => {
+  it.each([
+    ['ɹ', 'r', 'l'],
+    ['h', 'x', 'k'],
+    ['ʃ', 'ʂ', 's'],
+    ['æ', 'ɛ', 'o'],
+    ['w', 'u', 'i'],
+    ['p', 'b', 'm'],
+  ])('%s is closer to %s than to %s', (sound, near, far) => {
+    expect(distance(sound, near)).toBeLessThan(distance(sound, far));
+  });
+
+  it('is symmetric', () => expect(distance('θ', 's')).toBe(distance('s', 'θ')));
+
+  it('splits diphthongs and affricates', () => {
+    expect(toSegments(['ˈaɪ', 'tʃ']).map((s) => s.sound)).toEqual(['a', 'j', 't͡', 'ʃ']);
+  });
+});
+
+describe('matchCase', () => {
+  it.each([
+    ['Large', 'лардж', 'Лардж'],
+    ['LARGE', 'лардж', 'ЛАРДЖ'],
+    ['large', 'лардж', 'лардж'],
+    ['I', 'ай', 'Ай'],
+  ])('%s', (original, text, expected) => expect(matchCase(original, text)).toBe(expected));
+});

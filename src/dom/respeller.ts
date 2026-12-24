@@ -1,0 +1,351 @@
+import type { Transliterator } from '../engine/transliterate.ts';
+import { matchCase } from '../engine/transliterate.ts';
+import { judgeBlock } from '../lang/detect.ts';
+import { pickPronunciation } from '../lang/homographs.ts';
+import { findWords, isAcronym, type Word } from '../lang/words.ts';
+import type { Pronunciations } from '../shared/messages.ts';
+import { type Block, collectBlocks, declaresEnglish } from './blocks.ts';
+import { isSkipped, type Scope } from './parts.ts';
+import { Renderer, type Replacement } from './renderer.ts';
+
+export interface RespellerOptions {
+  /** Rejects when the dictionary cannot be reached, as opposed to a word it lacks. */
+  lookup: (words: string[]) => Promise<Pronunciations>;
+  transliterate: Transliterator;
+  /** From 0 to 1; words that match worse stay as they are. */
+  minMatch: number;
+  scope: Scope;
+}
+
+interface Sentence {
+  text: string;
+  words: Word[];
+  offset: number;
+}
+
+interface Job {
+  block: Block;
+  sentences: Sentence[];
+}
+
+/** Characters handled in one go, so that the page stays responsive in between. */
+const BATCH_SIZE = 8000;
+/**
+ * How long, in milliseconds, a node has to stay unchanged. Pages that build up a
+ * text piece by piece would otherwise write to a text node that is already emptied.
+ */
+const QUIET = 250;
+/** The same for text that grew at its end, as it does while an answer is streamed. */
+const GROWING_QUIET = 3000;
+/** How many texts are remembered to show them again at once. */
+const REMEMBERED = 2000;
+const RETRY_AFTER = 1000;
+const LONGEST_RETRY = 10_000;
+
+const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
+const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+/** Keeps a page respelled, including text that appears later. */
+export class Respeller {
+  readonly #options: RespellerOptions;
+  readonly #renderer: Renderer;
+  readonly #observer: MutationObserver;
+  readonly #root: Element;
+  readonly #known = new Map<string, string[] | null>();
+  /** Changed nodes and the time from which they can be handled. */
+  readonly #queue = new Map<Node, number>();
+  /** Texts of blocks that were shown respelled. */
+  readonly #shown = new Set<string>();
+  /** Whether respelled text left the page in the changes handled last. */
+  #removed = false;
+  /** Texts that were shown again at once, and the time from which that may happen again. */
+  readonly #againFrom = new Map<string, number>();
+  #timer: ReturnType<typeof setTimeout> | undefined;
+  #running = false;
+  #stopped = false;
+  #failures = 0;
+  /** No lookups before this time, because the last one failed. */
+  #pausedUntil = 0;
+
+  /** Watches the root element rather than the body, which some pages replace when they navigate. */
+  constructor(doc: Document, options: RespellerOptions) {
+    this.#root = doc.documentElement;
+    this.#options = options;
+    this.#renderer = new Renderer(doc, (change) => this.#quietly(change));
+    this.#observer = new MutationObserver((records) => {
+      this.#onMutations(records);
+      this.#showAgain(records);
+    });
+  }
+
+  /**
+   * `waiting` is what `stop()` of the respeller before this one returned. Without
+   * it, text may be growing already, which only shows after a moment.
+   */
+  async start(waiting?: ReadonlyMap<Node, number>): Promise<void> {
+    this.#renderer.unwrapCopies(this.#root);
+    this.#observer.observe(this.#root, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+      characterDataOldValue: true,
+      attributeFilter: ['contenteditable', 'translate', 'class', 'lang', 'role'],
+      attributeOldValue: true,
+    });
+    if (waiting) for (const [node, time] of waiting) this.#queue.set(node, time);
+    else await new Promise((resolve) => setTimeout(resolve, QUIET));
+    this.#queue.set(this.#root, 0);
+    return this.#run();
+  }
+
+  /** Returns the changed nodes that were still waiting. */
+  stop(): ReadonlyMap<Node, number> {
+    this.#stopped = true;
+    clearTimeout(this.#timer);
+    this.#onMutations(this.#observer.takeRecords());
+    this.#observer.disconnect();
+    this.#renderer.destroy();
+    return this.#queue;
+  }
+
+  /** Handles what the page did so far, then hides our own changes from the observer. */
+  #quietly(change: () => void): void {
+    this.#onMutations(this.#observer.takeRecords());
+    change();
+    this.#observer.takeRecords();
+  }
+
+  /**
+   * Pages often replace a whole area to change a detail in it. Text that was just
+   * shown is respelled before the browser paints, so that it does not flicker.
+   * Without a removal it could be the beginning of a longer text, which has to wait,
+   * and so could a text node that comes without an element of its own.
+   *
+   * This runs before the page gets a turn. If the page answers by replacing the
+   * text once more, the two would go on forever, so the same text then has to wait.
+   */
+  #showAgain(records: readonly MutationRecord[]): void {
+    if (!this.#removed || this.#stopped) return;
+    const added = new Set(records.flatMap((r) => [...r.addedNodes]).filter((node) => node instanceof Element && node.isConnected));
+    let size = 0;
+    for (const node of added) size += node.textContent?.length ?? 0;
+    if (size === 0 || size > BATCH_SIZE) return;
+    const now = performance.now();
+    for (const [text, time] of this.#againFrom) if (time <= now) this.#againFrom.delete(text);
+    const blocks = collectBlocks(added, (node) => this.#renderer.textOf(node), this.#options.scope).filter(
+      ({ text, pieces }) => this.#shown.has(text) && !this.#againFrom.has(text) && pieces.every(({ node }) => !this.#queue.has(node)),
+    );
+    if (blocks.length === 0) return;
+    for (const { text } of blocks) this.#againFrom.set(text, now + QUIET);
+    this.#show(blocks.map(readBlock), true);
+  }
+
+  #onMutations(records: MutationRecord[]): void {
+    this.#removed = false;
+    // Text first: a node the page wrote to must not get its old text back when it was also moved.
+    for (const record of records) if (record.type === 'characterData') this.#onText(record);
+    for (const record of records) {
+      if (record.type === 'attributes') this.#onAttribute(record);
+      else if (record.type === 'childList') this.#onChildren(record);
+    }
+    this.#observer.takeRecords();
+    this.#schedule();
+  }
+
+  #onText({ target, oldValue }: MutationRecord): void {
+    const node = target as Text;
+    this.#renderer.forget(node);
+    const grew = oldValue !== null && oldValue !== '' && node.data.length > oldValue.length && node.data.startsWith(oldValue);
+    this.#enqueue(node, grew ? GROWING_QUIET : QUIET);
+  }
+
+  #onAttribute({ target, attributeName, oldValue }: MutationRecord): void {
+    const element = target as Element;
+    if (attributeName === 'class') {
+      const before = /(?:^|\s)notranslate(?:\s|$)/.test(oldValue ?? '');
+      if (before === element.classList.contains('notranslate')) return;
+    }
+    if (isSkipped(element, this.#options.scope)) this.#renderer.restoreWithin(element);
+    else this.#enqueue(element);
+  }
+
+  #onChildren({ addedNodes, removedNodes }: MutationRecord): void {
+    const renderer = this.#renderer;
+    for (const node of removedNodes) {
+      const owner = renderer.ownerOf(node);
+      if (owner && renderer.isAnchor(owner)) {
+        // The page removed the visible text itself, for example as the last child.
+        if (!node.isConnected && owner.isConnected) renderer.forget(owner);
+      } else if (renderer.isAnchor(node)) {
+        renderer.restore(node);
+        this.#removed ||= !node.isConnected;
+      } else if (node instanceof Element && !node.isConnected) {
+        if (renderer.restoreWithin(node)) this.#removed = true;
+      }
+    }
+    for (const node of addedNodes) {
+      if (!node.isConnected || node.nodeName === 'CYREN-TIP') continue;
+      const before = node.previousSibling;
+      if (before && renderer.isAnchor(before)) renderer.reattach(before);
+      if (node instanceof Element) {
+        renderer.unwrapCopies(node);
+        if (isSkipped(node, this.#options.scope)) renderer.restoreWithin(node);
+      }
+      this.#enqueue(node);
+    }
+  }
+
+  #enqueue(node: Node, delay = QUIET): void {
+    this.#queue.set(node, Math.max(this.#queue.get(node) ?? 0, performance.now() + delay));
+  }
+
+  #schedule(): void {
+    if (this.#queue.size === 0 || this.#running || this.#stopped || this.#timer !== undefined) return;
+    this.#timer = setTimeout(() => {
+      this.#timer = undefined;
+      void this.#run();
+    }, QUIET);
+  }
+
+  async #run(): Promise<void> {
+    if (this.#running) return;
+    this.#running = true;
+    try {
+      for (let nodes = this.#takeDue(); nodes.length > 0; nodes = this.#takeDue()) {
+        const blocks = collectBlocks(nodes, (node) => this.#renderer.textOf(node), this.#options.scope);
+        const all = [...batches(blocks)];
+        for (const [i, batch] of all.entries()) {
+          if (this.#stopped) return;
+          if (!(await this.#respell(batch))) {
+            this.#postpone(all.slice(i).flat());
+            return;
+          }
+          await nextTask();
+        }
+      }
+    } finally {
+      this.#running = false;
+      this.#schedule();
+    }
+  }
+
+  #takeDue(): Node[] {
+    const now = performance.now();
+    if (this.#stopped || now < this.#pausedUntil) return [];
+    const due = [...this.#queue].filter(([, time]) => time <= now).map(([node]) => node);
+    for (const node of due) this.#queue.delete(node);
+    return due;
+  }
+
+  /** Returns false if the dictionary could not be reached. */
+  async #respell(blocks: Block[]): Promise<boolean> {
+    const jobs = blocks.map(readBlock);
+    if (!(await this.#lookUp(jobs))) return false;
+    if (this.#stopped) return true;
+    this.#show(jobs);
+    return true;
+  }
+
+  /** `atOnce` also renders nodes that still wait. */
+  #show(jobs: readonly Job[], atOnce = false): void {
+    this.#quietly(() => this.#renderer.keepSelection(() => jobs.forEach((job) => this.#apply(job, atOnce))));
+  }
+
+  /** Counts one failure for all blocks that were waiting, however many batches they fill. */
+  #postpone(blocks: readonly Block[]): void {
+    if (this.#stopped) return;
+    this.#failures++;
+    this.#pausedUntil = performance.now() + Math.min(RETRY_AFTER * this.#failures, LONGEST_RETRY);
+    for (const block of blocks) this.#requeue(block);
+  }
+
+  async #lookUp(jobs: readonly Job[]): Promise<boolean> {
+    const words = new Set(jobs.flatMap((job) => job.sentences.flatMap((s) => s.words.map((w) => w.key))));
+    const missing = [...words].filter((word) => !this.#known.has(word));
+    if (missing.length === 0) return true;
+    try {
+      const found = await this.#options.lookup(missing);
+      for (const word of missing) this.#known.set(word, Object.hasOwn(found, word) ? found[word]! : null);
+      this.#failures = 0;
+      return true;
+    } catch (error) {
+      if (!this.#stopped) console.warn('Cyrillic English: dictionary lookup failed', error);
+      return false;
+    }
+  }
+
+  #requeue({ pieces }: Block): void {
+    const node = pieces.find((p) => p.node.isConnected)?.node;
+    if (node) this.#enqueue(node);
+  }
+
+  #apply({ block, sentences }: Job, atOnce: boolean): void {
+    const current = block.pieces.every(
+      ({ node, text }) => node.isConnected && this.#renderer.textOf(node) === text && !isSkipped(node.parentElement!, this.#options.scope),
+    );
+    if (!current) return this.#requeue(block);
+
+    const all = sentences.flatMap((sentence) => this.#replace(sentence));
+    if (all.length > 0) this.#remember(block.text);
+    let next = 0;
+    for (const { node, text, start, kept } of block.pieces) {
+      const end = start + text.length;
+      const own: Replacement[] = [];
+      while (next < all.length && all[next]!.start < end) {
+        const r = all[next]!;
+        // A word that is split over two nodes ("<b>w</b>ord") fits in neither and stays as is.
+        if (r.start >= start && r.end <= end && !kept) own.push({ ...r, start: r.start - start, end: r.end - start });
+        next++;
+      }
+      // A node that still waits may be growing, even if its neighbours are due.
+      if (atOnce || !this.#waits(node)) this.#renderer.render(node, own);
+    }
+  }
+
+  /** Whether a node or something around it was changed a moment ago. */
+  #waits(node: Node): boolean {
+    for (let n: Node | null = node; n; n = n.parentNode) if (this.#queue.has(n)) return true;
+    return false;
+  }
+
+  #remember(text: string): void {
+    this.#shown.delete(text);
+    this.#shown.add(text);
+    if (this.#shown.size > REMEMBERED) this.#shown.delete(this.#shown.values().next().value!);
+  }
+
+  #replace({ text: sentence, words, offset }: Sentence): Replacement[] {
+    const keys = words.map((w) => w.key);
+    return words.flatMap((word, at): Replacement[] => {
+      const variants = this.#known.get(word.key);
+      if (!variants || isAcronym(word.text, sentence)) return [];
+      const ipa = pickPronunciation(word.key, variants, { words: keys, at });
+      const result = ipa && this.#options.transliterate(ipa);
+      if (!result || result.match < this.#options.minMatch) return [];
+      return [{ start: offset + word.start, end: offset + word.end, text: matchCase(word.text, result.text), ipa }];
+    });
+  }
+}
+
+function* batches(blocks: readonly Block[]): Generator<Block[]> {
+  let batch: Block[] = [];
+  let size = 0;
+  for (const block of blocks) {
+    batch.push(block);
+    size += block.text.length;
+    if (size < BATCH_SIZE) continue;
+    yield batch;
+    batch = [];
+    size = 0;
+  }
+  if (batch.length > 0) yield batch;
+}
+
+function readBlock(block: Block): Job {
+  const parts = [...segmenter.segment(block.text)];
+  const english = judgeBlock(parts.map((p) => p.segment), declaresEnglish(block.element));
+  const sentences = parts
+    .filter((_, i) => english[i])
+    .map((p) => ({ text: p.segment, words: findWords(p.segment), offset: p.index }));
+  return { block, sentences };
+}

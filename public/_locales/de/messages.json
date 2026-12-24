@@ -1,0 +1,67 @@
+{
+  "extDescription": {
+    "message": "Schreibt englische Wörter auf Webseiten nach ihrem Klang in Kyrillisch um, zum Üben der Schrift."
+  },
+  "enabled": {
+    "message": "Englischen Text umschreiben"
+  },
+  "onHost": {
+    "message": "Auf $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "notHere": {
+    "message": "In diesem Tab nicht aktiv. War er schon vor der Installation offen, hilft Neuladen."
+  },
+  "dialect": {
+    "message": "Aussprache"
+  },
+  "dialectUs": {
+    "message": "Amerikanisch"
+  },
+  "dialectGb": {
+    "message": "Britisch"
+  },
+  "showIpa": {
+    "message": "Lautschrift in der Sprechblase zeigen"
+  },
+  "minMatch": {
+    "message": "Lautliche Übereinstimmung mindestens"
+  },
+  "moreWords": {
+    "message": "mehr Wörter"
+  },
+  "closerSounds": {
+    "message": "genauerer Klang"
+  },
+  "parts": {
+    "message": "Umschreiben in"
+  },
+  "neverFields": {
+    "message": "Eingabefelder bleiben immer unverändert."
+  },
+  "part_headings": {
+    "message": "Überschriften"
+  },
+  "part_links": {
+    "message": "Links"
+  },
+  "part_buttons": {
+    "message": "Schaltflächen"
+  },
+  "part_menus": {
+    "message": "Menüs und Navigation"
+  },
+  "part_labels": {
+    "message": "Formularbeschriftungen"
+  },
+  "part_tables": {
+    "message": "Tabellen"
+  },
+  "part_code": {
+    "message": "Code"
+  }
+}

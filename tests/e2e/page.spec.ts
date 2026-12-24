@@ -1,0 +1,115 @@
+import { expect } from '@playwright/test';
+import { FIXTURE, ORIGINAL } from './fixture.ts';
+import { respelled, shown, test } from './setup.ts';
+
+test('respells English and nothing else', async ({ page }) => {
+  expect(await shown(page, '#en')).toContain('лардж');
+  expect(await shown(page, '#inline a')).toEqual(['симпал', 'линк']);
+  for (const id of ['#de', '#code', '#input']) expect(await shown(page, id)).toEqual([]);
+});
+
+test('takes the space of the respelling, not of the original', async ({ page }) => {
+  const word = page.locator('#en cyren-w').first();
+  expect((await word.boundingBox())!.width).toBeGreaterThan(20);
+  expect((await word.locator('cyren-o').boundingBox())?.width ?? 0).toBe(0);
+});
+
+test('selection, innerText and textContent give the original', async ({ page }) => {
+  const texts = await page.evaluate(() => {
+    const p = document.querySelector<HTMLElement>('#en')!;
+    getSelection()!.selectAllChildren(p);
+    return [getSelection()!.toString(), p.innerText, p.textContent];
+  });
+  expect(texts).toEqual([ORIGINAL, ORIGINAL, ORIGINAL]);
+  await expect(page.locator('#en cyren-w[data-selected]').first()).toBeAttached();
+});
+
+test('unstyles the page while the browser collects a copy', async ({ page }) => {
+  const sizes = await page.evaluate(async () => {
+    const source = document.querySelector('#en cyren-o')!;
+    const size = () => getComputedStyle(source).fontSize;
+    const before = size();
+    document.dispatchEvent(new Event('copy'));
+    const during = size();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return [before, during, size()];
+  });
+  expect(sizes).toEqual(['0px', '16px', '0px']);
+});
+
+test('shows the original word in a bubble on hover', async ({ page }) => {
+  // Words let the pointer through to the page's element, which Playwright would wait on.
+  await page.locator('#en cyren-w', { hasText: 'large' }).hover({ force: true });
+  const tip = page.locator('cyren-tip .box');
+  await expect(tip).toBeVisible();
+  await expect(tip).toHaveText('large/lˈɑːɹdʒ/');
+  await page.mouse.move(1, 1);
+  await expect(tip).toBeHidden();
+});
+
+test('follows text the page adds, changes or removes', async ({ page }) => {
+  const live = page.locator('#live');
+  await page.evaluate(() => {
+    const text = document.createTextNode('This is a new line of text for you.');
+    document.querySelector('#live')!.append(text, document.createElement('hr'));
+    Object.assign(window, { text });
+  });
+  await expect(live.locator('cyren-w').first()).toBeAttached();
+
+  // Frameworks keep a reference to their text node and write to it later.
+  await page.evaluate(() => { (window as unknown as { text: Text }).text.data = 'And now it is a big dog.'; });
+  await expect(live.locator('cyren-w', { hasText: 'dog' })).toBeAttached();
+  expect(await live.evaluate((e) => e.textContent)).toBe('And now it is a big dog.');
+
+  await page.evaluate(() => (window as unknown as { text: Text }).text.remove());
+  await expect(live).toHaveText('');
+});
+
+test('stopping restores the page exactly', async ({ page }) => {
+  const original = await page.evaluate((html) => new DOMParser().parseFromString(html, 'text/html').querySelector('#inline')!.innerHTML, FIXTURE);
+  await page.evaluate(() => window.respeller.stop());
+  expect(await page.locator('#inline').innerHTML()).toBe(original);
+  expect(await page.locator('#en').innerHTML()).toBe(ORIGINAL);
+});
+
+const PARTS = `
+<h2>We like the lake</h2>
+<nav><a href="#x">This is a big menu</a></nav>
+<p>This is a <a href="#x">simple link</a> in the text.</p>
+<button>This is a big test</button>
+<label>This is the good name <input></label>
+<table><tr><td>This is a big line</td></tr></table>
+<pre>This is a big code comment</pre>
+<div role="textbox">This is a big field</div>`;
+
+test('kinds of elements can be left out', async ({ page }) => {
+  const kinds = { headings: 'h2', menus: 'nav', links: 'p a', buttons: 'button', labels: 'label', tables: 'table', code: 'pre' } as const;
+  await page.locator('#live').evaluate((e, html) => { e.innerHTML = html; }, PARTS);
+  // New text first has to stay unchanged for a moment, also when the settings change.
+  await expect(page.locator('#live p cyren-w').first()).toBeAttached();
+  const count = (selector: string) => page.locator(`#live ${selector} cyren-w`).count();
+  for (const [part, selector] of Object.entries(kinds)) {
+    const others = Object.values(kinds).filter((s) => s !== selector && !(part === 'links' && s === 'nav'));
+    await page.evaluate((name) => window.chooseParts({ code: true, [name]: false }), part);
+    expect(await count(selector), part).toBe(0);
+    for (const other of others) expect(await count(other), `${other} without ${part}`).toBeGreaterThan(0);
+    // The text around a link is still judged and shown as one sentence.
+    expect(await respelled(page, '#live p')).toContain('text');
+    expect(await count('[role="textbox"]')).toBe(0);
+  }
+});
+
+test('text that comes to a left out element later', async ({ page }) => {
+  await page.evaluate(() => window.chooseParts({ headings: false }));
+  await page.locator('#live').evaluate((e) => {
+    e.innerHTML = '<h2><span></span></h2><p>We like the lake.</p>';
+  });
+  await expect(page.locator('#live p cyren-w').first()).toBeAttached();
+  await page.locator('#live').evaluate((e) => {
+    e.querySelector('span')!.textContent = 'This is a big line.';
+    e.querySelector('h2')!.append(e.querySelector('p')!.firstChild!);
+  });
+  await page.waitForTimeout(600);
+  expect(await respelled(page, '#live')).toEqual([]);
+  await expect(page.locator('#live h2')).toHaveText('This is a big line.We like the lake.');
+});

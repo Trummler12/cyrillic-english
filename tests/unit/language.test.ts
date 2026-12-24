@@ -1,0 +1,100 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
+import { judgeBlock, judgeSentence } from '../../src/lang/detect.ts';
+import { homographWords, isResolvable, pickPronunciation } from '../../src/lang/homographs.ts';
+import { findWords, isAcronym } from '../../src/lang/words.ts';
+
+const load = (id: string) => parseDictionary(readFileSync(new URL(`../../public/dict/${id}.tsv`, import.meta.url), 'utf8'));
+const us = load('en-us');
+const gb = load('en-gb');
+
+describe('judgeSentence', () => {
+  it.each([
+    'The model was trained on a large amount of text.',
+    "I don't know what you are talking about.",
+    'A large model is a machine learning model, typically a neural network, trained on a vast amount of text.',
+  ])('accepts %s', (s) => expect(judgeSentence(s)).toBe('english'));
+
+  it.each([
+    'Das Modell wurde mit einer grossen Menge Text trainiert.',
+    'De man in de auto was op weg naar huis.',
+    'Le modèle a été entraîné sur beaucoup de textes.',
+    'Модель была обучена на большом объёме текста.',
+    'Jeg vil gerne have det til i morgen.',
+  ])('rejects %s', (s) => expect(judgeSentence(s)).toBe('other'));
+
+  it('leaves names undecided', () => expect(judgeSentence('Angela Merkel, Berlin')).toBe('unsure'));
+});
+
+describe('judgeBlock', () => {
+  it('lets an unsure sentence follow its neighbours', () => {
+    expect(judgeBlock(['This is what they said to us.', 'Nice weather.'], false)).toEqual([true, true]);
+    expect(judgeBlock(['Das ist nicht das, was ich meine.', 'Nice weather.'], true)).toEqual([false, false]);
+  });
+
+  it('trusts the declared language for headings only', () => {
+    expect(judgeBlock(['Large Language Model'], true)).toEqual([true]);
+    expect(judgeBlock(['Large Language Model'], false)).toEqual([false]);
+  });
+});
+
+describe('findWords', () => {
+  const keys = (text: string) => findWords(text).map((w) => w.key);
+  it('normalises case and apostrophes', () => expect(keys('Don’t STOP it')).toEqual(["don't", 'stop', 'it']));
+  it('ignores addresses, handles and mixed tokens', () => {
+    expect(keys('see example.com or @name, mail me@site.org, b2b #tag naïve')).toEqual(['see', 'or', 'mail']);
+  });
+  it('leaves words with characters inside alone', () => {
+    expect(keys('infor\u00ADmation zero\u200Bwidth re\u0301sume\u0301 fine')).toEqual(['fine']);
+  });
+  it('keeps words at the end of a sentence', () => expect(keys('The end. Go on.')).toEqual(['the', 'end', 'go', 'on']));
+});
+
+it('isAcronym spots capitals inside normal text only', () => {
+  expect(isAcronym('US', 'The US and us')).toBe(true);
+  expect(isAcronym('US', 'TELL US MORE')).toBe(false);
+  expect(isAcronym('I', 'and I said')).toBe(false);
+  expect(isAcronym('WHO', 'WHO')).toBe(true);
+});
+
+describe('homographs', () => {
+  const say = (sentence: string, word: string) => {
+    const words = findWords(sentence).map((w) => w.key);
+    return pickPronunciation(word, lookUp(us, word) ?? [], { words, at: words.indexOf(word) });
+  };
+
+  it.each([
+    ['They will lead the way', 'lead', 'l ˈiː d'],
+    ['An old lead pipe', 'lead', 'l ˈɛ d'],
+    ['I want to read this', 'read', 'ɹ ˈiː d'],
+    ['I have already read this', 'read', 'ɹ ˈɛ d'],
+    ['We live in a small town', 'live', 'l ˈɪ v'],
+    ['A live concert', 'live', 'l ˈaɪ v'],
+    ['Please close the door', 'close', 'k l ˈoʊ z'],
+    ['It was very close to us', 'close', 'k l ˈoʊ s'],
+    ['A new record', 'record', 'ɹ ˈɛ k ə ɹ d'],
+    ['We must record it', 'record', 'ɹ ə k ˈɔː ɹ d'],
+    ['The use of force', 'use', 'j ˈuː s'],
+    ['You can use it', 'use', 'j ˈuː z'],
+    ['Does it use much', 'use', 'j ˈuː z'],
+    ['Does he read books', 'read', 'ɹ ˈiː d'],
+    ['He read it', 'read', 'ɹ ˈɛ d'],
+    ['It uses the tool', 'uses', 'j ˈuː z ə z'],
+    ['It has many uses', 'uses', 'j ˈuː s ə z'],
+  ])('%s', (sentence, word, expected) => expect(say(sentence, word)).toBe(expected));
+
+  it.each([['Read more', 'read'], ["We'll do it live", 'live'], ['I read the book yesterday', 'read']])('skips the unclear %s', (sentence, word) =>
+    expect(say(sentence, word)).toBeNull());
+
+  it('has every listed word in the dictionary', () => {
+    for (const dict of [us, gb]) expect(homographWords().filter((w) => !lookUp(dict, w))).toEqual([]);
+  });
+
+  // The sources lack one of the two readings here, so the word is skipped where that one is meant.
+  it('has both readings, apart from known gaps in the data', () => {
+    const gaps = (dict: typeof us) => homographWords().filter((w) => !isResolvable(w, lookUp(dict, w) ?? [])).sort();
+    expect(gaps(us)).toEqual(['duplicates', 'escorts', 'export', 'exports']);
+    expect(gaps(gb)).toEqual(['dove', 'duplicates', 'increases']);
+  });
+});
