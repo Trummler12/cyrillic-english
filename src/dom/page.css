@@ -17,6 +17,24 @@ html:not([data-cyren-native]) cyren-w::before {
   content: attr(data-cyren) / '';
 }
 
+/*
+ * Mixed into the page's own colour, so that links and dark pages keep their look. Turning
+ * the hue alone would not show on black, grey and white text.
+ */
+html:not([data-cyren-native]) cyren-w[data-tinted]::before {
+  color: color-mix(in oklab, currentColor, oklch(0.62 0.2 var(--cyren-hue)) var(--cyren-tint));
+}
+
+/*
+ * Better where the browser can derive a colour from another. The lightness stays near that
+ * of the text, which keeps more contrast, and text the page made transparent stays invisible.
+ */
+@supports (color: oklch(from currentColor clamp(0.55, l, 0.85) 0.2 30 / alpha)) {
+  html:not([data-cyren-native]) cyren-w[data-tinted]::before {
+    color: color-mix(in oklab, currentColor, oklch(from currentColor clamp(0.55, l, 0.85) 0.2 var(--cyren-hue) / alpha) var(--cyren-tint));
+  }
+}
+
 html:not([data-cyren-native]) cyren-w[data-selected]::before {
   background: Highlight;
   color: HighlightText;

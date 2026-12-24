@@ -2,28 +2,8 @@
   "extDescription": {
     "message": "Schreibt englische Wörter auf Webseiten nach ihrem Klang in Kyrillisch um, zum Üben der Schrift."
   },
-  "enabled": {
-    "message": "Englischen Text umschreiben"
-  },
-  "onHost": {
-    "message": "Auf $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
   "notHere": {
     "message": "In diesem Tab nicht aktiv. War er schon vor der Installation offen, hilft Neuladen."
-  },
-  "dialect": {
-    "message": "Aussprache"
-  },
-  "dialectUs": {
-    "message": "Amerikanisch"
-  },
-  "dialectGb": {
-    "message": "Britisch"
   },
   "showIpa": {
     "message": "Lautschrift in der Sprechblase zeigen"
@@ -63,5 +43,243 @@
   },
   "part_code": {
     "message": "Code"
+  },
+  "active": {
+    "message": "aktiv"
+  },
+  "inactive": {
+    "message": "inaktiv"
+  },
+  "respellHere": {
+    "message": "Umschreiben"
+  },
+  "skipPage": {
+    "message": "Seite auslassen"
+  },
+  "skipSite": {
+    "message": "Website auslassen"
+  },
+  "skippedBy": {
+    "message": "Ausgelassen durch den Eintrag „$ENTRY$“.",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "display": {
+    "message": "Anzeige"
+  },
+  "excludedTitle": {
+    "message": "Seiten- & Website-Filter"
+  },
+  "excludedHint": {
+    "message": "Auf den Websites und Seiten in dieser Liste bleibt der Text, wie er ist. Die Liste bleibt nur auf diesem Gerät."
+  },
+  "excludedEmpty": {
+    "message": "Nichts ist ausgeschlossen."
+  },
+  "addAddress": {
+    "message": "Website oder Seite hinzufügen"
+  },
+  "address": {
+    "message": "Adresse einer Website oder Seite"
+  },
+  "leaveOut": {
+    "message": "Auslassen"
+  },
+  "onlyPage": {
+    "message": "Nur diese Seite:"
+  },
+  "wholeSite": {
+    "message": "Ganze Website:"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "addEntry": {
+    "message": "Hinzufügen"
+  },
+  "site": {
+    "message": "Website"
+  },
+  "page": {
+    "message": "Seite"
+  },
+  "removeEntry": {
+    "message": "$ENTRY$ entfernen",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "removed": {
+    "message": "$ENTRY$ entfernt",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "added": {
+    "message": "$ENTRY$ hinzugefügt",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "badAddress": {
+    "message": "Das ist keine Webadresse. Beispiel: example.com"
+  },
+  "knownAddress": {
+    "message": "$ENTRY$ steht schon in der Liste.",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "filters": {
+    "message": "Seiten & Websites filtern"
+  },
+  "manageFilters": {
+    "message": "Seiten- & Website-Filter verwalten"
+  },
+  "languages": {
+    "message": "Sprachen"
+  },
+  "scripts": {
+    "message": "Schriften"
+  },
+  "addLanguage": {
+    "message": "+ Sprache hinzufügen"
+  },
+  "addScript": {
+    "message": "+ Schrift hinzufügen"
+  },
+  "noLanguage": {
+    "message": "Ohne Sprache wird nichts umgeschrieben."
+  },
+  "noScript": {
+    "message": "Ohne Schrift wird nichts umgeschrieben."
+  },
+  "language_en": {
+    "message": "Englisch"
+  },
+  "script_cyrillic": {
+    "message": "Kyrillisch"
+  },
+  "variant_en_us": {
+    "message": "Amerikanisch"
+  },
+  "variant_en_gb": {
+    "message": "Britisch"
+  },
+  "variant_cyrillic_russian": {
+    "message": "Russisch"
+  },
+  "showMore": {
+    "message": "mehr anzeigen"
+  },
+  "showLess": {
+    "message": "weniger anzeigen"
+  },
+  "variantOf": {
+    "message": "Variante von $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "removeChoice": {
+    "message": "$NAME$ entfernen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "minMatchOf": {
+    "message": "Lautliche Übereinstimmung für $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "colors": {
+    "message": "Farben"
+  },
+  "arrange": {
+    "message": "Anordnen"
+  },
+  "arrangeHint": {
+    "message": "Passt ein Wort zu mehreren Schriften, bekommt es die oberste."
+  },
+  "hue": {
+    "message": "Farbton"
+  },
+  "strength": {
+    "message": "Stärke"
+  },
+  "marksHint": {
+    "message": "▾ zeigt, wo etwa gleich viele Wörter umgeschrieben würden wie bei der anderen Schrift oder Sprache (Schätzung)."
+  },
+  "evenWith": {
+    "message": "etwa gleich viele Wörter wie $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveUp": {
+    "message": "$NAME$ nach oben",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveDown": {
+    "message": "$NAME$ nach unten",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "looksLike": {
+    "message": "Diese Schrift sieht sehr ähnlich aus wie: $NAME$\nBeide gleichzeitig zu aktivieren ist nur empfohlen, wenn sie sich farblich unterscheiden.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingOf": {
+    "message": "$NAME$ für $OTHER$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "other": {
+        "content": "$2"
+      }
+    }
+  },
+  "partCount": {
+    "message": "$NAME$ von $OTHER$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "other": {
+        "content": "$2"
+      }
+    }
   }
 }

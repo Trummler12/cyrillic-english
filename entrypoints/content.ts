@@ -4,9 +4,11 @@ import '../src/dom/page.css';
 import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
-import { cyrillicRussian } from '../src/engine/packs/cyrillic-russian.ts';
-import { createTransliterator } from '../src/engine/transliterate.ts';
-import type { HostRequest, LookupRequest, Pronunciations } from '../src/shared/messages.ts';
+import { PACKS } from '../src/engine/packs/index.ts';
+import { createTransliterator, spellInFirst, type Transliterator } from '../src/engine/transliterate.ts';
+import { known, LANGUAGES, matchOf, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
+import { exclusionOf } from '../src/shared/exclusions.ts';
+import type { AddressRequest, LookupRequest, Pronunciations } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 /** Longest wait, in milliseconds, for a page that never finishes loading. */
@@ -32,11 +34,18 @@ export default defineContentScript({
   matches: ['http://*/*', 'https://*/*'],
   runAt: 'document_idle',
   async main(ctx) {
-    const transliterate = createTransliterator(cyrillicRussian);
+    // Kept, because each one remembers the words it has spelled.
+    const transliterators = new Map<ScriptVariant, Transliterator>();
     let respeller: Respeller | null = null;
     let tooltip: Tooltip | null = null;
     let shown = '';
     let latest = 0;
+
+    function transliteratorFor(variant: ScriptVariant): Transliterator {
+      let transliterator = transliterators.get(variant);
+      if (!transliterator) transliterators.set(variant, (transliterator = createTransliterator(PACKS[variant])));
+      return transliterator;
+    }
 
     function clear(): ReadonlyMap<Node, number> | undefined {
       const waiting = respeller?.stop();
@@ -47,22 +56,34 @@ export default defineContentScript({
 
     async function refresh(): Promise<void> {
       const turn = ++latest;
-      const { enabled, dialect, minMatch, showIpa, parts, pausedHosts } = await loadSettings();
+      const { enabled, languages, scripts, matches, showIpa, parts, excluded } = await loadSettings();
       if (turn !== latest) return;
       if (tooltip) tooltip.showIpa = showIpa;
 
-      // Most changes, such as pausing another site, leave this page as it is.
-      const active = enabled && !pausedHosts.includes(location.hostname);
-      const wanted = active ? [dialect, minMatch, ...PART_NAMES.filter((part) => parts[part])].join(' ') : '';
-      if (wanted === shown) return;
+      // Most changes, such as leaving out another site, leave this page as it is.
+      // English is the only language on offer so far, so the first one that is on decides.
+      const language = known(languages, LANGUAGES).find(({ on }) => on);
+      const wantedScripts = language
+        ? known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant }) => (
+            { id, variant, minMatch: matchOf(matches, language.variant, variant) }))
+        : [];
+      const active = enabled && language && wantedScripts.length > 0 && !exclusionOf(excluded, new URL(location.href));
+      const wanted = active
+        ? JSON.stringify([language.variant, wantedScripts, PART_NAMES.filter((part) => parts[part])])
+        : '';
+      const tints = new Map(scripts.flatMap(({ id, tint }) => (tint ? [[id, tint]] : [])));
+      if (wanted === shown) {
+        respeller?.setTints(tints);
+        return;
+      }
       shown = wanted;
       const waiting = clear();
       if (!active) return;
 
       tooltip = new Tooltip(document, showIpa);
       respeller = new Respeller(document, {
-        transliterate,
-        minMatch: minMatch / 100,
+        spell: spellInFirst(wantedScripts.map(({ id, variant, minMatch }) => (
+          { id, minMatch, transliterate: transliteratorFor(variant) }))),
         scope: scopeOf(parts),
         lookup: async (words) => {
           // After an update this script is cut off, and the new one only runs in reloaded tabs.
@@ -71,25 +92,30 @@ export default defineContentScript({
             throw new Error('The extension was updated');
           }
           const found: Pronunciations | null = await browser.runtime.sendMessage({
-            type: 'lookup', dialect, words,
+            type: 'lookup', dialect: language.variant, words,
           } satisfies LookupRequest);
           if (!found) throw new Error('The dictionary did not load');
           return found;
         },
       });
+      respeller.setTints(tints);
       await respeller.start(waiting);
     }
 
-    browser.runtime.onMessage.addListener((message: HostRequest, _sender, sendResponse) => {
-      if (message?.type === 'host') sendResponse(location.hostname);
+    browser.runtime.onMessage.addListener((message: AddressRequest, _sender, sendResponse) => {
+      if (message?.type === 'address') sendResponse(location.href);
     });
     ctx.onInvalidated(() => void clear());
     await pageSettled();
     let timer: ReturnType<typeof setTimeout> | undefined;
-    onSettingsChanged(() => {
+    const refreshSoon = (): void => {
       clearTimeout(timer);
       timer = setTimeout(() => void refresh(), SETTINGS_QUIET);
-    });
+    };
+    onSettingsChanged(refreshSoon);
+    // Many sites change the address without loading a new page.
+    if ('navigation' in window) window.navigation.addEventListener('currententrychange', refreshSoon, { signal: ctx.signal });
+    else ctx.addEventListener(window, 'wxt:locationchange', refreshSoon);
     await refresh();
   },
 });

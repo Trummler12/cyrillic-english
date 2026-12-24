@@ -1,8 +1,14 @@
+import type { Tint } from '../shared/catalog.ts';
+
+/** Colour shifts by script. */
+export type Tints = ReadonlyMap<string, Tint>;
+
 export interface Replacement {
   start: number;
   end: number;
   text: string;
   ipa: string;
+  script: string;
 }
 
 interface Rendering {
@@ -38,6 +44,7 @@ export class Renderer {
   readonly #abort = new AbortController();
   #selected = new Set<Element>();
   #marking = false;
+  #tints: Tints = new Map();
 
   /** `quietly` runs a change so that whoever watches the page does not take it for the page's own. */
   constructor(doc: Document, quietly: (change: () => void) => void) {
@@ -53,6 +60,22 @@ export class Renderer {
       doc.addEventListener(type, () => this.#showNativeBriefly(), { capture: true, signal });
     }
     doc.addEventListener('selectionchange', () => this.#scheduleMarking(), { signal });
+  }
+
+  /** Changes the colours of what is shown already, without respelling it. */
+  setTints(tints: Tints): void {
+    this.#tints = tints;
+    this.#quietly(() => {
+      for (const word of this.#doc.querySelectorAll<HTMLElement>('cyren-w')) this.#paint(word);
+    });
+  }
+
+  #paint(word: HTMLElement): void {
+    const tint = this.#tints.get(word.dataset.script!);
+    word.toggleAttribute('data-tinted', Boolean(tint && tint.strength > 0));
+    if (!tint) return;
+    word.style.setProperty('--cyren-hue', String(tint.hue));
+    word.style.setProperty('--cyren-tint', `${tint.strength}%`);
   }
 
   isAnchor(node: Node): node is Text {
@@ -73,11 +96,13 @@ export class Renderer {
     const original = node.data;
     const container = this.#doc.createElement('cyren-t');
     let at = 0;
-    for (const { start, end, text, ipa } of replacements) {
+    for (const { start, end, text, ipa, script } of replacements) {
       if (start > at) container.append(original.slice(at, start));
       const word = this.#doc.createElement('cyren-w');
       word.dataset.cyren = text;
       word.dataset.ipa = ipa;
+      word.dataset.script = script;
+      this.#paint(word);
       const source = this.#doc.createElement('cyren-o');
       source.textContent = original.slice(start, end);
       word.append(source);
@@ -263,5 +288,5 @@ function unwrap(container: Element): void {
 }
 
 function sameReplacements(a: readonly Replacement[], b: readonly Replacement[]): boolean {
-  return a.length === b.length && a.every((x, i) => x.start === b[i]!.start && x.end === b[i]!.end && x.text === b[i]!.text && x.ipa === b[i]!.ipa);
+  return a.length === b.length && a.every((x, i) => x.start === b[i]!.start && x.end === b[i]!.end && x.text === b[i]!.text && x.ipa === b[i]!.ipa && x.script === b[i]!.script);
 }

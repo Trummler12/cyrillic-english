@@ -2,28 +2,8 @@
   "extDescription": {
     "message": "Respells English words on web pages in Cyrillic, by sound, to practise reading the script."
   },
-  "enabled": {
-    "message": "Respell English text"
-  },
-  "onHost": {
-    "message": "On $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
   "notHere": {
     "message": "Not active in this tab. If it was open before the installation, reload it."
-  },
-  "dialect": {
-    "message": "Pronunciation"
-  },
-  "dialectUs": {
-    "message": "American"
-  },
-  "dialectGb": {
-    "message": "British"
   },
   "showIpa": {
     "message": "Show IPA in the bubble"
@@ -63,5 +43,243 @@
   },
   "part_code": {
     "message": "Code"
+  },
+  "active": {
+    "message": "active"
+  },
+  "inactive": {
+    "message": "inactive"
+  },
+  "respellHere": {
+    "message": "Respell"
+  },
+  "skipPage": {
+    "message": "Skip this page"
+  },
+  "skipSite": {
+    "message": "Skip whole site"
+  },
+  "skippedBy": {
+    "message": "Left out because of the entry “$ENTRY$”.",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "display": {
+    "message": "Display"
+  },
+  "excludedTitle": {
+    "message": "Page & website filters"
+  },
+  "excludedHint": {
+    "message": "Text stays as it is on the sites and pages in this list. The list is kept on this device only."
+  },
+  "excludedEmpty": {
+    "message": "Nothing is excluded."
+  },
+  "addAddress": {
+    "message": "Add a site or page"
+  },
+  "address": {
+    "message": "Address of a site or page"
+  },
+  "leaveOut": {
+    "message": "Leave out"
+  },
+  "onlyPage": {
+    "message": "Only this page:"
+  },
+  "wholeSite": {
+    "message": "Whole site:"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "addEntry": {
+    "message": "Add"
+  },
+  "site": {
+    "message": "Site"
+  },
+  "page": {
+    "message": "Page"
+  },
+  "removeEntry": {
+    "message": "Remove $ENTRY$",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "removed": {
+    "message": "$ENTRY$ removed",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "added": {
+    "message": "$ENTRY$ added",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "badAddress": {
+    "message": "This is no web address. Example: example.com"
+  },
+  "knownAddress": {
+    "message": "$ENTRY$ is in the list already.",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "filters": {
+    "message": "Filter pages & websites"
+  },
+  "manageFilters": {
+    "message": "Manage page & website filters"
+  },
+  "languages": {
+    "message": "Languages"
+  },
+  "scripts": {
+    "message": "Scripts"
+  },
+  "addLanguage": {
+    "message": "+ Add language"
+  },
+  "addScript": {
+    "message": "+ Add script"
+  },
+  "noLanguage": {
+    "message": "Nothing is respelled without a language."
+  },
+  "noScript": {
+    "message": "Nothing is respelled without a script."
+  },
+  "language_en": {
+    "message": "English"
+  },
+  "script_cyrillic": {
+    "message": "Cyrillic"
+  },
+  "variant_en_us": {
+    "message": "American"
+  },
+  "variant_en_gb": {
+    "message": "British"
+  },
+  "variant_cyrillic_russian": {
+    "message": "Russian"
+  },
+  "showMore": {
+    "message": "show more"
+  },
+  "showLess": {
+    "message": "show less"
+  },
+  "variantOf": {
+    "message": "Variant of $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "removeChoice": {
+    "message": "Remove $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "minMatchOf": {
+    "message": "Phonetic match for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "colors": {
+    "message": "Colors"
+  },
+  "arrange": {
+    "message": "Rearrange"
+  },
+  "arrangeHint": {
+    "message": "A word that suits several scripts goes to the topmost one."
+  },
+  "hue": {
+    "message": "Hue"
+  },
+  "strength": {
+    "message": "Strength"
+  },
+  "marksHint": {
+    "message": "▾ marks where the same number of words would be respelled as with the other script or language (estimate)."
+  },
+  "evenWith": {
+    "message": "about as many words as $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveUp": {
+    "message": "Move $NAME$ up",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "moveDown": {
+    "message": "Move $NAME$ down",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "looksLike": {
+    "message": "This script looks very similar to: $NAME$\nIt is not recommended to have both active at the same time without telling them apart by color.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingOf": {
+    "message": "$NAME$ for $OTHER$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "other": {
+        "content": "$2"
+      }
+    }
+  },
+  "partCount": {
+    "message": "$NAME$ of $OTHER$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "other": {
+        "content": "$2"
+      }
+    }
   }
 }

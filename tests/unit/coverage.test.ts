@@ -1,0 +1,79 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { evenPoint, type Layer, matchesOf, parseSample, shares } from '../../src/engine/coverage.ts';
+import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
+import { createTransliterator, spellInFirst } from '../../src/engine/transliterate.ts';
+import { greek, hiragana } from '../e2e/trial-packs.ts';
+
+const weights = [50, 30, 20];
+const a = { matches: [0.9, 0.8, 0.7], min: 80 };
+const b = { matches: [0.9, 0.7, 0.9], min: 80 };
+
+describe('shares', () => {
+  it('give a word to the first script that suits it', () => {
+    expect(shares(weights, [a, b])).toEqual([0.8, 0.2]);
+    expect(shares(weights, [b, a])).toEqual([0.7, 0.3]);
+    expect(shares(weights, [])).toEqual([]);
+  });
+
+  it('count a match right at the minimum', () => {
+    expect(shares([1], [{ matches: [0.8], min: 80 }])).toEqual([1]);
+  });
+});
+
+describe('the point of equal shares', () => {
+  const even = (own: (min: number) => number, other: (min: number) => number) => evenPoint(own, other, 70, 95);
+
+  it('is where the difference is smallest', () => {
+    expect(even((min) => (100 - min) / 100, () => 0.196)).toBe(80);
+  });
+  it('does not exist where one side always has more', () => {
+    expect(even(() => 0.6, () => 0.5)).toBeNull();
+    expect(even(() => 0.4, () => 0.5)).toBeNull();
+  });
+  it('does not exist where the shares jump past each other', () => {
+    expect(even((min) => (min < 80 ? 0.5 : 0.3), () => 0.4)).toBeNull();
+  });
+  it('does not exist where hardly any words are left', () => {
+    expect(even((min) => (min < 80 ? 0.5 : 0.001), () => 0.002)).toBeNull();
+  });
+});
+
+describe('the sample', () => {
+  const read = (path: string) => readFileSync(new URL(`../../public/${path}`, import.meta.url), 'utf8');
+  const sample = parseSample(read('sample/en-us.tsv'));
+  const spellers = [cyrillicRussian, { ...cyrillicRussian, graphemes: greek }, { ...cyrillicRussian, graphemes: hiragana }].map(createTransliterator);
+  const matches = spellers.map((speller) => matchesOf(sample, speller));
+  const layers = (order: number[], minima: number[]): Layer[] => order.map((script, i) => ({ matches: matches[script]!, min: minima[i]! }));
+
+  it('gives the measured share for Russian', () => {
+    // 87 % on all 50,000 words of the list; see docs/contributing/pronunciation-data.md.
+    expect(shares(sample.weights, layers([0], [85]))[0]! * 100).toBeGreaterThan(85);
+    expect(shares(sample.weights, layers([0], [85]))[0]! * 100).toBeLessThan(90);
+  });
+
+  it('agrees with how a page is respelled', () => {
+    const ids = ['ru', 'el', 'ja'];
+    const minima = [90, 80, 75];
+    const spell = spellInFirst(ids.map((id, i) => ({ id, transliterate: spellers[i]!, minMatch: minima[i]! })));
+    const counted = ids.map(() => 0);
+    sample.ipa.forEach((ipa, i) => {
+      const script = ids.indexOf(spell(ipa)?.script ?? '');
+      if (script >= 0) counted[script]! += sample.weights[i]!;
+    });
+    const total = sample.weights.reduce((sum, weight) => sum + weight, 0);
+    shares(sample.weights, layers([0, 1, 2], minima)).forEach((share, i) => expect(share).toBeCloseTo(counted[i]! / total, 10));
+    expect(counted.every((count) => count > 0)).toBe(true);
+  });
+
+  it('never gives a script more words when its minimum rises', () => {
+    for (const other of [75, 85]) {
+      let last = Infinity;
+      for (let min = 70; min <= 95; min++) {
+        const [first, second] = shares(sample.weights, layers([0, 1], [min, other]));
+        expect(first! - second!).toBeLessThanOrEqual(last);
+        last = first! - second!;
+      }
+    }
+  });
+});

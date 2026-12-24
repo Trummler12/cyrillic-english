@@ -4,30 +4,44 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cyrillic English</title>
+    <link rel="stylesheet" href="../../src/ui/base.css" />
+    <link rel="stylesheet" href="../../src/ui/choices.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <h1>Cyrillic English</h1>
-    <label class="row"><span data-i18n="enabled"></span><input type="checkbox" id="enabled" /></label>
-    <label class="row" id="host-row" hidden><span id="host-label"></span><input type="checkbox" id="host" /></label>
-    <p class="hint" id="no-host" data-i18n="notHere" hidden></p>
-    <label class="row"><span data-i18n="dialect"></span>
-      <select id="dialect">
-        <option value="en-us" data-i18n="dialectUs"></option>
-        <option value="en-gb" data-i18n="dialectGb"></option>
-      </select>
-    </label>
-    <label class="slider">
-      <span class="row"><span data-i18n="minMatch"></span><output id="minMatchValue"></output></span>
-      <input type="range" id="minMatch" min="70" max="95" step="1" />
-      <span class="row hint"><span data-i18n="moreWords"></span><span data-i18n="closerSounds"></span></span>
-    </label>
-    <label class="row"><span data-i18n="showIpa"></span><input type="checkbox" id="showIpa" /></label>
-    <details>
-      <summary data-i18n="parts"></summary>
-      <div id="parts"></div>
-      <p class="hint" data-i18n="neverFields"></p>
-    </details>
+    <header>
+      <h1 id="title">Cyrillic English</h1>
+      <button type="button" role="switch" id="enabled" aria-labelledby="title enabled-state"><span id="enabled-state"></span></button>
+    </header>
+    <main>
+      <h2 data-i18n="filters"></h2>
+      <section>
+        <div class="row" id="filter" hidden>
+          <span class="name"><span dir="rtl"><bdi id="site" dir="ltr"></bdi></span>:</span>
+          <select id="here" aria-labelledby="site">
+            <option value="" data-i18n="respellHere"></option>
+            <option value="page" data-i18n="skipPage"></option>
+            <option value="site" data-i18n="skipSite"></option>
+          </select>
+        </div>
+        <p class="hint" id="skipped-by" hidden></p>
+        <p class="hint" id="not-here" data-i18n="notHere" hidden></p>
+        <button type="button" class="link" id="manage-filters"><span data-i18n="manageFilters"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M5 2H2v8h8V7M7 1.5h3.5V5M10.5 1.5 5.5 6.5" /></svg></button>
+      </section>
+      <h2 data-i18n="languages"></h2>
+      <section id="languages"></section>
+      <h2 data-i18n="scripts"></h2>
+      <section id="scripts"></section>
+      <h2 data-i18n="display"></h2>
+      <section>
+        <div class="row"><span id="showIpa-name" data-i18n="showIpa"></span><input type="checkbox" id="showIpa" aria-labelledby="showIpa-name" /></div>
+        <div class="row"><span data-i18n="parts"></span><button type="button" class="match" id="parts-button"></button></div>
+        <div class="panel" id="parts-panel">
+          <div id="parts"></div>
+          <p class="hint" data-i18n="neverFields"></p>
+        </div>
+      </section>
+    </main>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

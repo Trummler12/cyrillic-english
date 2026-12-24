@@ -1,10 +1,12 @@
-// Builds public/dict/*.tsv from the upstream pronunciation dictionaries.
+// Builds public/dict/*.tsv from the upstream pronunciation dictionaries, and from a word list
+// public/sample/*.tsv, which stands for running text when the popup estimates how much is respelled.
 // Sources are pinned to a commit so that a rebuild gives the same files.
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { arpabetToIpa, americanToBritish, britfoneToIpa } from './dict-convert.ts';
 
 const CMUDICT = 'https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict';
 const BRITFONE = 'https://raw.githubusercontent.com/JoseLlarena/Britfone/1062be14adc96c358f2087ac5449d72130c7a6f4/britfone.main.3.0.1.csv';
+const FREQUENCIES = 'https://raw.githubusercontent.com/hermitdave/FrequencyWords/072bbed282316a23651aa7068c7173aa7898cf80/content/2018/en/en_50k.txt';
 
 type Dict = Map<string, string[]>;
 
@@ -58,3 +60,32 @@ for (const [name, dict] of [['en-us', us], ['en-gb', gb]] as const) {
   console.log(`${name}: ${dict.size} words`);
 }
 console.log(`en-gb: ${native.size} native, the rest derived from en-us`);
+
+// The most frequent words as they are, then evenly spaced picks that stand for the words around them.
+const HEAD = 500;
+const PICKS = 500;
+// The list splits "don't" into "don" and "'t". The other halves, such as "can" and "won", are words too.
+const HALVES = new Set(['ain', 'aren', 'couldn', 'didn', 'doesn', 'don', 'hadn', 'hasn', 'isn', 'shouldn', 'wasn', 'weren', 'wouldn']);
+const counts = (await download(FREQUENCIES))
+  .map((line) => line.split(' '))
+  .map(([word, count]) => [HALVES.has(word!) ? `${word}'t` : word!, Number(count)] as const);
+await mkdir(new URL('../public/sample/', import.meta.url), { recursive: true });
+
+for (const [name, dict] of [['en-us', us], ['en-gb', gb]] as const) {
+  const words = counts.filter(([word]) => dict.has(word));
+  const total = words.reduce((sum, [, count]) => sum + count, 0);
+  const tail = words.slice(HEAD);
+  const step = tail.reduce((sum, [, count]) => sum + count, 0) / PICKS;
+  const sample = words.slice(0, HEAD);
+  let passed = 0;
+  let next = step / 2;
+  for (const [word, count] of tail) {
+    passed += count;
+    if (passed < next) continue;
+    sample.push([word, step]);
+    next += step;
+  }
+  const rows = sample.map(([word, weight]) => `${word}\t${dict.get(word)![0]}\t${((1e6 * weight) / total).toFixed(0)}`);
+  await writeFile(new URL(`../public/sample/${name}.tsv`, import.meta.url), rows.join('\n') + '\n');
+  console.log(`${name}: sample of ${rows.length} words`);
+}

@@ -4,10 +4,15 @@
 |---|---|---|
 | `public/dict/en-us.tsv` | [CMUdict](https://github.com/cmusphinx/cmudict) | BSD 2-Clause |
 | `public/dict/en-gb.tsv` | [Britfone](https://github.com/JoseLlarena/Britfone); words it lacks are derived from CMUdict | MIT, BSD 2-Clause |
+| `public/sample/*.tsv` | Word counts of [FrequencyWords](https://github.com/hermitdave/FrequencyWords) with the pronunciations from above | CC BY-SA 4.0 |
 
-Both files are generated: change `scripts/build-dict.ts` or `scripts/dict-convert.ts` and run `npm run build:dict`. Notices are in `public/dict/LICENSES.txt`.
+All files are generated: change `scripts/build-dict.ts` or `scripts/dict-convert.ts` and run `npm run build:dict`. Notices are in `public/dict/LICENSES.txt`.
 
 Each line holds a word, a tab, and its pronunciations separated by `|`. Phonemes are separated by spaces and the stress mark sits on the vowel. Full forms come before weak ones, so "you" is "yoo" and not "yə"; only "a", "an" and "the" keep the weak form first.
+
+## Sample
+
+`public/sample/` holds 1000 words per dialect that stand for running text: word, pronunciation, and occurrences per million. The first 500 are the most frequent words. The other 500 are picked at even distances along the rest of the list, so that each stands for the words around it. Contractions such as "don't", which the list splits, are put together again. The counts come from film subtitles, so shares on web pages differ a little. The licence covers these files only and asks for nothing from the code.
 
 ## Coverage
 

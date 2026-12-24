@@ -1,19 +1,17 @@
-import type { Transliterator } from '../engine/transliterate.ts';
-import { matchCase } from '../engine/transliterate.ts';
+import { matchCase, type Spelling } from '../engine/transliterate.ts';
 import { judgeBlock } from '../lang/detect.ts';
 import { pickPronunciation } from '../lang/homographs.ts';
 import { findWords, isAcronym, type Word } from '../lang/words.ts';
 import type { Pronunciations } from '../shared/messages.ts';
 import { type Block, collectBlocks, declaresEnglish } from './blocks.ts';
 import { isSkipped, type Scope } from './parts.ts';
-import { Renderer, type Replacement } from './renderer.ts';
+import { Renderer, type Replacement, type Tints } from './renderer.ts';
 
 export interface RespellerOptions {
   /** Rejects when the dictionary cannot be reached, as opposed to a word it lacks. */
   lookup: (words: string[]) => Promise<Pronunciations>;
-  transliterate: Transliterator;
-  /** From 0 to 1; words that match worse stay as they are. */
-  minMatch: number;
+  /** Gives nothing for words that suit no script well enough; they stay as they are. */
+  spell: (ipa: string) => Spelling | null;
   scope: Scope;
 }
 
@@ -274,6 +272,10 @@ export class Respeller {
     }
   }
 
+  setTints(tints: Tints): void {
+    this.#renderer.setTints(tints);
+  }
+
   #requeue({ pieces }: Block): void {
     const node = pieces.find((p) => p.node.isConnected)?.node;
     if (node) this.#enqueue(node);
@@ -320,9 +322,10 @@ export class Respeller {
       const variants = this.#known.get(word.key);
       if (!variants || isAcronym(word.text, sentence)) return [];
       const ipa = pickPronunciation(word.key, variants, { words: keys, at });
-      const result = ipa && this.#options.transliterate(ipa);
-      if (!result || result.match < this.#options.minMatch) return [];
-      return [{ start: offset + word.start, end: offset + word.end, text: matchCase(word.text, result.text), ipa }];
+      const result = ipa && this.#options.spell(ipa);
+      if (!result) return [];
+      const { start, end, text } = word;
+      return [{ start: offset + start, end: offset + end, text: matchCase(text, result.text), ipa, script: result.script }];
     });
   }
 }

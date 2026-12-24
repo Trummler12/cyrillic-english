@@ -56,6 +56,23 @@ export function createTransliterator(pack: ScriptPack): Transliterator {
 
 const allowed = ({ after }: Grapheme, position: Position): boolean => !after || after.includes(position);
 
+export interface Spelling extends Transliteration {
+  script: string;
+}
+
+/** Spells a word in the first of several scripts that matches it well enough. */
+export function spellInFirst(
+  scripts: readonly { id: string; transliterate: Transliterator; minMatch: number }[],
+): (ipa: string) => Spelling | null {
+  return (ipa) => {
+    for (const { id, transliterate, minMatch } of scripts) {
+      const result = transliterate(ipa);
+      if (result && result.match >= minMatch / 100) return { ...result, script: id };
+    }
+    return null;
+  };
+}
+
 /** Carries "Word" and "WORD" over to the new spelling. */
 export function matchCase(original: string, text: string): string {
   if (original.length > 1 && original === original.toUpperCase()) return text.toUpperCase();

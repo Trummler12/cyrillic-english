@@ -1,41 +1,85 @@
 import { browser } from 'wxt/browser';
 import { DEFAULT_PARTS, type Parts } from '../dom/parts.ts';
-
-export type Dialect = 'en-us' | 'en-gb';
+import {
+  defaultLanguages, type Dialect, known, type LanguageChoice, LANGUAGES, type Matches, newScript, type ScriptChoice, SCRIPTS, withMatch,
+} from './catalog.ts';
+import { type Exclusion, siteOf } from './exclusions.ts';
 
 export interface Settings {
   enabled: boolean;
-  dialect: Dialect;
-  /** Lowest phonetic match, in percent, at which a word is respelled. */
-  minMatch: number;
+  /** Languages whose words are respelled. May hold entries of a later version; see `known`. */
+  languages: LanguageChoice[];
+  /** Scripts they are respelled in, with the same reservation. A word goes to the first one that suits it. */
+  scripts: ScriptChoice[];
+  matches: Matches;
   showIpa: boolean;
   /** Kinds of page elements that are respelled. */
   parts: Parts;
-  /** Hosts where the user switched the extension off. Kept on this device, as they tell which sites are visited. */
-  pausedHosts: string[];
+  /** Sites and pages that are left alone. Kept on this device, as they tell what is visited. */
+  excluded: Exclusion[];
 }
 
-export const DEFAULTS: Settings = {
+/** What the synced storage may hold. Null stands for "never stored". */
+const SYNCED = {
   enabled: true,
-  dialect: 'en-us',
-  minMatch: 85,
+  languages: null as LanguageChoice[] | null,
+  scripts: null as ScriptChoice[] | null,
+  matches: null as Matches | null,
   showIpa: true,
   parts: DEFAULT_PARTS,
-  pausedHosts: [],
+  // From before there were lists of languages and scripts.
+  dialect: null as Dialect | null,
+  minMatch: null as number | null,
 };
 
 export async function loadSettings(): Promise<Settings> {
-  const { pausedHosts, ...synced } = DEFAULTS;
-  const [shared, local] = await Promise.all([browser.storage.sync.get(synced), browser.storage.local.get({ pausedHosts })]);
-  const settings = { ...shared, ...local } as unknown as Settings;
-  // A stored choice lacks the kinds that a later version added.
-  return { ...settings, parts: { ...DEFAULT_PARTS, ...settings.parts } };
+  const [stored, excluded] = await Promise.all([
+    browser.storage.sync.get(SYNCED) as unknown as Promise<typeof SYNCED>,
+    loadExcluded(),
+  ]);
+  const { enabled, showIpa, dialect, minMatch } = stored;
+  const languages = stored.languages ??
+    defaultLanguages(browser.i18n.getUILanguage()).map((entry) => ({ ...entry, variant: dialect ?? entry.variant }));
+  const matches = stored.matches ??
+    (minMatch === null ? {} : LANGUAGES.en!.reduce<Matches>((all, d) => withMatch(all, d, 'cyrillic-russian', minMatch), {}));
+  return {
+    enabled,
+    showIpa,
+    excluded,
+    languages,
+    scripts: stored.scripts ?? [newScript('cyrillic')],
+    matches,
+    // A stored choice lacks the kinds that a later version added.
+    parts: { ...DEFAULT_PARTS, ...stored.parts },
+  };
 }
 
-export async function saveSettings(changes: Partial<Settings>): Promise<void> {
-  const { pausedHosts, ...synced } = changes;
-  if (pausedHosts) await browser.storage.local.set({ pausedHosts });
-  if (Object.keys(synced).length > 0) await browser.storage.sync.set(synced);
+/** Whether anything is respelled at all, apart from excluded pages. */
+export const isActive = ({ enabled, languages, scripts }: Settings): boolean =>
+  enabled && known(languages, LANGUAGES).some(({ on }) => on) && known(scripts, SCRIPTS).some(({ on }) => on);
+
+export const saveSettings = (changes: Partial<Omit<Settings, 'excluded'>>): Promise<void> => browser.storage.sync.set(changes);
+
+async function loadExcluded(): Promise<Exclusion[]> {
+  // "pausedHosts" is the name from before single pages could be left out.
+  const stored = await browser.storage.local.get({ excluded: [], pausedHosts: [] }) as Record<'excluded' | 'pausedHosts', string[]>;
+  return [...new Set([...stored.excluded, ...stored.pausedHosts.map((host) => siteOf(new URL(`http://${host}`)))])];
+}
+
+let lastChange: Promise<unknown> = Promise.resolve();
+
+/** Changes the list as it is stored now, which another window may have written to. One change waits for the other. */
+export function changeExcluded(change: (entries: Exclusion[]) => Exclusion[]): Promise<Exclusion[]> {
+  const result = lastChange.then(() => writeExcluded(change));
+  lastChange = result.catch(() => {});
+  return result;
+}
+
+async function writeExcluded(change: (entries: Exclusion[]) => Exclusion[]): Promise<Exclusion[]> {
+  const excluded = [...new Set(change(await loadExcluded()))];
+  await browser.storage.local.set({ excluded });
+  await browser.storage.local.remove('pausedHosts');
+  return excluded;
 }
 
 export function onSettingsChanged(listener: () => void): void {

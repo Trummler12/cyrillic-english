@@ -1,0 +1,89 @@
+export type Dialect = 'en-us' | 'en-gb';
+export type ScriptVariant = 'cyrillic-russian';
+
+/** What can be added in the popup, each with its variants; the first one is the default. */
+export const LANGUAGES: Record<string, readonly Dialect[]> = { en: ['en-us', 'en-gb'] };
+export const SCRIPTS: Record<string, readonly ScriptVariant[]> = { cyrillic: ['cyrillic-russian'] };
+
+/** A language or script in the user's list. */
+export interface Choice<Variant extends string = string> {
+  id: string;
+  on: boolean;
+  variant: Variant;
+}
+
+export type LanguageChoice = Choice<Dialect>;
+
+/** Shifts the page's own text colour towards a hue, so that scripts can be told apart. */
+export interface Tint {
+  /** From 0 to 359, as in OKLCH. */
+  hue: number;
+  /** In percent; 0 leaves the colour alone. */
+  strength: number;
+}
+
+export interface ScriptChoice extends Choice<ScriptVariant> {
+  tint?: Tint;
+}
+
+/**
+ * Lowest phonetic match, in percent, at which a word is respelled, by "dialect/variant".
+ * It belongs to the pair, because the same value means something else for each: German
+ * suits kana far better than English does. Only values that were changed are listed.
+ */
+export type Matches = Record<string, number>;
+
+export const LOWEST_MATCH = 70;
+export const HIGHEST_MATCH = 95;
+const DEFAULT_MATCH = 85;
+
+const pair = (dialect: Dialect, variant: ScriptVariant): string => `${dialect}/${variant}`;
+export const matchOf = (matches: Matches, dialect: Dialect, variant: ScriptVariant): number =>
+  matches[pair(dialect, variant)] ?? DEFAULT_MATCH;
+export const withMatch = (matches: Matches, dialect: Dialect, variant: ScriptVariant, value: number): Matches =>
+  ({ ...matches, [pair(dialect, variant)]: value });
+
+/** Scripts that are easily mistaken for each other. */
+export interface Lookalikes {
+  scripts: readonly [string, string];
+  /** "close" for nearly the same letters, "some" if only part of them look alike. */
+  degree: 'some' | 'close';
+}
+
+// Nothing to compare yet. Expected first entries: Cyrillic and Greek (some), Devanagari and Bengali (close).
+export const LOOKALIKES: readonly Lookalikes[] = [];
+
+/** The entry in a list that a script is most easily mistaken for. */
+export function lookalikeOf(
+  id: string, present: readonly string[], all: readonly Lookalikes[] = LOOKALIKES,
+): { id: string; degree: Lookalikes['degree'] } | null {
+  const found = all.flatMap(({ scripts: [a, b], degree }) => {
+    const other = a === id ? b : b === id ? a : null;
+    return other && present.includes(other) ? [{ id: other, degree }] : [];
+  });
+  return found.find(({ degree }) => degree === 'close') ?? found[0] ?? null;
+}
+
+/** Regions whose English is closer to the British than to the American dictionary. */
+const BRITISH = /^en-(AU|GB|IE|IN|NZ|ZA)\b/i;
+
+/** Follows the language of the system, as far as it says something about the new entry. */
+export function newLanguage(id: string, systemLanguage: string): LanguageChoice {
+  const variant = id === 'en' && BRITISH.test(systemLanguage) ? 'en-gb' : LANGUAGES[id]![0]!;
+  return { id, on: true, variant };
+}
+
+export const newScript = (id: string): ScriptChoice => ({ id, on: true, variant: SCRIPTS[id]![0]! });
+
+/** The list before anyone changed it: the system's language if it is on offer, otherwise English. */
+export function defaultLanguages(systemLanguage: string): LanguageChoice[] {
+  const id = systemLanguage.split('-')[0]!.toLowerCase();
+  return [newLanguage(Object.hasOwn(LANGUAGES, id) ? id : 'en', systemLanguage)];
+}
+
+/**
+ * Leaves out what this version does not offer, such as entries synced from a later one.
+ * Only for reading: storing the result would delete them on all devices.
+ */
+export const known = <T extends Choice>(choices: readonly T[], catalog: Record<string, readonly string[]>): T[] =>
+  choices.filter(({ id, variant }) => Object.hasOwn(catalog, id) && (catalog[id]!.length === 0 || catalog[id]!.includes(variant)));

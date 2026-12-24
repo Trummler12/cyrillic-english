@@ -1,0 +1,83 @@
+// The languages and scripts of the popup, with more on offer than the extension has so far.
+import { matchesOf, parseSample } from '../../src/engine/coverage.ts';
+import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
+import type { Grapheme } from '../../src/engine/script-pack.ts';
+import { createTransliterator } from '../../src/engine/transliterate.ts';
+import { known, type LanguageChoice, lookalikeOf, type Matches, type ScriptChoice } from '../../src/shared/catalog.ts';
+import { showChoices } from '../../src/ui/choices.ts';
+import { make } from '../../src/ui/make.ts';
+import { type Estimate, matchSettings } from '../../src/ui/match-settings.ts';
+import { huesOf, tintSettings } from '../../src/ui/tint-settings.ts';
+import { greek, hiragana } from './trial-packs.ts';
+
+declare global {
+  interface Window {
+    /** Samples by dialect. */
+    showSettings: (samples: Record<string, string>, matches: Matches) => void;
+    state: { languages: LanguageChoice[]; scripts: ScriptChoice[]; matches: Matches };
+  }
+}
+
+const GRAPHEMES: Record<string, Grapheme[]> = { russian: cyrillicRussian.graphemes, modern: greek, hiragana };
+const LANGUAGES: Record<string, readonly string[]> = { English: ['en-us', 'en-gb'], Scots: ['en-gb'] };
+const SCRIPTS: Record<string, readonly string[]> = { Cyrillic: ['russian'], Greek: ['modern'], Kana: ['hiragana'], Coptic: [], Hangul: [] };
+const LOOKALIKES = [
+  { scripts: ['Greek', 'Cyrillic'], degree: 'some' }, { scripts: ['Greek', 'Coptic'], degree: 'close' },
+] as const;
+
+window.showSettings = (samples, matches) => {
+  const entry = (id: string, variant: string) => ({ id, on: true, variant }) as never;
+  window.state = {
+    languages: [entry('English', 'en-us')],
+    scripts: [entry('Cyrillic', 'russian'), entry('Greek', 'modern'), entry('Kana', 'hiragana')],
+    matches,
+  };
+  const { state } = window;
+  const estimates = new Map<string, Promise<Estimate>>();
+  const match = matchSettings({
+    languages: () => known(state.languages, LANGUAGES),
+    scripts: () => known(state.scripts, SCRIPTS),
+    matches,
+    save: (next) => (state.matches = next),
+    estimate: ({ variant: dialect }, { variant }) => {
+      const key = `${dialect}/${variant}`;
+      if (!estimates.has(key)) {
+        const sample = parseSample(samples[dialect]!);
+        const pack = { ...cyrillicRussian, graphemes: GRAPHEMES[variant]! };
+        estimates.set(key, Promise.resolve({ weights: sample.weights, matches: matchesOf(sample, createTransliterator(pack)) }));
+      }
+      return estimates.get(key)!;
+    },
+    languageName: ({ id, variant }) => `${id} (${variant})`,
+    scriptName: (id) => id,
+    texts: {
+      title: 'Phonetic match at least', lower: 'more words', higher: 'closer sounds', marks: '▾ marks where as many words are respelled',
+      label: (name) => `Match for ${name}`, evenWith: (name) => `as many as ${name}`,
+    },
+  });
+  const texts = {
+    add: '+ Add', none: 'none', more: 'show more', less: 'show less', colors: 'Colors',
+    remove: (n: string) => `remove ${n}`, variantOf: (n: string) => `variant of ${n}`, looksLike: (n: string) => `looks like ${n}`,
+  };
+  const section = (id: string): HTMLElement => {
+    const root = make('section', { id });
+    document.body.append(root);
+    return root;
+  };
+  showChoices<LanguageChoice>(section('languages'), {
+    entries: state.languages, catalog: LANGUAGES, nameOf: (id) => id, variantName: (v) => v, texts,
+    create: (id) => ({ id, on: true, variant: LANGUAGES[id]![0] as never }),
+    save: (entries) => { state.languages = entries; match.update(); },
+  });
+  showChoices<ScriptChoice>(section('scripts'), {
+    entries: state.scripts, catalog: SCRIPTS, nameOf: (id) => id, variantName: (v) => v, texts,
+    create: (id) => ({ id, on: true, variant: SCRIPTS[id]![0] as never }),
+    save: (entries) => { state.scripts = entries; match.update(); },
+    settings: match.of,
+    colors: (script, save) => tintSettings(script, huesOf(state.scripts)[state.scripts.indexOf(script)]!, {
+      name: script.id, example: 'абв', save, texts: { hue: 'Hue', strength: 'Strength', label: (s, n) => `${s} for ${n}` },
+    }),
+    lookalike: (id, present) => lookalikeOf(id, present, LOOKALIKES),
+    arrange: { button: 'Rearrange', hint: 'The topmost one wins.', up: (n) => `move ${n} up`, down: (n) => `move ${n} down` },
+  });
+};
