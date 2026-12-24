@@ -85,6 +85,8 @@ const PARTS = `
 test('kinds of elements can be left out', async ({ page }) => {
   const kinds = { headings: 'h2', menus: 'nav', links: 'p a', buttons: 'button', labels: 'label', tables: 'table', code: 'pre' } as const;
   await page.locator('#live').evaluate((e, html) => { e.innerHTML = html; }, PARTS);
+  // New text first has to stay unchanged for a moment, also when the settings change.
+  await expect(page.locator('#live p cyren-w').first()).toBeAttached();
   const count = (selector: string) => page.locator(`#live ${selector} cyren-w`).count();
   for (const [part, selector] of Object.entries(kinds)) {
     const others = Object.values(kinds).filter((s) => s !== selector && !(part === 'links' && s === 'nav'));

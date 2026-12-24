@@ -58,8 +58,8 @@ export class Respeller {
   readonly #shown = new Set<string>();
   /** Whether respelled text left the page in the changes handled last. */
   #removed = false;
-  /** No text is shown again at once before this time. */
-  #againFrom = 0;
+  /** Texts that were shown again at once, and the time from which that may happen again. */
+  readonly #againFrom = new Map<string, number>();
   #timer: ReturnType<typeof setTimeout> | undefined;
   #running = false;
   #stopped = false;
@@ -122,20 +122,22 @@ export class Respeller {
    * and so could a text node that comes without an element of its own.
    *
    * This runs before the page gets a turn. If the page answers by replacing the
-   * text once more, the two would go on forever, so the next round has to wait.
+   * text once more, the two would go on forever, so the same text then has to wait.
    */
   #showAgain(records: readonly MutationRecord[]): void {
-    if (!this.#removed || this.#stopped || performance.now() < this.#againFrom) return;
+    if (!this.#removed || this.#stopped) return;
     const added = new Set(records.flatMap((r) => [...r.addedNodes]).filter((node) => node instanceof Element && node.isConnected));
     let size = 0;
     for (const node of added) size += node.textContent?.length ?? 0;
     if (size === 0 || size > BATCH_SIZE) return;
+    const now = performance.now();
+    for (const [text, time] of this.#againFrom) if (time <= now) this.#againFrom.delete(text);
     const blocks = collectBlocks(added, (node) => this.#renderer.textOf(node), this.#options.scope).filter(
-      ({ text, pieces }) => this.#shown.has(text) && pieces.every(({ node }) => !this.#queue.has(node)),
+      ({ text, pieces }) => this.#shown.has(text) && !this.#againFrom.has(text) && pieces.every(({ node }) => !this.#queue.has(node)),
     );
     if (blocks.length === 0) return;
-    this.#againFrom = performance.now() + QUIET;
-    this.#show(blocks.map(readBlock));
+    for (const { text } of blocks) this.#againFrom.set(text, now + QUIET);
+    this.#show(blocks.map(readBlock), true);
   }
 
   #onMutations(records: MutationRecord[]): void {
@@ -244,8 +246,9 @@ export class Respeller {
     return true;
   }
 
-  #show(jobs: readonly Job[]): void {
-    this.#quietly(() => this.#renderer.keepSelection(() => jobs.forEach((job) => this.#apply(job))));
+  /** `atOnce` also renders nodes that still wait. */
+  #show(jobs: readonly Job[], atOnce = false): void {
+    this.#quietly(() => this.#renderer.keepSelection(() => jobs.forEach((job) => this.#apply(job, atOnce))));
   }
 
   /** Counts one failure for all blocks that were waiting, however many batches they fill. */
@@ -276,7 +279,7 @@ export class Respeller {
     if (node) this.#enqueue(node);
   }
 
-  #apply({ block, sentences }: Job): void {
+  #apply({ block, sentences }: Job, atOnce: boolean): void {
     const current = block.pieces.every(
       ({ node, text }) => node.isConnected && this.#renderer.textOf(node) === text && !isSkipped(node.parentElement!, this.#options.scope),
     );
@@ -295,8 +298,14 @@ export class Respeller {
         next++;
       }
       // A node that still waits may be growing, even if its neighbours are due.
-      if (!this.#queue.has(node)) this.#renderer.render(node, own);
+      if (atOnce || !this.#waits(node)) this.#renderer.render(node, own);
     }
+  }
+
+  /** Whether a node or something around it was changed a moment ago. */
+  #waits(node: Node): boolean {
+    for (let n: Node | null = node; n; n = n.parentNode) if (this.#queue.has(n)) return true;
+    return false;
   }
 
   #remember(text: string): void {

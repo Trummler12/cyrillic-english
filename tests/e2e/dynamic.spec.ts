@@ -410,6 +410,46 @@ test('a role that makes an element a text field later', async ({ page }) => {
   expect(await live(page).innerHTML()).toBe(`<p role="textbox">${LINE}</p>`);
 });
 
+test('a new element beside text that is due', async ({ page }) => {
+  await live(page).evaluate(async (e) => {
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    e.innerHTML = '<p>And we like the lake. </p>';
+    await wait(100);
+    const bold = document.createElement('b');
+    bold.textContent = 'This is a big';
+    e.firstElementChild!.append(bold);
+    for (const part of [' line', ' of', ' good', ' text.']) { await wait(170); (bold.firstChild as Text).data += part; }
+  });
+  expect(await text(page)).toBe('And we like the lake. This is a big line of good text.');
+});
+
+test('settings changed right after an element was added', async ({ page }) => {
+  await live(page).evaluate(async (e) => {
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    e.innerHTML = '<p>This is a big</p>';
+    await wait(50);
+    void window.chooseParts({ code: true });
+    await wait(100);
+    (e.querySelector('p')!.firstChild as Text).data += ' line of text.';
+  });
+  expect(await text(page)).toBe('This is a big line of text.');
+});
+
+test('two areas replaced one after the other do not flicker', async ({ page }) => {
+  await put(page, `<p>${LINE}</p><p>We like the lake.</p>`);
+  const words = await respelled(page, '#live');
+  const now = await live(page).evaluate(async (e) => {
+    for (const p of [...e.children]) {
+      const fresh = document.createElement('p');
+      fresh.textContent = p.textContent;
+      p.replaceWith(fresh);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    return [...e.querySelectorAll('cyren-w')].map((w) => w.textContent);
+  });
+  expect(now).toEqual(words);
+});
+
 // Every sequence also runs on a detached copy, which the extension never touches.
 test('random changes give the same page as without the extension', async ({ page }) => {
   const differences = await page.evaluate(async () => {
