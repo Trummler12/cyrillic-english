@@ -42,7 +42,7 @@ const consonant = (articulator: Articulator, place: number, manner: Manner, voic
 const SOUNDS: Record<string, Vowel | Consonant> = {
   i: vowel(1, 0), ɪ: vowel(0.83, 0.2), ɨ: vowel(1, 0.5), e: vowel(0.6, 0), ɛ: vowel(0.33, 0), æ: vowel(0.17, 0),
   a: vowel(0, 0.5), ɑ: vowel(0, 0.8), ɐ: vowel(0.17, 0.5), ʌ: vowel(0.25, 0.6), ə: vowel(0.5, 0.5),
-  ɜ: vowel(0.4, 0.5), ɵ: vowel(0.6, 0.5, true), ɒ: vowel(0, 1, true), ɔ: vowel(0.33, 1, true),
+  ɜ: vowel(0.45, 0.5, true), ɞ: vowel(0.45, 0.7, true), ɵ: vowel(0.6, 0.5, true), ɒ: vowel(0, 1, true), ɔ: vowel(0.33, 1, true),
   o: vowel(0.55, 1, true), ʊ: vowel(0.83, 0.8, true), u: vowel(1, 1, true),
   j: vowel(1, 0, false, true), w: vowel(1, 1, true, true),
 
@@ -64,7 +64,7 @@ const SOUNDS: Record<string, Vowel | Consonant> = {
 };
 
 const SPLIT: Record<string, string> = {
-  eɪ: 'e j', aɪ: 'a j', ɔɪ: 'ɔ j', aʊ: 'a w', oʊ: 'o w', əʊ: 'ə w', ɪə: 'ɪ ə', ɛə: 'ɛ ə', ʊə: 'ʊ ə',
+  eɪ: 'e j', aɪ: 'a j', ɔɪ: 'ɔ j', aʊ: 'a w', oʊ: 'o w', əʊ: 'ɞ w', ɪə: 'ɪ ə', ɛə: 'ɛ ə', ʊə: 'ʊ ə',
   tʃ: 't͡ ʃ', dʒ: 'd͡ ʒ',
 };
 
@@ -128,3 +128,11 @@ export function distance(a: string, b: string): number {
   }
   return value;
 }
+
+const SOFT_GLIDE = 0.3;
+
+/**
+ * How much a soft consonant is heard before a vowel. It glides through a short i, which
+ * goes unnoticed before a vowel like i and stands out the more the vowel differs from it.
+ */
+export const softening = (vowel: string): number => SOFT_GLIDE * distance('i', vowel);

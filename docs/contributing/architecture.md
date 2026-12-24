@@ -45,6 +45,8 @@ English and the script never meet directly; both are described in IPA. The dicti
 
 The match of a word is 1 minus the root mean square of its distances. Squaring makes one missing sound count more than several slightly shifted ones, and a short word suffers more than a long one: "the" reaches 71 % because Cyrillic has no th, "large" 90 %.
 
+**Hard and soft consonants:** in Russian, some vowel letters change the consonant before them. A soft consonant glides into the vowel through a short i, which goes unnoticed before a vowel like i but is clearly heard before one like a or u. `softening` in `phonetics.ts` therefore derives the cost from the vowel instead of using a fixed one. Some consonants are always hard or always soft, whatever follows, and say so in the pack with `leaves`. As the best letter then depends on the one before it, `transliterate.ts` keeps the cheapest spelling for each kind of preceding letter and not only one per position.
+
 ## Known limits
 
 - Text that a page hides by giving it the colour of its background shines through faintly once a script has a colour.

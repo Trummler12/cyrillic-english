@@ -1,10 +1,9 @@
 import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
 
-const HARD: Position[] = ['start', 'vowel'];
-const SOFT: Position[] = ['consonant'];
-
-// и, е, ё, ю and я soften the consonant before them, which changes its sound a little.
-const SOFTENING = 0.05;
+const APART: Position[] = ['start', 'vowel'];
+// Consonants that are hard or soft depending on the next letter.
+const PAIRED: Position[] = ['consonant'];
+const ANY_CONSONANT: Position[] = [...PAIRED, 'hard', 'soft'];
 
 const graphemes: Grapheme[] = [
   { text: 'п', sounds: 'p' },
@@ -17,16 +16,16 @@ const graphemes: Grapheme[] = [
   { text: 'в', sounds: 'v' },
   { text: 'с', sounds: 's' },
   { text: 'з', sounds: 'z' },
-  { text: 'ш', sounds: 'ʂ' },
-  { text: 'ж', sounds: 'ʐ' },
+  { text: 'ш', sounds: 'ʂ', leaves: 'hard' },
+  { text: 'ж', sounds: 'ʐ', leaves: 'hard' },
   { text: 'х', sounds: 'x' },
-  { text: 'ц', sounds: 't͡ s' },
-  { text: 'ч', sounds: 't͡ ɕ' },
+  { text: 'ц', sounds: 't͡ s', leaves: 'hard' },
+  { text: 'ч', sounds: 't͡ ɕ', leaves: 'soft' },
   { text: 'м', sounds: 'm' },
   { text: 'н', sounds: 'n' },
   { text: 'л', sounds: 'l' },
   { text: 'р', sounds: 'r' },
-  { text: 'й', sounds: 'j' },
+  { text: 'й', sounds: 'j', after: APART },
   // Russian has no ŋ, but readers know these spellings from loanwords such as "банк" and "митинг".
   { text: 'нк', sounds: 'ŋ k', penalty: 0.1 },
   { text: 'нг', sounds: 'ŋ ɡ', penalty: 0.1 },
@@ -34,29 +33,45 @@ const graphemes: Grapheme[] = [
 
   { text: 'а', sounds: 'a' },
   { text: 'а', sounds: 'ə', unstressed: true },
-  { text: 'э', sounds: 'ɛ' },
-  { text: 'эй', sounds: 'e j' },
-  { text: 'ы', sounds: 'ɨ', after: SOFT },
+  { text: 'э', sounds: 'ɛ', after: [...APART, ...PAIRED] },
+  { text: 'эй', sounds: 'e j', after: [...APART, ...PAIRED] },
+  { text: 'ы', sounds: 'ɨ', after: PAIRED },
   { text: 'о', sounds: 'o' },
   { text: 'у', sounds: 'u' },
-  { text: 'и', sounds: 'i', after: HARD },
-  { text: 'и', sounds: 'i', after: SOFT, penalty: SOFTENING },
-  { text: 'е', sounds: 'e', after: SOFT, penalty: SOFTENING },
-  { text: 'ё', sounds: 'ɵ', after: SOFT, penalty: SOFTENING },
-  { text: 'ю', sounds: 'u', after: SOFT, penalty: SOFTENING },
-  { text: 'я', sounds: 'a', after: SOFT, penalty: SOFTENING },
+  { text: 'и', sounds: 'i', after: [...APART, 'soft'] },
+
+  // Russian has no ɜ; without a consonant to soften, names such as "Эрл" (Earl) use э.
+  { text: 'э', sounds: 'ɜ', after: ['start'], penalty: 0.2 },
+
+  // These soften the consonant before them.
+  { text: 'и', sounds: 'i', after: PAIRED, softens: true },
+  { text: 'е', sounds: 'e', after: PAIRED, softens: true },
+  { text: 'ё', sounds: 'ɵ', after: PAIRED, softens: true },
+  { text: 'ю', sounds: 'u', after: PAIRED, softens: true },
+  { text: 'я', sounds: 'a', after: PAIRED, softens: true },
+  // ч is always soft, so nothing changes there.
+  { text: 'е', sounds: 'e', after: ['soft'] },
+  { text: 'е', sounds: 'ɛ', after: ['soft'] },
+  { text: 'ё', sounds: 'ɵ', after: ['soft'] },
+  // ш, ж and ц are always hard, so и and е are read like ы and э, and ё comes close to о.
+  { text: 'и', sounds: 'ɨ', after: ['hard'] },
+  // Readers still know и there for a foreign i, from loanwords such as "суши".
+  { text: 'и', sounds: 'i', after: ['hard'], penalty: 0.1 },
+  { text: 'е', sounds: 'ɛ', after: ['hard'] },
+  { text: 'ей', sounds: 'e j', after: ['hard'] },
+  { text: 'ё', sounds: 'ɵ', after: ['hard'], penalty: 0.2 },
 
   // At a word start and after a vowel these letters begin with j; after a consonant ь restores it.
-  { text: 'е', sounds: 'j ɛ', after: HARD },
-  { text: 'ё', sounds: 'j o', after: HARD },
-  { text: 'ю', sounds: 'j u', after: HARD },
-  { text: 'я', sounds: 'j a', after: HARD },
-  { text: 'я', sounds: 'j ə', after: HARD, unstressed: true },
-  { text: 'ье', sounds: 'j ɛ', after: SOFT },
-  { text: 'ьё', sounds: 'j o', after: SOFT },
-  { text: 'ью', sounds: 'j u', after: SOFT },
-  { text: 'ья', sounds: 'j a', after: SOFT },
-  { text: 'ья', sounds: 'j ə', after: SOFT, unstressed: true },
+  { text: 'е', sounds: 'j ɛ', after: APART },
+  { text: 'ё', sounds: 'j o', after: APART },
+  { text: 'ю', sounds: 'j u', after: APART },
+  { text: 'я', sounds: 'j a', after: APART },
+  { text: 'я', sounds: 'j ə', after: APART, unstressed: true },
+  { text: 'ье', sounds: 'j ɛ', after: ANY_CONSONANT },
+  { text: 'ьё', sounds: 'j o', after: ANY_CONSONANT },
+  { text: 'ью', sounds: 'j u', after: ANY_CONSONANT },
+  { text: 'ья', sounds: 'j a', after: ANY_CONSONANT },
+  { text: 'ья', sounds: 'j ə', after: ANY_CONSONANT, unstressed: true },
 ];
 
 export const cyrillicRussian: ScriptPack = {
