@@ -1,0 +1,133 @@
+import type { Choice } from '../shared/catalog.ts';
+import { make } from './make.ts';
+
+/** From this many entries on, only the first few are shown until asked for. */
+const FOLD_ABOVE = 4;
+const SHOWN_WHEN_FOLDED = 3;
+
+export interface ChoicesOptions<T extends Choice> {
+  entries: readonly T[];
+  /** Everything on offer, with its variants. */
+  catalog: Record<string, readonly string[]>;
+  create: (id: string) => T;
+  save: (entries: T[]) => void;
+  nameOf: (id: string) => string;
+  variantName: (variant: string) => string;
+  /** Settings of a single entry: a button for its row, and what it unfolds. */
+  settings?: (entry: T, save: () => void) => { button: HTMLButtonElement; panel: HTMLElement };
+  texts: {
+    add: string;
+    /** Shown when no entry is on. */
+    none: string;
+    more: string;
+    less: string;
+    remove: (name: string) => string;
+    variantOf: (name: string) => string;
+  };
+}
+
+/** A list of languages or scripts that can be added, removed and switched on and off. */
+export function showChoices<T extends Choice>(root: HTMLElement, options: ChoicesOptions<T>): void {
+  const { catalog, nameOf, variantName, texts } = options;
+  const entries = [...options.entries];
+  let unfolded = false;
+
+  const list = make('ul', { className: 'choices' });
+  const none = make('p', { className: 'hint', textContent: texts.none });
+  const more = make('button', { type: 'button', className: 'more' });
+  const add = make('select', { className: 'add', ariaLabel: texts.add });
+  root.append(list, more, none, add);
+
+  const save = (): void => {
+    none.hidden = entries.some(({ on }) => on);
+    options.save(entries);
+  };
+
+  function rowOf(entry: T): HTMLElement {
+    const name = nameOf(entry.id);
+    const remove = make('button', { type: 'button', className: 'remove', textContent: '×', title: texts.remove(name) });
+    remove.ariaLabel = remove.title;
+    remove.addEventListener('click', () => {
+      const at = entries.indexOf(entry);
+      entries.splice(at, 1);
+      draw();
+      save();
+      // The button that had the focus is gone.
+      const buttons = [...list.querySelectorAll<HTMLElement>('li:not([hidden]) .remove')];
+      (buttons[Math.min(at, buttons.length - 1)] ?? add).focus();
+    });
+
+    const box = make('input', { type: 'checkbox', checked: entry.on, ariaLabel: name });
+    const row = make('div', { className: 'choice' }, remove, box, make('span', { textContent: `${name}:` }));
+    const item = make('li', {}, row);
+    item.dataset.id = entry.id;
+    item.classList.toggle('off', !entry.on);
+    box.addEventListener('change', () => {
+      entry.on = box.checked;
+      item.classList.toggle('off', !entry.on);
+      save();
+    });
+
+    if (options.settings) {
+      const { button, panel } = options.settings(entry, save);
+      button.type = 'button';
+      button.setAttribute('aria-expanded', 'false');
+      panel.hidden = true;
+      button.addEventListener('click', () => {
+        panel.hidden = !panel.hidden;
+        button.setAttribute('aria-expanded', String(!panel.hidden));
+      });
+      row.append(button);
+      item.append(panel);
+    }
+
+    const variants = catalog[entry.id]!;
+    if (variants.length > 0) {
+      const select = make('select', { ariaLabel: texts.variantOf(name) },
+        ...variants.map((value) => make('option', { value, textContent: variantName(value) })));
+      select.value = entry.variant;
+      select.addEventListener('change', () => {
+        entry.variant = select.value;
+        save();
+      });
+      row.append(select);
+    }
+    return item;
+  }
+
+  function fold(): void {
+    const foldable = entries.length > FOLD_ABOVE;
+    [...list.children].forEach((item, i) => {
+      (item as HTMLElement).hidden = foldable && !unfolded && i >= SHOWN_WHEN_FOLDED;
+    });
+    more.hidden = !foldable;
+    more.textContent = unfolded ? texts.less : texts.more;
+    more.setAttribute('aria-expanded', String(unfolded));
+  }
+
+  function draw(): void {
+    list.replaceChildren(...entries.map(rowOf));
+    fold();
+    none.hidden = entries.some(({ on }) => on);
+    add.replaceChildren(
+      make('option', { value: '', textContent: texts.add, hidden: true }),
+      ...Object.keys(catalog).map((id) =>
+        make('option', { value: id, textContent: nameOf(id), disabled: entries.some((entry) => entry.id === id) })),
+    );
+    add.value = '';
+  }
+
+  more.addEventListener('click', () => {
+    unfolded = !unfolded;
+    fold();
+  });
+  add.addEventListener('change', () => {
+    entries.push(options.create(add.value));
+    // The new entry is the last one, which would be folded away.
+    unfolded = true;
+    draw();
+    save();
+    list.querySelector<HTMLElement>('li:last-child input')!.focus();
+  });
+  draw();
+}

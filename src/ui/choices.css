@@ -1,0 +1,93 @@
+.choices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0;
+}
+.choice input {
+  margin: 0;
+}
+/* Pushes the controls behind it to the right edge. */
+.choice span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.off .choice > :not(.remove, input),
+.off .panel {
+  opacity: 0.6;
+}
+.remove {
+  margin-left: -0.45rem;
+  padding: 0 0.2rem;
+  border: 0;
+  font-size: 1.2em;
+  line-height: 1.1;
+  color: var(--danger);
+}
+/* Where a pointer can hover, the button waits for it, but keeps its place. */
+@media (hover: hover) {
+  .choice:not(:hover) .remove:not(:focus-visible) {
+    opacity: 0;
+  }
+}
+.remove:hover {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+}
+.match {
+  padding: 0.15rem 0.4rem;
+  border-color: transparent;
+  border-radius: 0.4rem;
+  background: var(--control);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.more::before,
+.match::after {
+  content: '';
+  display: inline-block;
+  width: 0.35em;
+  height: 0.35em;
+  margin: 0 0.15em 0.2em 0.45em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+.more::before {
+  margin: 0 0.6em 0.2em 0.15em;
+}
+.more[aria-expanded='true']::before,
+.match[aria-expanded='true']::after {
+  margin-bottom: -0.1em;
+  rotate: 225deg;
+}
+.panel {
+  margin: 0.15rem 0 0.4rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--page);
+}
+.panel input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+}
+.more {
+  display: block;
+  padding: 0.15rem 0;
+  border: 0;
+  color: var(--accent);
+}
+.add {
+  display: block;
+  margin: 0.25rem 0 0.25rem -0.3rem;
+  background-color: transparent;
+  color: var(--accent);
+}

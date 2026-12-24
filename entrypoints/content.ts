@@ -5,10 +5,14 @@ import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
 import { cyrillicRussian } from '../src/engine/packs/cyrillic-russian.ts';
-import { createTransliterator } from '../src/engine/transliterate.ts';
+import type { ScriptPack } from '../src/engine/script-pack.ts';
+import { createTransliterator, type Transliterator } from '../src/engine/transliterate.ts';
+import type { ScriptVariant } from '../src/shared/catalog.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
 import type { AddressRequest, LookupRequest, Pronunciations } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
+
+const PACKS: Record<ScriptVariant, ScriptPack> = { 'cyrillic-russian': cyrillicRussian };
 
 /** Longest wait, in milliseconds, for a page that never finishes loading. */
 const LOAD_LIMIT = 2000;
@@ -33,11 +37,18 @@ export default defineContentScript({
   matches: ['http://*/*', 'https://*/*'],
   runAt: 'document_idle',
   async main(ctx) {
-    const transliterate = createTransliterator(cyrillicRussian);
+    // Kept, because each one remembers the words it has spelled.
+    const transliterators = new Map<ScriptVariant, Transliterator>();
     let respeller: Respeller | null = null;
     let tooltip: Tooltip | null = null;
     let shown = '';
     let latest = 0;
+
+    function transliteratorFor(variant: ScriptVariant): Transliterator {
+      let transliterator = transliterators.get(variant);
+      if (!transliterator) transliterators.set(variant, (transliterator = createTransliterator(PACKS[variant])));
+      return transliterator;
+    }
 
     function clear(): ReadonlyMap<Node, number> | undefined {
       const waiting = respeller?.stop();
@@ -48,13 +59,18 @@ export default defineContentScript({
 
     async function refresh(): Promise<void> {
       const turn = ++latest;
-      const { enabled, dialect, minMatch, showIpa, parts, excluded } = await loadSettings();
+      const { enabled, languages, scripts, showIpa, parts, excluded } = await loadSettings();
       if (turn !== latest) return;
       if (tooltip) tooltip.showIpa = showIpa;
 
       // Most changes, such as leaving out another site, leave this page as it is.
-      const active = enabled && !exclusionOf(excluded, new URL(location.href));
-      const wanted = active ? [dialect, minMatch, ...PART_NAMES.filter((part) => parts[part])].join(' ') : '';
+      // Only one language and one script are on offer so far, so the first of each decides.
+      const language = languages.find(({ on }) => on);
+      const script = scripts.find(({ on }) => on);
+      const active = enabled && language && script && !exclusionOf(excluded, new URL(location.href));
+      const wanted = active
+        ? [language.variant, script.variant, script.minMatch, ...PART_NAMES.filter((part) => parts[part])].join(' ')
+        : '';
       if (wanted === shown) return;
       shown = wanted;
       const waiting = clear();
@@ -62,8 +78,8 @@ export default defineContentScript({
 
       tooltip = new Tooltip(document, showIpa);
       respeller = new Respeller(document, {
-        transliterate,
-        minMatch: minMatch / 100,
+        transliterate: transliteratorFor(script.variant),
+        minMatch: script.minMatch / 100,
         scope: scopeOf(parts),
         lookup: async (words) => {
           // After an update this script is cut off, and the new one only runs in reloaded tabs.
@@ -72,7 +88,7 @@ export default defineContentScript({
             throw new Error('The extension was updated');
           }
           const found: Pronunciations | null = await browser.runtime.sendMessage({
-            type: 'lookup', dialect, words,
+            type: 'lookup', dialect: language.variant, words,
           } satisfies LookupRequest);
           if (!found) throw new Error('The dictionary did not load');
           return found;

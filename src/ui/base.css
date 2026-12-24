@@ -4,6 +4,10 @@
   --on-accent: #fff;
   --line: rgb(128 128 128 / 35%);
   --quiet: #5c6370;
+  --page: #f2f2f6;
+  --card: #fff;
+  --control: #ececf1;
+  --danger: #c62828;
   font: 0.9rem/1.4 system-ui, sans-serif;
   accent-color: var(--accent);
 }
@@ -12,10 +16,15 @@
     --accent: #8fb0ff;
     --on-accent: #10182b;
     --quiet: #a9b0bd;
+    --page: #1c1c20;
+    --card: #2a2a30;
+    --control: #3a3a42;
+    --danger: #ff8a80;
   }
 }
 body {
   margin: 0;
+  background: var(--page);
 }
 [hidden] {
   display: none !important;

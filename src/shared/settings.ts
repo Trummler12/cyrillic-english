@@ -1,14 +1,16 @@
 import { browser } from 'wxt/browser';
 import { DEFAULT_PARTS, type Parts } from '../dom/parts.ts';
+import {
+  defaultLanguages, type Dialect, known, type LanguageChoice, LANGUAGES, newScript, type ScriptChoice, SCRIPTS,
+} from './catalog.ts';
 import type { Exclusion } from './exclusions.ts';
-
-export type Dialect = 'en-us' | 'en-gb';
 
 export interface Settings {
   enabled: boolean;
-  dialect: Dialect;
-  /** Lowest phonetic match, in percent, at which a word is respelled. */
-  minMatch: number;
+  /** Languages whose words are respelled. */
+  languages: LanguageChoice[];
+  /** Scripts they are respelled in. */
+  scripts: ScriptChoice[];
   showIpa: boolean;
   /** Kinds of page elements that are respelled. */
   parts: Parts;
@@ -16,21 +18,37 @@ export interface Settings {
   excluded: Exclusion[];
 }
 
-export const DEFAULTS: Settings = {
+/** What the synced storage may hold. Null stands for "never stored". */
+const SYNCED = {
   enabled: true,
-  dialect: 'en-us',
-  minMatch: 85,
+  languages: null as LanguageChoice[] | null,
+  scripts: null as ScriptChoice[] | null,
   showIpa: true,
   parts: DEFAULT_PARTS,
-  excluded: [],
+  // From before there were lists of languages and scripts.
+  dialect: null as Dialect | null,
+  minMatch: null as number | null,
 };
 
 export async function loadSettings(): Promise<Settings> {
-  const { excluded: _, ...synced } = DEFAULTS;
-  const [shared, excluded] = await Promise.all([browser.storage.sync.get(synced), loadExcluded()]);
-  const settings = { ...shared, excluded } as unknown as Settings;
-  // A stored choice lacks the kinds that a later version added.
-  return { ...settings, parts: { ...DEFAULT_PARTS, ...settings.parts } };
+  const [stored, excluded] = await Promise.all([
+    browser.storage.sync.get(SYNCED) as unknown as Promise<typeof SYNCED>,
+    loadExcluded(),
+  ]);
+  const { enabled, showIpa, dialect, minMatch } = stored;
+  const languages = stored.languages ??
+    defaultLanguages(browser.i18n.getUILanguage()).map((entry) => ({ ...entry, variant: dialect ?? entry.variant }));
+  const scripts = stored.scripts ??
+    [newScript('cyrillic')].map((entry) => ({ ...entry, minMatch: minMatch ?? entry.minMatch }));
+  return {
+    enabled,
+    showIpa,
+    excluded,
+    languages: known(languages, LANGUAGES),
+    scripts: known(scripts, SCRIPTS),
+    // A stored choice lacks the kinds that a later version added.
+    parts: { ...DEFAULT_PARTS, ...stored.parts },
+  };
 }
 
 export const saveSettings = (changes: Partial<Omit<Settings, 'excluded'>>): Promise<void> => browser.storage.sync.set(changes);

@@ -8,7 +8,7 @@ const PAGE = 'http://localhost/';
 
 /** The few parts of the extension API that the tests call themselves. */
 declare const chrome: {
-  storage: { local: { get(): Promise<object>; set(items: object): Promise<void> } };
+  storage: { sync: { set(items: object): Promise<void> }; local: { get(): Promise<object>; set(items: object): Promise<void> } };
   action: { getTitle(details: object): Promise<string>; setIcon(details: object): Promise<void> };
 };
 
@@ -38,11 +38,14 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
 
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-  await popup.locator('#minMatch').fill('71');
-  await expect(popup.locator('#minMatchValue')).toHaveText('71 %');
+  const match = popup.locator('#scripts .match');
+  await expect(match).toHaveText('≥ 85 %');
+  await match.click();
+  await popup.locator('#scripts [type="range"]').fill('71');
+  await expect(match).toHaveText('≥ 71 %');
   await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
 
-  await popup.locator('#dialect').selectOption('en-gb');
+  await popup.locator('#languages li select').selectOption('en-gb');
   await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'ладж');
 
   await popup.locator('summary').click();
@@ -55,6 +58,8 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   await popup.reload();
   await expect(popup.locator('#part-code')).toBeChecked();
   await expect(popup.locator('#part-links')).not.toBeChecked();
+  await expect(match).toHaveText('≥ 71 %');
+  await expect(popup.locator('#languages li select')).toHaveValue('en-gb');
 
   // What does not concern the page leaves it alone.
   await words.first().evaluate((w) => w.setAttribute('data-mark', ''));
@@ -88,7 +93,7 @@ test('leaves out a page or a whole site', async ({ context, extensionId }) => {
 
   const popup = await popupFor(page, extensionId);
   const here = popup.locator('#here');
-  await expect(popup.locator('#here-title')).toHaveText('localhost');
+  await expect(popup.locator('#site')).toHaveText('localhost:');
   await expect(here).toHaveValue('');
   await here.selectOption('page');
   await expect(words).toHaveCount(0);
@@ -121,6 +126,62 @@ test('keeps hosts that were paused before pages could be left out', async ({ con
   await popup.locator('#here').selectOption('');
   await expect(page.locator('cyren-w').first()).toBeAttached();
   expect(await stored(popup)).toEqual({ excluded: ['example.com'] });
+});
+
+test('languages and scripts can be switched off, removed and added again', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  const words = page.locator('cyren-w');
+  await expect(words.first()).toBeAttached();
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  for (const [list, id] of [['#languages', 'en'], ['#scripts', 'cyrillic']] as const) {
+    const root = popup.locator(list);
+    await expect(root.locator(`.add option[value="${id}"]`)).toBeDisabled();
+    await root.locator('[type="checkbox"]').uncheck();
+    await expect(words).toHaveCount(0);
+    await expect(root.locator('.hint').last()).toBeVisible();
+    await root.locator('[type="checkbox"]').check();
+    await expect(words.first()).toBeAttached();
+    await root.locator('li').hover();
+    await root.locator('.remove').click();
+    await expect(root.locator('li')).toHaveCount(0);
+    await expect(words).toHaveCount(0);
+    await popup.reload();
+    await expect(root.locator('.add')).toBeVisible();
+    await expect(root.locator('li')).toHaveCount(0);
+    await root.locator('.add').selectOption(id);
+    await expect(words.first()).toBeAttached();
+  }
+});
+
+test('keeps the pronunciation and match from before there were lists', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(() => chrome.storage.sync.set({ dialect: 'en-gb', minMatch: 72 }));
+  await popup.reload();
+  await expect(popup.locator('#languages li select')).toHaveValue('en-gb');
+  await expect(popup.locator('#scripts .match')).toHaveText('≥ 72 %');
+});
+
+test('controls in the popup react only to the pointer on themselves', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  await expect(page.locator('cyren-w').first()).toBeAttached();
+  const popup = await popupFor(page, extensionId);
+  await expect(popup.locator('#filter')).toBeVisible();
+  // Browsers hardly draw tabs in the background, which hovering waits for.
+  await popup.bringToFront();
+  await popup.locator('summary').click();
+  await popup.locator('.match').click();
+  const names = popup.locator('.row:has(input, select) > span, .choice > span, .panel > span');
+  await expect(names).toHaveCount(12);
+  for (const name of await names.all()) {
+    await name.hover();
+    await expect(popup.locator('input:hover, select:hover, .match:hover')).toHaveCount(0);
+  }
+  await popup.locator('#languages li select').hover();
+  await expect(popup.locator('select:hover')).toHaveCount(1);
 });
 
 test('the list of excluded sites and pages', async ({ context, extensionId }) => {

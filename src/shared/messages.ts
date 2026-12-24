@@ -1,4 +1,4 @@
-import type { Dialect } from './settings.ts';
+import type { Dialect } from './catalog.ts';
 
 /** Pronunciations per word; words the dictionary lacks are left out. */
 export type Pronunciations = Record<string, string[]>;

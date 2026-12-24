@@ -1,8 +1,9 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { type Dictionary, lookUp, parseDictionary } from '../src/lang/dictionary.ts';
+import type { Dialect } from '../src/shared/catalog.ts';
 import type { LookupRequest, Pronunciations } from '../src/shared/messages.ts';
-import { type Dialect, loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
+import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 // One copy here serves all tabs; in the content script every tab would parse its own.
 const dictionaries = new Map<Dialect, Promise<Dictionary>>();

@@ -1,5 +1,5 @@
 body {
-  width: 20rem;
+  width: 22rem;
   padding: 0.9rem;
 }
 #enabled {
@@ -27,46 +27,68 @@ body {
 .inactive main {
   opacity: 0.65;
 }
-section {
-  margin-top: 0.75rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--line);
-}
 h2 {
-  margin: 0 0 0.2rem;
-  overflow: hidden;
+  margin: 0.8rem 0.7rem 0.25rem;
   font-size: 0.85em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-weight: 600;
   color: var(--quiet);
+}
+section {
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.6rem;
+  background: var(--card);
 }
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.3rem 0;
+  padding: 0.25rem 0;
 }
 .row.hint {
   margin: 0;
   padding: 0;
 }
-.slider input,
-#here {
-  box-sizing: border-box;
-  width: 100%;
-  margin: 0;
+#site {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+select {
+  flex: none;
+  max-width: 10rem;
+  padding: 0.15rem 0.3rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background-color: var(--control);
+  color: inherit;
+}
+select:hover {
+  border-color: var(--accent);
 }
 .link {
-  margin-top: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.25rem 0;
   padding: 0;
   border: 0;
   border-radius: 0.2rem;
   color: var(--accent);
+}
+.link:hover {
   text-decoration: underline;
 }
+.link svg {
+  width: 0.75em;
+  height: 0.75em;
+  fill: none;
+  stroke: currentColor;
+}
+/* As wide as its text, so that the empty space beside it does not react. */
 summary {
-  padding: 0.3rem 0;
+  width: fit-content;
+  padding: 0.25rem 0;
   cursor: pointer;
 }
 #parts {

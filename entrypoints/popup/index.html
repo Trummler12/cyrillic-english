@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cyrillic English</title>
     <link rel="stylesheet" href="../../src/ui/base.css" />
+    <link rel="stylesheet" href="../../src/ui/choices.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
@@ -13,37 +14,27 @@
       <button type="button" role="switch" id="enabled" aria-labelledby="title enabled-state"><span id="enabled-state"></span></button>
     </header>
     <main>
+      <h2 data-i18n="filters"></h2>
       <section>
-        <h2 id="here-title" data-i18n="thisTab"></h2>
-        <select id="here" aria-labelledby="here-title" hidden>
-          <option value="" data-i18n="respellHere"></option>
-          <option value="page" data-i18n="skipPage"></option>
-          <option value="site" data-i18n="skipSite"></option>
-        </select>
+        <div class="row" id="filter" hidden>
+          <span id="site"></span>
+          <select id="here" aria-labelledby="site">
+            <option value="" data-i18n="respellHere"></option>
+            <option value="page" data-i18n="skipPage"></option>
+            <option value="site" data-i18n="skipSite"></option>
+          </select>
+        </div>
         <p class="hint" id="skipped-by" hidden></p>
         <p class="hint" id="not-here" data-i18n="notHere" hidden></p>
-        <button type="button" class="link" id="open-excluded"></button>
+        <button type="button" class="link" id="manage-filters"><span data-i18n="manageFilters"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M5 2H2v8h8V7M7 1.5h3.5V5M10.5 1.5 5.5 6.5" /></svg></button>
       </section>
+      <h2 data-i18n="languages"></h2>
+      <section id="languages"></section>
+      <h2 data-i18n="scripts"></h2>
+      <section id="scripts"></section>
+      <h2 data-i18n="display"></h2>
       <section>
-        <h2 data-i18n="english"></h2>
-        <label class="row"><span data-i18n="dialect"></span>
-          <select id="dialect">
-            <option value="en-us" data-i18n="dialectUs"></option>
-            <option value="en-gb" data-i18n="dialectGb"></option>
-          </select>
-        </label>
-      </section>
-      <section>
-        <h2 data-i18n="cyrillic"></h2>
-        <label class="slider">
-          <span class="row"><span data-i18n="minMatch"></span><output id="minMatchValue"></output></span>
-          <input type="range" id="minMatch" min="70" max="95" step="1" />
-        </label>
-        <p class="row hint" aria-hidden="true"><span data-i18n="moreWords"></span><span data-i18n="closerSounds"></span></p>
-      </section>
-      <section>
-        <h2 data-i18n="display"></h2>
-        <label class="row"><span data-i18n="showIpa"></span><input type="checkbox" id="showIpa" /></label>
+        <div class="row"><span id="showIpa-name" data-i18n="showIpa"></span><input type="checkbox" id="showIpa" aria-labelledby="showIpa-name" /></div>
         <details>
           <summary data-i18n="parts"></summary>
           <div id="parts"></div>

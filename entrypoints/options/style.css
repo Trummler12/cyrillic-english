@@ -21,6 +21,7 @@ form {
   padding: 1rem;
   border: 1px solid var(--line);
   border-radius: 0.6rem;
+  background: var(--card);
 }
 #address {
   padding: 0.35rem 0.5rem;
@@ -29,6 +30,11 @@ fieldset {
   margin: 0;
   padding: 0;
   border: 0;
+}
+/* As wide as their text, so that the empty space beside it does not react. */
+form > label,
+fieldset label {
+  width: fit-content;
 }
 fieldset label {
   display: flex;
@@ -42,15 +48,10 @@ b,
 }
 #error {
   margin: 0;
-  color: #c62828;
+  color: var(--danger);
 }
 #error:empty {
   display: none;
-}
-@media (prefers-color-scheme: dark) {
-  #error {
-    color: #ff8a80;
-  }
 }
 .buttons {
   display: flex;
