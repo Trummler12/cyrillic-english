@@ -1,12 +1,12 @@
-const SKIPPED =
-  'head, script, style, noscript, template, textarea, input, select, option, code, pre, kbd, samp, var, math, svg, canvas, iframe, object, ruby, [contenteditable]:not([contenteditable="false"]), [translate="no"], .notranslate, cyren-t, cyren-tip';
+import { isSkipped, type Scope } from './parts.ts';
+
 /** Skipped elements that leave no trace in the text around them. */
 const INVISIBLE = 'script, style, noscript, template, cyren-t';
 /** Skipped elements with text, which can be a part of the word next to them. */
-const OPAQUE = 'code, kbd, samp, var, math, ruby, [contenteditable], [translate="no"], .notranslate';
+const OPAQUE = 'code, kbd, samp, var, math, ruby, [role="code"], [contenteditable], [role="textbox"], [translate="no"], .notranslate';
 
 const INLINE = new Set(
-  'A ABBR B BDI BDO CITE DEL DFN EM FONT I INS LABEL MARK Q S SMALL SPAN STRONG SUB SUP TIME U'.split(' '),
+  'A ABBR B BDI BDO CITE CODE DEL DFN EM FONT I INS KBD LABEL MARK Q S SAMP SMALL SPAN STRONG SUB SUP TIME U VAR'.split(' '),
 );
 const INLINE_BOXES = new Set('IMG PICTURE VIDEO AUDIO EMBED METER PROGRESS'.split(' '));
 
@@ -18,8 +18,8 @@ export interface Piece {
   text: string;
   /** Where the piece begins in the text of its block. */
   start: number;
-  /** The page declares another language for it than English. */
-  foreign: boolean;
+  /** Counts for the sentence but is shown as it is: declared in another language, or left out by the user. */
+  kept: boolean;
 }
 
 /** Text that a reader sees as one run. */
@@ -28,8 +28,6 @@ export interface Block {
   text: string;
   pieces: Piece[];
 }
-
-export const isSkipped = (element: Element): boolean => element.closest(SKIPPED) !== null;
 
 const isEnglish = (lang: string): boolean => /^en\b/i.test(lang);
 
@@ -55,7 +53,7 @@ function blockOf(node: Node): Element | null {
  * a text node or inline element brings the block it is part of, because a
  * sentence can only be judged as a whole.
  */
-export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => string): Block[] {
+export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => string, scope: Scope): Block[] {
   const whole = new Set<Element>();
   const own = new Set<Element>();
   for (const node of changed) {
@@ -73,9 +71,9 @@ export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => s
 
   const blocks: Block[] = [];
   for (const root of whole) {
-    if (!isSkipped(root) && !covered(root.parentElement)) walk(root, isInline(root) ? null : root, true);
+    if (!isSkipped(root, scope) && !covered(root.parentElement)) walk(root, isInline(root) ? null : root, true);
   }
-  for (const root of own) if (!isSkipped(root) && !covered(root)) walk(root, root, false);
+  for (const root of own) if (!isSkipped(root, scope) && !covered(root)) walk(root, root, false);
   return blocks.filter(({ text }) => /[A-Za-z]/.test(text));
 
   /** Without an owner, text that belongs to a block outside the root is left out. */
@@ -89,21 +87,21 @@ export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => s
       return open;
     };
 
-    const visit = (parent: Element, block: Element | null, foreign: boolean): void => {
+    const visit = (parent: Element, block: Element | null, foreign: boolean, kept: boolean): void => {
       for (let child = parent.firstChild; child; child = child.nextSibling) {
         if (child instanceof Text) {
           const text = textOf(child);
           if (text === '') continue;
           const start = open?.element === block ? open!.text.length : 0;
-          append(block, text)?.pieces.push({ node: child, text, start, foreign });
+          append(block, text)?.pieces.push({ node: child, text, start, kept: kept || foreign });
         } else if (child instanceof Element) {
-          visitElement(child, block, foreign);
+          visitElement(child, block, foreign, kept || child.matches(scope.kept));
         }
       }
     };
 
-    const visitElement = (child: Element, block: Element | null, foreign: boolean): void => {
-      if (child.matches(SKIPPED)) {
+    const visitElement = (child: Element, block: Element | null, foreign: boolean, kept: boolean): void => {
+      if (child.matches(scope.skipped)) {
         // "_" keeps the "s" in "<code>get</code>s" from being read as a word.
         if (!child.matches(INVISIBLE)) append(block, child.matches(OPAQUE) ? '_' : ' ');
       } else if (child.tagName === 'BR') {
@@ -113,14 +111,14 @@ export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => s
         append(block, ' ');
       } else if (isInline(child)) {
         const lang = child.getAttribute('lang');
-        visit(child, block, lang ? !isEnglish(lang) : foreign);
+        visit(child, block, lang ? !isEnglish(lang) : foreign, kept);
       } else if (child.tagName !== 'WBR') {
         open = null;
-        if (deep) visit(child, child, false);
+        if (deep) visit(child, child, false, kept);
         open = null;
       }
     };
 
-    visit(root, owner, false);
+    visit(root, owner, false, root.closest(scope.kept) !== null);
   }
 }

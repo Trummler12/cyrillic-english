@@ -1,6 +1,7 @@
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import '../src/dom/page.css';
+import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
 import { cyrillicRussian } from '../src/engine/packs/cyrillic-russian.ts';
@@ -10,6 +11,8 @@ import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 /** Longest wait, in milliseconds, for a page that never finishes loading. */
 const LOAD_LIMIT = 2000;
+/** Moving the slider by keyboard changes the setting many times in a row. */
+const SETTINGS_QUIET = 100;
 
 /**
  * Frameworks that take over HTML from the server compare it with their own first
@@ -43,13 +46,13 @@ export default defineContentScript({
 
     async function refresh(): Promise<void> {
       const turn = ++latest;
-      const { enabled, dialect, minMatch, showIpa, pausedHosts } = await loadSettings();
+      const { enabled, dialect, minMatch, showIpa, parts, pausedHosts } = await loadSettings();
       if (turn !== latest) return;
       if (tooltip) tooltip.showIpa = showIpa;
 
       // Most changes, such as pausing another site, leave this page as it is.
       const active = enabled && !pausedHosts.includes(location.hostname);
-      const wanted = active ? `${dialect} ${minMatch}` : '';
+      const wanted = active ? [dialect, minMatch, ...PART_NAMES.filter((part) => parts[part])].join(' ') : '';
       if (wanted === shown) return;
       shown = wanted;
       clear();
@@ -59,6 +62,7 @@ export default defineContentScript({
       respeller = new Respeller(document, {
         transliterate,
         minMatch: minMatch / 100,
+        scope: scopeOf(parts),
         lookup: async (words) => {
           // After an update this script is cut off, and the new one only runs in reloaded tabs.
           if (ctx.isInvalid) {
@@ -80,7 +84,11 @@ export default defineContentScript({
     });
     ctx.onInvalidated(clear);
     await pageSettled();
-    onSettingsChanged(() => void refresh());
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    onSettingsChanged(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void refresh(), SETTINGS_QUIET);
+    });
     await refresh();
   },
 });

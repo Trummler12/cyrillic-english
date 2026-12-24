@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import { PART_NAMES } from '../../src/dom/parts.ts';
 import type { HostRequest } from '../../src/shared/messages.ts';
 import { type Dialect, loadSettings, saveSettings } from '../../src/shared/settings.ts';
 
@@ -16,6 +17,24 @@ for (const key of ['enabled', 'showIpa'] as const) {
   const box = byId<HTMLInputElement>(key);
   box.checked = settings[key];
   box.addEventListener('change', () => void saveSettings({ [key]: box.checked }));
+}
+
+const parts = { ...settings.parts };
+for (const part of PART_NAMES) {
+  const row = document.createElement('label');
+  row.className = 'row';
+  const name = document.createElement('span');
+  name.textContent = translate(`part_${part}`);
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.id = `part-${part}`;
+  box.checked = parts[part];
+  box.addEventListener('change', () => {
+    parts[part] = box.checked;
+    void saveSettings({ parts });
+  });
+  row.append(name, box);
+  byId('parts').append(row);
 }
 
 const dialect = byId<HTMLSelectElement>('dialect');

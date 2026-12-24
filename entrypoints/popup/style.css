@@ -30,3 +30,13 @@ h1 {
   font-size: 0.8em;
   opacity: 0.75;
 }
+summary {
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+#parts {
+  padding-left: 1rem;
+}
+details .hint {
+  margin: 0.35rem 0 0;
+}

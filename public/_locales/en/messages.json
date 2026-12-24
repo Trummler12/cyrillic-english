@@ -36,5 +36,32 @@
   },
   "closerSounds": {
     "message": "closer sounds"
+  },
+  "parts": {
+    "message": "Respell in"
+  },
+  "neverFields": {
+    "message": "Text fields always stay as they are."
+  },
+  "part_headings": {
+    "message": "Headings"
+  },
+  "part_links": {
+    "message": "Links"
+  },
+  "part_buttons": {
+    "message": "Buttons"
+  },
+  "part_menus": {
+    "message": "Menus and navigation"
+  },
+  "part_labels": {
+    "message": "Form labels"
+  },
+  "part_tables": {
+    "message": "Tables"
+  },
+  "part_code": {
+    "message": "Code"
   }
 }

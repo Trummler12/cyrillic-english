@@ -36,5 +36,32 @@
   },
   "closerSounds": {
     "message": "genauerer Klang"
+  },
+  "parts": {
+    "message": "Umschreiben in"
+  },
+  "neverFields": {
+    "message": "Eingabefelder bleiben immer unverändert."
+  },
+  "part_headings": {
+    "message": "Überschriften"
+  },
+  "part_links": {
+    "message": "Links"
+  },
+  "part_buttons": {
+    "message": "Schaltflächen"
+  },
+  "part_menus": {
+    "message": "Menüs und Navigation"
+  },
+  "part_labels": {
+    "message": "Formularbeschriftungen"
+  },
+  "part_tables": {
+    "message": "Tabellen"
+  },
+  "part_code": {
+    "message": "Code"
   }
 }

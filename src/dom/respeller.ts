@@ -4,7 +4,8 @@ import { judgeBlock } from '../lang/detect.ts';
 import { pickPronunciation } from '../lang/homographs.ts';
 import { findWords, isAcronym, type Word } from '../lang/words.ts';
 import type { Pronunciations } from '../shared/messages.ts';
-import { type Block, collectBlocks, declaresEnglish, isSkipped } from './blocks.ts';
+import { type Block, collectBlocks, declaresEnglish } from './blocks.ts';
+import { isSkipped, type Scope } from './parts.ts';
 import { Renderer, type Replacement } from './renderer.ts';
 
 export interface RespellerOptions {
@@ -13,6 +14,7 @@ export interface RespellerOptions {
   transliterate: Transliterator;
   /** From 0 to 1; words that match worse stay as they are. */
   minMatch: number;
+  scope: Scope;
 }
 
 interface Sentence {
@@ -118,7 +120,7 @@ export class Respeller {
       const before = /(?:^|\s)notranslate(?:\s|$)/.test(oldValue ?? '');
       if (before === element.classList.contains('notranslate')) return;
     }
-    if (isSkipped(element)) this.#renderer.restoreWithin(element);
+    if (isSkipped(element, this.#options.scope)) this.#renderer.restoreWithin(element);
     else this.#enqueue(element);
   }
 
@@ -141,7 +143,7 @@ export class Respeller {
       if (before && renderer.isAnchor(before)) renderer.reattach(before);
       if (node instanceof Element) {
         renderer.unwrapCopies(node);
-        if (isSkipped(node)) renderer.restoreWithin(node);
+        if (isSkipped(node, this.#options.scope)) renderer.restoreWithin(node);
       }
       this.#enqueue(node);
     }
@@ -164,7 +166,7 @@ export class Respeller {
     this.#running = true;
     try {
       for (let nodes = this.#takeDue(); nodes.length > 0; nodes = this.#takeDue()) {
-        const blocks = collectBlocks(nodes, (node) => this.#renderer.textOf(node));
+        const blocks = collectBlocks(nodes, (node) => this.#renderer.textOf(node), this.#options.scope);
         const all = [...batches(blocks)];
         for (const [i, batch] of all.entries()) {
           if (this.#stopped) return;
@@ -228,19 +230,19 @@ export class Respeller {
 
   #apply({ block, sentences }: Job): void {
     const current = block.pieces.every(
-      ({ node, text }) => node.isConnected && this.#renderer.textOf(node) === text && !isSkipped(node.parentElement!),
+      ({ node, text }) => node.isConnected && this.#renderer.textOf(node) === text && !isSkipped(node.parentElement!, this.#options.scope),
     );
     if (!current) return this.#requeue(block);
 
     const all = sentences.flatMap((sentence) => this.#replace(sentence));
     let next = 0;
-    for (const { node, text, start, foreign } of block.pieces) {
+    for (const { node, text, start, kept } of block.pieces) {
       const end = start + text.length;
       const own: Replacement[] = [];
       while (next < all.length && all[next]!.start < end) {
         const r = all[next]!;
         // A word that is split over two nodes ("<b>w</b>ord") fits in neither and stays as is.
-        if (r.start >= start && r.end <= end && !foreign) own.push({ ...r, start: r.start - start, end: r.end - start });
+        if (r.start >= start && r.end <= end && !kept) own.push({ ...r, start: r.start - start, end: r.end - start });
         next++;
       }
       // A node that still waits may be growing, even if its neighbours are due.

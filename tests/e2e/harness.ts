@@ -1,4 +1,5 @@
 // Runs the page layer without the extension around it.
+import { DEFAULT_PARTS, type Parts, scopeOf } from '../../src/dom/parts.ts';
 import { Respeller } from '../../src/dom/respeller.ts';
 import { Tooltip } from '../../src/dom/tooltip.ts';
 import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
@@ -8,6 +9,8 @@ import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
 declare global {
   interface Window {
     startRespeller: (tsv: string) => Promise<void>;
+    /** Starts again with some kinds of elements switched on or off. */
+    chooseParts: (parts: Partial<Parts>) => Promise<void>;
     respeller: Respeller;
     /** Milliseconds that each dictionary lookup takes. */
     lookupDelay?: number;
@@ -20,19 +23,27 @@ declare global {
 window.startRespeller = async (tsv) => {
   const dictionary = parseDictionary(tsv);
   new Tooltip(document, true);
-  window.respeller = new Respeller(document, {
-    transliterate: createTransliterator(cyrillicRussian),
-    minMatch: 0.8,
-    lookup: async (words) => {
-      window.lookupsRunning = (window.lookupsRunning ?? 0) + 1;
-      if (window.lookupDelay) await new Promise((resolve) => setTimeout(resolve, window.lookupDelay));
-      window.lookupsRunning--;
-      if (window.lookupFailures) {
-        window.lookupFailures--;
-        throw new Error('No answer');
-      }
-      return Object.fromEntries(words.flatMap((w) => { const p = lookUp(dictionary, w); return p ? [[w, p]] : []; }));
-    },
-  });
-  await window.respeller.start();
+  const start = (parts: Partial<Parts>) => {
+    window.respeller = new Respeller(document, {
+      scope: scopeOf({ ...DEFAULT_PARTS, ...parts }),
+      transliterate: createTransliterator(cyrillicRussian),
+      minMatch: 0.8,
+      lookup: async (words) => {
+        window.lookupsRunning = (window.lookupsRunning ?? 0) + 1;
+        if (window.lookupDelay) await new Promise((resolve) => setTimeout(resolve, window.lookupDelay));
+        window.lookupsRunning--;
+        if (window.lookupFailures) {
+          window.lookupFailures--;
+          throw new Error('No answer');
+        }
+        return Object.fromEntries(words.flatMap((w) => { const p = lookUp(dictionary, w); return p ? [[w, p]] : []; }));
+      },
+    });
+    return window.respeller.start();
+  };
+  window.chooseParts = (parts) => {
+    window.respeller.stop();
+    return start(parts);
+  };
+  await start({});
 };

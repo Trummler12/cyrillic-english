@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
-import { shown, test } from './setup.ts';
+import { respelled, shown, test } from './setup.ts';
 
 test('respells English and nothing else', async ({ page }) => {
   expect(await shown(page, '#en')).toContain('лардж');
@@ -70,4 +70,44 @@ test('stopping restores the page exactly', async ({ page }) => {
   await page.evaluate(() => window.respeller.stop());
   expect(await page.locator('#inline').innerHTML()).toBe(original);
   expect(await page.locator('#en').innerHTML()).toBe(ORIGINAL);
+});
+
+const PARTS = `
+<h2>We like the lake</h2>
+<nav><a href="#x">This is a big menu</a></nav>
+<p>This is a <a href="#x">simple link</a> in the text.</p>
+<button>This is a big test</button>
+<label>This is the good name <input></label>
+<table><tr><td>This is a big line</td></tr></table>
+<pre>This is a big code comment</pre>
+<div role="textbox">This is a big field</div>`;
+
+test('kinds of elements can be left out', async ({ page }) => {
+  const kinds = { headings: 'h2', menus: 'nav', links: 'p a', buttons: 'button', labels: 'label', tables: 'table', code: 'pre' } as const;
+  await page.locator('#live').evaluate((e, html) => { e.innerHTML = html; }, PARTS);
+  const count = (selector: string) => page.locator(`#live ${selector} cyren-w`).count();
+  for (const [part, selector] of Object.entries(kinds)) {
+    const others = Object.values(kinds).filter((s) => s !== selector && !(part === 'links' && s === 'nav'));
+    await page.evaluate((name) => window.chooseParts({ code: true, [name]: false }), part);
+    expect(await count(selector), part).toBe(0);
+    for (const other of others) expect(await count(other), `${other} without ${part}`).toBeGreaterThan(0);
+    // The text around a link is still judged and shown as one sentence.
+    expect(await respelled(page, '#live p')).toContain('text');
+    expect(await count('[role="textbox"]')).toBe(0);
+  }
+});
+
+test('text that comes to a left out element later', async ({ page }) => {
+  await page.evaluate(() => window.chooseParts({ headings: false }));
+  await page.locator('#live').evaluate((e) => {
+    e.innerHTML = '<h2><span></span></h2><p>We like the lake.</p>';
+  });
+  await expect(page.locator('#live p cyren-w').first()).toBeAttached();
+  await page.locator('#live').evaluate((e) => {
+    e.querySelector('span')!.textContent = 'This is a big line.';
+    e.querySelector('h2')!.append(e.querySelector('p')!.firstChild!);
+  });
+  await page.waitForTimeout(600);
+  expect(await respelled(page, '#live')).toEqual([]);
+  await expect(page.locator('#live h2')).toHaveText('This is a big line.We like the lake.');
 });

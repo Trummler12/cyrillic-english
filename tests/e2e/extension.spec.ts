@@ -39,6 +39,17 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   await popup.locator('#dialect').selectOption('en-gb');
   await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'ладж');
 
+  await popup.locator('summary').click();
+  await expect(popup.locator('#part-code')).not.toBeChecked();
+  await popup.locator('#part-code').check();
+  await expect(page.locator('#code cyren-w').first()).toBeAttached();
+  await popup.locator('#part-links').uncheck();
+  await expect(page.locator('#inline a cyren-w')).toHaveCount(0);
+  await expect(page.locator('#inline cyren-w').first()).toBeAttached();
+  await popup.reload();
+  await expect(popup.locator('#part-code')).toBeChecked();
+  await expect(popup.locator('#part-links')).not.toBeChecked();
+
   // What does not concern the page leaves it alone.
   await words.first().evaluate((w) => w.setAttribute('data-mark', ''));
   await popup.locator('#showIpa').uncheck();
