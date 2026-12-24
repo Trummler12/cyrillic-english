@@ -13,6 +13,7 @@ import { showChoices } from '../../src/ui/choices.ts';
 import { byId, localize, translate } from '../../src/ui/dom.ts';
 import { make } from '../../src/ui/make.ts';
 import { type Estimate, matchSettings } from '../../src/ui/match-settings.ts';
+import { rareSettings } from '../../src/ui/rare-settings.ts';
 import { huesOf, tintSettings } from '../../src/ui/tint-settings.ts';
 import { unfold } from '../../src/ui/unfold.ts';
 
@@ -93,6 +94,11 @@ const saveChanges = limited(() => {
   changes = {};
 });
 
+const saveScripts = (): void => {
+  changes.scripts = scripts;
+  saveChanges();
+};
+
 const match = matchSettings({
   languages: () => known(languages, LANGUAGES),
   scripts: () => known(scripts, SCRIPTS),
@@ -102,6 +108,17 @@ const match = matchSettings({
     saveChanges();
   },
   estimate,
+  more: (script) => rareSettings(script, {
+    name: scriptName(script.id),
+    texts: {
+      title: translate('rareLetters'),
+      hint: translate('rareHint'),
+      lower: translate('closerSounds'),
+      higher: translate('moreVariety'),
+      label: (name) => translate('settingOf', [translate('rareLetters'), name]),
+    },
+    save: saveScripts,
+  }),
   languageName: ({ id, variant }) => (LANGUAGES[id]!.length > 1 ? `${languageName(id)} (${variantName(variant)})` : languageName(id)),
   scriptName,
   texts: {
@@ -134,8 +151,7 @@ showChoices(byId('scripts'), {
   create: newScript,
   save: (entries) => {
     scripts = entries;
-    changes.scripts = scripts;
-    saveChanges();
+    saveScripts();
     match.update();
   },
   nameOf: scriptName,

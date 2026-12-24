@@ -17,6 +17,15 @@
   "closerSounds": {
     "message": "closer sounds"
   },
+  "rareLetters": {
+    "message": "Favour rare letters"
+  },
+  "rareHint": {
+    "message": "Words may lose this much of their match for letters that hardly come up otherwise. They never fall below the minimum."
+  },
+  "moreVariety": {
+    "message": "more variety"
+  },
   "parts": {
     "message": "Respell in"
   },

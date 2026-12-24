@@ -41,7 +41,7 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   const match = popup.locator('#scripts .match');
   await expect(match).toHaveText('≥ 85 %');
   await match.click();
-  await popup.locator('#scripts [type="range"]').fill('71');
+  await popup.locator('#scripts [type="range"]:not(.rare)').fill('71');
   await expect(match).toHaveText('≥ 71 %');
   await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
 
@@ -175,7 +175,7 @@ test('the slider stays below the write limit of the browser and saves its last v
     const set = sync.set.bind(sync);
     sync.set = (items) => { counter.writes++; return set(items); };
   });
-  const slider = popup.locator('#scripts [type="range"]');
+  const slider = popup.locator('#scripts [type="range"]:not(.rare)');
   await popup.locator('#scripts .match').click();
   await slider.focus();
   for (let i = 0; i < 15; i++) await popup.keyboard.press(i < 10 ? 'ArrowRight' : 'ArrowLeft');
@@ -242,6 +242,29 @@ test('colours can be chosen in the popup and show on the page', async ({ context
   expect(await popup.evaluate(async () => (await chrome.storage.sync.get()).scripts[0].tint)).toEqual({ hue: 200, strength: 35 });
   await popup.locator('.strength').fill('0');
   await expect.poll(() => word.evaluate((w) => getComputedStyle(w, '::before').color)).toBe(plain);
+});
+
+test('rare letters can be favoured more or less', async ({ context, extensionId }) => {
+  await context.route('https://example.org/', (route) => route.fulfill({
+    contentType: 'text/html; charset=utf-8', body: '<p lang="en">They are making a great plan for all of the people in the town.</p>',
+  }));
+  const page = await context.newPage();
+  await page.goto('https://example.org/');
+  const word = (text: string) => page.locator('cyren-w', { hasText: text });
+  await expect(word('making')).toHaveAttribute('data-cyren', 'мейкинг');
+  await expect(word('great')).toHaveAttribute('data-cyren', 'грэйт');
+
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.locator('#scripts .match').click();
+  const slider = popup.locator('#scripts .rare');
+  await expect(slider).toHaveValue('0.5');
+  await slider.fill('1');
+  await expect(word('great')).toHaveAttribute('data-cyren', 'грейт');
+  await slider.fill('0');
+  await expect(word('making')).toHaveAttribute('data-cyren', 'мэйкинг');
+  await popup.reload();
+  await expect(slider).toHaveValue('0');
 });
 
 test('controls in the popup react only to the pointer on themselves', async ({ context, extensionId }) => {

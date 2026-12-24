@@ -17,6 +17,15 @@
   "closerSounds": {
     "message": "genauerer Klang"
   },
+  "rareLetters": {
+    "message": "Seltene Buchstaben bevorzugen"
+  },
+  "rareHint": {
+    "message": "So viel Übereinstimmung darf ein Wort für Buchstaben verlieren, die sonst kaum vorkommen. Unter das Minimum fällt es nie."
+  },
+  "moreVariety": {
+    "message": "mehr Abwechslung"
+  },
   "parts": {
     "message": "Umschreiben in"
   },

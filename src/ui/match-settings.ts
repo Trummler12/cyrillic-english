@@ -18,6 +18,8 @@ export interface MatchSettingsOptions {
   matches: Matches;
   save: (matches: Matches) => void;
   estimate: (language: LanguageChoice, script: ScriptChoice) => Promise<Estimate>;
+  /** Further settings of a script, shown below its sliders. */
+  more?: (script: ScriptChoice) => HTMLElement;
   /** With the dialect, as every dialect has a value of its own. */
   languageName: (language: LanguageChoice) => string;
   scriptName: (id: string) => string;
@@ -167,6 +169,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
         make('p', { className: 'row hint ends', ariaHidden: 'true' },
           make('span', { textContent: texts.lower }), make('span', { textContent: texts.higher })),
         legend,
+        ...(options.more ? [options.more(script)] : []),
       );
       void showMarks();
     }

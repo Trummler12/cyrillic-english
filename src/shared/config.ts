@@ -8,6 +8,13 @@ export const DEFAULT_MATCH = 85;
 export const LOWEST_MATCH = 70;
 export const HIGHEST_MATCH = 95;
 
+/**
+ * How much rare letters are favoured: the start value and the end of the slider. It is also the most
+ * that a word may lose for them, in percentage points of the match. Below 0.5 hardly any word changes.
+ */
+export const DEFAULT_RARE = 0.5;
+export const MOST_RARE = 1;
+
 /** Strength of a colour in percent: what a new colour starts with, so that it shows at once, and the end of the slider. */
 export const SUGGESTED_TINT = 35;
 /** Chosen so that text with a contrast of 4.5:1 mostly keeps at least 3:1; see page.spec.ts. */

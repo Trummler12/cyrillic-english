@@ -244,3 +244,8 @@ button:disabled {
     color: color-mix(in oklab, currentColor, oklch(from currentColor clamp(0.55 + 0.15 * var(--boost) * (1 - l), l, 0.85) calc(0.2 + 0.25 * var(--boost) * max(0, 0.6 - l)) var(--hue) / alpha) var(--strength));
   }
 }
+
+/* Apart from the minimum match above it, which it has nothing to do with. */
+.rare-letters {
+  margin-top: 0.6em;
+}
