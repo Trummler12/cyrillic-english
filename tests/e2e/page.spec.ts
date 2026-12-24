@@ -69,7 +69,8 @@ test('the strongest tint keeps text readable that was readable before', async ({
     };
     const text = document.querySelector<HTMLElement>('#en')!;
     // Contrasts from 4.5:1, the least that is recommended for text, to 21:1.
-    const pairs = [['#000', '#fff'], ['#fff', '#000'], ['#767676', '#fff'], ['#00e', '#fff'], ['#fff', '#1a73e8'], ['#fff', '#c62828'], ['#8ab4f8', '#202124']];
+    const pairs = [['#000', '#fff'], ['#fff', '#000'], ['#767676', '#fff'], ['#00e', '#fff'], ['#fff', '#1a73e8'], ['#fff', '#c62828'], ['#8ab4f8', '#202124'],
+      ['#202122', '#fff'], ['#000', '#f0c040']];
     const contrasts: number[] = [];
     for (const [color, background] of pairs) {
       text.style.color = color!;
@@ -83,6 +84,21 @@ test('the strongest tint keeps text readable that was readable before', async ({
     return Math.min(...contrasts);
   }, STRONGEST);
   expect(lowest).toBeGreaterThanOrEqual(3);
+});
+
+test('a tint shows on dark text as clearly as on light text', async ({ page }) => {
+  await page.evaluate(() => window.chooseTint({ hue: 30, strength: 35 }));
+  // The distance between the strongest and the weakest channel, on the text colours of two well-known sites.
+  const [light, dark] = await page.locator('#en cyren-w').first().evaluate((word) => ['#f0f6fc', '#202122'].map((color) => {
+    document.querySelector<HTMLElement>('#en')!.style.color = color;
+    const pen = document.createElement('canvas').getContext('2d')!;
+    pen.fillStyle = getComputedStyle(word, '::before').color;
+    pen.fillRect(0, 0, 1, 1);
+    const channels = [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    return Math.max(...channels) - Math.min(...channels);
+  }));
+  expect(light).toBeGreaterThan(25);
+  expect(dark).toBeGreaterThanOrEqual(light!);
 });
 
 test('a new tint does not respell the page again', async ({ page }) => {
