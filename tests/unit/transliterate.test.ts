@@ -4,7 +4,7 @@ import { distance, isSound, toSegments } from '../../src/engine/phonetics.ts';
 import { createTransliterator, matchCase } from '../../src/engine/transliterate.ts';
 
 const respell = createTransliterator(cyrillicRussian);
-const DEFAULT_MATCH = 0.8;
+const GOOD_MATCH = 0.8;
 
 describe('Russian Cyrillic', () => {
   it.each([
@@ -21,11 +21,11 @@ describe('Russian Cyrillic', () => {
   ])('writes %s as %s', (ipa, expected) => {
     const result = respell(ipa);
     expect(result?.text).toBe(expected);
-    expect(result?.match).toBeGreaterThanOrEqual(DEFAULT_MATCH);
+    expect(result?.match).toBeGreaterThanOrEqual(GOOD_MATCH);
   });
 
-  it.each(['ð ə', 'ð ˈɪ s', 'w ˈɪ ð', 'θ ˈɪ ŋ k'])('rates %s below the default, as th has no letter', (ipa) => {
-    expect(respell(ipa)!.match).toBeLessThan(DEFAULT_MATCH);
+  it.each(['ð ə', 'ð ˈɪ s', 'w ˈɪ ð', 'θ ˈɪ ŋ k'])('rates %s as no good match, as th has no letter', (ipa) => {
+    expect(respell(ipa)!.match).toBeLessThan(GOOD_MATCH);
   });
 
   it('rates a missing sound worse in a short word than in a long one', () => {

@@ -18,7 +18,8 @@ Share of running words respelled in Russian Cyrillic, by minimum match:
 | Minimum match | American | British |
 |---|---|---|
 | 70 % | 99 % | 99 % |
-| 80 % (default) | 89 % | 85 % |
+| 80 % | 89 % | 85 % |
+| 85 % (default) | 87 % | 76 % |
 | 90 % | 63 % | 53 % |
 | 95 % | 31 % | 30 % |
 

@@ -18,7 +18,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   enabled: true,
   dialect: 'en-us',
-  minMatch: 80,
+  minMatch: 85,
   showIpa: true,
   parts: DEFAULT_PARTS,
   pausedHosts: [],
