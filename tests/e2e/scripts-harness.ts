@@ -7,7 +7,7 @@ import { known, type LanguageChoice, lookalikeOf, type Matches, type ScriptChoic
 import { showChoices } from '../../src/ui/choices.ts';
 import { make } from '../../src/ui/make.ts';
 import { type Estimate, matchSettings } from '../../src/ui/match-settings.ts';
-import { tintSettings } from '../../src/ui/tint-settings.ts';
+import { huesOf, tintSettings } from '../../src/ui/tint-settings.ts';
 import { greek, hiragana } from './trial-packs.ts';
 
 declare global {
@@ -74,7 +74,7 @@ window.showSettings = (samples, matches) => {
     create: (id) => ({ id, on: true, variant: SCRIPTS[id]![0] as never }),
     save: (entries) => { state.scripts = entries; match.update(); },
     settings: match.of,
-    colors: (script, save) => tintSettings(script, state.scripts.indexOf(script), {
+    colors: (script, save) => tintSettings(script, huesOf(state.scripts)[state.scripts.indexOf(script)]!, {
       name: script.id, example: 'абв', save, texts: { hue: 'Hue', strength: 'Strength', label: (s, n) => `${s} for ${n}` },
     }),
     lookalike: (id, present) => lookalikeOf(id, present, LOOKALIKES),

@@ -239,3 +239,8 @@ button:disabled {
   font-size: 1.3em;
   color: color-mix(in oklab, currentColor, oklch(0.62 0.2 var(--hue)) var(--strength));
 }
+@supports (color: oklch(from currentColor clamp(0.55, l, 0.85) 0.2 30 / alpha)) {
+  .example {
+    color: color-mix(in oklab, currentColor, oklch(from currentColor clamp(0.55, l, 0.85) 0.2 var(--hue) / alpha) var(--strength));
+  }
+}

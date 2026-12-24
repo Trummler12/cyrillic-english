@@ -78,15 +78,15 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
     for (let min = LOWEST_MATCH; min <= HIGHEST_MATCH; min++) steps.set(min, sharesAt(min));
 
     const others = ids.flatMap((id, i) => (i === own ? [] : [{
-      name: scriptName(id), gap: (min: number) => steps.get(min)![own]! - steps.get(min)![i]!,
+      name: scriptName(id), share: (min: number) => steps.get(min)![i]!,
     }]));
     for (const other of languages) {
       const there = await layersFor(other);
       const share = shares(there.weights, there.layers)[own]!;
-      others.push({ name: languageName(other), gap: (min) => steps.get(min)![own]! - share });
+      others.push({ name: languageName(other), share: () => share });
     }
-    return others.flatMap(({ name, gap }) => {
-      const at = evenPoint(gap, LOWEST_MATCH, HIGHEST_MATCH);
+    return others.flatMap(({ name, share }) => {
+      const at = evenPoint((min) => steps.get(min)![own]!, share, LOWEST_MATCH, HIGHEST_MATCH);
       return at === null ? [] : [{ name, at }];
     });
   }
@@ -133,6 +133,11 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
     function update(): void {
       showValue();
       const languages = options.languages();
+      // The button is disabled without a language, so it could not close the panel any more.
+      if (languages.length === 0) {
+        panel.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+      }
       legend = make('p', { className: 'hint', textContent: texts.marks, hidden: true });
       sliders = languages.map((language) => {
         const input = make('input', {

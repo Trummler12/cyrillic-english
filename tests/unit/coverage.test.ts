@@ -22,12 +22,20 @@ describe('shares', () => {
 });
 
 describe('the point of equal shares', () => {
+  const even = (own: (min: number) => number, other: (min: number) => number) => evenPoint(own, other, 70, 95);
+
   it('is where the difference is smallest', () => {
-    expect(evenPoint((min) => 80.4 - min, 70, 95)).toBe(80);
+    expect(even((min) => (100 - min) / 100, () => 0.196)).toBe(80);
   });
   it('does not exist where one side always has more', () => {
-    expect(evenPoint(() => 1, 70, 95)).toBeNull();
-    expect(evenPoint(() => -1, 70, 95)).toBeNull();
+    expect(even(() => 0.6, () => 0.5)).toBeNull();
+    expect(even(() => 0.4, () => 0.5)).toBeNull();
+  });
+  it('does not exist where the shares jump past each other', () => {
+    expect(even((min) => (min < 80 ? 0.5 : 0.3), () => 0.4)).toBeNull();
+  });
+  it('does not exist where hardly any words are left', () => {
+    expect(even((min) => (min < 80 ? 0.5 : 0.001), () => 0.002)).toBeNull();
   });
 });
 

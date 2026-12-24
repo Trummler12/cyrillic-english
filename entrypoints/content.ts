@@ -64,14 +64,18 @@ export default defineContentScript({
       // English is the only language on offer so far, so the first one that is on decides.
       const language = known(languages, LANGUAGES).find(({ on }) => on);
       const wantedScripts = language
-        ? known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant, tint }) => (
-            { id, variant, tint, minMatch: matchOf(matches, language.variant, variant) }))
+        ? known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant }) => (
+            { id, variant, minMatch: matchOf(matches, language.variant, variant) }))
         : [];
       const active = enabled && language && wantedScripts.length > 0 && !exclusionOf(excluded, new URL(location.href));
       const wanted = active
         ? JSON.stringify([language.variant, wantedScripts, PART_NAMES.filter((part) => parts[part])])
         : '';
-      if (wanted === shown) return;
+      const tints = new Map(scripts.flatMap(({ id, tint }) => (tint ? [[id, tint]] : [])));
+      if (wanted === shown) {
+        respeller?.setTints(tints);
+        return;
+      }
       shown = wanted;
       const waiting = clear();
       if (!active) return;
@@ -80,7 +84,6 @@ export default defineContentScript({
       respeller = new Respeller(document, {
         spell: spellInFirst(wantedScripts.map(({ id, variant, minMatch }) => (
           { id, minMatch, transliterate: transliteratorFor(variant) }))),
-        tints: new Map(wantedScripts.flatMap(({ id, tint }) => (tint ? [[id, tint]] : []))),
         scope: scopeOf(parts),
         lookup: async (words) => {
           // After an update this script is cut off, and the new one only runs in reloaded tabs.
@@ -95,6 +98,7 @@ export default defineContentScript({
           return found;
         },
       });
+      respeller.setTints(tints);
       await respeller.start(waiting);
     }
 

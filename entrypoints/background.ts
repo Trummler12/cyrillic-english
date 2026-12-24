@@ -3,7 +3,7 @@ import { defineBackground } from 'wxt/utils/define-background';
 import { type Dictionary, lookUp, parseDictionary } from '../src/lang/dictionary.ts';
 import type { Dialect } from '../src/shared/catalog.ts';
 import type { LookupRequest, Pronunciations } from '../src/shared/messages.ts';
-import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
+import { isActive, loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 // One copy here serves all tabs; in the content script every tab would parse its own.
 const dictionaries = new Map<Dialect, Promise<Dictionary>>();
@@ -33,11 +33,11 @@ async function answer({ dialect, words }: LookupRequest): Promise<Pronunciations
 const ICON_SIZES = [16, 32, 48, 96, 128];
 
 async function showState(): Promise<void> {
-  const { enabled } = await loadSettings();
-  const name = enabled ? '' : 'inactive-';
+  const active = isActive(await loadSettings());
+  const name = active ? '' : 'inactive-';
   await Promise.all([
     browser.action.setIcon({ path: Object.fromEntries(ICON_SIZES.map((size) => [size, `/icon/${name}${size}.png`])) }),
-    browser.action.setTitle({ title: enabled ? 'Cyrillic English' : `Cyrillic English (${browser.i18n.getMessage('inactive')})` }),
+    browser.action.setTitle({ title: active ? 'Cyrillic English' : `Cyrillic English (${browser.i18n.getMessage('inactive')})` }),
   ]);
 }
 

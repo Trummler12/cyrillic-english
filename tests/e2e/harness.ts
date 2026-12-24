@@ -14,8 +14,7 @@ declare global {
     startAgain: () => Promise<void>;
     /** Changes the settings of the running extension. */
     chooseParts: (parts: Partial<Parts>) => Promise<void>;
-    /** Starts again with a colour shift. */
-    chooseTint: (tint: Tint) => Promise<void>;
+    chooseTint: (tint: Tint) => void;
     respeller: Respeller;
     /** Milliseconds that each dictionary lookup takes. */
     lookupDelay?: number;
@@ -28,12 +27,10 @@ declare global {
 window.startRespeller = async (tsv) => {
   const dictionary = parseDictionary(tsv);
   new Tooltip(document, true);
-  let tint: Tint | undefined;
   const start = (parts: Partial<Parts>, waiting?: ReadonlyMap<Node, number>) => {
     window.respeller = new Respeller(document, {
       scope: scopeOf({ ...DEFAULT_PARTS, ...parts }),
       spell: spellInFirst([{ id: 'cyrillic', transliterate: createTransliterator(cyrillicRussian), minMatch: 80 }]),
-      tints: new Map(tint ? [['cyrillic', tint]] : []),
       lookup: async (words) => {
         window.lookupsRunning = (window.lookupsRunning ?? 0) + 1;
         if (window.lookupDelay) await new Promise((resolve) => setTimeout(resolve, window.lookupDelay));
@@ -51,11 +48,7 @@ window.startRespeller = async (tsv) => {
     const waiting = window.respeller.stop();
     return start(parts, waiting);
   };
-  window.chooseTint = (next) => {
-    tint = next;
-    window.respeller.stop();
-    return start({});
-  };
+  window.chooseTint = (tint) => window.respeller.setTints(new Map([['cyrillic', tint]]));
   window.startAgain = () => start({});
   await start({});
 };

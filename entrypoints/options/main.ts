@@ -1,4 +1,4 @@
-import { type Exclusion, hasPage, pageOf, parseAddress, reachOf, siteOf } from '../../src/shared/exclusions.ts';
+import { type Exclusion, hasPage, isSame, pageOf, parseAddress, reachOf, siteOf } from '../../src/shared/exclusions.ts';
 import { changeExcluded, loadSettings, onSettingsChanged } from '../../src/shared/settings.ts';
 import { byId, localize, translate } from '../../src/ui/dom.ts';
 
@@ -94,7 +94,7 @@ form.addEventListener('submit', async (event) => {
   }
   const page = hasPage(address) && new FormData(form).get('reach') === 'page';
   const entry = page ? pageOf(address) : siteOf(address);
-  if (entries.includes(entry)) {
+  if (entries.some((known) => isSame(known, entry))) {
     fail(translate('knownAddress', readable(entry)));
     return input.focus();
   }

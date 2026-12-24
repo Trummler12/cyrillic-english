@@ -38,12 +38,20 @@ export function shares(weights: readonly number[], layers: readonly Layer[]): nu
   return taken.map((weight) => weight / total);
 }
 
+/** Shares further apart than this, or smaller than this, are not worth calling even. */
+const CLOSE = 0.02;
+const NOTABLE = 0.01;
+
 /**
  * The minimum match at which a script would get as many words as something else.
- * `gap` tells how much more it gets at a given minimum. It never grows with the
- * minimum, so it crosses zero at most once; without a crossing there is no such value.
+ * Both functions give shares at a minimum. The difference never grows with the minimum,
+ * so it crosses zero at most once. There is no such value without a crossing, where the
+ * shares jump past each other, or where hardly any words are left for both.
  */
-export function evenPoint(gap: (min: number) => number, lowest: number, highest: number): number | null {
+export function evenPoint(
+  own: (min: number) => number, other: (min: number) => number, lowest: number, highest: number,
+): number | null {
+  const gap = (min: number): number => own(min) - other(min);
   if (gap(lowest) < 0 || gap(highest) > 0) return null;
   let best = lowest;
   let smallest = Infinity;
@@ -51,5 +59,5 @@ export function evenPoint(gap: (min: number) => number, lowest: number, highest:
     const size = Math.abs(gap(min));
     if (size < smallest) [best, smallest] = [min, size];
   }
-  return best;
+  return smallest <= CLOSE && own(best) >= NOTABLE ? best : null;
 }

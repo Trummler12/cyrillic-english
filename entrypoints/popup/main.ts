@@ -6,14 +6,14 @@ import { createTransliterator } from '../../src/engine/transliterate.ts';
 import {
   type Dialect, known, type LanguageChoice, LANGUAGES, lookalikeOf, newLanguage, newScript, type ScriptChoice, SCRIPTS,
 } from '../../src/shared/catalog.ts';
-import { exclusionOf, type Reach, reachOf, siteOf, withExclusion } from '../../src/shared/exclusions.ts';
+import { exclusionOf, isSame, pageOf, type Reach, reachOf, siteOf, withExclusion } from '../../src/shared/exclusions.ts';
 import type { AddressRequest } from '../../src/shared/messages.ts';
 import { changeExcluded, loadSettings, saveSettings, type Settings } from '../../src/shared/settings.ts';
 import { showChoices } from '../../src/ui/choices.ts';
 import { byId, localize, translate } from '../../src/ui/dom.ts';
 import { make } from '../../src/ui/make.ts';
 import { type Estimate, matchSettings } from '../../src/ui/match-settings.ts';
-import { tintSettings } from '../../src/ui/tint-settings.ts';
+import { huesOf, tintSettings } from '../../src/ui/tint-settings.ts';
 import { unfold } from '../../src/ui/unfold.ts';
 
 localize();
@@ -141,7 +141,7 @@ showChoices(byId('scripts'), {
   nameOf: scriptName,
   variantName,
   settings: match.of,
-  colors: (script, save) => tintSettings(script, scripts.indexOf(script), {
+  colors: (script, save) => tintSettings(script, huesOf(scripts)[scripts.indexOf(script)]!, {
     name: scriptName(script.id),
     example: PACKS[script.variant].graphemes.slice(0, 3).map(({ text }) => text).join(''),
     texts: {
@@ -208,10 +208,10 @@ const here = byId<HTMLSelectElement>('here');
 function showExcluded(entries: readonly string[], address: URL): void {
   const entry = exclusionOf(entries, address);
   here.value = entry ? reachOf(entry) : '';
-  // Something else than what this menu would add, such as the site above a subdomain.
-  const byOther = entry !== null && reachOf(entry) === 'site' && entry !== siteOf(address);
+  // Something else than what this menu would add: the site above a subdomain, or a page with any query.
+  const byOther = entry !== null && !isSame(entry, siteOf(address)) && !isSame(entry, pageOf(address));
   // A change from here would lift that entry, and with it the exclusion of other sites.
-  here.disabled = byOther;
+  here.disabled = byOther && reachOf(entry) === 'site';
   byId('skipped-by').hidden = !byOther;
   if (byOther) byId('skipped-by').textContent = translate('skippedBy', entry);
 }

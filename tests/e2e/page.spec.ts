@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
+import { STRONGEST } from '../../src/ui/tint-settings.ts';
 import { respelled, shown, test } from './setup.ts';
 
 test('respells English and nothing else', async ({ page }) => {
@@ -43,6 +44,54 @@ test('a tint shifts the colour of the page and leaves the text alone', async ({ 
   await expect(page.locator('#en')).toHaveText(ORIGINAL);
   await page.evaluate(() => window.chooseTint({ hue: 30, strength: 0 }));
   expect(await color('#en')).toEqual([0, 0, 0]);
+});
+
+test('a tint does not reveal transparent text', async ({ page }) => {
+  await page.addStyleTag({ content: '#en { color: transparent }' });
+  await page.evaluate(() => window.chooseTint({ hue: 30, strength: 50 }));
+  const alpha = await page.locator('#en cyren-w').first().evaluate((w) => {
+    const pen = document.createElement('canvas').getContext('2d')!;
+    pen.fillStyle = getComputedStyle(w, '::before').color;
+    pen.fillRect(0, 0, 1, 1);
+    return pen.getImageData(0, 0, 1, 1).data[3];
+  });
+  expect(alpha).toBe(0);
+});
+
+test('the strongest tint keeps text readable that was readable before', async ({ page }) => {
+  const lowest = await page.locator('#en cyren-w').first().evaluate((word, strength) => {
+    const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const luminance = (color: string): number => {
+      pen.fillStyle = color;
+      pen.fillRect(0, 0, 1, 1);
+      const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const text = document.querySelector<HTMLElement>('#en')!;
+    // Contrasts from 4.5:1, the least that is recommended for text, to 21:1.
+    const pairs = [['#000', '#fff'], ['#fff', '#000'], ['#767676', '#fff'], ['#00e', '#fff'], ['#fff', '#1a73e8'], ['#fff', '#c62828'], ['#8ab4f8', '#202124']];
+    const contrasts: number[] = [];
+    for (const [color, background] of pairs) {
+      text.style.color = color!;
+      const back = luminance(background!);
+      for (let hue = 0; hue < 360; hue += 15) {
+        window.chooseTint({ hue, strength });
+        const front = luminance(getComputedStyle(word, '::before').color);
+        contrasts.push((Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05));
+      }
+    }
+    return Math.min(...contrasts);
+  }, STRONGEST);
+  expect(lowest).toBeGreaterThanOrEqual(3);
+});
+
+test('a new tint does not respell the page again', async ({ page }) => {
+  await page.locator('#en cyren-w').first().evaluate((w) => w.setAttribute('data-mark', ''));
+  await page.evaluate(() => window.chooseTint({ hue: 200, strength: 30 }));
+  await expect(page.locator('#en cyren-w[data-mark][data-tinted]')).toHaveCount(1);
+  // Text that comes later has the colour too.
+  await page.evaluate(() => { const p = document.createElement('p'); p.id = 'later'; p.lang = 'en'; p.textContent = 'This is a large garden with water.'; document.body.append(p); });
+  await expect(page.locator('#later cyren-w[data-tinted]').first()).toBeAttached();
 });
 
 test('unstyles the page while the browser collects a copy', async ({ page }) => {

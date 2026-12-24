@@ -97,7 +97,9 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
       const other = shown()[shown().indexOf(entry) + step];
       const title = (step < 0 ? arrange!.up : arrange!.down)(name);
       const move = make('button', { type: 'button', className: step < 0 ? 'up' : 'down', title, ariaLabel: title, disabled: !other });
-      move.addEventListener('click', () => {
+      move.addEventListener('click', ({ detail }) => {
+        // The rows change places, so the second half of a double click would undo the first.
+        if (detail > 1) return;
         const [from, to] = [entries.indexOf(entry), entries.indexOf(other!)];
         [entries[from], entries[to]] = [entries[to]!, entries[from]!];
         save();

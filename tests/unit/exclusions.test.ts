@@ -47,6 +47,9 @@ describe('exclusions', () => {
   it('names the entry that decides', () => {
     const page = url('https://docs.example.com/a');
     expect(exclusionOf(['docs.example.com/a', 'example.com'], page)).toBe('example.com');
+    // Whichever was added first, the entry for the whole site decides.
+    expect(exclusionOf(['docs.example.com', 'example.com'], page)).toBe('example.com');
+    expect(exclusionOf(['example.com', 'docs.example.com'], page)).toBe('example.com');
     expect(exclusionOf(['other.com'], page)).toBeNull();
   });
 

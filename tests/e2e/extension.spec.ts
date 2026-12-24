@@ -143,6 +143,11 @@ test('an entry for a parent domain can only be changed in the list', async ({ co
   await popup.reload();
   await expect(popup.locator('#skipped-by')).toContainText('localhost');
   await expect(popup.locator('#here')).toBeDisabled();
+  // An older entry for the subdomain does not change that.
+  await popup.evaluate(() => chrome.storage.local.set({ excluded: ['docs.localhost', 'localhost'] }));
+  await popup.reload();
+  await expect(popup.locator('#skipped-by')).toContainText('localhost');
+  await expect(popup.locator('#here')).toBeDisabled();
 });
 
 test('leaves out a page reached after a navigation that came to nothing', async ({ context, extensionId }) => {
@@ -198,6 +203,7 @@ test('languages and scripts can be switched off, removed and added again', async
     await root.locator('[type="checkbox"]').uncheck();
     await expect(words).toHaveCount(0);
     await expect(root.locator(':scope > .hint').first()).toBeVisible();
+    await expect.poll(() => context.serviceWorkers()[0]!.evaluate(() => chrome.action.getTitle({}))).toContain('(inactive)');
     await root.locator('[type="checkbox"]').check();
     await expect(words.first()).toBeAttached();
     await root.locator('.choices > li').hover();
@@ -287,6 +293,9 @@ test('the list of excluded sites and pages', async ({ context, extensionId }) =>
   await add('https://www.example.com/ä?b#c');
   await add('https://www.example.com/a', true);
   await expect(names).toHaveText(['example.com', 'example.com/ä?b', 'localhost']);
+  await add('example.com/ä/?b');
+  await expect(options.locator('#error')).not.toBeEmpty();
+  await address.press('Escape');
   await add('EXAMPLE.com');
   await expect(options.locator('#error')).toContainText('example.com');
   await address.press('Escape');

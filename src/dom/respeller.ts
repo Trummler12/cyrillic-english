@@ -2,19 +2,16 @@ import { matchCase, type Spelling } from '../engine/transliterate.ts';
 import { judgeBlock } from '../lang/detect.ts';
 import { pickPronunciation } from '../lang/homographs.ts';
 import { findWords, isAcronym, type Word } from '../lang/words.ts';
-import type { Tint } from '../shared/catalog.ts';
 import type { Pronunciations } from '../shared/messages.ts';
 import { type Block, collectBlocks, declaresEnglish } from './blocks.ts';
 import { isSkipped, type Scope } from './parts.ts';
-import { Renderer, type Replacement } from './renderer.ts';
+import { Renderer, type Replacement, type Tints } from './renderer.ts';
 
 export interface RespellerOptions {
   /** Rejects when the dictionary cannot be reached, as opposed to a word it lacks. */
   lookup: (words: string[]) => Promise<Pronunciations>;
   /** Gives nothing for words that suit no script well enough; they stay as they are. */
   spell: (ipa: string) => Spelling | null;
-  /** Colour shifts by script. */
-  tints: ReadonlyMap<string, Tint>;
   scope: Scope;
 }
 
@@ -275,6 +272,10 @@ export class Respeller {
     }
   }
 
+  setTints(tints: Tints): void {
+    this.#renderer.setTints(tints);
+  }
+
   #requeue({ pieces }: Block): void {
     const node = pieces.find((p) => p.node.isConnected)?.node;
     if (node) this.#enqueue(node);
@@ -324,8 +325,7 @@ export class Respeller {
       const result = ipa && this.#options.spell(ipa);
       if (!result) return [];
       const { start, end, text } = word;
-      const tint = this.#options.tints.get(result.script);
-      return [{ start: offset + start, end: offset + end, text: matchCase(text, result.text), ipa, tint }];
+      return [{ start: offset + start, end: offset + end, text: matchCase(text, result.text), ipa, script: result.script }];
     });
   }
 }

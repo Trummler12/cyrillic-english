@@ -2,9 +2,32 @@ import type { ScriptChoice, Tint } from '../shared/catalog.ts';
 import { make } from './make.ts';
 
 /** Above this, the page's own colour would hardly count any more. */
-const STRONGEST = 60;
+// Chosen so that text with a contrast of 4.5:1 keeps at least 3:1; see page.spec.ts.
+export const STRONGEST = 50;
 /** What a new colour starts with, so that choosing one shows at once. */
 const VISIBLE = 35;
+
+/** Hues closer than this are hard to tell apart. */
+const DISTINCT = 40;
+const GOLDEN_ANGLE = 137.5;
+
+/** The hue of every script: the chosen one, or a suggestion that keeps away from all others. */
+export function huesOf(scripts: readonly ScriptChoice[]): number[] {
+  const taken = scripts.flatMap(({ tint }) => (tint ? [tint.hue] : []));
+  let step = 0;
+  return scripts.map(({ tint }) => {
+    if (tint) return tint.hue;
+    let hue = 0;
+    // With many scripts there is no room for that distance, so it shrinks with the tries.
+    for (let tries = 0; ; tries++) {
+      hue = Math.round((30 + step++ * GOLDEN_ANGLE) / 5) * 5 % 360;
+      const distance = Math.min(...taken.map((other) => Math.min(Math.abs(hue - other), 360 - Math.abs(hue - other))));
+      if (distance >= DISTINCT - 3 * tries) break;
+    }
+    taken.push(hue);
+    return hue;
+  });
+}
 
 export interface TintTexts {
   hue: string;
@@ -14,10 +37,9 @@ export interface TintTexts {
 
 /** The hue and strength of a script's colour shift, with a few of its letters as an example. */
 export function tintSettings(
-  script: ScriptChoice, at: number, { name, example, texts, save }: { name: string; example: string; texts: TintTexts; save: () => void },
+  script: ScriptChoice, suggested: number, { name, example, texts, save }: { name: string; example: string; texts: TintTexts; save: () => void },
 ): HTMLElement {
-  // Steps of the golden angle keep the suggestions apart, however many there are.
-  const tint: Tint = { ...(script.tint ?? { hue: Math.round(30 + at * 137.5) % 360, strength: 0 }) };
+  const tint: Tint = { ...(script.tint ?? { hue: suggested, strength: 0 }) };
   const sample = make('span', { className: 'example', lang: 'und', textContent: example });
   const slider = (kind: 'hue' | 'strength', max: number): HTMLInputElement => {
     const input = make('input', {

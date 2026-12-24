@@ -98,6 +98,21 @@ test('scripts can be put in another order', async ({ page }) => {
   expect(Math.abs(await left() - arranged)).toBeLessThan(1);
 });
 
+test('a double click on an arrow moves a script by one place', async ({ page }) => {
+  await page.getByRole('button', { name: 'Rearrange' }).click();
+  await row(page, 'Kana').locator('.up').dblclick();
+  expect(await page.evaluate(() => window.state.scripts.map(({ id }) => id))).toEqual(['Cyrillic', 'Kana', 'Greek']);
+});
+
+test('the open sliders go away with the last language', async ({ page }) => {
+  const greekRow = row(page, 'Greek');
+  await greekRow.locator('.match').click();
+  await page.locator('#languages .choice').hover();
+  await page.locator('#languages .remove').click();
+  await expect(greekRow.locator('.panel')).toBeHidden();
+  await expect(greekRow.locator('.match')).toBeDisabled();
+});
+
 test('warns of scripts that look like one in the list', async ({ page }) => {
   await page.locator('#scripts .add').click();
   const offer = (id: string) => page.locator(`#scripts .offers [data-id="${id}"]`);

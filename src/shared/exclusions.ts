@@ -42,6 +42,9 @@ export const hasPage = (url: URL): boolean => url.pathname !== '/' || url.search
 /** Servers hardly ever tell "/path" and "/path/" apart. */
 const withoutSlash = (entry: Exclusion): string => entry.replace(/^([^?]*)\/(?=\?|$)/, '$1');
 
+/** Whether two entries mean the same page or site. */
+export const isSame = (a: Exclusion, b: Exclusion): boolean => reachOf(a) === reachOf(b) && withoutSlash(a) === withoutSlash(b);
+
 export function covers(entry: Exclusion, url: URL): boolean {
   if (reachOf(entry) === 'site') {
     const host = hostOf(url);
@@ -50,10 +53,12 @@ export function covers(entry: Exclusion, url: URL): boolean {
   return withoutSlash(entry) === withoutSlash(entry.includes('?') ? pageOf(url) : hostOf(url) + url.pathname);
 }
 
-/** The entry that leaves a page out; one for the site comes before one for the page. */
+/** The entry that leaves a page out: the one that reaches furthest, as the others change nothing while it exists. */
 export function exclusionOf(entries: readonly Exclusion[], url: URL): Exclusion | null {
   const found = entries.filter((entry) => covers(entry, url));
-  return found.find((entry) => reachOf(entry) === 'site') ?? found[0] ?? null;
+  // All of them end in the same host, so the shortest is the furthest up.
+  const sites = found.filter((entry) => reachOf(entry) === 'site').sort((a, b) => a.length - b.length);
+  return sites[0] ?? found[0] ?? null;
 }
 
 /** Replaces whatever decides about a page; without a reach it is respelled again. */

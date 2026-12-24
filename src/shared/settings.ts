@@ -1,7 +1,7 @@
 import { browser } from 'wxt/browser';
 import { DEFAULT_PARTS, type Parts } from '../dom/parts.ts';
 import {
-  defaultLanguages, type Dialect, type LanguageChoice, LANGUAGES, type Matches, newScript, type ScriptChoice, withMatch,
+  defaultLanguages, type Dialect, known, type LanguageChoice, LANGUAGES, type Matches, newScript, type ScriptChoice, SCRIPTS, withMatch,
 } from './catalog.ts';
 import { type Exclusion, siteOf } from './exclusions.ts';
 
@@ -53,6 +53,10 @@ export async function loadSettings(): Promise<Settings> {
     parts: { ...DEFAULT_PARTS, ...stored.parts },
   };
 }
+
+/** Whether anything is respelled at all, apart from excluded pages. */
+export const isActive = ({ enabled, languages, scripts }: Settings): boolean =>
+  enabled && known(languages, LANGUAGES).some(({ on }) => on) && known(scripts, SCRIPTS).some(({ on }) => on);
 
 export const saveSettings = (changes: Partial<Omit<Settings, 'excluded'>>): Promise<void> => browser.storage.sync.set(changes);
 
