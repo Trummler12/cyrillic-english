@@ -1,11 +1,6 @@
 import type { ScriptChoice, Tint } from '../shared/catalog.ts';
+import { DARK_TEXT_BOOST, STRONGEST_TINT, SUGGESTED_TINT } from '../shared/config.ts';
 import { make } from './make.ts';
-
-/** Above this, the page's own colour would hardly count any more. */
-// Chosen so that text with a contrast of 4.5:1 keeps at least 3:1; see page.spec.ts.
-export const STRONGEST = 50;
-/** What a new colour starts with, so that choosing one shows at once. */
-const VISIBLE = 35;
 
 /** Hues closer than this are hard to tell apart. */
 const DISTINCT = 40;
@@ -47,7 +42,7 @@ export function tintSettings(
     });
     input.addEventListener('input', () => {
       tint[kind] = Number(input.value);
-      if (kind === 'hue' && tint.strength === 0) tint.strength = VISIBLE;
+      if (kind === 'hue' && tint.strength === 0) tint.strength = SUGGESTED_TINT;
       show();
     });
     input.addEventListener('change', () => {
@@ -57,10 +52,11 @@ export function tintSettings(
     return input;
   };
   const hue = slider('hue', 355);
-  const strength = slider('strength', STRONGEST);
+  const strength = slider('strength', STRONGEST_TINT);
   const panel = make('div', { className: 'panel tint' },
     make('span', { textContent: texts.hue }), hue,
     make('span', { textContent: texts.strength }), strength, sample);
+  panel.style.setProperty('--boost', String(DARK_TEXT_BOOST));
   function show(): void {
     hue.value = String(tint.hue);
     strength.value = String(tint.strength);

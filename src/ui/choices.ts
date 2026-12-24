@@ -1,10 +1,7 @@
 import { type Choice, known, type Lookalikes } from '../shared/catalog.ts';
+import { FOLD_ABOVE, SHOWN_WHEN_FOLDED } from '../shared/config.ts';
 import { make } from './make.ts';
 import { unfold } from './unfold.ts';
-
-/** From this many entries on, only the first few are shown until asked for. */
-const FOLD_ABOVE = 4;
-const SHOWN_WHEN_FOLDED = 3;
 
 export interface ChoicesOptions<T extends Choice> {
   entries: readonly T[];

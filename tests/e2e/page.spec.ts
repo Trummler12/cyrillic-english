@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
-import { STRONGEST } from '../../src/ui/tint-settings.ts';
+import { STRONGEST_TINT, SUGGESTED_TINT } from '../../src/shared/config.ts';
 import { respelled, shown, test } from './setup.ts';
 
 test('respells English and nothing else', async ({ page }) => {
@@ -69,7 +69,8 @@ test('the strongest tint keeps text readable that was readable before', async ({
     };
     const text = document.querySelector<HTMLElement>('#en')!;
     // Contrasts from 4.5:1, the least that is recommended for text, to 21:1.
-    const pairs = [['#000', '#fff'], ['#fff', '#000'], ['#767676', '#fff'], ['#00e', '#fff'], ['#fff', '#1a73e8'], ['#fff', '#c62828'], ['#8ab4f8', '#202124']];
+    const pairs = [['#000', '#fff'], ['#fff', '#000'], ['#767676', '#fff'], ['#00e', '#fff'], ['#fff', '#1a73e8'], ['#fff', '#c62828'], ['#8ab4f8', '#202124'],
+      ['#202122', '#fff'], ['#000', '#f0c040']];
     const contrasts: number[] = [];
     for (const [color, background] of pairs) {
       text.style.color = color!;
@@ -81,8 +82,62 @@ test('the strongest tint keeps text readable that was readable before', async ({
       }
     }
     return Math.min(...contrasts);
-  }, STRONGEST);
+  }, STRONGEST_TINT);
   expect(lowest).toBeGreaterThanOrEqual(3);
+});
+
+test('a tint shows on dark text as clearly as on light text', async ({ page }) => {
+  await page.evaluate(() => window.chooseTint({ hue: 30, strength: 35 }));
+  // The distance between the strongest and the weakest channel, on the text colours of two well-known sites.
+  const [light, dark] = await page.locator('#en cyren-w').first().evaluate((word) => ['#f0f6fc', '#202122'].map((color) => {
+    document.querySelector<HTMLElement>('#en')!.style.color = color;
+    const pen = document.createElement('canvas').getContext('2d')!;
+    pen.fillStyle = getComputedStyle(word, '::before').color;
+    pen.fillRect(0, 0, 1, 1);
+    const channels = [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    return Math.max(...channels) - Math.min(...channels);
+  }));
+  expect(light).toBeGreaterThan(25);
+  expect(dark).toBeGreaterThanOrEqual(light!);
+});
+
+test('a tint of the suggested strength keeps dark text on coloured buttons readable', async ({ page }) => {
+  const lowest = await page.locator('#en cyren-w').first().evaluate((word, strength) => {
+    const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const luminance = (color: string): number => {
+      pen.fillStyle = color;
+      pen.fillRect(0, 0, 1, 1);
+      const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const pairs = [['#0f1111', '#ffa41c'], ['#212529', '#ffc107'], ['#212529', '#0dcaf0'], ['#000', '#28a745'], ['#212529', '#adb5bd']];
+    return Math.min(...pairs.flatMap(([color, background]) => {
+      document.querySelector<HTMLElement>('#en')!.style.color = color!;
+      return Array.from({ length: 24 }, (_, i) => {
+        window.chooseTint({ hue: i * 15, strength });
+        return (luminance(background!) + 0.05) / (luminance(getComputedStyle(word, '::before').color) + 0.05);
+      });
+    }));
+  }, SUGGESTED_TINT);
+  expect(lowest).toBeGreaterThan(3.5);
+});
+
+test('tinted text and tinted links stay apart', async ({ page }) => {
+  const closest = await page.locator('#en cyren-w').first().evaluate((word) => {
+    // The mix is computed in OKLab, where equal distances look about equally large.
+    const shown = (color: string): number[] => {
+      document.querySelector<HTMLElement>('#en')!.style.color = color;
+      const { color: mixed } = getComputedStyle(word, '::before');
+      if (!mixed.startsWith('oklab(')) throw new Error(mixed);
+      return mixed.match(/-?[\d.]+(e-?\d+)?/g)!.slice(0, 3).map(Number);
+    };
+    return Math.min(...Array.from({ length: 36 }, (_, i) => {
+      window.chooseTint({ hue: i * 10, strength: 35 });
+      const link = shown('#3366cc');
+      return Math.hypot(...shown('#202122').map((v, k) => v - link[k]!));
+    }));
+  });
+  expect(closest).toBeGreaterThan(0.17);
 });
 
 test('a new tint does not respell the page again', async ({ page }) => {

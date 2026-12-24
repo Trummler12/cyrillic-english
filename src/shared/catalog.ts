@@ -1,3 +1,5 @@
+import { DEFAULT_MATCH } from './config.ts';
+
 export type Dialect = 'en-us' | 'en-gb';
 export type ScriptVariant = 'cyrillic-russian';
 
@@ -32,10 +34,6 @@ export interface ScriptChoice extends Choice<ScriptVariant> {
  * suits kana far better than English does. Only values that were changed are listed.
  */
 export type Matches = Record<string, number>;
-
-export const LOWEST_MATCH = 70;
-export const HIGHEST_MATCH = 95;
-const DEFAULT_MATCH = 85;
 
 const pair = (dialect: Dialect, variant: ScriptVariant): string => `${dialect}/${variant}`;
 export const matchOf = (matches: Matches, dialect: Dialect, variant: ScriptVariant): number =>
