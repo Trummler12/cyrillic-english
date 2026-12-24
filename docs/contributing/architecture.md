@@ -2,7 +2,7 @@
 
 ## From page text to respelling
 
-1. `src/dom/blocks.ts` collects text nodes and groups them by block, so that a sentence with links or bold words stays one sentence. Code, inputs, editable areas, anything marked `translate="no"` and inline elements declared in another language are left out.
+1. `src/dom/blocks.ts` collects text nodes and groups them by block, so that a sentence with links or bold words stays one sentence. Code, inputs, editable areas, and anything marked `translate="no"` are left out. Elements the user switched off (`src/dom/parts.ts`) and inline elements declared in another language stay as they are, but still count when their sentence is judged.
 2. `src/lang/detect.ts` decides per sentence whether it is English, by counting function words of twelve languages. Undecided sentences, such as headings, follow their neighbours or the declared page language.
 3. The background script looks the words up. It holds one dictionary for all tabs.
 4. `src/lang/homographs.ts` picks between pronunciations such as "lead" and "lead" by the neighbouring words. If they do not settle it, the word stays in Latin letters: skipping a word is better than teaching a wrong sound. This covers the words listed there; any other word gets the first pronunciation in the dictionary.
@@ -17,7 +17,7 @@ Some cases need extra care:
 
 - **Copies** would carry the extension's elements and styles along. The selected text is put back as it was for the moment in which the browser collects the copy. For dragged text only the styles are switched off.
 - **Frameworks** such as React keep references to their text nodes. The page's node is emptied but stays where it was; when the page writes to it or moves it, the respelling follows. A node that leaves the page gets its text back at once, so it is intact if it returns.
-- **Text in progress** is left alone until it has not changed for a quarter of a second, because a page may still be appending to it. Text that has grown at its end waits three seconds. For the same reason the first run waits until the page has loaded.
+- **Text in progress** is left alone until it has not changed for a quarter of a second, because a page may still be appending to it. Text that has grown at its end waits three seconds. For the same reason the first run waits until the page has loaded. The exception is text that was respelled a moment ago and that the page replaces with the same text: it is respelled before the browser paints, so that it does not flicker.
 - **Areas that become editable** are restored, so that an editor does not save the extension's elements.
 - **Clicks** go through the respelled words to the page's own element. The bubble therefore finds its word by position.
 
@@ -34,6 +34,9 @@ The match of a word is 1 minus the root mean square of its distances. Squaring m
 - Text inside iframes and shadow roots is not respelled.
 - A page that calls `normalize()` on a respelled paragraph deletes the emptied text nodes, which cannot be told apart from removing the text. The text then disappears until the page is reloaded.
 - A page script that reads `Text.data`, `nodeValue` or `innerHTML` of respelled text sees the emptied node or the extension's elements. If it appends to such a node after a pause, only the appended part remains; `insertData()` and `splitText()` throw an error.
+- A page that writes to a respelled text node and reads the text around it in the same step sees the old text as well.
+- Text that a page removes in one step and puts back in a later one disappears for a moment.
+- Buttons, menus and links that a page builds from plain elements without a `role` cannot be told from other text, so switching those kinds off does not reach them.
 - A page that moves a text node and clones its new parent right away gets an empty clone.
 - Pages edited as a whole through `document.designMode` are treated like any other page.
 - A framework that takes over server HTML in parts, long after the page has loaded, can find it already respelled and render that part again.
