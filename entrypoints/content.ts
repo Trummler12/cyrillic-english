@@ -7,7 +7,7 @@ import { Tooltip } from '../src/dom/tooltip.ts';
 import { cyrillicRussian } from '../src/engine/packs/cyrillic-russian.ts';
 import type { ScriptPack } from '../src/engine/script-pack.ts';
 import { createTransliterator, type Transliterator } from '../src/engine/transliterate.ts';
-import type { ScriptVariant } from '../src/shared/catalog.ts';
+import { known, LANGUAGES, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
 import type { AddressRequest, LookupRequest, Pronunciations } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
@@ -65,8 +65,8 @@ export default defineContentScript({
 
       // Most changes, such as leaving out another site, leave this page as it is.
       // Only one language and one script are on offer so far, so the first of each decides.
-      const language = languages.find(({ on }) => on);
-      const script = scripts.find(({ on }) => on);
+      const language = known(languages, LANGUAGES).find(({ on }) => on);
+      const script = known(scripts, SCRIPTS).find(({ on }) => on);
       const active = enabled && language && script && !exclusionOf(excluded, new URL(location.href));
       const wanted = active
         ? [language.variant, script.variant, script.minMatch, ...PART_NAMES.filter((part) => parts[part])].join(' ')
@@ -108,8 +108,9 @@ export default defineContentScript({
       timer = setTimeout(() => void refresh(), SETTINGS_QUIET);
     };
     onSettingsChanged(refreshSoon);
-    // Many sites change the address without loading a new page. The event comes just before the change.
-    ctx.addEventListener(window, 'wxt:locationchange', refreshSoon);
+    // Many sites change the address without loading a new page.
+    if ('navigation' in window) window.navigation.addEventListener('currententrychange', refreshSoon, { signal: ctx.signal });
+    else ctx.addEventListener(window, 'wxt:locationchange', refreshSoon);
     await refresh();
   },
 });

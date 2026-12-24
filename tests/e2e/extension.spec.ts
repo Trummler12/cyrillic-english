@@ -8,7 +8,7 @@ const PAGE = 'http://localhost/';
 
 /** The few parts of the extension API that the tests call themselves. */
 declare const chrome: {
-  storage: { sync: { set(items: object): Promise<void> }; local: { get(): Promise<object>; set(items: object): Promise<void> } };
+  storage: { sync: { get(): Promise<Record<string, any>>; set(items: object): Promise<void> }; local: { get(): Promise<object>; set(items: object): Promise<void> } };
   action: { getTitle(details: object): Promise<string>; setIcon(details: object): Promise<void> };
 };
 
@@ -119,13 +119,63 @@ test('keeps hosts that were paused before pages could be left out', async ({ con
   await page.goto(PAGE);
   await expect(page.locator('cyren-w').first()).toBeAttached();
   const popup = await popupFor(page, extensionId);
-  await popup.evaluate(() => chrome.storage.local.set({ pausedHosts: ['localhost', 'www.example.com'] }));
+  await popup.evaluate(() => chrome.storage.local.set({ pausedHosts: ['localhost', 'www.example.com', 'www.com'] }));
   await expect(page.locator('cyren-w')).toHaveCount(0);
   await popup.reload();
   await expect(popup.locator('#here')).toHaveValue('site');
   await popup.locator('#here').selectOption('');
   await expect(page.locator('cyren-w').first()).toBeAttached();
-  expect(await stored(popup)).toEqual({ excluded: ['example.com'] });
+  expect(await stored(popup)).toEqual({ excluded: ['example.com', 'www.com'] });
+});
+
+test('an entry for a parent domain can only be changed in the list', async ({ context, extensionId }) => {
+  await context.route('http://docs.localhost/**', (route) => route.fulfill({ contentType: 'text/html', body: FIXTURE }));
+  const page = await context.newPage();
+  await page.goto('http://docs.localhost/a');
+  await expect(page.locator('cyren-w').first()).toBeAttached();
+  const popup = await popupFor(page, extensionId);
+  await expect(popup.locator('#here')).toBeEnabled();
+  await popup.evaluate(() => chrome.storage.local.set({ excluded: ['localhost'] }));
+  await popup.reload();
+  await expect(popup.locator('#skipped-by')).toContainText('localhost');
+  await expect(popup.locator('#here')).toBeDisabled();
+});
+
+test('leaves out a page reached after a navigation that came to nothing', async ({ context, extensionId }) => {
+  await context.route(`${PAGE}nothing`, (route) => route.fulfill({ status: 204 }));
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  const words = page.locator('cyren-w');
+  await expect(words.first()).toBeAttached();
+  const popup = await popupFor(page, extensionId);
+  await popup.evaluate(() => chrome.storage.local.set({ excluded: ['localhost/nothing'] }));
+  await page.evaluate(() => { location.href = '/nothing'; });
+  await page.waitForTimeout(500);
+  await expect(words.first()).toBeAttached();
+  await page.evaluate(() => history.pushState(null, '', '/nothing'));
+  await expect(words).toHaveCount(0);
+});
+
+test('the slider stays below the write limit of the browser and saves its last value', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(() => {
+    const counter = { writes: 0 };
+    Object.assign(window, { counter });
+    const { sync } = chrome.storage;
+    const set = sync.set.bind(sync);
+    sync.set = (items) => { counter.writes++; return set(items); };
+  });
+  const slider = popup.locator('#scripts [type="range"]');
+  await popup.locator('.match').click();
+  await slider.focus();
+  for (let i = 0; i < 15; i++) await popup.keyboard.press(i < 10 ? 'ArrowRight' : 'ArrowLeft');
+  await expect(popup.locator('.match')).toHaveText('≥ 90 %');
+  expect(await popup.evaluate(() => (window as unknown as { counter: { writes: number } }).counter.writes)).toBeLessThan(5);
+  // Closing right after the change must not lose it.
+  await popup.goto('about:blank');
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await expect(popup.locator('.match')).toHaveText('≥ 90 %');
 });
 
 test('languages and scripts can be switched off, removed and added again', async ({ context, extensionId }) => {
@@ -218,11 +268,17 @@ test('the list of excluded sites and pages', async ({ context, extensionId }) =>
   await address.press('Escape');
   await expect(options.locator('#form')).toBeHidden();
 
-  await options.locator('#entries button').last().click();
+  await options.locator('#entries button').last().dblclick();
   await expect(names).toHaveText(['example.com', 'example.com/ä?b']);
   await expect(options.locator('#entries button').last()).toBeFocused();
   await expect(page.locator('cyren-w').first()).toBeAttached();
+  // Two changes without a pause do not overwrite each other.
+  await options.evaluate(() => document.querySelectorAll<HTMLElement>('#entries button').forEach((button) => button.click()));
+  await expect(options.locator('#empty')).toBeVisible();
+  expect(await stored(options)).toEqual({ excluded: [] });
   // A change made elsewhere shows up too.
+  await options.evaluate(() => chrome.storage.local.set({ excluded: ['a.com'] }));
+  await expect(names).toHaveText(['a.com']);
   await options.evaluate(() => chrome.storage.local.set({ excluded: [] }));
   await expect(options.locator('#empty')).toBeVisible();
 });

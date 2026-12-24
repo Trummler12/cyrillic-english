@@ -43,6 +43,9 @@ export function defaultLanguages(systemLanguage: string): LanguageChoice[] {
   return [newLanguage(Object.hasOwn(LANGUAGES, id) ? id : 'en', systemLanguage)];
 }
 
-/** Drops what this version does not offer, such as entries synced from a later one. */
+/**
+ * Leaves out what this version does not offer, such as entries synced from a later one.
+ * Only for reading: storing the result would delete them on all devices.
+ */
 export const known = <T extends Choice>(choices: readonly T[], catalog: Record<string, readonly string[]>): T[] =>
-  choices.filter(({ id, variant }) => Object.hasOwn(catalog, id) && catalog[id]!.includes(variant));
+  choices.filter(({ id, variant }) => Object.hasOwn(catalog, id) && (catalog[id]!.length === 0 || catalog[id]!.includes(variant)));

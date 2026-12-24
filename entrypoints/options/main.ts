@@ -37,7 +37,10 @@ function show(next: Exclusion[]): void {
     remove.textContent = '×';
     remove.title = translate('removeEntry', readable(entry));
     remove.setAttribute('aria-label', remove.title);
-    remove.addEventListener('click', () => void removeEntry(entry));
+    // The second half of a double click would hit the entry that moved up.
+    remove.addEventListener('click', ({ detail }) => {
+      if (detail < 2) void removeEntry(entry);
+    });
     item.append(name, kind, remove);
     return item;
   }));

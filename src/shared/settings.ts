@@ -1,15 +1,15 @@
 import { browser } from 'wxt/browser';
 import { DEFAULT_PARTS, type Parts } from '../dom/parts.ts';
 import {
-  defaultLanguages, type Dialect, known, type LanguageChoice, LANGUAGES, newScript, type ScriptChoice, SCRIPTS,
+  defaultLanguages, type Dialect, type LanguageChoice, newScript, type ScriptChoice,
 } from './catalog.ts';
-import type { Exclusion } from './exclusions.ts';
+import { type Exclusion, siteOf } from './exclusions.ts';
 
 export interface Settings {
   enabled: boolean;
-  /** Languages whose words are respelled. */
+  /** Languages whose words are respelled. May hold entries of a later version; see `known`. */
   languages: LanguageChoice[];
-  /** Scripts they are respelled in. */
+  /** Scripts they are respelled in, with the same reservation. */
   scripts: ScriptChoice[];
   showIpa: boolean;
   /** Kinds of page elements that are respelled. */
@@ -44,8 +44,8 @@ export async function loadSettings(): Promise<Settings> {
     enabled,
     showIpa,
     excluded,
-    languages: known(languages, LANGUAGES),
-    scripts: known(scripts, SCRIPTS),
+    languages,
+    scripts,
     // A stored choice lacks the kinds that a later version added.
     parts: { ...DEFAULT_PARTS, ...stored.parts },
   };
@@ -56,11 +56,19 @@ export const saveSettings = (changes: Partial<Omit<Settings, 'excluded'>>): Prom
 async function loadExcluded(): Promise<Exclusion[]> {
   // "pausedHosts" is the name from before single pages could be left out.
   const stored = await browser.storage.local.get({ excluded: [], pausedHosts: [] }) as Record<'excluded' | 'pausedHosts', string[]>;
-  return [...new Set([...stored.excluded, ...stored.pausedHosts.map((host) => host.replace(/^www\./, ''))])];
+  return [...new Set([...stored.excluded, ...stored.pausedHosts.map((host) => siteOf(new URL(`http://${host}`)))])];
 }
 
-/** Changes the list as it is stored now, which another window may have written to. */
-export async function changeExcluded(change: (entries: Exclusion[]) => Exclusion[]): Promise<Exclusion[]> {
+let lastChange: Promise<unknown> = Promise.resolve();
+
+/** Changes the list as it is stored now, which another window may have written to. One change waits for the other. */
+export function changeExcluded(change: (entries: Exclusion[]) => Exclusion[]): Promise<Exclusion[]> {
+  const result = lastChange.then(() => writeExcluded(change));
+  lastChange = result.catch(() => {});
+  return result;
+}
+
+async function writeExcluded(change: (entries: Exclusion[]) => Exclusion[]): Promise<Exclusion[]> {
   const excluded = [...new Set(change(await loadExcluded()))];
   await browser.storage.local.set({ excluded });
   await browser.storage.local.remove('pausedHosts');

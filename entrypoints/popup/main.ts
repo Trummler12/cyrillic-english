@@ -69,6 +69,28 @@ showChoices(byId('scripts'), {
   texts: { ...texts, add: translate('addScript'), none: translate('noScript') },
 });
 
+/**
+ * Runs at once, and then at most once a second: an arrow key held down on the slider
+ * changes it many times, and the browser refuses more than 120 synced writes a minute.
+ */
+function limited(run: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let waiting = false;
+  const next = (): void => {
+    clearTimeout(timer);
+    timer = undefined;
+    if (!waiting) return;
+    waiting = false;
+    run();
+    timer = setTimeout(next, 1000);
+  };
+  addEventListener('pagehide', next);
+  return () => {
+    waiting = true;
+    if (timer === undefined) next();
+  };
+}
+
 /** The minimum match shows in the row of its script; the slider unfolds from there. */
 function matchSetting(script: ScriptChoice, save: () => void): { button: HTMLButtonElement; panel: HTMLElement } {
   const name = translate('minMatchOf', scriptName(script.id));
@@ -80,9 +102,10 @@ function matchSetting(script: ScriptChoice, save: () => void): { button: HTMLBut
   };
   show();
   slider.addEventListener('input', show);
+  const saveSoon = limited(save);
   slider.addEventListener('change', () => {
     script.minMatch = Number(slider.value);
-    save();
+    saveSoon();
   });
   const ends = make('p', { className: 'row hint', ariaHidden: 'true' },
     make('span', { textContent: translate('moreWords') }), make('span', { textContent: translate('closerSounds') }));
@@ -110,6 +133,8 @@ function showExcluded(entries: readonly string[], address: URL): void {
   here.value = entry ? reachOf(entry) : '';
   // Something else than what this menu would add, such as the site above a subdomain.
   const byOther = entry !== null && reachOf(entry) === 'site' && entry !== siteOf(address);
+  // A change from here would lift that entry, and with it the exclusion of other sites.
+  here.disabled = byOther;
   byId('skipped-by').hidden = !byOther;
   if (byOther) byId('skipped-by').textContent = translate('skippedBy', entry);
 }

@@ -1,4 +1,4 @@
-import type { Choice } from '../shared/catalog.ts';
+import { type Choice, known } from '../shared/catalog.ts';
 import { make } from './make.ts';
 
 /** From this many entries on, only the first few are shown until asked for. */
@@ -29,7 +29,9 @@ export interface ChoicesOptions<T extends Choice> {
 /** A list of languages or scripts that can be added, removed and switched on and off. */
 export function showChoices<T extends Choice>(root: HTMLElement, options: ChoicesOptions<T>): void {
   const { catalog, nameOf, variantName, texts } = options;
-  const entries = [...options.entries];
+  // Entries that a later version synced stay in the list, but cannot be shown.
+  let entries = [...options.entries];
+  const shown = (): T[] => known(entries, catalog);
   let unfolded = false;
 
   const list = make('ul', { className: 'choices' });
@@ -39,7 +41,7 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   root.append(list, more, none, add);
 
   const save = (): void => {
-    none.hidden = entries.some(({ on }) => on);
+    none.hidden = shown().some(({ on }) => on);
     options.save(entries);
   };
 
@@ -47,9 +49,11 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     const name = nameOf(entry.id);
     const remove = make('button', { type: 'button', className: 'remove', textContent: '×', title: texts.remove(name) });
     remove.ariaLabel = remove.title;
-    remove.addEventListener('click', () => {
-      const at = entries.indexOf(entry);
-      entries.splice(at, 1);
+    remove.addEventListener('click', ({ detail }) => {
+      // The second half of a double click would hit the entry that moved up.
+      if (detail > 1) return;
+      const at = shown().indexOf(entry);
+      entries.splice(entries.indexOf(entry), 1);
       draw();
       save();
       // The button that had the focus is gone.
@@ -98,7 +102,7 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   }
 
   function fold(): void {
-    const foldable = entries.length > FOLD_ABOVE;
+    const foldable = list.children.length > FOLD_ABOVE;
     [...list.children].forEach((item, i) => {
       (item as HTMLElement).hidden = foldable && !unfolded && i >= SHOWN_WHEN_FOLDED;
     });
@@ -108,13 +112,13 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   }
 
   function draw(): void {
-    list.replaceChildren(...entries.map(rowOf));
+    list.replaceChildren(...shown().map(rowOf));
     fold();
-    none.hidden = entries.some(({ on }) => on);
+    none.hidden = shown().some(({ on }) => on);
     add.replaceChildren(
       make('option', { value: '', textContent: texts.add, hidden: true }),
       ...Object.keys(catalog).map((id) =>
-        make('option', { value: id, textContent: nameOf(id), disabled: entries.some((entry) => entry.id === id) })),
+        make('option', { value: id, textContent: nameOf(id), disabled: shown().some((entry) => entry.id === id) })),
     );
     add.value = '';
   }
@@ -124,7 +128,7 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     fold();
   });
   add.addEventListener('change', () => {
-    entries.push(options.create(add.value));
+    entries = [...entries.filter(({ id }) => id !== add.value), options.create(add.value)];
     // The new entry is the last one, which would be folded away.
     unfolded = true;
     draw();

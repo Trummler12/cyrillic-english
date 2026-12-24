@@ -56,6 +56,25 @@ test('removing shows on hover, saves, and keeps the keyboard focus in the list',
   await expect(page.locator('.add')).toBeFocused();
 });
 
+test('a double click removes one entry', async ({ page }) => {
+  await page.evaluate(() => window.showList(['a', 'b', 'c'], ['a', 'b', 'c']));
+  await page.locator('li').first().hover();
+  await page.locator('.remove').first().dblclick();
+  await expect(page.locator('.name')).toHaveText(['b:', 'c:']);
+});
+
+test('entries of a later version are hidden but saved along', async ({ page }) => {
+  await page.evaluate(() => window.showList(['a', 'later', 'b'], ['a', 'b', 'c']));
+  await expect(page.locator('.name')).toHaveText(['a:', 'b:']);
+  await page.locator('[type="checkbox"]').last().uncheck();
+  expect(await page.evaluate(() => window.saved)).toEqual(['a', 'later', 'b off']);
+  await page.locator('.add').selectOption('c');
+  await page.locator('.remove').nth(1).focus();
+  await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => window.saved)).toEqual(['a', 'later', 'c']);
+  await expect(page.locator('.remove').nth(1)).toBeFocused();
+});
+
 test('long texts are shortened only where the space ends', async ({ page }) => {
   const long = 'a name that is far too long for the width of the popup';
   await page.addStyleTag({ content: 'body { width: 20rem; }' });
