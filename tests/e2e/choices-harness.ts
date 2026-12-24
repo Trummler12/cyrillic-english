@@ -18,7 +18,7 @@ window.showList = (shown, offered, add = 'add') => {
     create: (id) => ({ ...newScript('cyrillic'), id }),
     save: (entries) => (window.saved = entries.map(({ id, on }) => id + (on ? '' : ' off'))),
     nameOf: (id) => id,
-    variantName: (variant) => variant,
+    variantName: () => 'variant',
     settings: () => ({ button: make('button', { className: 'match', textContent: '≥ 85 %' }), panel: make('div') }),
     texts: { add, none: 'none', more: 'show more', less: 'show less', remove: (n) => `remove ${n}`, variantOf: (n) => `variant of ${n}` },
   });
