@@ -27,9 +27,15 @@ Some cases need extra care:
 
 ## Languages and scripts
 
-`src/shared/catalog.ts` lists what the popup offers, each with its variants (dialects, or alphabets such as Russian within Cyrillic). The user's own lists are synced. Entries that only a later version knows are not shown, but stay in the list, as an older version on another device would otherwise delete them everywhere. As long as there is one language and one script, the first one switched on decides; combining several is still to come.
+`src/shared/catalog.ts` lists what the popup offers, each with its variants (dialects, or alphabets such as Russian within Cyrillic). The user's own lists are synced. Entries that only a later version knows are not shown, but stay in the list, as an older version on another device would otherwise delete them everywhere.
 
-The minimum match belongs to the script, not to all scripts together, because the same value means something else for each. In a trial with rough letter tables, 85 % left 88 % of running American text for Russian, 89 % for Ukrainian, 78 % for Greek and only 27 to 42 % for hiragana, depending on how much the vowels it has to insert are held against it. Variants of one script are close enough to share a value.
+**Several scripts:** a word goes to the first script in the list that matches it well enough. No word is ever shown in two scripts. As long as English is the only language, the first language that is on decides.
+
+**Minimum match:** every pair of dialect and variant has its own, because the same value means something else for each. In a trial with rough letter tables, 85 % left 88 % of running American text for Russian, 89 % for Ukrainian, 78 % for Greek and only 27 to 42 % for hiragana, depending on how much the vowels it has to insert are held against it. Only changed values are stored, so the storage grows with what the user touches and not with the number of possible pairs.
+
+**Even shares:** marks on a slider show where a script would get as many words as another one, or as it gets itself in another language. What a script gets depends on all scripts above it and their minimums, so a table of all combinations is out of the question, and a table for pairs would only approximate three scripts or more. `src/engine/coverage.ts` instead goes through a sample of 1000 weighted words per dialect and gives each word to its script, as on a page. This takes any number of scripts in any order into account. Compared with 50,000 words, the shares of three scripts were off by one percentage point at most and by 0.3 on average. Matching the sample with a script happens once, when a panel with something to compare opens; trying all positions of a slider then takes about a millisecond.
+
+**Colour:** a script can shift the colour of its words. The hue is mixed into the page's own colour, so that links stay links and dark pages stay readable.
 
 ## Matching sounds
 
