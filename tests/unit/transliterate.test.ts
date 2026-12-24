@@ -24,6 +24,19 @@ describe('Russian Cyrillic', () => {
     expect(result?.match).toBeGreaterThanOrEqual(GOOD_MATCH);
   });
 
+  it.each([
+    ['ɡ ˈəʊ', 'гоу'],
+    ['n ˈəʊ', 'ноу'],
+    ['ˈəʊ v ə', 'оува'],
+  ])('does not soften the consonant in British %s', (ipa, expected) => expect(respell(ipa)!.text).toBe(expected));
+
+  it.each([
+    ['ʃ ˈiː', 'щи'],
+    ['dʒ ˈæ k', 'джек'],
+    ['tʃ ˈɛ k', 'чек'],
+    ['v ˈæ l j uː', 'вэлью'],
+  ])('knows which consonants stay hard or soft in %s', (ipa, expected) => expect(respell(ipa)!.text).toBe(expected));
+
   it.each(['ð ə', 'ð ˈɪ s', 'w ˈɪ ð', 'θ ˈɪ ŋ k'])('rates %s as no good match, as th has no letter', (ipa) => {
     expect(respell(ipa)!.match).toBeLessThan(GOOD_MATCH);
   });
