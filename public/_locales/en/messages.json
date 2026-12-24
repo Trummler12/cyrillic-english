@@ -2,17 +2,6 @@
   "extDescription": {
     "message": "Respells English words on web pages in Cyrillic, by sound, to practise reading the script."
   },
-  "enabled": {
-    "message": "Respell English text"
-  },
-  "onHost": {
-    "message": "On $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
   "notHere": {
     "message": "Not active in this tab. If it was open before the installation, reload it."
   },
@@ -63,5 +52,119 @@
   },
   "part_code": {
     "message": "Code"
+  },
+  "active": {
+    "message": "active"
+  },
+  "inactive": {
+    "message": "inactive"
+  },
+  "thisTab": {
+    "message": "This tab"
+  },
+  "respellHere": {
+    "message": "Respell"
+  },
+  "skipPage": {
+    "message": "Leave out this page"
+  },
+  "skipSite": {
+    "message": "Leave out the whole site"
+  },
+  "skippedBy": {
+    "message": "Left out because of the entry “$ENTRY$”.",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "openExcluded": {
+    "message": "Excluded sites and pages ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "english": {
+    "message": "English"
+  },
+  "cyrillic": {
+    "message": "Cyrillic"
+  },
+  "display": {
+    "message": "Display"
+  },
+  "excludedTitle": {
+    "message": "Excluded sites and pages"
+  },
+  "excludedHint": {
+    "message": "Text stays as it is there. The list is kept on this device only."
+  },
+  "excludedEmpty": {
+    "message": "Nothing is excluded."
+  },
+  "addAddress": {
+    "message": "Add a site or page"
+  },
+  "address": {
+    "message": "Address of a site or page"
+  },
+  "leaveOut": {
+    "message": "Leave out"
+  },
+  "onlyPage": {
+    "message": "Only this page:"
+  },
+  "wholeSite": {
+    "message": "Whole site:"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "addEntry": {
+    "message": "Add"
+  },
+  "site": {
+    "message": "Site"
+  },
+  "page": {
+    "message": "Page"
+  },
+  "removeEntry": {
+    "message": "Remove $ENTRY$",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "removed": {
+    "message": "$ENTRY$ removed",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "added": {
+    "message": "$ENTRY$ added",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "badAddress": {
+    "message": "This is no web address. Example: example.com"
+  },
+  "knownAddress": {
+    "message": "$ENTRY$ is in the list already.",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
   }
 }

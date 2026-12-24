@@ -1,23 +1,29 @@
 import { browser } from 'wxt/browser';
 import { PART_NAMES } from '../../src/dom/parts.ts';
-import type { HostRequest } from '../../src/shared/messages.ts';
-import { type Dialect, loadSettings, saveSettings } from '../../src/shared/settings.ts';
+import { exclusionOf, type Reach, reachOf, siteOf, withExclusion } from '../../src/shared/exclusions.ts';
+import type { AddressRequest } from '../../src/shared/messages.ts';
+import { changeExcluded, type Dialect, loadSettings, saveSettings } from '../../src/shared/settings.ts';
+import { byId, localize, translate } from '../../src/ui/dom.ts';
 
-const byId = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
-const translate = browser.i18n.getMessage as (key: string, substitutions?: string) => string;
-
-document.documentElement.lang = browser.i18n.getUILanguage();
-for (const element of document.querySelectorAll<HTMLElement>('[data-i18n]')) {
-  element.textContent = translate(element.dataset.i18n!);
-}
-
+localize();
 const settings = await loadSettings();
 
-for (const key of ['enabled', 'showIpa'] as const) {
-  const box = byId<HTMLInputElement>(key);
-  box.checked = settings[key];
-  box.addEventListener('change', () => void saveSettings({ [key]: box.checked }));
-}
+const enabled = byId('enabled');
+const showEnabled = (): void => {
+  enabled.setAttribute('aria-checked', String(settings.enabled));
+  byId('enabled-state').textContent = translate(settings.enabled ? 'active' : 'inactive');
+  document.body.classList.toggle('inactive', !settings.enabled);
+};
+showEnabled();
+enabled.addEventListener('click', () => {
+  settings.enabled = !settings.enabled;
+  showEnabled();
+  void saveSettings({ enabled: settings.enabled });
+});
+
+const showIpa = byId<HTMLInputElement>('showIpa');
+showIpa.checked = settings.showIpa;
+showIpa.addEventListener('change', () => void saveSettings({ showIpa: showIpa.checked }));
 
 const parts = { ...settings.parts };
 for (const part of PART_NAMES) {
@@ -50,23 +56,40 @@ showMinMatch();
 minMatch.addEventListener('input', showMinMatch);
 minMatch.addEventListener('change', () => void saveSettings({ minMatch: Number(minMatch.value) }));
 
-async function currentHost(): Promise<string | null> {
+byId('open-excluded').addEventListener('click', async () => {
+  await browser.runtime.openOptionsPage();
+  window.close();
+});
+
+async function currentAddress(): Promise<URL | null> {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined) return null;
   // Browser pages and stores run no content script, so nobody answers there.
-  return browser.tabs.sendMessage(tab.id, { type: 'host' } satisfies HostRequest).catch(() => null);
+  const address: string | null = await browser.tabs.sendMessage(tab.id, { type: 'address' } satisfies AddressRequest).catch(() => null);
+  return address ? new URL(address) : null;
 }
 
-const host = await currentHost();
-if (host) {
-  const box = byId<HTMLInputElement>('host');
-  byId('host-label').textContent = translate('onHost', host);
-  box.checked = !settings.pausedHosts.includes(host);
-  box.addEventListener('change', async () => {
-    const others = (await loadSettings()).pausedHosts.filter((h) => h !== host);
-    await saveSettings({ pausedHosts: box.checked ? others : [...others, host] });
+const address = await currentAddress();
+const here = byId<HTMLSelectElement>('here');
+
+function showExcluded(entries: readonly string[]): void {
+  byId('open-excluded').textContent = translate('openExcluded', String(entries.length));
+  if (!address) return;
+  const entry = exclusionOf(entries, address);
+  here.value = entry ? reachOf(entry) : '';
+  // Something else than what this menu would add, such as the site above a subdomain.
+  const byOther = entry !== null && reachOf(entry) === 'site' && entry !== siteOf(address);
+  byId('skipped-by').hidden = !byOther;
+  if (byOther) byId('skipped-by').textContent = translate('skippedBy', entry);
+}
+
+showExcluded(settings.excluded);
+if (address) {
+  byId('here-title').textContent = siteOf(address);
+  here.hidden = false;
+  here.addEventListener('change', async () => {
+    showExcluded(await changeExcluded((entries) => withExclusion(entries, address, (here.value || null) as Reach | null)));
   });
-  byId('host-row').hidden = false;
 } else {
-  byId('no-host').hidden = false;
+  byId('not-here').hidden = false;
 }

@@ -1,0 +1,109 @@
+import { type Exclusion, hasPage, pageOf, parseAddress, reachOf, siteOf } from '../../src/shared/exclusions.ts';
+import { changeExcluded, loadSettings, onSettingsChanged } from '../../src/shared/settings.ts';
+import { byId, localize, translate } from '../../src/ui/dom.ts';
+
+localize();
+document.title = `${translate('excludedTitle')} – Cyrillic English`;
+
+const add = byId<HTMLButtonElement>('add');
+const form = byId<HTMLFormElement>('form');
+const input = byId<HTMLInputElement>('address');
+const list = byId('entries');
+add.setAttribute('aria-label', translate('addAddress'));
+add.title = translate('addAddress');
+
+let entries: Exclusion[] = [];
+
+/** Turns "%C3%A4" back into "ä", as far as the address allows. */
+function readable(entry: Exclusion): string {
+  try {
+    return decodeURI(entry);
+  } catch {
+    return entry;
+  }
+}
+
+function show(next: Exclusion[]): void {
+  entries = next.toSorted((a, b) => a.localeCompare(b));
+  list.replaceChildren(...entries.map((entry) => {
+    const item = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = readable(entry);
+    const kind = document.createElement('small');
+    kind.className = 'hint';
+    kind.textContent = translate(reachOf(entry));
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '×';
+    remove.title = translate('removeEntry', readable(entry));
+    remove.setAttribute('aria-label', remove.title);
+    remove.addEventListener('click', () => void removeEntry(entry));
+    item.append(name, kind, remove);
+    return item;
+  }));
+  byId('empty').hidden = entries.length > 0;
+}
+
+async function removeEntry(entry: Exclusion): Promise<void> {
+  const at = entries.indexOf(entry);
+  show(await changeExcluded((all) => all.filter((e) => e !== entry)));
+  byId('status').textContent = translate('removed', readable(entry));
+  // The button that had the focus is gone.
+  const buttons = list.querySelectorAll('button');
+  (buttons[Math.min(at, buttons.length - 1)] ?? add).focus();
+}
+
+function openForm(open: boolean): void {
+  form.hidden = !open;
+  add.setAttribute('aria-expanded', String(open));
+  form.reset();
+  update();
+  (open ? input : add).focus();
+}
+
+function fail(message: string): void {
+  byId('error').textContent = message;
+  input.setAttribute('aria-invalid', String(message !== ''));
+}
+
+/** Offers the choice between page and site as soon as the address names a page. */
+function update(): void {
+  const address = parseAddress(input.value);
+  fail('');
+  byId('reach').hidden = !address || !hasPage(address);
+  if (!address) return;
+  byId('page-entry').textContent = readable(pageOf(address));
+  byId('site-entry').textContent = siteOf(address);
+}
+
+add.addEventListener('click', () => openForm(Boolean(form.hidden)));
+byId('cancel').addEventListener('click', () => openForm(false));
+form.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') openForm(false);
+});
+input.addEventListener('input', update);
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const address = parseAddress(input.value);
+  if (!address) {
+    fail(translate('badAddress'));
+    return input.focus();
+  }
+  const page = hasPage(address) && new FormData(form).get('reach') === 'page';
+  const entry = page ? pageOf(address) : siteOf(address);
+  if (entries.includes(entry)) {
+    fail(translate('knownAddress', readable(entry)));
+    return input.focus();
+  }
+  show(await changeExcluded((all) => [...all, entry]));
+  byId('status').textContent = translate('added', readable(entry));
+  openForm(false);
+});
+
+const reload = async (): Promise<void> => {
+  const { excluded } = await loadSettings();
+  // Drawing the same list again would take the focus away.
+  if (excluded.toSorted().join('\n') !== entries.toSorted().join('\n')) show(excluded);
+};
+show((await loadSettings()).excluded);
+onSettingsChanged(() => void reload());

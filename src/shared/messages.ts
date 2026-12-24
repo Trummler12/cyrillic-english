@@ -10,7 +10,7 @@ export interface LookupRequest {
   words: string[];
 }
 
-/** Lets the popup learn the current host without the "tabs" permission. */
-export interface HostRequest {
-  type: 'host';
+/** Lets the popup learn the address of the current tab without the "tabs" permission. */
+export interface AddressRequest {
+  type: 'address';
 }

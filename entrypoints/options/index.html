@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="manifest.open_in_tab" content="true" />
+    <title>Cyrillic English</title>
+    <link rel="icon" href="/icon/32.png" />
+    <link rel="stylesheet" href="../../src/ui/base.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 data-i18n="excludedTitle"></h1>
+        <button type="button" id="add" aria-expanded="false" aria-controls="form">+</button>
+      </header>
+      <p class="hint" data-i18n="excludedHint"></p>
+      <form id="form" novalidate hidden>
+        <label for="address" data-i18n="address"></label>
+        <input type="text" id="address" inputmode="url" autocomplete="off" spellcheck="false" placeholder="example.com" aria-describedby="error" />
+        <fieldset id="reach" hidden>
+          <legend data-i18n="leaveOut"></legend>
+          <label><input type="radio" name="reach" value="page" checked /> <span><span data-i18n="onlyPage"></span> <b id="page-entry"></b></span></label>
+          <label><input type="radio" name="reach" value="site" /> <span><span data-i18n="wholeSite"></span> <b id="site-entry"></b></span></label>
+        </fieldset>
+        <p id="error" role="alert"></p>
+        <div class="buttons">
+          <button type="button" id="cancel" data-i18n="cancel"></button>
+          <button type="submit" class="primary" data-i18n="addEntry"></button>
+        </div>
+      </form>
+      <ul id="entries"></ul>
+      <p id="empty" data-i18n="excludedEmpty" hidden></p>
+      <p id="status" role="status"></p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

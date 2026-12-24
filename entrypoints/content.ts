@@ -6,7 +6,8 @@ import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
 import { cyrillicRussian } from '../src/engine/packs/cyrillic-russian.ts';
 import { createTransliterator } from '../src/engine/transliterate.ts';
-import type { HostRequest, LookupRequest, Pronunciations } from '../src/shared/messages.ts';
+import { exclusionOf } from '../src/shared/exclusions.ts';
+import type { AddressRequest, LookupRequest, Pronunciations } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 /** Longest wait, in milliseconds, for a page that never finishes loading. */
@@ -47,12 +48,12 @@ export default defineContentScript({
 
     async function refresh(): Promise<void> {
       const turn = ++latest;
-      const { enabled, dialect, minMatch, showIpa, parts, pausedHosts } = await loadSettings();
+      const { enabled, dialect, minMatch, showIpa, parts, excluded } = await loadSettings();
       if (turn !== latest) return;
       if (tooltip) tooltip.showIpa = showIpa;
 
-      // Most changes, such as pausing another site, leave this page as it is.
-      const active = enabled && !pausedHosts.includes(location.hostname);
+      // Most changes, such as leaving out another site, leave this page as it is.
+      const active = enabled && !exclusionOf(excluded, new URL(location.href));
       const wanted = active ? [dialect, minMatch, ...PART_NAMES.filter((part) => parts[part])].join(' ') : '';
       if (wanted === shown) return;
       shown = wanted;
@@ -80,16 +81,19 @@ export default defineContentScript({
       await respeller.start(waiting);
     }
 
-    browser.runtime.onMessage.addListener((message: HostRequest, _sender, sendResponse) => {
-      if (message?.type === 'host') sendResponse(location.hostname);
+    browser.runtime.onMessage.addListener((message: AddressRequest, _sender, sendResponse) => {
+      if (message?.type === 'address') sendResponse(location.href);
     });
     ctx.onInvalidated(() => void clear());
     await pageSettled();
     let timer: ReturnType<typeof setTimeout> | undefined;
-    onSettingsChanged(() => {
+    const refreshSoon = (): void => {
       clearTimeout(timer);
       timer = setTimeout(() => void refresh(), SETTINGS_QUIET);
-    });
+    };
+    onSettingsChanged(refreshSoon);
+    // Many sites change the address without loading a new page. The event comes just before the change.
+    ctx.addEventListener(window, 'wxt:locationchange', refreshSoon);
     await refresh();
   },
 });

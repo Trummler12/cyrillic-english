@@ -2,17 +2,6 @@
   "extDescription": {
     "message": "Schreibt englische Wörter auf Webseiten nach ihrem Klang in Kyrillisch um, zum Üben der Schrift."
   },
-  "enabled": {
-    "message": "Englischen Text umschreiben"
-  },
-  "onHost": {
-    "message": "Auf $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
   "notHere": {
     "message": "In diesem Tab nicht aktiv. War er schon vor der Installation offen, hilft Neuladen."
   },
@@ -63,5 +52,119 @@
   },
   "part_code": {
     "message": "Code"
+  },
+  "active": {
+    "message": "aktiv"
+  },
+  "inactive": {
+    "message": "inaktiv"
+  },
+  "thisTab": {
+    "message": "Dieser Tab"
+  },
+  "respellHere": {
+    "message": "Umschreiben"
+  },
+  "skipPage": {
+    "message": "Diese Seite auslassen"
+  },
+  "skipSite": {
+    "message": "Ganze Website auslassen"
+  },
+  "skippedBy": {
+    "message": "Ausgelassen durch den Eintrag „$ENTRY$“.",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "openExcluded": {
+    "message": "Ausgeschlossene Websites und Seiten ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "english": {
+    "message": "Englisch"
+  },
+  "cyrillic": {
+    "message": "Kyrillisch"
+  },
+  "display": {
+    "message": "Anzeige"
+  },
+  "excludedTitle": {
+    "message": "Ausgeschlossene Websites und Seiten"
+  },
+  "excludedHint": {
+    "message": "Dort bleibt der Text, wie er ist. Die Liste bleibt nur auf diesem Gerät."
+  },
+  "excludedEmpty": {
+    "message": "Nichts ist ausgeschlossen."
+  },
+  "addAddress": {
+    "message": "Website oder Seite hinzufügen"
+  },
+  "address": {
+    "message": "Adresse einer Website oder Seite"
+  },
+  "leaveOut": {
+    "message": "Auslassen"
+  },
+  "onlyPage": {
+    "message": "Nur diese Seite:"
+  },
+  "wholeSite": {
+    "message": "Ganze Website:"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "addEntry": {
+    "message": "Hinzufügen"
+  },
+  "site": {
+    "message": "Website"
+  },
+  "page": {
+    "message": "Seite"
+  },
+  "removeEntry": {
+    "message": "$ENTRY$ entfernen",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "removed": {
+    "message": "$ENTRY$ entfernt",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "added": {
+    "message": "$ENTRY$ hinzugefügt",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
+  },
+  "badAddress": {
+    "message": "Das ist keine Webadresse. Beispiel: example.com"
+  },
+  "knownAddress": {
+    "message": "$ENTRY$ steht schon in der Liste.",
+    "placeholders": {
+      "entry": {
+        "content": "$1"
+      }
+    }
   }
 }

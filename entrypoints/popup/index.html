@@ -4,30 +4,53 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cyrillic English</title>
+    <link rel="stylesheet" href="../../src/ui/base.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <h1>Cyrillic English</h1>
-    <label class="row"><span data-i18n="enabled"></span><input type="checkbox" id="enabled" /></label>
-    <label class="row" id="host-row" hidden><span id="host-label"></span><input type="checkbox" id="host" /></label>
-    <p class="hint" id="no-host" data-i18n="notHere" hidden></p>
-    <label class="row"><span data-i18n="dialect"></span>
-      <select id="dialect">
-        <option value="en-us" data-i18n="dialectUs"></option>
-        <option value="en-gb" data-i18n="dialectGb"></option>
-      </select>
-    </label>
-    <label class="slider">
-      <span class="row"><span data-i18n="minMatch"></span><output id="minMatchValue"></output></span>
-      <input type="range" id="minMatch" min="70" max="95" step="1" />
-      <span class="row hint"><span data-i18n="moreWords"></span><span data-i18n="closerSounds"></span></span>
-    </label>
-    <label class="row"><span data-i18n="showIpa"></span><input type="checkbox" id="showIpa" /></label>
-    <details>
-      <summary data-i18n="parts"></summary>
-      <div id="parts"></div>
-      <p class="hint" data-i18n="neverFields"></p>
-    </details>
+    <header>
+      <h1 id="title">Cyrillic English</h1>
+      <button type="button" role="switch" id="enabled" aria-labelledby="title enabled-state"><span id="enabled-state"></span></button>
+    </header>
+    <main>
+      <section>
+        <h2 id="here-title" data-i18n="thisTab"></h2>
+        <select id="here" aria-labelledby="here-title" hidden>
+          <option value="" data-i18n="respellHere"></option>
+          <option value="page" data-i18n="skipPage"></option>
+          <option value="site" data-i18n="skipSite"></option>
+        </select>
+        <p class="hint" id="skipped-by" hidden></p>
+        <p class="hint" id="not-here" data-i18n="notHere" hidden></p>
+        <button type="button" class="link" id="open-excluded"></button>
+      </section>
+      <section>
+        <h2 data-i18n="english"></h2>
+        <label class="row"><span data-i18n="dialect"></span>
+          <select id="dialect">
+            <option value="en-us" data-i18n="dialectUs"></option>
+            <option value="en-gb" data-i18n="dialectGb"></option>
+          </select>
+        </label>
+      </section>
+      <section>
+        <h2 data-i18n="cyrillic"></h2>
+        <label class="slider">
+          <span class="row"><span data-i18n="minMatch"></span><output id="minMatchValue"></output></span>
+          <input type="range" id="minMatch" min="70" max="95" step="1" />
+        </label>
+        <p class="row hint" aria-hidden="true"><span data-i18n="moreWords"></span><span data-i18n="closerSounds"></span></p>
+      </section>
+      <section>
+        <h2 data-i18n="display"></h2>
+        <label class="row"><span data-i18n="showIpa"></span><input type="checkbox" id="showIpa" /></label>
+        <details>
+          <summary data-i18n="parts"></summary>
+          <div id="parts"></div>
+          <p class="hint" data-i18n="neverFields"></p>
+        </details>
+      </section>
+    </main>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>
