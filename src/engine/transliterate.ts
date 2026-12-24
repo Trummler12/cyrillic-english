@@ -13,54 +13,111 @@ export type Transliterator = (ipa: string) => Transliteration | null;
 // Prefers one letter over two that sound the same.
 const LETTER_COST = 1e-6;
 
+/** Lets a spelling with rare letters win over one that sounds slightly closer. */
+export interface Rarity {
+  /** What a letter is worth, in percentage points of the match at full strength. */
+  bonuses: Readonly<Record<string, number>>;
+  /** From 0 to 1: how much the bonuses count, and also the most that a word may lose, in percentage points. */
+  strength: number;
+  /** Lowest match, in percent. No word is taken below it, so the same words are respelled at any strength. */
+  minMatch: number;
+}
+
+interface Step {
+  grapheme: Grapheme;
+  leaves: Position;
+  end: number;
+  cost: number;
+}
+
 export function createTransliterator(pack: ScriptPack): Transliterator {
+  const near = createSpeller(pack);
+  return remembered((ipa) => near(ipa, 0)[0] ?? null);
+}
+
+/** Prefers spellings with rare letters as far as `rarity` allows. */
+export function createRareTransliterator(pack: ScriptPack, { bonuses, strength, minMatch }: Rarity): Transliterator {
+  const near = createSpeller(pack);
+  const worth = ({ text, match }: Transliteration): number =>
+    100 * match + strength * [...text].reduce((sum, letter) => sum + (bonuses[letter] ?? 0), 0);
+  return remembered((ipa) => {
+    const [best, ...others] = near(ipa, strength);
+    if (!best) return null;
+    return others
+      .filter(({ match }) => match >= minMatch / 100)
+      .reduce((a, b) => (worth(b) > worth(a) ? b : a), best);
+  });
+}
+
+/** Running text repeats a small set of words over and over. */
+function remembered(spell: Transliterator): Transliterator {
+  const known = new Map<string, Transliteration | null>();
+  return (ipa) => {
+    let result = known.get(ipa);
+    if (result === undefined) known.set(ipa, (result = spell(ipa)));
+    return result;
+  };
+}
+
+/** Lists the spellings of a word whose match is at most `points` percentage points below the best one, which comes first. */
+export function createSpeller(pack: ScriptPack): (ipa: string, points: number) => Transliteration[] {
   const graphemes = pack.graphemes.map((grapheme) => {
     const sounds = grapheme.sounds.split(' ');
     const leaves: Position = grapheme.leaves ?? (isVowelLike(sounds.at(-1)!) ? 'vowel' : 'consonant');
     return { grapheme, sounds, leaves };
   });
 
-  const spell = (ipa: string): Transliteration | null => {
+  return (ipa, points) => {
     const segments = toSegments(parseIpa(ipa));
-    // The cheapest way to each point, one for every kind of letter that can precede it.
-    const best = Array.from({ length: segments.length + 1 }, () => new Map<Position, { text: string; cost: number }>());
-    best[0]!.set('start', { text: '', cost: 0 });
+    const length = segments.length;
+    if (length === 0) return [];
+    const steps = segments.map((_, start) => graphemes.flatMap(({ grapheme, sounds, leaves }): Step[] => {
+      const end = start + sounds.length;
+      if (end > length) return [];
+      const covered = segments.slice(start, end);
+      if (grapheme.unstressed && covered.some((s) => s.stressed)) return [];
+      // Squares make one wrong sound weigh more than several slightly shifted ones.
+      const cost =
+        sounds.reduce((sum, sound, k) => sum + distance(sound, covered[k]!.sound) ** 2, 0) +
+        (grapheme.softens ? softening(covered[0]!.sound) ** 2 : 0) +
+        (grapheme.penalty ?? 0) ** 2 +
+        LETTER_COST * grapheme.text.length;
+      return [{ grapheme, leaves, end, cost }];
+    }));
 
-    for (let i = 0; i < segments.length; i++) {
-      const bases = [...best[i]!];
-      if (bases.length === 0) continue;
-      for (const { grapheme, sounds, leaves } of graphemes) {
-        const end = i + sounds.length;
-        if (end > segments.length) continue;
-        const fitting = bases.filter(([position]) => allowed(grapheme, position));
-        if (fitting.length === 0) continue;
-        const covered = segments.slice(i, end);
-        if (grapheme.unstressed && covered.some((s) => s.stressed)) continue;
-        // Squares make one wrong sound weigh more than several slightly shifted ones.
-        const added =
-          sounds.reduce((sum, sound, k) => sum + distance(sound, covered[k]!.sound) ** 2, 0) +
-          (grapheme.softens ? softening(covered[0]!.sound) ** 2 : 0) +
-          (grapheme.penalty ?? 0) ** 2 +
-          LETTER_COST * grapheme.text.length;
-        for (const [, base] of fitting) {
-          const cost = base.cost + added;
-          const known = best[end]!.get(leaves);
-          if (!known || cost < known.cost) best[end]!.set(leaves, { text: base.text + grapheme.text, cost });
+    // The least that the rest of the word costs, for every kind of letter that can precede it.
+    const known = segments.map(() => new Map<Position, number>());
+    const rest = (at: number, position: Position): number => {
+      if (at === length) return 0;
+      let least = known[at]!.get(position);
+      if (least === undefined) {
+        least = Infinity;
+        for (const { grapheme, leaves, end, cost } of steps[at]!) {
+          if (allowed(grapheme, position)) least = Math.min(least, cost + rest(end, leaves));
         }
+        known[at]!.set(position, least);
       }
-    }
+      return least;
+    };
 
-    const done = [...best[segments.length]!.values()].sort((a, b) => a.cost - b.cost)[0];
-    if (!done || segments.length === 0) return null;
-    return { text: done.text, match: 1 - Math.sqrt(done.cost / segments.length) };
-  };
-
-  // Running text repeats a small set of words over and over.
-  const known = new Map<string, Transliteration | null>();
-  return (ipa) => {
-    let result = known.get(ipa);
-    if (result === undefined) known.set(ipa, (result = spell(ipa)));
-    return result;
+    const least = rest(0, 'start');
+    if (least === Infinity) return [];
+    const matchAt = (cost: number): number => 1 - Math.sqrt(cost / length);
+    // Sums of the same numbers can differ in the last digit, depending on the order.
+    const most = length * (1 - matchAt(least) + points / 100) ** 2 + 1e-9;
+    const costs = new Map<string, number>();
+    const follow = (at: number, position: Position, text: string, cost: number): void => {
+      if (at === length) {
+        costs.set(text, Math.min(cost, costs.get(text) ?? Infinity));
+        return;
+      }
+      for (const step of steps[at]!) {
+        if (!allowed(step.grapheme, position) || cost + step.cost + rest(step.end, step.leaves) > most) continue;
+        follow(step.end, step.leaves, text + step.grapheme.text, cost + step.cost);
+      }
+    };
+    follow(0, 'start', '', 0);
+    return [...costs].sort(([, a], [, b]) => a - b).map(([text, cost]) => ({ text, match: matchAt(cost) }));
   };
 }
 

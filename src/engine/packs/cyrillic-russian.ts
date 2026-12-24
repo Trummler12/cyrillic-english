@@ -21,6 +21,8 @@ const graphemes: Grapheme[] = [
   { text: 'х', sounds: 'x' },
   { text: 'ц', sounds: 't͡ s', leaves: 'hard' },
   { text: 'ч', sounds: 't͡ ɕ', leaves: 'soft' },
+  // Held longer than an English consonant, so ш is the usual spelling.
+  { text: 'щ', sounds: 'ɕ', leaves: 'soft', penalty: 0.12 },
   { text: 'м', sounds: 'm' },
   { text: 'н', sounds: 'n' },
   { text: 'л', sounds: 'l' },
@@ -49,7 +51,7 @@ const graphemes: Grapheme[] = [
   { text: 'ё', sounds: 'ɵ', after: PAIRED, softens: true },
   { text: 'ю', sounds: 'u', after: PAIRED, softens: true },
   { text: 'я', sounds: 'a', after: PAIRED, softens: true },
-  // ч is always soft, so nothing changes there.
+  // ч and щ are always soft, so nothing changes there.
   { text: 'е', sounds: 'e', after: ['soft'] },
   { text: 'е', sounds: 'ɛ', after: ['soft'] },
   { text: 'ё', sounds: 'ɵ', after: ['soft'] },
@@ -59,7 +61,7 @@ const graphemes: Grapheme[] = [
   { text: 'и', sounds: 'i', after: ['hard'], penalty: 0.1 },
   { text: 'е', sounds: 'ɛ', after: ['hard'] },
   { text: 'ей', sounds: 'e j', after: ['hard'] },
-  { text: 'ё', sounds: 'ɵ', after: ['hard'], penalty: 0.2 },
+  { text: 'ё', sounds: 'ɵ', after: ['hard'], penalty: 0.1 },
 
   // At a word start and after a vowel these letters begin with j; after a consonant ь restores it.
   { text: 'е', sounds: 'j ɛ', after: APART },
