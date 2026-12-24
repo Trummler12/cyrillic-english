@@ -1,4 +1,5 @@
 import type { Tint } from '../shared/catalog.ts';
+import { DARK_TEXT_BOOST } from '../shared/config.ts';
 
 /** Colour shifts by script. */
 export type Tints = ReadonlyMap<string, Tint>;
@@ -76,6 +77,7 @@ export class Renderer {
     if (!tint) return;
     word.style.setProperty('--cyren-hue', String(tint.hue));
     word.style.setProperty('--cyren-tint', `${tint.strength}%`);
+    word.style.setProperty('--cyren-boost', String(DARK_TEXT_BOOST));
   }
 
   isAnchor(node: Node): node is Text {

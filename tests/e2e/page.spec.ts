@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
-import { STRONGEST } from '../../src/ui/tint-settings.ts';
+import { STRONGEST_TINT, SUGGESTED_TINT } from '../../src/shared/config.ts';
 import { respelled, shown, test } from './setup.ts';
 
 test('respells English and nothing else', async ({ page }) => {
@@ -82,7 +82,7 @@ test('the strongest tint keeps text readable that was readable before', async ({
       }
     }
     return Math.min(...contrasts);
-  }, STRONGEST);
+  }, STRONGEST_TINT);
   expect(lowest).toBeGreaterThanOrEqual(3);
 });
 
@@ -102,7 +102,7 @@ test('a tint shows on dark text as clearly as on light text', async ({ page }) =
 });
 
 test('a tint of the suggested strength keeps dark text on coloured buttons readable', async ({ page }) => {
-  const lowest = await page.locator('#en cyren-w').first().evaluate((word) => {
+  const lowest = await page.locator('#en cyren-w').first().evaluate((word, strength) => {
     const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
     const luminance = (color: string): number => {
       pen.fillStyle = color;
@@ -114,12 +114,12 @@ test('a tint of the suggested strength keeps dark text on coloured buttons reada
     return Math.min(...pairs.flatMap(([color, background]) => {
       document.querySelector<HTMLElement>('#en')!.style.color = color!;
       return Array.from({ length: 24 }, (_, i) => {
-        window.chooseTint({ hue: i * 15, strength: 35 });
+        window.chooseTint({ hue: i * 15, strength });
         return (luminance(background!) + 0.05) / (luminance(getComputedStyle(word, '::before').color) + 0.05);
       });
     }));
-  });
-  expect(lowest).toBeGreaterThan(3.8);
+  }, SUGGESTED_TINT);
+  expect(lowest).toBeGreaterThan(3.5);
 });
 
 test('tinted text and tinted links stay apart', async ({ page }) => {

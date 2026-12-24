@@ -1,7 +1,8 @@
 import { evenPoint, type Layer, shares } from '../engine/coverage.ts';
 import {
-  HIGHEST_MATCH, type LanguageChoice, LOWEST_MATCH, type Matches, matchOf, type ScriptChoice, withMatch,
+  type LanguageChoice, type Matches, matchOf, type ScriptChoice, withMatch,
 } from '../shared/catalog.ts';
+import { HIGHEST_MATCH, LOWEST_MATCH } from '../shared/config.ts';
 import { make } from './make.ts';
 
 /** How well a script suits each word of a dialect's sample. */

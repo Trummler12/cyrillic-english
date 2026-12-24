@@ -28,11 +28,11 @@ html:not([data-cyren-native]) cyren-w[data-tinted]::before {
 /*
  * Better where the browser can derive a colour from another. The lightness stays near that
  * of light text, which keeps more contrast. Dark text gets lighter and more colourful, as a
- * hue hardly shows near black. Text the page made transparent stays invisible.
+ * hue hardly shows near black; how much is set in config.ts. Text the page made transparent stays invisible.
  */
-@supports (color: oklch(from currentColor clamp(0.7 - 0.17 * l, l, 0.85) calc(0.2 + 0.25 * max(0, 0.6 - l)) 30 / alpha)) {
+@supports (color: oklch(from currentColor clamp(0.55, l, 0.85) calc(0.2 + max(0, 0.6 - l)) 30 / alpha)) {
   html:not([data-cyren-native]) cyren-w[data-tinted]::before {
-    color: color-mix(in oklab, currentColor, oklch(from currentColor clamp(0.7 - 0.17 * l, l, 0.85) calc(0.2 + 0.25 * max(0, 0.6 - l)) var(--cyren-hue) / alpha) var(--cyren-tint));
+    color: color-mix(in oklab, currentColor, oklch(from currentColor clamp(0.55 + 0.15 * var(--cyren-boost) * (1 - l), l, 0.85) calc(0.2 + 0.25 * var(--cyren-boost) * max(0, 0.6 - l)) var(--cyren-hue) / alpha) var(--cyren-tint));
   }
 }
 

@@ -1,0 +1,23 @@
+/**
+ * Values that shape what a user sees and that are a matter of taste, in one place for tuning.
+ * What a user can choose is in `settings.ts`; the weights for comparing sounds are in `engine/phonetics.ts`.
+ */
+
+/** Minimum match in percent: what a new pair of dialect and script starts with, and the ends of the slider. */
+export const DEFAULT_MATCH = 85;
+export const LOWEST_MATCH = 70;
+export const HIGHEST_MATCH = 95;
+
+/** Strength of a colour in percent: what a new colour starts with, so that it shows at once, and the end of the slider. */
+export const SUGGESTED_TINT = 35;
+/** Chosen so that text with a contrast of 4.5:1 mostly keeps at least 3:1; see page.spec.ts. */
+export const STRONGEST_TINT = 50;
+/**
+ * How much lighter and more colourful a colour makes dark text, which light pages have. At 0 it
+ * hardly shows there. More costs contrast, above all on coloured buttons. Light text is not affected.
+ */
+export const DARK_TEXT_BOOST = 1.5;
+
+/** A menu with more entries than this is folded, and how many it shows then. */
+export const FOLD_ABOVE = 4;
+export const SHOWN_WHEN_FOLDED = 3;
