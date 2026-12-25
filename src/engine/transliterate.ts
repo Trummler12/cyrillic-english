@@ -9,9 +9,13 @@ export interface Transliteration {
 }
 
 export type Transliterator = (ipa: string) => Transliteration | null;
+/** Lists several spellings of a word, the best one first. */
+export type Speller = (ipa: string) => readonly Transliteration[];
 
 // Prefers one letter over two that sound the same.
 const LETTER_COST = 1e-6;
+// Sums of the same numbers can differ in the last digit, depending on the order.
+const ROUNDING = 1e-9;
 
 /** Lets a spelling with rare letters win over one that sounds slightly closer. */
 export interface Rarity {
@@ -31,43 +35,46 @@ interface Step {
 }
 
 export function createTransliterator(pack: ScriptPack): Transliterator {
-  const near = createSpeller(pack);
-  return remembered((ipa) => near(ipa, 0)[0] ?? null);
+  const near = createSpeller(pack, 0);
+  return (ipa) => near(ipa)[0] ?? null;
 }
 
-/** Prefers spellings with rare letters as far as `rarity` allows. */
-export function createRareTransliterator(pack: ScriptPack, { bonuses, strength, minMatch }: Rarity): Transliterator {
-  const near = createSpeller(pack);
+/**
+ * Prefers spellings with rare letters as far as `rarity` allows. `near` has to list the spellings at
+ * least that far. It does the slow part and depends on no setting, so it can be kept when they change.
+ */
+export function createRareTransliterator(near: Speller, { bonuses, strength, minMatch }: Rarity): Transliterator {
   const worth = ({ text, match }: Transliteration): number =>
     100 * match + strength * [...text].reduce((sum, letter) => sum + (bonuses[letter] ?? 0), 0);
-  return remembered((ipa) => {
-    const [best, ...others] = near(ipa, strength);
+  return (ipa) => {
+    const [best, ...others] = near(ipa);
     if (!best) return null;
+    const lowest = Math.max(minMatch / 100, best.match - strength / 100 - ROUNDING);
     return others
-      .filter(({ match }) => match >= minMatch / 100)
+      .filter(({ match }) => match >= lowest)
       .reduce((a, b) => (worth(b) > worth(a) ? b : a), best);
-  });
+  };
 }
 
 /** Running text repeats a small set of words over and over. */
-function remembered(spell: Transliterator): Transliterator {
-  const known = new Map<string, Transliteration | null>();
+function remembered(spell: Speller): Speller {
+  const known = new Map<string, readonly Transliteration[]>();
   return (ipa) => {
     let result = known.get(ipa);
-    if (result === undefined) known.set(ipa, (result = spell(ipa)));
+    if (!result) known.set(ipa, (result = spell(ipa)));
     return result;
   };
 }
 
 /** Lists the spellings of a word whose match is at most `points` percentage points below the best one, which comes first. */
-export function createSpeller(pack: ScriptPack): (ipa: string, points: number) => Transliteration[] {
+export function createSpeller(pack: ScriptPack, points: number): Speller {
   const graphemes = pack.graphemes.map((grapheme) => {
     const sounds = grapheme.sounds.split(' ');
     const leaves: Position = grapheme.leaves ?? (isVowelLike(sounds.at(-1)!) ? 'vowel' : 'consonant');
     return { grapheme, sounds, leaves };
   });
 
-  return (ipa, points) => {
+  return remembered((ipa) => {
     const segments = toSegments(parseIpa(ipa));
     const length = segments.length;
     if (length === 0) return [];
@@ -103,8 +110,7 @@ export function createSpeller(pack: ScriptPack): (ipa: string, points: number) =
     const least = rest(0, 'start');
     if (least === Infinity) return [];
     const matchAt = (cost: number): number => 1 - Math.sqrt(cost / length);
-    // Sums of the same numbers can differ in the last digit, depending on the order.
-    const most = length * (1 - matchAt(least) + points / 100) ** 2 + 1e-9;
+    const most = length * (1 - matchAt(least) + points / 100) ** 2 + ROUNDING;
     const costs = new Map<string, number>();
     const follow = (at: number, position: Position, text: string, cost: number): void => {
       if (at === length) {
@@ -118,7 +124,7 @@ export function createSpeller(pack: ScriptPack): (ipa: string, points: number) =
     };
     follow(0, 'start', '', 0);
     return [...costs].sort(([, a], [, b]) => a - b).map(([text, cost]) => ({ text, match: matchAt(cost) }));
-  };
+  });
 }
 
 const allowed = ({ after }: Grapheme, position: Position): boolean => !after || after.includes(position);

@@ -16,9 +16,9 @@ const LEAST = 1e-4;
  * otherwise nearly every ш would become щ, and ш would be the rare one.
  */
 export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): Record<string, number> {
-  const near = createSpeller(pack);
+  const near = createSpeller(pack, 1);
   const words = sample.ipa.flatMap((ipa, i) => {
-    const spellings = near(ipa, 1).filter(({ match }) => match >= minMatch / 100);
+    const spellings = near(ipa).filter(({ match }) => match >= minMatch / 100);
     return spellings.length === 0 ? [] : [{ spellings, weight: sample.weights[i]! }];
   });
   const letters = [...new Set(pack.graphemes.flatMap(({ text }) => [...text]))].sort();
