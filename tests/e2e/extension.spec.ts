@@ -246,12 +246,12 @@ test('colours can be chosen in the popup and show on the page', async ({ context
 
 test('rare letters can be favoured more or less', async ({ context, extensionId }) => {
   await context.route('https://example.org/', (route) => route.fulfill({
-    contentType: 'text/html; charset=utf-8', body: '<p lang="en">They are making a great plan for all of the people in the town.</p>',
+    contentType: 'text/html; charset=utf-8', body: '<p lang="en">They are making a great plan for all of the people in ten minutes.</p>',
   }));
   const page = await context.newPage();
   await page.goto('https://example.org/');
   const word = (text: string) => page.locator('cyren-w', { hasText: text });
-  await expect(word('making')).toHaveAttribute('data-cyren', 'мейкинг');
+  await expect(word('minutes')).toHaveAttribute('data-cyren', 'минац');
   await expect(word('great')).toHaveAttribute('data-cyren', 'грэйт');
 
   const popup = await context.newPage();
@@ -262,7 +262,8 @@ test('rare letters can be favoured more or less', async ({ context, extensionId 
   await slider.fill('1');
   await expect(word('great')).toHaveAttribute('data-cyren', 'грейт');
   await slider.fill('0');
-  await expect(word('making')).toHaveAttribute('data-cyren', 'мэйкинг');
+  await expect(word('great')).toHaveAttribute('data-cyren', 'грэйт');
+  await expect(word('minutes')).toHaveAttribute('data-cyren', 'минатс');
   await popup.reload();
   await expect(slider).toHaveValue('0');
 });

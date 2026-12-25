@@ -9,8 +9,9 @@ export const LOWEST_MATCH = 70;
 export const HIGHEST_MATCH = 95;
 
 /**
- * How much rare letters are favoured: the start value and the end of the slider. It is also the most
- * that a word may lose for them, in percentage points of the match. Below 0.5 hardly any word changes.
+ * How much rare letters are favoured: the start value and the end of the slider. Swaps come in one
+ * after the other as it rises. For English in Russian Cyrillic: ья for "иа" from 0.3, ц for "тс"
+ * from 0.5, ей for "эй" from 0.6 or 0.7, щи for "ши" from 0.8, ы for "и" from 0.9.
  */
 export const DEFAULT_RARE = 0.5;
 export const MOST_RARE = 1;

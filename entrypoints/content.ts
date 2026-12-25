@@ -5,9 +5,10 @@ import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
 import { BONUSES, PACKS } from '../src/engine/packs/index.ts';
+import { worthOf } from '../src/engine/rarity.ts';
 import { createRareTransliterator, createSpeller, type Speller, spellInFirst } from '../src/engine/transliterate.ts';
 import { known, LANGUAGES, matchOf, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
-import { DEFAULT_RARE, MOST_RARE } from '../src/shared/config.ts';
+import { DEFAULT_RARE } from '../src/shared/config.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
 import type { AddressRequest, LookupRequest, Pronunciations } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
@@ -35,7 +36,7 @@ export default defineContentScript({
   matches: ['http://*/*', 'https://*/*'],
   runAt: 'document_idle',
   async main(ctx) {
-    // Kept, because each one remembers the words it has spelled, whatever the sliders say.
+    // Kept, because each one remembers how sounds compare, whatever the sliders say.
     const spellers = new Map<ScriptVariant, Speller>();
     let respeller: Respeller | null = null;
     let tooltip: Tooltip | null = null;
@@ -44,7 +45,7 @@ export default defineContentScript({
 
     function spellerFor(variant: ScriptVariant): Speller {
       let speller = spellers.get(variant);
-      if (!speller) spellers.set(variant, (speller = createSpeller(PACKS[variant], MOST_RARE)));
+      if (!speller) spellers.set(variant, (speller = createSpeller(PACKS[variant])));
       return speller;
     }
 
@@ -87,7 +88,7 @@ export default defineContentScript({
           id,
           minMatch,
           transliterate: createRareTransliterator(spellerFor(variant), {
-            bonuses: BONUSES[`${language.variant}/${variant}`], strength: rare, minMatch,
+            worth: worthOf(BONUSES[`${language.variant}/${variant}`], rare), minMatch,
           }),
         }))),
         scope: scopeOf(parts),
