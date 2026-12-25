@@ -18,7 +18,7 @@
     "message": "genauerer Klang"
   },
   "default": {
-    "message": "Vorgabe"
+    "message": "Auf Vorgabe zurücksetzen"
   },
   "lowestValue": {
     "message": "Minimum: $VALUE$",
@@ -279,7 +279,7 @@
     "message": "Farbton"
   },
   "noColor": {
-    "message": "Ohne Farbe, bis ein Regler bewegt wird."
+    "message": "Bei Stärke 0 ohne Farbe."
   },
   "strength": {
     "message": "Stärke"

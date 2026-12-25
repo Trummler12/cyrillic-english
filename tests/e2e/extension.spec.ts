@@ -2,6 +2,7 @@
 import { resolve } from 'node:path';
 import { type BrowserContext, chromium, expect, type Page, test as base } from '@playwright/test';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
+import { tooClose } from './targets.ts';
 
 // The clipboard API needs a secure origin, which plain http only is on localhost.
 const PAGE = 'http://localhost/';
@@ -41,7 +42,7 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   const match = popup.locator('#scripts .settings');
   await expect(match).toHaveAttribute('aria-label', /≥ 85 %/);
   await match.click();
-  await popup.locator('#scripts [type="range"]:not(.rare)').fill('71');
+  await popup.locator('#scripts .slider:not(.rare-letters) input').fill('71');
   await expect(match).toHaveAttribute('aria-label', /≥ 71 %/);
   await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
 
@@ -175,7 +176,7 @@ test('the slider stays below the write limit of the browser and saves its last v
     const set = sync.set.bind(sync);
     sync.set = (items) => { counter.writes++; return set(items); };
   });
-  const slider = popup.locator('#scripts [type="range"]:not(.rare)');
+  const slider = popup.locator('#scripts .slider:not(.rare-letters) input');
   await popup.locator('#scripts .settings').click();
   await slider.focus();
   for (let i = 0; i < 15; i++) await popup.keyboard.press(i < 10 ? 'ArrowRight' : 'ArrowLeft');
@@ -237,11 +238,11 @@ test('colours can be chosen in the popup and show on the page', async ({ context
   const plain = await word.evaluate((w) => getComputedStyle(w, '::before').color);
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-  await popup.locator('#scripts').getByRole('button', { name: 'Colors' }).click();
-  const none = popup.getByText('No color until a slider is moved.');
-  await expect(none).toBeVisible();
+  // With a single script its colour is one of its settings.
+  await expect(popup.getByRole('button', { name: 'Colors' })).toHaveCount(0);
+  await expect(popup.locator('.hue')).toBeHidden();
+  await popup.locator('#scripts .settings').click();
   await popup.locator('.hue').fill('200');
-  await expect(none).toBeHidden();
   await expect.poll(() => word.evaluate((w) => getComputedStyle(w, '::before').color)).not.toBe(plain);
   expect(await popup.evaluate(async () => (await chrome.storage.sync.get()).scripts[0].tint)).toEqual({ hue: 200, strength: 35 });
   await popup.locator('.strength').fill('0');
@@ -266,9 +267,9 @@ test('rare letters can be favoured more or less', async ({ context, extensionId 
   await expect(popup.locator('#scripts .settings')).toHaveAttribute('aria-label', /≥ 85 %, rare letters/);
   const examples = popup.locator('.examples > div');
   await expect(examples.first()).toHaveText('lights: лайц instead of лайтс');
-  await popup.locator('#scripts [type="range"]:not(.rare)').fill('95');
+  await popup.locator('#scripts .slider:not(.rare-letters) input').fill('95');
   await expect(examples.filter({ hasText: 'shirt' })).toHaveCount(0);
-  await popup.locator('#scripts [type="range"]:not(.rare)').fill('85');
+  await popup.locator('#scripts .slider:not(.rare-letters) input').fill('85');
   await expect(examples.filter({ hasText: 'shirt' })).toHaveCount(1);
   const height = async () => (await popup.locator('.rare-letters').boundingBox())!.height;
   const before = await height();
@@ -296,7 +297,7 @@ test('the popup shows values on hover and the whole list of elements', async ({ 
   await expect(popup.getByTitle('Minimum: ≥ 70 %')).toHaveText('more words');
   await expect(popup.getByTitle('Maximum: ≥ 95 %')).toHaveText('closer sounds');
 
-  const slider = popup.locator('#scripts [type="range"]:not(.rare)');
+  const slider = popup.locator('#scripts .slider:not(.rare-letters) input');
   const value = popup.locator('#scripts .value');
   await expect(value).toBeHidden();
   await slider.hover();
@@ -320,6 +321,27 @@ test('the popup shows values on hover and the whole list of elements', async ({ 
   expect(await popup.evaluate(() => scrollY + innerHeight - document.documentElement.scrollHeight)).toBeGreaterThan(-1);
 });
 
+test('everything to click on is large enough at the text size of the browser', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  await expect(page.locator('cyren-w').first()).toBeAttached();
+  const popup = await popupFor(page, extensionId);
+  await expect(popup.locator('#filter')).toBeVisible();
+  await popup.locator('#scripts .settings').click();
+  await popup.locator('#parts-button').click();
+  await expect(popup.locator('.hue')).toBeVisible();
+  expect(await tooClose(popup)).toEqual([]);
+
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  await options.evaluate(() => chrome.storage.local.set({ excluded: ['a.com', 'b.com', 'c.com/d'] }));
+  await expect(options.locator('.remove')).toHaveCount(3);
+  await options.locator('#add').click();
+  await options.locator('#address').fill('example.com/a');
+  await expect(options.locator('#reach')).toBeVisible();
+  expect(await tooClose(options)).toEqual([]);
+});
+
 test('controls in the popup react only to the pointer on themselves', async ({ context, extensionId }) => {
   const page = await context.newPage();
   await page.goto(PAGE);
@@ -331,7 +353,7 @@ test('controls in the popup react only to the pointer on themselves', async ({ c
   await popup.locator('#parts-button').click();
   await popup.locator('#scripts .settings').click();
   const names = popup.locator('.row:has(input, select) > span, .choice > span, .panel > span');
-  await expect(names).toHaveCount(12);
+  await expect(names).toHaveCount(15);
   for (const name of await names.all()) {
     await name.hover();
     await expect(popup.locator('input:hover, select:hover, .match:hover, .settings:hover')).toHaveCount(0);

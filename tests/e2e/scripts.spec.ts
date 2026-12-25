@@ -5,6 +5,7 @@ import { matchesOf, parseSample, shares } from '../../src/engine/coverage.ts';
 import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
 import type { Grapheme } from '../../src/engine/script-pack.ts';
 import { createTransliterator } from '../../src/engine/transliterate.ts';
+import { tooClose } from './targets.ts';
 import { greek, hiragana } from './trial-packs.ts';
 
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -86,28 +87,9 @@ test('a mark sets the slider to where both scripts get as many words', async ({ 
 test('everything to click on is large enough or has enough space around it', async ({ page }) => {
   await row(page, 'Greek').locator('.settings').click();
   await page.getByRole('button', { name: 'Colors' }).click();
-  // The rule of WCAG 2.2 (2.5.8). The marks are left out, as the slider does the same.
-  const tooClose = () => page.evaluate(() => {
-    const LEAST = 24;
-    const targets = [...document.querySelectorAll('button:not(.mark), select, input')]
-      .map((element) => ({ name: `${element.className || element.tagName} ${(element as HTMLElement).ariaLabel ?? ''}`, box: element.getBoundingClientRect() }))
-      .filter(({ box }) => box.width > 0);
-    const isSmall = ({ box }: (typeof targets)[number]) => Math.min(box.width, box.height) < LEAST - 0.1;
-    return targets.filter(isSmall).flatMap((target) => {
-      const [x, y] = [target.box.x + target.box.width / 2, target.box.y + target.box.height / 2];
-      return targets.filter((other) => {
-        if (other === target) return false;
-        const { left, right, top, bottom } = other.box;
-        const [dx, dy] = isSmall(other)
-          ? [(left + right) / 2 - x, (top + bottom) / 2 - y]
-          : [Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom)];
-        return Math.hypot(dx, dy) < (isSmall(other) ? LEAST : LEAST / 2) - 0.1;
-      }).map((other) => `${target.name} / ${other.name}`);
-    });
-  });
-  expect(await tooClose()).toEqual([]);
+  expect(await tooClose(page)).toEqual([]);
   await page.getByRole('button', { name: 'Rearrange' }).click();
-  expect(await tooClose()).toEqual([]);
+  expect(await tooClose(page)).toEqual([]);
 });
 
 test('a small line shows where a slider started', async ({ page }) => {
@@ -116,8 +98,8 @@ test('a small line shows where a slider started', async ({ page }) => {
   const mark = row(page, 'Greek').getByTitle('Default: ≥ 85 %');
   const [line, track] = [(await mark.boundingBox())!, (await slider.boundingBox())!];
   expect(line.y).toBeGreaterThan(track.y + track.height / 2);
-  // A click on the slider right above the line sets it back.
-  await slider.click({ position: { x: line.x + line.width / 2 - track.x, y: track.height / 2 } });
+  expect(line.width).toBeGreaterThan(18);
+  await mark.click();
   await expect(slider).toHaveValue('85');
 });
 
@@ -177,4 +159,21 @@ test('every script has its own colour', async ({ page }) => {
   expect(await page.evaluate(() => window.state.scripts.map(({ tint }) => tint ?? null))).toEqual([null, { hue: 120, strength: 35 }, null]);
   await page.getByRole('button', { name: 'Colors' }).click();
   await expect(page.locator('.hue')).toHaveCount(0);
+});
+
+test('the colour of a single script is one of its settings', async ({ page }) => {
+  for (const id of ['Kana', 'Greek']) {
+    await row(page, id).hover();
+    await row(page, id).locator('.remove').click();
+  }
+  const colors = page.getByRole('button', { name: 'Colors' });
+  await expect(colors).toBeHidden();
+  await expect(page.locator('.hue')).toBeHidden();
+  await row(page, 'Cyrillic').locator('.settings').click();
+  await expect(page.locator('.hue')).toBeVisible();
+  // With a second one there is something to compare, so all colours are set in one place.
+  await add(page, '#scripts', 'Greek');
+  await expect(page.locator('.hue')).toHaveCount(0);
+  await colors.click();
+  await expect(page.locator('.hue:visible')).toHaveCount(2);
 });

@@ -56,7 +56,7 @@ export function rareSettings(
   const element = make('div', { className: 'slider rare-letters' },
     make('span', { textContent: texts.title }),
     input,
-    defaultMark(DEFAULT_RARE / MOST_RARE, texts.default),
+    defaultMark(input, DEFAULT_RARE, texts.default),
     make('p', { className: 'row hint ends', ariaHidden: 'true' },
       make('span', { textContent: texts.lower }), make('span', { textContent: texts.higher })),
     list);

@@ -18,7 +18,7 @@
     "message": "closer sounds"
   },
   "default": {
-    "message": "Default"
+    "message": "Reset to default"
   },
   "lowestValue": {
     "message": "Minimum: $VALUE$",
@@ -279,7 +279,7 @@
     "message": "Hue"
   },
   "noColor": {
-    "message": "No color until a slider is moved."
+    "message": "No color at strength 0."
   },
   "strength": {
     "message": "Strength"

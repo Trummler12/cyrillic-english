@@ -204,13 +204,28 @@ button:disabled {
 /* Where the slider was before anyone moved it. */
 .default {
   position: absolute;
-  top: 0.05rem;
+  top: 0;
   left: calc(0.55rem + (100% - 1.1rem) * var(--at));
+  width: 1.4rem;
+  height: 0.9rem;
+  margin-left: -0.7rem;
+  padding: 0;
+  border: 0;
+  color: var(--quiet);
+}
+/* The line itself; the button around it is wider, so that it can be hit. */
+.default::before {
+  content: '';
+  position: absolute;
+  top: 0.05rem;
+  left: calc(50% - 1px);
   width: 2px;
   height: 0.4rem;
-  margin-left: -1px;
   border-radius: 1px;
-  background: var(--quiet);
+  background: currentColor;
+}
+.default:hover {
+  color: var(--accent);
 }
 /* The chosen value, above the thumb. */
 .value {
@@ -255,7 +270,11 @@ button:disabled {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 0.35rem 0.6rem;
+  gap: 0.6rem;
+}
+/* The colour of a single script is one of its settings, so it opens and closes with them. */
+.panel[hidden] + .inside {
+  display: none;
 }
 .tint .hue {
   height: 0.6rem;

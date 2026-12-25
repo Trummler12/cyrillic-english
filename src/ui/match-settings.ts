@@ -3,7 +3,7 @@ import {
   type LanguageChoice, type Matches, matchOf, type ScriptChoice, withMatch,
 } from '../shared/catalog.ts';
 import { DEFAULT_MATCH, HIGHEST_MATCH, LOWEST_MATCH } from '../shared/config.ts';
-import { defaultMark } from './default-mark.ts';
+import { defaultMark, setSlider } from './default-mark.ts';
 import { make } from './make.ts';
 
 /** How well a script suits each word of a dialect's sample. */
@@ -133,12 +133,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
           const title = `${at} %: ${texts.evenWith(name)}`;
           const mark = make('button', { type: 'button', className: 'mark', title, ariaLabel: title });
           mark.style.setProperty('--at', String(placeOf(at)));
-          mark.addEventListener('click', () => {
-            input.value = String(at);
-            input.dispatchEvent(new Event('input'));
-            input.dispatchEvent(new Event('change'));
-            input.focus();
-          });
+          mark.addEventListener('click', () => setSlider(input, at));
           return mark;
         }));
       });
@@ -186,7 +181,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
           // With one language there is nothing to tell apart.
           heading.hidden = languages.length < 2;
           return make('div', { className: 'slider' }, heading, marks, make('div', { className: 'marks' }, value), input,
-            defaultMark(placeOf(DEFAULT_MATCH), texts.default(atLeast(DEFAULT_MATCH))));
+            defaultMark(input, DEFAULT_MATCH, texts.default(atLeast(DEFAULT_MATCH))));
         }),
         make('p', { className: 'row hint ends', ariaHidden: 'true' },
           
