@@ -43,7 +43,7 @@ export interface MatchSettingsOptions {
 
 export interface MatchSettings {
   /** The button for the row of a script, and the sliders it unfolds. */
-  of: (script: ScriptChoice) => { button: HTMLButtonElement; panel: HTMLElement; onOpen: () => void };
+  of: (script: ScriptChoice) => { button: HTMLButtonElement; panel: HTMLElement; onOpen: () => Promise<void> };
   /** To be called when a list changed. */
   update: () => void;
 }
@@ -195,7 +195,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
 
     update();
     parts.set(script.id, { update, showMarks });
-    return { button, panel, onOpen: () => void showMarks() };
+    return { button, panel, onOpen: showMarks };
   }
 
   return {

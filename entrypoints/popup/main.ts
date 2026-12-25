@@ -17,7 +17,7 @@ import { make } from '../../src/ui/make.ts';
 import { type Estimate, matchSettings } from '../../src/ui/match-settings.ts';
 import { rareSettings } from '../../src/ui/rare-settings.ts';
 import { huesOf, tintSettings } from '../../src/ui/tint-settings.ts';
-import { unfold } from '../../src/ui/unfold.ts';
+import { reveal, unfold } from '../../src/ui/unfold.ts';
 
 localize();
 const settings = await loadSettings();
@@ -57,8 +57,8 @@ function showPartCount(): void {
   partsButton.ariaLabel = `${translate('parts')}: ${partsButton.textContent}`;
 }
 showPartCount();
-// The list is at the very end, so it would open out of sight.
-unfold(partsButton, byId('parts-panel'), () => scrollTo(0, document.documentElement.scrollHeight));
+// To the very end of the popup, as nothing comes after this list.
+unfold(partsButton, byId('parts-panel'), () => reveal(partsButton, document.body));
 
 const variantName = (variant: string): string => translate(`variant_${variant.replaceAll('-', '_')}`);
 const texts = {

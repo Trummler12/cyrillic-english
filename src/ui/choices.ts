@@ -1,7 +1,7 @@
 import { type Choice, known, type Lookalikes } from '../shared/catalog.ts';
 import { FOLD_ABOVE, SHOWN_WHEN_FOLDED } from '../shared/config.ts';
 import { make } from './make.ts';
-import { unfold } from './unfold.ts';
+import { reveal, unfold } from './unfold.ts';
 
 export interface ChoicesOptions<T extends Choice> {
   entries: readonly T[];
@@ -12,7 +12,7 @@ export interface ChoicesOptions<T extends Choice> {
   nameOf: (id: string) => string;
   variantName: (variant: string) => string;
   /** Settings of a single entry: a button for its row, and what it unfolds. */
-  settings?: (entry: T) => { button: HTMLButtonElement; panel: HTMLElement; onOpen: () => void };
+  settings?: (entry: T) => { button: HTMLButtonElement; panel: HTMLElement; onOpen: () => Promise<void> | void };
   /** Colour settings of an entry. They are part of its settings while it is the only one, and shown for all at once otherwise. */
   colors?: (entry: T, save: () => void) => HTMLElement;
   /** Set where the order matters. */
@@ -40,6 +40,8 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   const shown = (): T[] => known(entries, catalog);
   /** There is nothing to tell apart or to arrange. */
   const isSingle = (): boolean => shown().length < 2;
+  /** The list is being drawn again, which must not scroll. */
+  let drawing = false;
   let unfolded = false;
   let arranging = false;
   let coloring = false;
@@ -55,7 +57,10 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   const tools = make('div', { className: 'tools' }, add);
   root.append(list, more, none, order, tools, offers);
   // The list comes after the other buttons, so the focus is taken there.
-  const showOffers = unfold(add, offers, () => offers.querySelector<HTMLElement>('button:enabled')?.focus());
+  const showOffers = unfold(add, offers, () => {
+    offers.querySelector<HTMLElement>('button:enabled')?.focus({ preventScroll: true });
+    reveal(add, offers);
+  });
   root.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || offers.hidden) return;
     // Otherwise the whole popup would close.
@@ -141,7 +146,13 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     // Last in the row, as its width hardly differs between entries, so that the columns line up.
     if (options.settings) {
       const { button, panel, onOpen } = options.settings(entry);
-      unfold(button, panel, onOpen);
+      unfold(button, panel, () => {
+        const ready = onOpen();
+        if (drawing) return;
+        reveal(button, item);
+        // What takes a moment to work out can make it longer.
+        void ready?.then(() => reveal(button, item));
+      });
       row.append(button);
       item.append(panel);
     }
@@ -191,7 +202,9 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     // What was open stays open.
     const open = [...list.querySelectorAll<HTMLElement>('li:has([aria-expanded="true"])')].map((item) => item.dataset.id);
     list.replaceChildren(...shown().map(rowOf));
+    drawing = true;
     for (const id of open) list.querySelector<HTMLElement>(`[data-id="${CSS.escape(id!)}"] [aria-expanded]`)?.click();
+    drawing = false;
     fold();
     none.hidden = shown().some(({ on }) => on);
     order.hidden = !arranging;

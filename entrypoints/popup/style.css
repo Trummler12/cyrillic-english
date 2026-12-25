@@ -38,7 +38,7 @@ header {
 }
 h2 {
   margin: 0.8rem 0.7rem 0.25rem;
-  font-size: 0.85em;
+  font-size: var(--small);
   font-weight: 600;
   color: var(--quiet);
 }
