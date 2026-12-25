@@ -7,6 +7,8 @@ export interface RareTexts {
   hint: string;
   lower: string;
   higher: string;
+  /** The value with its unit. */
+  points: (value: string) => string;
   label: (script: string) => string;
 }
 
@@ -20,7 +22,7 @@ export function rareSettings(
   });
   const value = make('output', {});
   const show = (): void => {
-    value.textContent = `${Number(input.value).toLocaleString()} %`;
+    value.textContent = input.ariaValueText = texts.points(Number(input.value).toLocaleString());
   };
   show();
   input.addEventListener('input', show);
@@ -28,9 +30,10 @@ export function rareSettings(
     script.rare = Number(input.value);
     save();
   });
-  return make('div', { className: 'slider rare-letters', title: texts.hint },
+  return make('div', { className: 'slider rare-letters' },
     make('div', { className: 'row' }, make('span', { textContent: texts.title }), value),
     input,
     make('p', { className: 'row hint ends', ariaHidden: 'true' },
-      make('span', { textContent: texts.lower }), make('span', { textContent: texts.higher })));
+      make('span', { textContent: texts.lower }), make('span', { textContent: texts.higher })),
+    make('p', { className: 'hint', textContent: texts.hint }));
 }

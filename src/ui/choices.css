@@ -249,3 +249,7 @@ button:disabled {
 .rare-letters {
   margin-top: 0.6em;
 }
+/* Keeps the focus ring off the text above. */
+.rare-letters [type='range'] {
+  margin-top: 0.4rem;
+}
