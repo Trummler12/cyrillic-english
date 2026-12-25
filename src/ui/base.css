@@ -102,6 +102,8 @@ button:hover {
 /* As wide as its longest text, unless the container is narrower. */
 select {
   box-sizing: border-box;
+  /* The height of a line depends on the fonts of the system. */
+  min-height: var(--target);
   min-width: 0;
   max-width: 100%;
   overflow: hidden;

@@ -30,6 +30,7 @@
   flex: none;
 }
 .match {
+  min-height: var(--target);
   padding: 0.15rem 0.4rem;
   border-color: transparent;
   border-radius: 0.4rem;
