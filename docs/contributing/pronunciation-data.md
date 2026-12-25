@@ -28,6 +28,19 @@ Share of running words respelled in Russian Cyrillic, by minimum match:
 | 90 % | 63 % | 53 % |
 | 95 % | 31 % | 30 % |
 
+## Words with two readings
+
+The rules in `src/lang/homographs.ts` were tuned on the training part of [WikipediaHomographData](https://github.com/google-research-datasets/WikipediaHomographData) (Apache-2.0), which labels about 100 sentences for each of 162 words. The data is not part of this repository. `npm run rate:homographs` downloads it and rates both parts; with words after `--`, it lists their training sentences that come out wrong. On the other part, with 1615 sentences that the rules were not tuned on:
+
+| | Right | Wrong | Left in Latin letters |
+|---|---|---|---|
+| American | 85.0 % | 3.7 % | 11.4 % |
+| British | 85.6 % | 3.7 % | 10.7 % |
+
+The labels name a reading and not a pronunciation of the dictionaries, so each pronunciation counts as the reading that it is closest to. Sentences whose word the extension does not touch count as left in Latin letters.
+
+Where a source has only one reading and the other differs in a regular ending, such as the verb "implement", `npm run build:dict` adds it. A shift of the stress cannot be derived, so these words stay as they are where the missing reading is meant; `language.test.ts` lists them.
+
 ## Not usable
 
 The British list of [ipa-dict](https://github.com/open-dict-data/ipa-dict) is GPL-3.0 and would force that licence onto the whole extension.

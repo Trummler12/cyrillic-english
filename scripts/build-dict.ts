@@ -2,7 +2,7 @@
 // public/sample/*.tsv, which stands for running text when the popup estimates how much is respelled.
 // Sources are pinned to a commit so that a rebuild gives the same files.
 import { mkdir, writeFile } from 'node:fs/promises';
-import { arpabetToIpa, americanToBritish, britfoneToIpa } from './dict-convert.ts';
+import { arpabetToIpa, americanToBritish, britfoneToIpa, withBothReadings } from './dict-convert.ts';
 
 const CMUDICT = 'https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict';
 const BRITFONE = 'https://raw.githubusercontent.com/JoseLlarena/Britfone/1062be14adc96c358f2087ac5449d72130c7a6f4/britfone.main.3.0.1.csv';
@@ -47,7 +47,8 @@ const ARTICLES = new Set(['a', 'an', 'the']);
 for (const dict of [us, gb]) {
   for (const [word, list] of dict) {
     if (ARTICLES.has(word)) continue;
-    dict.set(word, [...list.filter((ipa) => ipa.includes('ˈ')), ...list.filter((ipa) => !ipa.includes('ˈ'))]);
+    const ordered = [...list.filter((ipa) => ipa.includes('ˈ')), ...list.filter((ipa) => !ipa.includes('ˈ'))];
+    dict.set(word, withBothReadings(word, ordered));
   }
 }
 

@@ -19,6 +19,7 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "build:dict": "node scripts/build-dict.ts",
+    "rate:homographs": "node scripts/rate-homographs.ts",
     "build:rarity": "node scripts/build-rarity.ts",
     "typecheck": "wxt prepare && tsc --noEmit",
     "test": "vitest run",
