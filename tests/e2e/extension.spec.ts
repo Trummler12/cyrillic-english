@@ -348,6 +348,25 @@ test('what a button opens is scrolled into view, but never the button out of it'
   expect(await popup.evaluate(() => scrollY)).toBe(0);
 });
 
+test('a popup that grows after something was opened is not scrolled further than needed', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 390, height: 402 });
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const end = popup.locator('#scripts li .tint');
+  await popup.locator('#scripts .settings').click();
+  await popup.setViewportSize({ width: 390, height: 600 });
+  await expect(end).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => popup.evaluate(() => scrollY)).toBe(0);
+
+  // Later changes of the size have nothing to do with it.
+  await popup.waitForTimeout(600);
+  await popup.setViewportSize({ width: 390, height: 402 });
+  await popup.evaluate(() => scrollTo(0, 50));
+  await popup.setViewportSize({ width: 390, height: 420 });
+  await popup.waitForTimeout(100);
+  expect(await popup.evaluate(() => scrollY)).toBe(50);
+});
+
 test('text has the same size as in other browsers', async ({ context, extensionId }) => {
   const page = await context.newPage();
   for (const [name, text, hint] of [['popup', '#languages .name', 'h2'], ['options', 'main', '.hint']] as const) {
