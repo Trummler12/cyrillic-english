@@ -132,8 +132,8 @@ export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => s
       } else if (INLINE_BOXES.has(child.tagName)) {
         append(block, ' ');
       } else if (child instanceof HTMLSlotElement && isShadowRoot(child.getRootNode()) && child.assignedNodes().length > 0) {
-        // What is shown here belongs to the page outside and is read there.
-        append(block, '_');
+        // What is shown here belongs to the page outside and is read there. It can be part of a word, unless it is an icon.
+        append(block, child.assignedNodes({ flatten: true }).some((node) => node.textContent?.trim()) ? '_' : ' ');
       } else if (isInline(child)) {
         const lang = child.getAttribute('lang');
         visit(child, block, lang ? !isEnglish(lang) : foreign, kept);

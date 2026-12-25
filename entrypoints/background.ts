@@ -2,7 +2,7 @@ import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { type Dictionary, lookUp, parseDictionary } from '../src/lang/dictionary.ts';
 import type { Dialect } from '../src/shared/catalog.ts';
-import type { AddressRequest, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
+import type { AddressRequest, FrameBubble, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
 import { isActive, loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 // One copy here serves all tabs; in the content script every tab would parse its own.
@@ -47,10 +47,14 @@ export default defineBackground(() => {
   onSettingsChanged(() => void showState());
   void showState();
 
-  browser.runtime.onMessage.addListener((message: LookupRequest | PageAddressRequest | PageChange, sender, sendResponse) => {
+  browser.runtime.onMessage.addListener((message: LookupRequest | PageAddressRequest | PageChange | FrameBubble, sender, sendResponse) => {
     const tab = sender.tab?.id;
     if (message?.type === 'page-changed' && tab !== undefined) {
       void browser.tabs.sendMessage(tab, message).catch(() => {});
+      return;
+    }
+    if (message?.type === 'frame-bubble' && tab !== undefined) {
+      void browser.tabs.sendMessage(tab, message, { frameId: 0 }).catch(() => {});
       return;
     }
     if (message?.type === 'page-address' && tab !== undefined) {

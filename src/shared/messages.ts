@@ -24,3 +24,8 @@ export interface PageAddressRequest {
 export interface PageChange {
   type: 'page-changed';
 }
+
+/** A bubble came up in a frame, so the page has to hide its own: it may not notice that the pointer went into the frame. */
+export interface FrameBubble {
+  type: 'frame-bubble';
+}

@@ -25,7 +25,7 @@ Some cases need extra care:
 
 **Shadow roots** are read like the rest of the page, each as a text of its own. `src/dom/trees.ts` has what crosses their borders, as the usual DOM methods end there. Text shown through a slot is read where the page wrote it and not a second time in the component. No event tells when an element gets a shadow root, so elements with a hyphen in their name are checked again for about a quarter of a minute after they turned up, and whenever the page changes. The styles of the page do not reach into a shadow root; `src/dom/shadow-styles.ts` adds them there. A component that leaves the page is restored completely.
 
-**Frames** each run a content script of their own, which starts only once the frame is in view and large enough to read, as many only serve adverts or tracking. A frame cannot see which page it is on, so it asks for the address through the background script. It is left out if the page is excluded, or its own site. Within one site, it also follows the element it is in, for example one marked `translate="no"`.
+**Frames** each run a content script of their own, which starts only once the frame is in view and large enough to read, as many only serve adverts or tracking. A frame cannot see which page it is on, so it asks for the address through the background script. It is left out if the page is excluded, or its own site. A frame without an address counts as the site that made it, but a frame of a third site inside an excluded one is respelled, as nothing of the excluded site is in it. Within one site, it also follows the element it is in, for example one marked `translate="no"`. The page hides its bubble when one comes up in a frame.
 
 **Pages edited as a whole** through `document.designMode`, which some editors use in a frame, are left alone.
 
@@ -63,6 +63,9 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 
 - Text that a page hides by giving it the colour of its background shines through faintly once a script has a colour.
 - Closed shadow roots are not respelled, nor are those that an element without a hyphen in its name gets after it was read.
+- A frame that is running already does not notice when the element around it is marked `translate="no"` later. A frame without an address is respelled if only the page that made it is excluded and not its site, or if it is sandboxed.
+- Text that a component shows through a slot does not follow what the component puts around the slot, such as a button or `translate="no"`.
+- A page that is made editable as a whole after it was respelled keeps the extension's elements until the first click or focus. If it saves itself before that, they are saved too.
 - In a small frame, the bubble can be cut off, as it cannot leave the frame.
 - A page that calls `normalize()` on a respelled paragraph deletes the emptied text nodes, which cannot be told apart from removing the text. The text then disappears until the page is reloaded.
 - A page script that reads `Text.data`, `nodeValue` or `innerHTML` of respelled text sees the emptied node or the extension's elements. If it appends to such a node after a pause, only the appended part remains; `insertData()` and `splitText()` throw an error.

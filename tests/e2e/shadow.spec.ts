@@ -35,6 +35,25 @@ test('reads text shown through a slot once, where it belongs', async ({ page }) 
   await expect(page.locator('#host slot cyren-w')).toHaveCount(0);
 });
 
+test('reads a word right after an icon in a slot, but not one that goes on in a slot', async ({ page }) => {
+  await build(page, '<p><slot name="icon"></slot>Good test for this and that</p><p><slot name="end"></slot>large is the end of a word</p>', '<svg slot="icon"></svg><i slot="end">en</i>');
+  await expect(wordsIn(page).filter({ hasText: 'Good' })).toHaveCount(1);
+  await expect(wordsIn(page).filter({ hasText: 'large' })).toHaveCount(0);
+});
+
+test('shows a component at once that replaces an equal one', async ({ page }) => {
+  await build(page, `<p>${TEXT}</p>`);
+  await expect(wordsIn(page).first()).toBeAttached();
+  const count = await page.evaluate(async (text) => {
+    const host = document.createElement('my-card');
+    host.attachShadow({ mode: 'open' }).innerHTML = `<p>${text}</p>`;
+    document.querySelector('#host')!.replaceWith(host);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    return host.shadowRoot!.querySelectorAll('cyren-w').length;
+  }, TEXT);
+  expect(count).toBeGreaterThan(0);
+});
+
 test('reads shadow roots in shadow roots', async ({ page }) => {
   await build(page, '<div><my-inner id="inner"></my-inner></div>');
   await page.locator('#inner').evaluate((e, text) => { e.attachShadow({ mode: 'open' }).innerHTML = `<p>${text}</p>`; }, TEXT);
@@ -90,6 +109,10 @@ test('works where style sheets cannot be shared', async ({ page }) => {
     Object.defineProperty(ShadowRoot.prototype, 'adoptedStyleSheets', { get() { throw new Error('Not here'); } });
     void window.startAgain();
   });
+  await build(page, '<svg></svg>');
+  await page.waitForTimeout(500);
+  // Nothing was respelled in this one yet when it leaves.
+  await page.evaluate(() => document.querySelector('#host')!.remove());
   await build(page, `<p>${TEXT}</p>`);
   await expect(wordsIn(page).first()).toBeAttached();
   expect(await wordsIn(page).first().locator('cyren-o').evaluate((o) => getComputedStyle(o).fontSize)).toBe('0px');

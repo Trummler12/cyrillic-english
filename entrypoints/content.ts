@@ -12,7 +12,7 @@ import { createSpeller, type Speller, spellInFirst } from '../src/engine/transli
 import { known, LANGUAGES, matchOf, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
 import { DEFAULT_RARE } from '../src/shared/config.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
-import type { AddressRequest, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
+import type { AddressRequest, FrameBubble, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 /** Longest wait, in milliseconds, for a page that never finishes loading. */
@@ -23,6 +23,23 @@ const SETTINGS_QUIET = 100;
 const SMALLEST_FRAME = 10;
 
 const IN_FRAME = window !== window.top;
+
+/** The elements that hold this frame and those around it, as far as they are of the same site. */
+function framesAround(): Element[] {
+  const frames: Element[] = [];
+  for (let w: Window = window; w.frameElement; w = w.parent) frames.push(w.frameElement);
+  return frames;
+}
+
+/** "document.open()" replaces everything in a document and drops the listeners, but not observers of the document. */
+function onNewRoot(run: () => void): void {
+  let root = document.documentElement;
+  new MutationObserver(() => {
+    if (!document.documentElement || document.documentElement === root) return;
+    root = document.documentElement;
+    run();
+  }).observe(document, { childList: true });
+}
 
 /**
  * Frameworks that take over HTML from the server compare it with their own first
@@ -45,8 +62,10 @@ async function pageSettled(): Promise<void> {
 function frameSeen(): Promise<void> {
   return new Promise((resolve) => {
     let inView = false;
+    let seen = false;
     const check = (): void => {
       if (!inView || innerWidth < SMALLEST_FRAME || innerHeight < SMALLEST_FRAME) return;
+      seen = true;
       observer.disconnect();
       removeEventListener('resize', check);
       resolve();
@@ -55,8 +74,15 @@ function frameSeen(): Promise<void> {
       inView = entries.at(-1)!.isIntersecting;
       check();
     });
-    observer.observe(document.documentElement);
-    addEventListener('resize', check);
+    const watch = (): void => {
+      observer.disconnect();
+      observer.observe(document.documentElement);
+      addEventListener('resize', check);
+    };
+    watch();
+    onNewRoot(() => {
+      if (!seen) watch();
+    });
   });
 }
 
@@ -93,7 +119,9 @@ export default defineContentScript({
     async function addresses(): Promise<string[]> {
       if (!IN_FRAME) return [location.href];
       const page: string | null = await browser.runtime.sendMessage({ type: 'page-address' } satisfies PageAddressRequest).catch(() => null);
-      return page ? [page, location.href] : [location.href];
+      // A frame without an address of its own belongs to the site that made it.
+      const own = /^https?:$/.test(location.protocol) ? location.href : origin;
+      return [page, own].filter((address) => address !== null && address !== 'null') as string[];
     }
 
     async function refresh(): Promise<void> {
@@ -115,9 +143,8 @@ export default defineContentScript({
             { id, variant, rare, minMatch: matchOf(matches, language.variant, variant) }))
         : [];
       const scope = scopeOf(parts);
-      // Only frames of the same site can see what they are in.
-      const holder = window.frameElement?.parentNode;
-      const leftOut = holder ? closestAcross(holder, `${scope.skipped}, ${scope.kept}`) !== null : false;
+      const leftOut = framesAround().some((frame) => frame.matches('[translate="no"], .notranslate')
+        || closestAcross(frame.parentNode!, `${scope.skipped}, ${scope.kept}`) !== null);
       const active = enabled && !leftOut && language && wantedScripts.length > 0 && !excludedHere;
       const wanted = active
         ? JSON.stringify([language.variant, wantedScripts, PART_NAMES.filter((part) => parts[part])])
@@ -131,7 +158,9 @@ export default defineContentScript({
       const waiting = clear();
       if (!active) return;
 
-      tooltip = new Tooltip(document, showIpa);
+      tooltip = new Tooltip(document, showIpa, () => {
+        if (IN_FRAME) void browser.runtime.sendMessage({ type: 'frame-bubble' } satisfies FrameBubble).catch(() => {});
+      });
       respeller = new Respeller(document, {
         spell: spellInFirst(wantedScripts.map(({ id, variant, rare, minMatch }) => ({
           id,
@@ -166,14 +195,19 @@ export default defineContentScript({
       timer = setTimeout(() => void refresh(), SETTINGS_QUIET);
     };
 
-    browser.runtime.onMessage.addListener((message: AddressRequest | PageChange, _sender, sendResponse) => {
+    browser.runtime.onMessage.addListener((message: AddressRequest | PageChange | FrameBubble, _sender, sendResponse) => {
       if (IN_FRAME && started && message?.type === 'page-changed') refreshSoon();
+      if (message?.type === 'frame-bubble') tooltip?.hide();
       if (!IN_FRAME && message?.type === 'address') sendResponse(location.href);
     });
     ctx.onInvalidated(() => void clear());
     if (IN_FRAME) await frameSeen();
     await pageSettled();
     started = true;
+    onNewRoot(() => {
+      shown = '';
+      refreshSoon();
+    });
     onSettingsChanged(refreshSoon);
     // Many sites change the address without loading a new page.
     if ('navigation' in window) window.navigation.addEventListener('currententrychange', refreshSoon, { signal: ctx.signal });

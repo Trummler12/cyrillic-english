@@ -187,7 +187,7 @@ export class Respeller {
     const added = new Set(records.flatMap((r) => [...r.addedNodes]).filter((node) => node instanceof Element && node.isConnected));
     let size = 0;
     for (const node of added) size += node.textContent?.length ?? 0;
-    if (size === 0 || size > BATCH_SIZE) return;
+    if (added.size === 0 || size > BATCH_SIZE) return;
     const now = performance.now();
     for (const [text, time] of this.#againFrom) if (time <= now) this.#againFrom.delete(text);
     const blocks = this.#collect(added).filter(

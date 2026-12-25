@@ -1,7 +1,7 @@
 import type { Tint } from '../shared/catalog.ts';
 import { DARK_TEXT_BOOST } from '../shared/config.ts';
 import { ShadowStyles } from './shadow-styles.ts';
-import { type Ends, endsOf, isShadowRoot, parentOf, selectedIn, type Tree } from './trees.ts';
+import { type Ends, endsOf, isShadowRoot, selectedIn, type Tree } from './trees.ts';
 
 /** Colour shifts by script. */
 export type Tints = ReadonlyMap<string, Tint>;
@@ -162,13 +162,12 @@ export class Renderer {
   }
 
   /** Restores everything inside an element and the shadow roots in it. */
-  restoreAcross(root: Element): void {
+  restoreAcross(root: Element | ShadowRoot): void {
     this.restoreWithin(root);
-    for (const shadow of this.#shadows) {
-      let at: Node | null = shadow;
-      while (at && at !== root) at = parentOf(at);
-      if (at) this.restoreWithin(shadow);
-    }
+    if (this.#shadows.size === 0) return;
+    // From the element down, as it is mostly a small one on a page that can have thousands of shadow roots.
+    if (root instanceof Element && root.shadowRoot) this.restoreAcross(root.shadowRoot);
+    for (const { shadowRoot } of root.querySelectorAll('*')) if (shadowRoot) this.restoreAcross(shadowRoot);
   }
 
   /** Restores everything inside a part of one tree, including copies the page made of respelled text. Returns whether there was anything. */

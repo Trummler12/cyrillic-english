@@ -60,14 +60,17 @@ export class Tooltip {
   readonly #word: HTMLElement;
   readonly #ipa: HTMLElement;
   readonly #abort = new AbortController();
+  readonly #onAppear: () => void;
   #current: HTMLElement | null = null;
   #pointer: { target: EventTarget | undefined; x: number; y: number } | null = null;
   /** Hides the bubble when the page takes the word away under a resting pointer. */
   readonly #watcher = new MutationObserver(() => {
-    if (!this.#current?.isConnected) this.#hide();
+    if (!this.#current?.isConnected) this.hide();
   });
 
-  constructor(doc: Document, showIpa: boolean) {
+  /** `onAppear` runs when a bubble comes up where there was none. */
+  constructor(doc: Document, showIpa: boolean, onAppear: () => void = () => {}) {
+    this.#onAppear = onAppear;
     this.#doc = doc;
     this.showIpa = showIpa;
     this.#host = doc.createElement('cyren-tip');
@@ -88,12 +91,16 @@ export class Tooltip {
 
     const signal = this.#abort.signal;
     doc.addEventListener('mousemove', (e) => this.#onMove(e), { signal, passive: true });
-    doc.addEventListener('scroll', () => this.#hide(), { signal, passive: true, capture: true });
-    doc.documentElement.addEventListener('mouseleave', () => this.#hide(), { signal });
+    doc.addEventListener('scroll', () => this.hide(), { signal, passive: true, capture: true });
+    doc.documentElement.addEventListener('mouseleave', () => this.hide(), { signal });
+    // The pointer has not left the page then, but it does not move here any more.
+    doc.addEventListener('mouseover', (e) => {
+      if (e.composedPath()[0] instanceof HTMLIFrameElement) this.hide();
+    }, { signal, passive: true });
   }
 
   destroy(): void {
-    this.#hide();
+    this.hide();
     this.#abort.abort();
   }
 
@@ -110,7 +117,7 @@ export class Tooltip {
     const word = pointer.target instanceof Element ? this.#wordAt(pointer.target, pointer.x, pointer.y) : null;
     if (word === this.#current) return;
     if (word) this.#show(word);
-    else this.#hide();
+    else this.hide();
   }
 
   /** Words take no pointer events, so the one under the pointer is found by its place. */
@@ -128,6 +135,7 @@ export class Tooltip {
   }
 
   #show(word: HTMLElement): void {
+    if (!this.#current) this.#onAppear();
     this.#current = word;
     this.#word.textContent = word.textContent;
     this.#ipa.textContent = this.showIpa && word.dataset.ipa ? formatIpa(word.dataset.ipa) : '';
@@ -151,7 +159,9 @@ export class Tooltip {
     this.#host.style.top = `${below ? at.bottom + GAP : at.top - size.height - GAP}px`;
   }
 
-  #hide(): void {
+  hide(): void {
+    // A move that is still waiting belongs to the time before.
+    this.#pointer = null;
     this.#watcher.disconnect();
     this.#current = null;
     this.#host.remove();
