@@ -38,11 +38,11 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
 
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-  const match = popup.locator('#scripts .match');
-  await expect(match).toHaveText('≥ 85 %');
+  const match = popup.locator('#scripts .settings');
+  await expect(match).toHaveAttribute('aria-label', /≥ 85 %/);
   await match.click();
   await popup.locator('#scripts [type="range"]:not(.rare)').fill('71');
-  await expect(match).toHaveText('≥ 71 %');
+  await expect(match).toHaveAttribute('aria-label', /≥ 71 %/);
   await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
 
   await popup.locator('#languages .choice select').selectOption('en-gb');
@@ -60,9 +60,9 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   await expect(popup.locator('#part-links')).not.toBeChecked();
   // The minimum was set for the American pronunciation.
   await expect(popup.locator('#languages .choice select')).toHaveValue('en-gb');
-  await expect(match).toHaveText('≥ 85 %');
+  await expect(match).toHaveAttribute('aria-label', /≥ 85 %/);
   await popup.locator('#languages .choice select').selectOption('en-us');
-  await expect(match).toHaveText('≥ 71 %');
+  await expect(match).toHaveAttribute('aria-label', /≥ 71 %/);
   await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
 
   // What does not concern the page leaves it alone.
@@ -176,15 +176,15 @@ test('the slider stays below the write limit of the browser and saves its last v
     sync.set = (items) => { counter.writes++; return set(items); };
   });
   const slider = popup.locator('#scripts [type="range"]:not(.rare)');
-  await popup.locator('#scripts .match').click();
+  await popup.locator('#scripts .settings').click();
   await slider.focus();
   for (let i = 0; i < 15; i++) await popup.keyboard.press(i < 10 ? 'ArrowRight' : 'ArrowLeft');
-  await expect(popup.locator('#scripts .match')).toHaveText('≥ 90 %');
+  await expect(popup.locator('#scripts .settings')).toHaveAttribute('aria-label', /≥ 90 %/);
   expect(await popup.evaluate(() => (window as unknown as { counter: { writes: number } }).counter.writes)).toBeLessThan(5);
   // Closing right after the change must not lose it.
   await popup.goto('about:blank');
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-  await expect(popup.locator('#scripts .match')).toHaveText('≥ 90 %');
+  await expect(popup.locator('#scripts .settings')).toHaveAttribute('aria-label', /≥ 90 %/);
 });
 
 test('languages and scripts can be switched off, removed and added again', async ({ context, extensionId }) => {
@@ -225,7 +225,7 @@ test('keeps the pronunciation and match from before there were lists', async ({ 
   await popup.evaluate(() => chrome.storage.sync.set({ dialect: 'en-gb', minMatch: 72 }));
   await popup.reload();
   await expect(popup.locator('#languages .choice select')).toHaveValue('en-gb');
-  await expect(popup.locator('#scripts .match')).toHaveText('≥ 72 %');
+  await expect(popup.locator('#scripts .settings')).toHaveAttribute('aria-label', /≥ 72 %/);
 });
 
 test('colours can be chosen in the popup and show on the page', async ({ context, extensionId }) => {
@@ -256,10 +256,10 @@ test('rare letters can be favoured more or less', async ({ context, extensionId 
 
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-  await popup.locator('#scripts .match').click();
+  await popup.locator('#scripts .settings').click();
   const slider = popup.locator('#scripts .rare');
   await expect(slider).toHaveValue('0.5');
-  await expect(popup.locator('#scripts .match')).toHaveAttribute('aria-label', /≥ 85 %, rare letters/);
+  await expect(popup.locator('#scripts .settings')).toHaveAttribute('aria-label', /≥ 85 %, rare letters/);
   const examples = popup.locator('.examples > div');
   await expect(examples.first()).toHaveText('lights: лайц instead of лайтс');
   await popup.locator('#scripts [type="range"]:not(.rare)').fill('95');
@@ -282,6 +282,40 @@ test('rare letters can be favoured more or less', async ({ context, extensionId 
   await expect(slider).toHaveValue('0');
 });
 
+test('the popup shows values on hover and the whole list of elements', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 390, height: 480 });
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const settings = popup.locator('#scripts .settings');
+  await expect(settings).toHaveText('');
+  await settings.click();
+  await expect(popup.getByTitle('Minimum: ≥ 70 %')).toHaveText('more words');
+  await expect(popup.getByTitle('Maximum: ≥ 95 %')).toHaveText('closer sounds');
+
+  const slider = popup.locator('#scripts [type="range"]:not(.rare)');
+  const value = popup.locator('#scripts .value');
+  await expect(value).toBeHidden();
+  await slider.hover();
+  await expect(value).toHaveText('≥ 85 %');
+  await expect(value).toBeVisible();
+  // It follows the thumb while it is dragged, and stays inside the popup at both ends.
+  const box = (await slider.boundingBox())!;
+  await popup.mouse.down();
+  for (const [x, text] of [[box.x + 1, '≥ 70 %'], [box.x + box.width - 1, '≥ 95 %']] as const) {
+    await popup.mouse.move(x, box.y + box.height / 2);
+    await expect(value).toHaveText(text);
+    const bubble = (await value.boundingBox())!;
+    expect(bubble.x).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(bubble.x + bubble.width / 2 - x)).toBeLessThan(12);
+    expect(bubble.y + bubble.height).toBeLessThanOrEqual(box.y + 1);
+  }
+  await popup.mouse.up();
+
+  await popup.locator('#parts-button').click();
+  await expect(popup.locator('#parts-panel .hint')).toBeInViewport({ ratio: 1 });
+  expect(await popup.evaluate(() => scrollY + innerHeight - document.documentElement.scrollHeight)).toBeGreaterThan(-1);
+});
+
 test('controls in the popup react only to the pointer on themselves', async ({ context, extensionId }) => {
   const page = await context.newPage();
   await page.goto(PAGE);
@@ -291,12 +325,12 @@ test('controls in the popup react only to the pointer on themselves', async ({ c
   // Browsers hardly draw tabs in the background, which hovering waits for.
   await popup.bringToFront();
   await popup.locator('#parts-button').click();
-  await popup.locator('#scripts .match').click();
+  await popup.locator('#scripts .settings').click();
   const names = popup.locator('.row:has(input, select) > span, .choice > span, .panel > span');
   await expect(names).toHaveCount(12);
   for (const name of await names.all()) {
     await name.hover();
-    await expect(popup.locator('input:hover, select:hover, .match:hover')).toHaveCount(0);
+    await expect(popup.locator('input:hover, select:hover, .match:hover, .settings:hover')).toHaveCount(0);
   }
   await popup.locator('#languages .choice select').hover();
   await expect(popup.locator('select:hover')).toHaveCount(1);

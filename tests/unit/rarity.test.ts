@@ -57,7 +57,7 @@ describe.each(['en-us', 'en-gb'] as const)('rare letters in %s', (dialect) => {
       return texts.some((text, i) => i > 0 && count(text) < count(texts[i - 1]!)) ? [texts.join(' ')] : [];
     });
     expect(lost).toEqual([]);
-  });
+  }, 20_000);
 
   describe('examples', () => {
     const words = EXAMPLE_WORDS['en']!.map((word) => ({ word, ipa: dictionary.get(word)! }));

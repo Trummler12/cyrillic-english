@@ -36,26 +36,31 @@ const marks = (page: Page, id: string) => row(page, id).locator('.mark').evaluat
 
 test('every language and dialect has its own minimum for a script', async ({ page }) => {
   const greekRow = row(page, 'Greek');
-  await expect(greekRow.locator('.match')).toHaveText('≥ 80 %');
-  await greekRow.locator('.match').click();
+  await expect(greekRow.locator('.settings')).toHaveAttribute('aria-label', 'Settings for Greek: ≥ 80 %');
+  await greekRow.locator('.settings').click();
   await expect(greekRow.locator('[type="range"]')).toHaveCount(1);
   await add(page, '#languages', 'Scots');
   // The panel stays open and gets the second slider.
   await expect(greekRow.locator('[type="range"]')).toHaveCount(2);
-  await expect(greekRow.locator('.match')).toHaveText('≥ 80–85 %');
+  // The value is right above its own slider, over the name of the language.
+  await greekRow.locator('[type="range"]').last().hover();
+  await expect(greekRow.locator('.value:visible')).toHaveText('≥ 85 %');
+  const [bubble, slider] = [await greekRow.locator('.value:visible').boundingBox(), await greekRow.locator('[type="range"]').last().boundingBox()];
+  expect(Math.abs(slider!.y - bubble!.y - bubble!.height)).toBeLessThan(8);
+  await expect(greekRow.locator('.settings')).toHaveAttribute('aria-label', 'Settings for Greek: ≥ 80–85 %');
   await greekRow.locator('[type="range"]').last().fill('72');
-  await expect(greekRow.locator('.match')).toHaveText('≥ 72–80 %');
+  await expect(greekRow.locator('.settings')).toHaveAttribute('aria-label', 'Settings for Greek: ≥ 72–80 %');
   expect(await page.evaluate(() => window.state.matches)).toEqual({ 'en-us/russian': 90, 'en-us/modern': 80, 'en-gb/modern': 72 });
   await page.locator('#languages select').first().selectOption('en-gb');
-  await expect(greekRow.locator('.match')).toHaveText('≥ 72 %');
+  await expect(greekRow.locator('.settings')).toHaveAttribute('aria-label', 'Settings for Greek: ≥ 72 %');
   await page.locator('#languages select').first().selectOption('en-us');
-  await expect(greekRow.locator('.match')).toHaveText('≥ 72–80 %');
+  await expect(greekRow.locator('.settings')).toHaveAttribute('aria-label', 'Settings for Greek: ≥ 72–80 %');
 });
 
 test('a mark sets the slider to where both scripts get as many words', async ({ page }) => {
   const kana = row(page, 'Kana');
-  await kana.locator('.match').click();
-  await row(page, 'Greek').locator('.match').click();
+  await kana.locator('.settings').click();
+  await row(page, 'Greek').locator('.settings').click();
   const mark = row(page, 'Greek').locator('.mark');
   await expect(mark).toHaveCount(1);
   const [value] = /^\d+/.exec((await marks(page, 'Greek'))[0]!)!;
@@ -106,11 +111,11 @@ test('a double click on an arrow moves a script by one place', async ({ page }) 
 
 test('the open sliders go away with the last language', async ({ page }) => {
   const greekRow = row(page, 'Greek');
-  await greekRow.locator('.match').click();
+  await greekRow.locator('.settings').click();
   await page.locator('#languages .choice').hover();
   await page.locator('#languages .remove').click();
   await expect(greekRow.locator('.panel')).toBeHidden();
-  await expect(greekRow.locator('.match')).toBeDisabled();
+  await expect(greekRow.locator('.settings')).toBeDisabled();
 });
 
 test('warns of scripts that look like one in the list', async ({ page }) => {

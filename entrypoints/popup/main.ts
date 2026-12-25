@@ -57,7 +57,8 @@ function showPartCount(): void {
   partsButton.ariaLabel = `${translate('parts')}: ${partsButton.textContent}`;
 }
 showPartCount();
-unfold(partsButton, byId('parts-panel'));
+// The list is at the very end, so it would open out of sight.
+unfold(partsButton, byId('parts-panel'), () => scrollTo(0, document.documentElement.scrollHeight));
 
 const variantName = (variant: string): string => translate(`variant_${variant.replaceAll('-', '_')}`);
 const texts = {
@@ -158,6 +159,8 @@ const match = matchSettings({
     title: translate('minMatch'),
     lower: translate('moreWords'),
     higher: translate('closerSounds'),
+    lowest: (value) => translate('lowestValue', value),
+    highest: (value) => translate('highestValue', value),
     marks: translate('marksHint'),
     label: (name) => translate('minMatchOf', name),
     evenWith: (name) => translate('evenWith', name),

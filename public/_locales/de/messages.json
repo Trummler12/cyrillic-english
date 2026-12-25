@@ -17,6 +17,22 @@
   "closerSounds": {
     "message": "genauerer Klang"
   },
+  "lowestValue": {
+    "message": "Minimum: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "highestValue": {
+    "message": "Maximum: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "rareLetters": {
     "message": "Seltene Buchstaben bevorzugen"
   },
