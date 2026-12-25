@@ -51,6 +51,7 @@ window.showSettings = (samples, matches) => {
     languageName: ({ id, variant }) => `${id} (${variant})`,
     scriptName: (id) => id,
     texts: {
+      button: (name, value) => `Settings for ${name}: ${value}`,
       title: 'Phonetic match at least', lower: 'more words', higher: 'closer sounds', marks: '▾ marks where as many words are respelled',
       label: (name) => `Match for ${name}`, evenWith: (name) => `as many as ${name}`,
     },

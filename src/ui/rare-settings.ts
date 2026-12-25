@@ -1,37 +1,66 @@
-import type { ScriptChoice } from '../shared/catalog.ts';
-import { DEFAULT_RARE, MOST_RARE } from '../shared/config.ts';
+import type { Example } from '../engine/rarity.ts';
+import type { Matches, ScriptChoice } from '../shared/catalog.ts';
+import { DEFAULT_RARE, MOST_RARE, RARE_EXAMPLES, RARE_STEP } from '../shared/config.ts';
 import { make } from './make.ts';
 
 export interface RareTexts {
   title: string;
-  hint: string;
+  /** Shown when no letter is favoured. */
+  none: string;
   lower: string;
   higher: string;
   label: (script: string) => string;
+  example: (example: Example) => string;
 }
 
-/** How much a script favours letters that hardly come up otherwise. */
+export interface RareOptions {
+  name: string;
+  texts: RareTexts;
+  save: () => void;
+  examples: (strength: number, matches: Matches) => Promise<Example[]>;
+}
+
+/**
+ * How much a script favours letters that hardly come up otherwise. The number would mean
+ * nothing to anyone, so examples below the slider show what it does.
+ */
 export function rareSettings(
-  script: ScriptChoice, { name, texts, save }: { name: string; texts: RareTexts; save: () => void },
-): HTMLElement {
+  script: ScriptChoice, { name, texts, save, examples }: RareOptions,
+): { element: HTMLElement; update: (matches: Matches) => void } {
   const input = make('input', {
-    type: 'range', className: 'rare', min: '0', max: String(MOST_RARE), step: '0.1',
+    type: 'range', className: 'rare', min: '0', max: String(MOST_RARE), step: String(RARE_STEP),
     value: String(script.rare ?? DEFAULT_RARE), ariaLabel: texts.label(name),
   });
-  const value = make('output', {});
-  const show = (): void => {
-    value.textContent = Number(input.value).toLocaleString();
-  };
-  show();
-  input.addEventListener('input', show);
+  const list = make('div', { className: 'hint examples', id: `examples-${script.id}` });
+  list.style.setProperty('--lines', String(RARE_EXAMPLES));
+  input.setAttribute('aria-describedby', list.id);
+
+  let current: Matches = {};
+  let latest = 0;
+  async function show(): Promise<void> {
+    const turn = ++latest;
+    const strength = Number(input.value);
+    const found = await examples(strength, current);
+    if (turn !== latest) return;
+    const lines = strength === 0 ? [texts.none] : found.slice(0, RARE_EXAMPLES).map(texts.example);
+    list.replaceChildren(...lines.map((textContent) => make('div', { textContent })));
+  }
+  input.addEventListener('input', () => void show());
   input.addEventListener('change', () => {
     script.rare = Number(input.value);
     save();
   });
-  return make('div', { className: 'slider rare-letters' },
-    make('div', { className: 'row' }, make('span', { textContent: texts.title }), value),
+  const element = make('div', { className: 'slider rare-letters' },
+    make('span', { textContent: texts.title }),
     input,
     make('p', { className: 'row hint ends', ariaHidden: 'true' },
       make('span', { textContent: texts.lower }), make('span', { textContent: texts.higher })),
-    make('p', { className: 'hint', textContent: texts.hint }));
+    list);
+  return {
+    element,
+    update: (matches) => {
+      current = matches;
+      void show();
+    },
+  };
 }

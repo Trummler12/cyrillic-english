@@ -20,11 +20,28 @@
   "rareLetters": {
     "message": "Favour rare letters"
   },
-  "rareHint": {
-    "message": "Rare letters replace others that sound a little closer. No word falls below the minimum because of it."
+  "rareNone": {
+    "message": "Every word gets the spelling that sounds closest."
   },
-  "moreVariety": {
-    "message": "more variety"
+  "rareExample": {
+    "message": "$WORD$: $TEXT$ instead of $CLOSEST$",
+    "placeholders": {
+      "word": {
+        "content": "$1"
+      },
+      "text": {
+        "content": "$2"
+      },
+      "closest": {
+        "content": "$3"
+      }
+    }
+  },
+  "never": {
+    "message": "never"
+  },
+  "often": {
+    "message": "often"
   },
   "parts": {
     "message": "Respell in"
@@ -216,6 +233,17 @@
     "placeholders": {
       "name": {
         "content": "$1"
+      }
+    }
+  },
+  "scriptSettings": {
+    "message": "Settings for $NAME$: phonetic match $VALUE$, rare letters",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "value": {
+        "content": "$2"
       }
     }
   },

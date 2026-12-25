@@ -18,12 +18,14 @@ export interface MatchSettingsOptions {
   matches: Matches;
   save: (matches: Matches) => void;
   estimate: (language: LanguageChoice, script: ScriptChoice) => Promise<Estimate>;
-  /** Further settings of a script, shown below its sliders. */
-  more?: (script: ScriptChoice) => HTMLElement;
+  /** Further settings of a script, shown below its sliders; they are told when a minimum changes. */
+  more?: (script: ScriptChoice) => { element: HTMLElement; update: (matches: Matches) => void };
   /** With the dialect, as every dialect has a value of its own. */
   languageName: (language: LanguageChoice) => string;
   scriptName: (id: string) => string;
   texts: {
+    /** Names the button: what is behind it, with the value it shows. */
+    button: (script: string, value: string) => string;
     title: string;
     lower: string;
     higher: string;
@@ -96,7 +98,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
 
   function of(script: ScriptChoice): ReturnType<MatchSettings['of']> {
     const name = texts.label(scriptName(script.id));
-    const button = make('button', { className: 'match' });
+    const button = make('button', { className: 'match settings' });
     const panel = make('div', { className: 'panel' });
     let sliders: { language: LanguageChoice; input: HTMLInputElement; marks: HTMLElement }[] = [];
     let legend: HTMLElement;
@@ -107,8 +109,8 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
       const [least, most] = [Math.min(...values), Math.max(...values)];
       button.disabled = values.length === 0;
       button.textContent = values.length === 0 ? '–' : `≥ ${least === most ? least : `${least}–${most}`} %`;
-      button.title = name;
-      button.ariaLabel = `${name}: ${button.textContent}`;
+      button.title = texts.button(scriptName(script.id), button.textContent);
+      button.ariaLabel = button.title;
     };
 
     async function showMarks(): Promise<void> {
@@ -141,6 +143,8 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
         panel.hidden = true;
         button.setAttribute('aria-expanded', 'false');
       }
+      const more = options.more?.(script);
+      more?.update(matches);
       legend = make('p', { className: 'hint', textContent: texts.marks, hidden: true });
       sliders = languages.map((language) => {
         const input = make('input', {
@@ -158,6 +162,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
             value.textContent = `${input.value} %`;
             matches = withMatch(matches, language.variant, script.variant, Number(input.value));
             showValue();
+            more?.update(matches);
             showAllMarks();
           });
           input.addEventListener('change', () => options.save(matches));
@@ -169,7 +174,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
         make('p', { className: 'row hint ends', ariaHidden: 'true' },
           make('span', { textContent: texts.lower }), make('span', { textContent: texts.higher })),
         legend,
-        ...(options.more ? [options.more(script)] : []),
+        ...(more ? [more.element] : []),
       );
       void showMarks();
     }

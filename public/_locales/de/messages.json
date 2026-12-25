@@ -20,11 +20,28 @@
   "rareLetters": {
     "message": "Seltene Buchstaben bevorzugen"
   },
-  "rareHint": {
-    "message": "Seltene Buchstaben ersetzen dann andere, die etwas genauer klingen. Kein Wort fällt dadurch unter das Minimum."
+  "rareNone": {
+    "message": "Jedes Wort wird so geschrieben, wie es am ähnlichsten klingt."
   },
-  "moreVariety": {
-    "message": "mehr Abwechslung"
+  "rareExample": {
+    "message": "$WORD$: $TEXT$ statt $CLOSEST$",
+    "placeholders": {
+      "word": {
+        "content": "$1"
+      },
+      "text": {
+        "content": "$2"
+      },
+      "closest": {
+        "content": "$3"
+      }
+    }
+  },
+  "never": {
+    "message": "nie"
+  },
+  "often": {
+    "message": "oft"
   },
   "parts": {
     "message": "Umschreiben in"
@@ -216,6 +233,17 @@
     "placeholders": {
       "name": {
         "content": "$1"
+      }
+    }
+  },
+  "scriptSettings": {
+    "message": "Einstellungen für $NAME$: lautliche Übereinstimmung $VALUE$, seltene Buchstaben",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "value": {
+        "content": "$2"
       }
     }
   },
