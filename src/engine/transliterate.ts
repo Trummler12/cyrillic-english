@@ -12,35 +12,22 @@ export type Transliterator = (ipa: string) => Transliteration | null;
 
 /** What letters are worth, in the unit of the costs below. A letter that is not listed is worth nothing. */
 export type Worth = Readonly<Record<string, number>>;
-/** Prepares the search for the spelling that sounds closest, after taking off what its letters are worth. */
+/**
+ * Prepares the search for the spelling that sounds closest, after taking off what its letters are worth.
+ * It holds the slow part and depends on no setting, so it can be kept when they change.
+ */
 export type Speller = (worth?: Worth) => Transliterator;
 
 // Prefers one letter over two that sound the same.
 const LETTER_COST = 1e-6;
-
-/** Lets spellings with rare letters win over ones that sound slightly closer. */
-export interface Rarity {
-  worth: Worth;
-  /** Lowest match, in percent. No word is taken below it, so the same words are respelled whatever letters are worth. */
-  minMatch: number;
-}
 
 export function createTransliterator(pack: ScriptPack): Transliterator {
   // Running text repeats a small set of words over and over.
   return cached(createSpeller(pack)());
 }
 
-/** The speller holds the slow part and depends on no setting, so it can be kept when they change. */
-export function createRareTransliterator(speller: Speller, { worth, minMatch }: Rarity): Transliterator {
-  const [rarest, closest] = [speller(worth), speller()];
-  return cached((ipa) => {
-    const rare = rarest(ipa);
-    return rare && rare.match >= minMatch / 100 ? rare : closest(ipa);
-  });
-}
-
 /** Keeps the results. The first argument has to tell all different calls apart. */
-function cached<Rest extends unknown[], Result>(work: (key: string, ...rest: Rest) => Result): (key: string, ...rest: Rest) => Result {
+export function cached<Rest extends unknown[], Result>(work: (key: string, ...rest: Rest) => Result): (key: string, ...rest: Rest) => Result {
   const known = new Map<string, Result>();
   return (key, ...rest) => {
     let result = known.get(key);

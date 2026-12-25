@@ -1,6 +1,7 @@
+import { RARE_STEP } from '../shared/config.ts';
 import type { Sample } from './coverage.ts';
 import type { ScriptPack } from './script-pack.ts';
-import { createRareTransliterator, createSpeller, type Worth } from './transliterate.ts';
+import { cached, createSpeller, type Speller, type Transliteration, type Transliterator, type Worth } from './transliterate.ts';
 
 /** Shares settle long before this. */
 const ROUNDS = 60;
@@ -16,9 +17,66 @@ const BALANCED = 0.55;
  */
 const FULL = 0.0072;
 
+export type Bonuses = Readonly<Record<string, number>>;
+
+/** Lets spellings with rare letters win over ones that sound slightly closer. */
+export interface Rarity {
+  bonuses: Bonuses;
+  /** How much rare letters are favoured, from 0 to 1. */
+  strength: number;
+  /** Lowest match, in percent. No word is taken below it, so the same words are respelled at any strength. */
+  minMatch: number;
+}
+
 /** What letters are worth in a search, at a strength from 0 to 1. */
-export const worthOf = (bonuses: Readonly<Record<string, number>>, strength: number): Worth =>
+export const worthOf = (bonuses: Bonuses, strength: number): Worth =>
   Object.fromEntries(Object.entries(bonuses).map(([letter, bonus]) => [letter, strength * FULL * bonus]));
+
+/** The strength itself and every step of the slider below it, down to 0. */
+function stepsDown(strength: number): number[] {
+  const below = Array.from({ length: Math.ceil(strength / RARE_STEP - 1e-9) }, (_, i) => Number((i * RARE_STEP).toFixed(9)));
+  return [strength, ...below.reverse()];
+}
+
+/** A word that would fall below the minimum gets the spelling of the next lower step that keeps it above. */
+export function createRareTransliterator(speller: Speller, { bonuses, strength, minMatch }: Rarity): Transliterator {
+  const steps = stepsDown(strength).map((step) => speller(worthOf(bonuses, step)));
+  return cached((ipa) => {
+    let result: Transliteration | null = null;
+    for (const step of steps) {
+      result = step(ipa);
+      if (!result || result.match >= minMatch / 100) break;
+    }
+    return result;
+  });
+}
+
+export interface Example {
+  word: string;
+  /** With rare letters. */
+  text: string;
+  /** Without favouring any letters. */
+  closest: string;
+}
+
+/**
+ * Shows what favouring rare letters does to some words, the change that came in last first.
+ * Changes that come in at the same strength are mostly the same swap, so one word stands for them.
+ */
+export function rareExamples(
+  words: readonly { word: string; ipa: string }[], speller: Speller, { bonuses, strength, minMatch }: Rarity,
+): Example[] {
+  const steps = stepsDown(strength).map((step) => createRareTransliterator(speller, { bonuses, strength: step, minMatch }));
+  const examples = new Map<number, Example>();
+  for (const { word, ipa } of words) {
+    const results = steps.map((spell) => spell(ipa));
+    const [now, closest] = [results[0], results.at(-1)];
+    if (!now || !closest || now.match < minMatch / 100 || now.text === closest.text) continue;
+    const age = results.findIndex((result) => result!.text !== now.text);
+    if (!examples.has(age)) examples.set(age, { word, text: now.text, closest: closest.text });
+  }
+  return [...examples].sort(([a], [b]) => a - b).map(([, example]) => example);
+}
 
 /**
  * Works out a bonus for each letter of a script for being rare in a language. A letter with the
@@ -37,7 +95,7 @@ export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): 
   for (let round = 0; round < ROUNDS; round++) {
     const counts = new Map(letters.map((letter) => [letter, 0]));
     let total = 0;
-    const respell = createRareTransliterator(speller, { worth: worthOf(bonuses, BALANCED), minMatch });
+    const respell = createRareTransliterator(speller, { bonuses, strength: BALANCED, minMatch });
     for (const { ipa, weight } of words) {
       for (const letter of respell(ipa)!.text) {
         counts.set(letter, counts.get(letter)! + weight);

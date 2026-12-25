@@ -5,8 +5,8 @@ import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
 import { BONUSES, PACKS } from '../src/engine/packs/index.ts';
-import { worthOf } from '../src/engine/rarity.ts';
-import { createRareTransliterator, createSpeller, type Speller, spellInFirst } from '../src/engine/transliterate.ts';
+import { createRareTransliterator } from '../src/engine/rarity.ts';
+import { createSpeller, type Speller, spellInFirst } from '../src/engine/transliterate.ts';
 import { known, LANGUAGES, matchOf, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
 import { DEFAULT_RARE } from '../src/shared/config.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
@@ -88,7 +88,7 @@ export default defineContentScript({
           id,
           minMatch,
           transliterate: createRareTransliterator(spellerFor(variant), {
-            worth: worthOf(BONUSES[`${language.variant}/${variant}`], rare), minMatch,
+            bonuses: BONUSES[`${language.variant}/${variant}`], strength: rare, minMatch,
           }),
         }))),
         scope: scopeOf(parts),

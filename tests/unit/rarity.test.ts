@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { parseSample, type Sample } from '../../src/engine/coverage.ts';
 import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
 import { BONUSES } from '../../src/engine/packs/index.ts';
-import { bonusesFor, worthOf } from '../../src/engine/rarity.ts';
-import { createRareTransliterator, createSpeller, createTransliterator } from '../../src/engine/transliterate.ts';
+import { bonusesFor, createRareTransliterator, rareExamples } from '../../src/engine/rarity.ts';
+import { createSpeller, createTransliterator } from '../../src/engine/transliterate.ts';
+import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
 import { DEFAULT_MATCH, DEFAULT_RARE, HIGHEST_MATCH, LOWEST_MATCH, MOST_RARE } from '../../src/shared/config.ts';
 
 const plain = createTransliterator(cyrillicRussian);
@@ -19,7 +20,7 @@ describe.each(['en-us', 'en-gb'] as const)('rare letters in %s', (dialect) => {
   }));
   const bonuses = BONUSES[`${dialect}/cyrillic-russian`];
   const rare = (strength: number, minMatch = DEFAULT_MATCH) =>
-    createRareTransliterator(speller, { worth: worthOf(bonuses, strength), minMatch });
+    createRareTransliterator(speller, { bonuses, strength, minMatch });
   const share = (letter: string, spell: typeof plain): number =>
     sample.ipa.reduce((sum, ipa, i) => sum + (spell(ipa)!.match >= DEFAULT_MATCH / 100 && spell(ipa)!.text.includes(letter) ? sample.weights[i]! : 0), 0);
 
@@ -46,6 +47,42 @@ describe.each(['en-us', 'en-gb'] as const)('rare letters in %s', (dialect) => {
     for (const letter of ['щ', 'ы', 'ц']) expect(share(letter, most)).toBeGreaterThan(share(letter, plain));
     expect(share('ш', most)).toBeGreaterThan(share('щ', most));
     expect(share('и', most)).toBeGreaterThan(share('ы', most));
+  });
+
+  it.each([80, DEFAULT_MATCH, 90])('never disappear from a word at a higher strength, with a minimum of %i', (minMatch) => {
+    const spells = STEPS.map((strength) => rare(strength, minMatch));
+    const count = (text: string) => ['щ', 'ы', 'ц', 'ь'].reduce((sum, letter) => sum + text.split(letter).length - 1, 0);
+    const lost = sample.ipa.flatMap((ipa) => {
+      const texts = spells.map((spell) => spell(ipa)!.text);
+      return texts.some((text, i) => i > 0 && count(text) < count(texts[i - 1]!)) ? [texts.join(' ')] : [];
+    });
+    expect(lost).toEqual([]);
+  });
+
+  describe('examples', () => {
+    const words = EXAMPLE_WORDS['en']!.map((word) => ({ word, ipa: dictionary.get(word)! }));
+    const at = (strength: number, minMatch = DEFAULT_MATCH) => rareExamples(words, speller, { bonuses, strength, minMatch });
+
+    it('show the latest change first', () => {
+      expect(at(0)).toEqual([]);
+      expect(at(0.1).map(({ word }) => word)).toEqual(['shirt']);
+      expect(at(DEFAULT_RARE)[0]).toEqual({ word: 'lights', text: 'лайц', closest: 'лайтс' });
+      expect(at(MOST_RARE).slice(0, 3).map(({ word }) => word)).toEqual(['city', 'she', 'make']);
+    });
+
+    it('leave out words below the minimum', () => {
+      expect(at(MOST_RARE, 95).map(({ word }) => word)).not.toContain('city');
+    });
+
+    it('cover every step that changes more than a few words', () => {
+      const spells = STEPS.map((strength) => rare(strength));
+      const total = sample.weights.reduce((sum, weight) => sum + weight);
+      for (let i = 1; i < STEPS.length; i++) {
+        const changed = sample.ipa.reduce((sum, ipa, k) => (
+          sum + (spells[i]!(ipa)!.match >= DEFAULT_MATCH / 100 && spells[i]!(ipa)!.text !== spells[i - 1]!(ipa)!.text ? sample.weights[k]! : 0)), 0) / total;
+        if (changed > 0.002) expect(at(STEPS[i]!), String(STEPS[i])).not.toEqual(at(STEPS[i - 1]!));
+      }
+    });
   });
 
   it.each([['make', 'making'], ['say', 'saying'], ['train', 'training'], ['ship', 'ships'], ['show', 'shows']])(

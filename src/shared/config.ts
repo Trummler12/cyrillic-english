@@ -15,6 +15,9 @@ export const HIGHEST_MATCH = 95;
  */
 export const DEFAULT_RARE = 0.5;
 export const MOST_RARE = 1;
+export const RARE_STEP = 0.1;
+/** How many examples of swaps are shown below that slider. */
+export const RARE_EXAMPLES = 3;
 
 /** Strength of a colour in percent: what a new colour starts with, so that it shows at once, and the end of the slider. */
 export const SUGGESTED_TINT = 35;
