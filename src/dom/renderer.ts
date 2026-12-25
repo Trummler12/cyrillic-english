@@ -159,8 +159,10 @@ export class Renderer {
   undoNormalize(node: Text): boolean {
     const rendering = this.#anchors.get(node);
     if (!rendering || node.parentNode || rendering.canary.parentNode || !rendering.container.parentNode) return false;
-    rendering.container.before(node);
-    this.restore(node);
+    this.keepSelection(() => {
+      rendering.container.before(node);
+      this.restore(node);
+    });
     return true;
   }
 

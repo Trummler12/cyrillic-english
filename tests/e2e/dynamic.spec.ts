@@ -525,21 +525,78 @@ test('text survives a page that normalizes it, also in a part it then removes', 
   await expect(page.locator('#a')).toHaveText('');
 });
 
+test('a selection survives normalize()', async ({ page }) => {
+  await expect(page.locator('#en cyren-w').first()).toBeAttached();
+  expect(await page.evaluate(async () => {
+    const p = document.querySelector('#en')!;
+    getSelection()!.selectAllChildren(p);
+    p.normalize();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return getSelection()!.toString() === p.textContent;
+  })).toBe(true);
+});
+
+/** Fills the page with long parts and notes the order in which they are first respelled. */
+const fillParts = (page: Page, style = '') => page.evaluate((css) => {
+  const live = document.querySelector('#live')!;
+  const order: string[] = ((window as any).order = []);
+  new MutationObserver((records) => {
+    for (const { target } of records) {
+      const id = (target as Element).closest?.('#live > div')?.id;
+      if (id && !order.includes(id) && document.querySelector(`#${id} cyren-w`)) order.push(id);
+    }
+  }).observe(live, { childList: true, subtree: true });
+  const words = ['table', 'house', 'river', 'garden', 'music'];
+  live.innerHTML = words.map((word, i) => `<div id="part${i}" style="${css}">${`<p>This is the ${word} that we can speak about, and it is good.</p>`.repeat(100)}</div>`).join('');
+  document.querySelector('#part3')!.scrollIntoView();
+}, style);
+const orderOf = (page: Page): Promise<string[]> => page.evaluate(() => (window as any).order);
+
 test('text in view comes before the rest', async ({ page }) => {
-  await page.evaluate(() => {
-    const live = document.querySelector('#live')!;
-    const order: string[] = ((window as any).order = []);
-    new MutationObserver((records) => {
-      for (const { target } of records) {
-        const id = (target as Element).closest?.('#live > div')?.id;
-        if (id && !order.includes(id) && document.querySelector(`#${id} cyren-w`)) order.push(id);
-      }
-    }).observe(live, { childList: true, subtree: true });
-    const words = ['table', 'house', 'river', 'garden', 'music'];
-    live.innerHTML = words.map((word, i) => `<div id="part${i}">${`<p>This is the ${word} that we can speak about, and it is good.</p>`.repeat(100)}</div>`).join('');
-    document.querySelector('#part3')!.scrollIntoView();
-  });
+  await fillParts(page);
   await expect(page.locator('#part0 cyren-w').first()).toBeAttached({ timeout: 15_000 });
-  const order: string[] = await page.evaluate(() => (window as any).order);
+  const order = await orderOf(page);
   expect([order[0], order.at(-1)]).toEqual(['part3', 'part0']);
+});
+
+test('the order follows a reader who scrolls away', async ({ page }) => {
+  await page.evaluate(() => { window.lookupDelay = 400; });
+  await fillParts(page);
+  // From within the page, as the next batches would be done before a call from outside arrives.
+  const endIsDone = await page.evaluate(async () => {
+    const appears = async (selector: string) => {
+      while (!document.querySelector(`${selector} cyren-w`)) await new Promise((resolve) => setTimeout(resolve, 10));
+    };
+    await appears('#part3');
+    scrollTo(0, 0);
+    await appears('#part0 p:first-child');
+    return document.querySelector('#part4 p:last-child cyren-w') !== null;
+  });
+  // Seen from where the reader was before, the end is nearer than the beginning.
+  expect(endIsDone).toBe(false);
+});
+
+test('text in elements without a box of their own counts as in view', async ({ page }) => {
+  await page.addStyleTag({ content: '#part3 p { display: contents }' });
+  await fillParts(page);
+  await expect(page.locator('#part0 cyren-w').first()).toBeAttached({ timeout: 15_000 });
+  expect((await orderOf(page))[0]).toBe('part3');
+});
+
+test('areas that the browser skips are not measured', async ({ page }) => {
+  await page.evaluate(() => {
+    const measured: string[] = ((window as any).measured = []);
+    const { getBoundingClientRect } = Element.prototype;
+    Element.prototype.getBoundingClientRect = function () {
+      const part = this.closest('#live > div');
+      if (part && part !== this) measured.push(part.id);
+      return getBoundingClientRect.call(this);
+    };
+  });
+  await fillParts(page, 'content-visibility: auto; contain-intrinsic-size: auto 5000px');
+  await expect(page.locator('#part0 cyren-w').first()).toBeAttached({ timeout: 15_000 });
+  expect((await orderOf(page))[0]).toBe('part3');
+  const measured: string[] = await page.evaluate(() => (window as any).measured);
+  expect(measured).toContain('part3');
+  expect(measured).not.toContain('part0');
 });
