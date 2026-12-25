@@ -536,6 +536,24 @@ test('a selection survives normalize()', async ({ page }) => {
   })).toBe(true);
 });
 
+test('normalizing a long page asks for the selection only a few times', async ({ page }) => {
+  await page.evaluate(() => {
+    document.querySelector('#live')!.innerHTML = '<p>This is a good test of it.</p>'.repeat(300);
+  });
+  await expect(page.locator('#live p:last-child cyren-w').first()).toBeAttached();
+  const [asked, text] = await page.evaluate(async () => {
+    const live = document.querySelector('#live')!;
+    let count = 0;
+    const { getSelection } = document;
+    document.getSelection = () => { count++; return getSelection.call(document); };
+    live.normalize();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return [count, live.textContent] as const;
+  });
+  expect(text).toBe('This is a good test of it.'.repeat(300));
+  expect(asked).toBeLessThan(10);
+});
+
 /** Fills the page with long parts and notes the order in which they are first respelled. */
 const fillParts = (page: Page, style = '') => page.evaluate((css) => {
   const live = document.querySelector('#live')!;

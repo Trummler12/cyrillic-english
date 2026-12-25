@@ -5,7 +5,7 @@ import { findWords, isAcronym, type Word } from '../lang/words.ts';
 import type { Pronunciations } from '../shared/messages.ts';
 import { type Block, collectBlocks, declaresEnglish } from './blocks.ts';
 import { isSkipped, type Scope } from './parts.ts';
-import { type Holder, isShadowRoot, parentOf } from './trees.ts';
+import { type Holder, isShadowRoot, parentOf, type Tree } from './trees.ts';
 import { Renderer, type Replacement, type Tints } from './renderer.ts';
 
 export interface RespellerOptions {
@@ -86,6 +86,7 @@ export class Respeller {
   /** Whether anything was scrolled since the waiting blocks were put in order, and when that was. */
   #scrolled = false;
   #orderedAt = 0;
+  readonly #onScroll = (): void => { this.#scrolled = true; };
   #stopped = false;
   #failures = 0;
   /** No lookups before this time, because the last one failed. */
@@ -100,8 +101,7 @@ export class Respeller {
       this.#onMutations(records);
       this.#showAgain(records);
     });
-    // Captured, as pages can also scroll in an area of their own.
-    doc.addEventListener('scroll', () => { this.#scrolled = true; }, { capture: true, passive: true, signal: this.#abort.signal });
+    this.#watchScrolling(doc);
     // No event tells when a page makes itself editable as a whole, but these come before the first change.
     for (const type of ['focusin', 'pointerdown', 'beforeinput']) {
       doc.addEventListener(type, () => {
@@ -143,7 +143,9 @@ export class Respeller {
   #collect(nodes: Iterable<Node>): Block[] {
     return collectBlocks(nodes, (node) => this.#renderer.textOf(node), this.#options.scope, {
       shadow: (root) => {
-        if (this.#renderer.enter(root)) this.#observer.observe(root, WATCHED);
+        if (!this.#renderer.enter(root)) return;
+        this.#observer.observe(root, WATCHED);
+        this.#watchScrolling(root);
       },
       possibleHost: (element) => {
         if (this.#possibleHosts.size >= MOST_HOSTS || this.#possibleHosts.has(element)) return;
@@ -209,6 +211,7 @@ export class Respeller {
     this.#removed = false;
     // Text first: a node the page wrote to must not get its old text back when it was also moved.
     for (const record of records) if (record.type === 'characterData') this.#onText(record);
+    for (const node of this.#renderer.undoNormalize(records.flatMap((r) => [...r.removedNodes]))) this.#enqueue(node);
     for (const record of records) {
       if (record.type === 'attributes') this.#onAttribute(record);
       else if (record.type === 'childList') this.#onChildren(record);
@@ -238,10 +241,6 @@ export class Respeller {
   #onChildren({ addedNodes, removedNodes }: MutationRecord): void {
     const renderer = this.#renderer;
     for (const node of removedNodes) {
-      if (renderer.isAnchor(node) && renderer.undoNormalize(node)) {
-        this.#enqueue(node);
-        continue;
-      }
       const owner = renderer.ownerOf(node);
       if (owner && renderer.isAnchor(owner)) {
         // The page removed the visible text itself, for example as the last child.
@@ -300,6 +299,11 @@ export class Respeller {
       this.#running = false;
       this.#schedule();
     }
+  }
+
+  /** Captured, as pages can also scroll in an area of their own. These events do not leave a shadow root. */
+  #watchScrolling(tree: Tree): void {
+    tree.addEventListener('scroll', this.#onScroll, { capture: true, passive: true, signal: this.#abort.signal });
   }
 
   #inOrder(blocks: readonly Block[]): Block[][] {

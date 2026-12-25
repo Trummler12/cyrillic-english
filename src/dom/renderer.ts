@@ -154,16 +154,22 @@ export class Renderer {
   /**
    * `normalize()` deletes empty text nodes, and so the page's own. That looks like the
    * page removing its text, except that our empty node in the container is gone as well.
-   * Puts the text back as the page had it, and returns whether that was the case.
+   * Puts such text back as the page had it, and returns its nodes. All at once, because
+   * reading the selection after each change can make the browser lay out the page again.
    */
-  undoNormalize(node: Text): boolean {
-    const rendering = this.#anchors.get(node);
-    if (!rendering || node.parentNode || rendering.canary.parentNode || !rendering.container.parentNode) return false;
-    this.keepSelection(() => {
-      rendering.container.before(node);
-      this.restore(node);
+  undoNormalize(removed: Iterable<Node>): Text[] {
+    const lost = [...new Set(removed)].filter((node): node is Text => {
+      const rendering = this.#anchors.get(node as Text);
+      return Boolean(rendering && !node.parentNode && !rendering.canary.parentNode && rendering.container.parentNode);
     });
-    return true;
+    if (lost.length === 0) return lost;
+    this.keepSelection(() => {
+      for (const node of lost) {
+        this.#anchors.get(node)!.container.before(node);
+        this.restore(node);
+      }
+    });
+    return lost;
   }
 
   /** Gives a text node its original text back. */
