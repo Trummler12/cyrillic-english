@@ -5,7 +5,7 @@ import { findWords, isAcronym, type Word } from '../lang/words.ts';
 import type { Pronunciations } from '../shared/messages.ts';
 import { type Block, collectBlocks, declaresEnglish } from './blocks.ts';
 import { isSkipped, type Scope } from './parts.ts';
-import { parentOf } from './trees.ts';
+import { type Holder, isShadowRoot, parentOf } from './trees.ts';
 import { Renderer, type Replacement, type Tints } from './renderer.ts';
 
 export interface RespellerOptions {
@@ -231,6 +231,10 @@ export class Respeller {
   #onChildren({ addedNodes, removedNodes }: MutationRecord): void {
     const renderer = this.#renderer;
     for (const node of removedNodes) {
+      if (renderer.isAnchor(node) && renderer.undoNormalize(node)) {
+        this.#enqueue(node);
+        continue;
+      }
       const owner = renderer.ownerOf(node);
       if (owner && renderer.isAnchor(owner)) {
         // The page removed the visible text itself, for example as the last child.
@@ -273,7 +277,7 @@ export class Respeller {
       for (let nodes = this.#takeDue(); nodes.length > 0; nodes = this.#takeDue()) {
         this.#checkHosts();
         const blocks = this.#editable() ? [] : this.#collect(nodes);
-        const all = [...batches(blocks)];
+        const all = [...batches(nearestFirst(blocks))];
         for (const [i, batch] of all.entries()) {
           if (this.#stopped) return;
           if (!(await this.#respell(batch))) {
@@ -390,6 +394,22 @@ export class Respeller {
       return [{ start: offset + start, end: offset + end, text: matchCase(text, result.text), ipa, script: result.script }];
     });
   }
+}
+
+/** Blocks in view come first, then the others by their distance from it, and hidden ones last. */
+function nearestFirst(blocks: readonly Block[]): readonly Block[] {
+  if (blocks.reduce((sum, { text }) => sum + text.length, 0) <= BATCH_SIZE) return blocks;
+  const distances = new Map<Holder, number>();
+  for (const { element } of blocks) {
+    if (distances.has(element)) continue;
+    const { top, bottom, width, height } = (isShadowRoot(element) ? element.host : element).getBoundingClientRect();
+    distances.set(element, width === 0 && height === 0 ? Infinity : Math.max(0, top - innerHeight, -bottom));
+  }
+  // Infinity minus itself is not a number.
+  return blocks.toSorted((a, b) => {
+    const [x, y] = [distances.get(a.element)!, distances.get(b.element)!];
+    return x === y ? 0 : x - y;
+  });
 }
 
 function* batches(blocks: readonly Block[]): Generator<Block[]> {

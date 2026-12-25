@@ -18,6 +18,8 @@ interface Rendering {
   original: string;
   replacements: readonly Replacement[];
   container: HTMLElement;
+  /** An empty text node at the end of the container, see `undoNormalize`. */
+  canary: Text;
 }
 
 interface Place {
@@ -144,7 +146,22 @@ export class Renderer {
       at = end;
     }
     if (at < original.length) container.append(original.slice(at));
-    this.#attach(node, { original, replacements, container });
+    const canary = this.#doc.createTextNode('');
+    container.append(canary);
+    this.#attach(node, { original, replacements, container, canary });
+  }
+
+  /**
+   * `normalize()` deletes empty text nodes, and so the page's own. That looks like the
+   * page removing its text, except that our empty node in the container is gone as well.
+   * Puts the text back as the page had it, and returns whether that was the case.
+   */
+  undoNormalize(node: Text): boolean {
+    const rendering = this.#anchors.get(node);
+    if (!rendering || node.parentNode || rendering.canary.parentNode || !rendering.container.parentNode) return false;
+    rendering.container.before(node);
+    this.restore(node);
+    return true;
   }
 
   /** Gives a text node its original text back. */

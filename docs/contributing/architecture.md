@@ -17,6 +17,8 @@ Some cases need extra care:
 
 - **Copies** would carry the extension's elements and styles along. The selected text is put back as it was for the moment in which the browser collects the copy. For dragged text only the styles are switched off.
 - **Frameworks** such as React keep references to their text nodes. The page's node is emptied but stays where it was; when the page writes to it or moves it, the respelling follows. A node that leaves the page gets its text back at once, so it is intact if it returns.
+- **`normalize()`** deletes empty text nodes, and so the page's emptied ones, which looks as if the page had removed its text. An empty node of the extension's own at the end of each respelled text tells the two apart: `normalize()` deletes it too, and the text is then put back.
+- **Long pages** are respelled in batches, those in view first and the rest by their distance from it.
 - **Text in progress** is left alone until it has not changed for a quarter of a second, because a page may still be appending to it. Text that has grown at its end waits three seconds. For the same reason the first run waits until the page has loaded. The exception is text that was respelled a moment ago and that the page replaces with the same text: it is respelled before the browser paints, so that it does not flicker. For the same text this happens at most once in a quarter of a second, because a page that guards its content would otherwise answer each time and never get to paint.
 - **Areas that become editable** are restored, so that an editor does not save the extension's elements.
 - **Clicks** go through the respelled words to the page's own element. The bubble therefore finds its word by position.
@@ -67,7 +69,6 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 - Text that a component shows through a slot does not follow what the component puts around the slot, such as a button or `translate="no"`.
 - A page that is made editable as a whole after it was respelled keeps the extension's elements until the first click or focus. If it saves itself before that, they are saved too.
 - In a small frame, the bubble can be cut off, as it cannot leave the frame.
-- A page that calls `normalize()` on a respelled paragraph deletes the emptied text nodes, which cannot be told apart from removing the text. The text then disappears until the page is reloaded.
 - A page script that reads `Text.data`, `nodeValue` or `innerHTML` of respelled text sees the emptied node or the extension's elements. If it appends to such a node after a pause, only the appended part remains; `insertData()` and `splitText()` throw an error.
 - A page that writes to a respelled text node and reads the text around it in the same step sees the old text as well.
 - An element that a page replaces with one of exactly the same text loses that text if the page then goes on appending to the same text node.

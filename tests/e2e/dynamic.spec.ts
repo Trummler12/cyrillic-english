@@ -504,3 +504,42 @@ test('random changes give the same page as without the extension', async ({ page
   });
   expect(differences).toEqual([]);
 });
+
+test('text survives a page that normalizes it, also in a part it then removes', async ({ page }) => {
+  const TEXT = 'The large model can speak good English.';
+  await page.evaluate((text) => { document.querySelector('#live')!.innerHTML = `<p id="a">${text}</p><p id="b">${text}</p>`; }, TEXT);
+  await expect(page.locator('#b cyren-w').first()).toBeAttached();
+  const texts = await page.evaluate(async () => {
+    const [a, b] = ['#a', '#b'].map((id) => document.querySelector(id)!);
+    a!.normalize();
+    const during = a!.textContent;
+    b!.normalize();
+    b!.remove();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return [during, a!.textContent, b!.innerHTML];
+  });
+  expect(texts).toEqual([TEXT, TEXT, TEXT]);
+  await expect(page.locator('#a cyren-w').first()).toBeAttached();
+  // Removing only the text node still removes the text.
+  await page.evaluate(() => { const a = document.querySelector('#a')!; a.removeChild(a.firstChild!); });
+  await expect(page.locator('#a')).toHaveText('');
+});
+
+test('text in view comes before the rest', async ({ page }) => {
+  await page.evaluate(() => {
+    const live = document.querySelector('#live')!;
+    const order: string[] = ((window as any).order = []);
+    new MutationObserver((records) => {
+      for (const { target } of records) {
+        const id = (target as Element).closest?.('#live > div')?.id;
+        if (id && !order.includes(id) && document.querySelector(`#${id} cyren-w`)) order.push(id);
+      }
+    }).observe(live, { childList: true, subtree: true });
+    const words = ['table', 'house', 'river', 'garden', 'music'];
+    live.innerHTML = words.map((word, i) => `<div id="part${i}">${`<p>This is the ${word} that we can speak about, and it is good.</p>`.repeat(100)}</div>`).join('');
+    document.querySelector('#part3')!.scrollIntoView();
+  });
+  await expect(page.locator('#part0 cyren-w').first()).toBeAttached({ timeout: 15_000 });
+  const order: string[] = await page.evaluate(() => (window as any).order);
+  expect([order[0], order.at(-1)]).toEqual(['part3', 'part0']);
+});
