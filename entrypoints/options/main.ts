@@ -34,6 +34,7 @@ function show(next: Exclusion[]): void {
     kind.textContent = translate(reachOf(entry));
     const remove = document.createElement('button');
     remove.type = 'button';
+    remove.className = 'remove';
     remove.textContent = '×';
     remove.title = translate('removeEntry', readable(entry));
     remove.setAttribute('aria-label', remove.title);

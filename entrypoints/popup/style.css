@@ -73,7 +73,7 @@ select:enabled:hover {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  margin: 0.25rem 0;
+  min-height: var(--target);
   padding: 0;
   border: 0;
   border-radius: 0.2rem;

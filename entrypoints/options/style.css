@@ -39,6 +39,7 @@ fieldset label {
 fieldset label {
   display: flex;
   align-items: baseline;
+  min-height: var(--target);
   gap: 0.4rem;
   padding: 0.15rem 0;
 }

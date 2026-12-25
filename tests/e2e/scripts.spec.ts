@@ -5,6 +5,7 @@ import { matchesOf, parseSample, shares } from '../../src/engine/coverage.ts';
 import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
 import type { Grapheme } from '../../src/engine/script-pack.ts';
 import { createTransliterator } from '../../src/engine/transliterate.ts';
+import { tooClose } from './targets.ts';
 import { greek, hiragana } from './trial-packs.ts';
 
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -83,6 +84,25 @@ test('a mark sets the slider to where both scripts get as many words', async ({ 
   await expect(row(page, 'Greek').locator('.mark')).toHaveCount(0);
 });
 
+test('everything to click on is large enough or has enough space around it', async ({ page }) => {
+  await row(page, 'Greek').locator('.settings').click();
+  await page.getByRole('button', { name: 'Colors' }).click();
+  expect(await tooClose(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Rearrange' }).click();
+  expect(await tooClose(page)).toEqual([]);
+});
+
+test('a small line shows where a slider started', async ({ page }) => {
+  await row(page, 'Greek').locator('.settings').click();
+  const slider = row(page, 'Greek').locator('[type="range"]');
+  const mark = row(page, 'Greek').getByTitle('Default: ≥ 85 %');
+  const [line, track] = [(await mark.boundingBox())!, (await slider.boundingBox())!];
+  expect(line.y).toBeGreaterThan(track.y + track.height / 2);
+  expect(line.width).toBeGreaterThan(18);
+  await mark.click();
+  await expect(slider).toHaveValue('85');
+});
+
 test('scripts can be put in another order', async ({ page }) => {
   await page.getByRole('button', { name: 'Rearrange' }).click();
   await expect(page.locator('#scripts .remove')).toHaveCount(0);
@@ -96,11 +116,15 @@ test('scripts can be put in another order', async ({ page }) => {
   // At the top there is no further up, so the focus goes to the other button.
   await expect(up).toBeDisabled();
   await expect(row(page, 'Kana').locator('.down')).toBeFocused();
-  // The names do not move when the arrows replace the "×".
-  const left = async () => (await row(page, 'Greek').locator('.name').boundingBox())!.x;
-  const arranged = await left();
+  // Nothing moves when the arrows replace the "×".
+  const places = () => page.locator('#scripts .choice, #scripts .name, #scripts :is(.move, .remove)').evaluateAll((all) => all.map((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return [x, y, width, height].map(Math.round);
+  }));
+  const arranged = await places();
   await page.getByRole('button', { name: 'Rearrange' }).click();
-  expect(Math.abs(await left() - arranged)).toBeLessThan(1);
+  await expect(page.locator('#scripts .remove')).toHaveCount(3);
+  expect(await places()).toEqual(arranged);
 });
 
 test('a double click on an arrow moves a script by one place', async ({ page }) => {
@@ -139,4 +163,21 @@ test('every script has its own colour', async ({ page }) => {
   expect(await page.evaluate(() => window.state.scripts.map(({ tint }) => tint ?? null))).toEqual([null, { hue: 120, strength: 35 }, null]);
   await page.getByRole('button', { name: 'Colors' }).click();
   await expect(page.locator('.hue')).toHaveCount(0);
+});
+
+test('the colour of a single script is one of its settings', async ({ page }) => {
+  for (const id of ['Kana', 'Greek']) {
+    await row(page, id).hover();
+    await row(page, id).locator('.remove').click();
+  }
+  const colors = page.getByRole('button', { name: 'Colors' });
+  await expect(colors).toBeHidden();
+  await expect(page.locator('.hue')).toBeHidden();
+  await row(page, 'Cyrillic').locator('.settings').click();
+  await expect(page.locator('.hue')).toBeVisible();
+  // With a second one there is something to compare, so all colours are set in one place.
+  await add(page, '#scripts', 'Greek');
+  await expect(page.locator('.hue')).toHaveCount(0);
+  await colors.click();
+  await expect(page.locator('.hue:visible')).toHaveCount(2);
 });

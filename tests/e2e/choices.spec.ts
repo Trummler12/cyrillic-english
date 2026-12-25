@@ -81,7 +81,7 @@ test('long texts are shortened only where the space ends', async ({ page }) => {
   const long = 'a name that is far too long for the width of the popup';
   await page.addStyleTag({ content: 'body { width: 20rem; }' });
   const names = ['short', long, 'plain', `plain ${long}`];
-  await page.evaluate((all) => window.showList(all, all, '+ add something with a longer text'), names);
+  await page.evaluate((all) => window.showList(all, [...all, 'left to add'], '+ add something with a longer text'), names);
   // The colon stays outside the part that is shortened, and is only there in front of a variant.
   await expect(page.locator('.name')).toHaveText(['short:', `${long}:`, 'plain', `plain ${long}`]);
   const cut = await page.locator('.name > span').evaluateAll((all) => all.map((e) => e.scrollWidth > e.clientWidth));

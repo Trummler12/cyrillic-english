@@ -17,6 +17,9 @@
   "closerSounds": {
     "message": "genauerer Klang"
   },
+  "default": {
+    "message": "Auf Vorgabe zurücksetzen"
+  },
   "lowestValue": {
     "message": "Minimum: $VALUE$",
     "placeholders": {
@@ -274,6 +277,9 @@
   },
   "hue": {
     "message": "Farbton"
+  },
+  "noColor": {
+    "message": "Bei Stärke 0 ohne Farbe."
   },
   "strength": {
     "message": "Stärke"

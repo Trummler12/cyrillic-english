@@ -9,6 +9,8 @@
   --control: #ececf1;
   --danger: #c62828;
   --warn: #8a6100;
+  /* 24 px, the least that WCAG 2.2 asks for something to click on. */
+  --target: 1.67rem;
   font: 0.9rem/1.4 system-ui, sans-serif;
   accent-color: var(--accent);
 }
@@ -57,6 +59,26 @@ button {
 button:hover {
   border-color: var(--accent);
 }
+[type='checkbox'] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+}
+.remove {
+  display: grid;
+  flex: none;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  place-items: center;
+  border: 0;
+  font-size: 1.2em;
+  line-height: 1;
+  color: var(--danger);
+}
+.remove:hover {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+}
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -80,6 +102,8 @@ button:hover {
 /* As wide as its longest text, unless the container is narrower. */
 select {
   box-sizing: border-box;
+  /* The height of a line depends on the fonts of the system. */
+  min-height: var(--target);
   min-width: 0;
   max-width: 100%;
   overflow: hidden;

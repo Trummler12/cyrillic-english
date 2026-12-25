@@ -39,16 +39,18 @@ function stepsDown(strength: number): number[] {
 }
 
 /** A word that would fall below the minimum gets the spelling of the next lower step that keeps it above. */
+function firstAbove(steps: readonly Transliterator[], minMatch: number, ipa: string): Transliteration | null {
+  let result: Transliteration | null = null;
+  for (const step of steps) {
+    result = step(ipa);
+    if (!result || result.match >= minMatch / 100) break;
+  }
+  return result;
+}
+
 export function createRareTransliterator(speller: Speller, { bonuses, strength, minMatch }: Rarity): Transliterator {
   const steps = stepsDown(strength).map((step) => speller(worthOf(bonuses, step)));
-  return cached((ipa) => {
-    let result: Transliteration | null = null;
-    for (const step of steps) {
-      result = step(ipa);
-      if (!result || result.match >= minMatch / 100) break;
-    }
-    return result;
-  });
+  return cached((ipa) => firstAbove(steps, minMatch, ipa));
 }
 
 export interface Example {
@@ -66,10 +68,10 @@ export interface Example {
 export function rareExamples(
   words: readonly { word: string; ipa: string }[], speller: Speller, { bonuses, strength, minMatch }: Rarity,
 ): Example[] {
-  const steps = stepsDown(strength).map((step) => createRareTransliterator(speller, { bonuses, strength: step, minMatch }));
+  const steps = stepsDown(strength).map((step) => cached(speller(worthOf(bonuses, step))));
   const examples = new Map<number, Example>();
   for (const { word, ipa } of words) {
-    const results = steps.map((spell) => spell(ipa));
+    const results = steps.map((_, i) => firstAbove(steps.slice(i), minMatch, ipa));
     const [now, closest] = [results[0], results.at(-1)];
     if (!now || !closest || now.match < minMatch / 100 || now.text === closest.text) continue;
     const age = results.findIndex((result) => result!.text !== now.text);

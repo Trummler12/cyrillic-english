@@ -13,7 +13,7 @@ export interface ChoicesOptions<T extends Choice> {
   variantName: (variant: string) => string;
   /** Settings of a single entry: a button for its row, and what it unfolds. */
   settings?: (entry: T) => { button: HTMLButtonElement; panel: HTMLElement; onOpen: () => void };
-  /** Colour settings of an entry, shown for all of them at once. */
+  /** Colour settings of an entry. They are part of its settings while it is the only one, and shown for all at once otherwise. */
   colors?: (entry: T, save: () => void) => HTMLElement;
   /** Set where the order matters. */
   arrange?: { button: string; hint: string; up: (name: string) => string; down: (name: string) => string };
@@ -38,6 +38,8 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   // Entries that a later version synced stay in the list, but cannot be shown.
   let entries = [...options.entries];
   const shown = (): T[] => known(entries, catalog);
+  /** There is nothing to tell apart or to arrange. */
+  const isSingle = (): boolean => shown().length < 2;
   let unfolded = false;
   let arranging = false;
   let coloring = false;
@@ -143,7 +145,12 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
       row.append(button);
       item.append(panel);
     }
-    if (options.colors && coloring) item.append(options.colors(entry, save));
+    const single = isSingle();
+    if (options.colors && (single || coloring)) {
+      const colors = options.colors(entry, save);
+      colors.classList.toggle('inside', single);
+      item.append(colors);
+    }
     return item;
   }
 
@@ -180,7 +187,7 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   }
 
   function draw(): void {
-    if (shown().length < 2) arranging = false;
+    if (isSingle()) arranging = coloring = false;
     // What was open stays open.
     const open = [...list.querySelectorAll<HTMLElement>('li:has([aria-expanded="true"])')].map((item) => item.dataset.id);
     list.replaceChildren(...shown().map(rowOf));
@@ -189,9 +196,12 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     none.hidden = shown().some(({ on }) => on);
     order.hidden = !arranging;
     offers.replaceChildren(...Object.keys(catalog).map(offerOf));
-    colorsButton.disabled = shown().length === 0;
+    colorsButton.hidden = isSingle();
     colorsButton.setAttribute('aria-pressed', String(coloring));
-    arrangeButton.disabled = shown().length < 2;
+    // Buttons without any effect would only raise questions.
+    const present = shown().map(({ id }) => id);
+    add.hidden = Object.keys(catalog).every((id) => present.includes(id));
+    arrangeButton.hidden = isSingle();
     arrangeButton.setAttribute('aria-pressed', String(arranging));
   }
 

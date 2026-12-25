@@ -17,6 +17,9 @@
   "closerSounds": {
     "message": "closer sounds"
   },
+  "default": {
+    "message": "Reset to default"
+  },
   "lowestValue": {
     "message": "Minimum: $VALUE$",
     "placeholders": {
@@ -274,6 +277,9 @@
   },
   "hue": {
     "message": "Hue"
+  },
+  "noColor": {
+    "message": "No color at strength 0."
   },
   "strength": {
     "message": "Strength"

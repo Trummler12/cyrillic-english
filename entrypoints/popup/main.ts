@@ -137,6 +137,7 @@ const match = matchSettings({
       none: translate('rareNone'),
       lower: translate('never'),
       higher: translate('often'),
+      default: translate('default'),
       label: (name) => translate('settingOf', [translate('rareLetters'), name]),
       example: ({ word, text, closest }) => translate('rareExample', [word, text, closest]),
     },
@@ -161,6 +162,7 @@ const match = matchSettings({
     higher: translate('closerSounds'),
     lowest: (value) => translate('lowestValue', value),
     highest: (value) => translate('highestValue', value),
+    default: (value) => `${translate('default')}: ${value}`,
     marks: translate('marksHint'),
     label: (name) => translate('minMatchOf', name),
     evenWith: (name) => translate('evenWith', name),
@@ -199,6 +201,7 @@ showChoices(byId('scripts'), {
     texts: {
       hue: translate('hue'),
       strength: translate('strength'),
+      none: translate('noColor'),
       label: (setting, name) => translate('settingOf', [setting, name]),
     },
     save,

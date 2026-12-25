@@ -1,6 +1,7 @@
 import type { Example } from '../engine/rarity.ts';
 import type { Matches, ScriptChoice } from '../shared/catalog.ts';
 import { DEFAULT_RARE, MOST_RARE, RARE_EXAMPLES, RARE_STEP } from '../shared/config.ts';
+import { defaultMark } from './default-mark.ts';
 import { make } from './make.ts';
 
 export interface RareTexts {
@@ -9,6 +10,8 @@ export interface RareTexts {
   none: string;
   lower: string;
   higher: string;
+  /** Explains the mark at the value the slider starts with. */
+  default: string;
   label: (script: string) => string;
   example: (example: Example) => string;
 }
@@ -53,6 +56,7 @@ export function rareSettings(
   const element = make('div', { className: 'slider rare-letters' },
     make('span', { textContent: texts.title }),
     input,
+    defaultMark(input, DEFAULT_RARE, texts.default),
     make('p', { className: 'row hint ends', ariaHidden: 'true' },
       make('span', { textContent: texts.lower }), make('span', { textContent: texts.higher })),
     list);

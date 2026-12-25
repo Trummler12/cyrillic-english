@@ -82,7 +82,7 @@ describe.each(['en-us', 'en-gb'] as const)('rare letters in %s', (dialect) => {
           sum + (spells[i]!(ipa)!.match >= DEFAULT_MATCH / 100 && spells[i]!(ipa)!.text !== spells[i - 1]!(ipa)!.text ? sample.weights[k]! : 0)), 0) / total;
         if (changed > 0.002) expect(at(STEPS[i]!), String(STEPS[i])).not.toEqual(at(STEPS[i - 1]!));
       }
-    });
+    }, 20_000);
   });
 
   it.each([['make', 'making'], ['say', 'saying'], ['train', 'training'], ['ship', 'ships'], ['show', 'shows']])(

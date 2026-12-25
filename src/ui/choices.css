@@ -5,24 +5,19 @@
 }
 .choice {
   gap: 0.4rem;
-  padding: 0.25rem 0;
+  min-height: var(--target);
+  padding: 0.1rem 0;
 }
 .choice input {
   flex: none;
-  margin: 0;
 }
 .off .choice > :not(.remove, .move, input),
 .off .panel {
   opacity: 0.6;
 }
-.remove {
-  width: 1.2rem;
-  margin-left: -0.45rem;
-  padding: 0;
-  border: 0;
-  font-size: 1.2em;
-  line-height: 1.1;
-  color: var(--danger);
+/* Reaches into the space around it, so that the name does not have to give way. */
+.choice > :is(.remove, .move) {
+  margin: 0 -0.1rem 0 -0.7rem;
 }
 /* Where a pointer can hover, the button waits for it, but keeps its place. */
 @media (hover: hover) {
@@ -30,15 +25,12 @@
     opacity: 0;
   }
 }
-.remove:hover {
-  background: color-mix(in srgb, var(--danger) 18%, transparent);
-}
 .match,
-.settings,
-.remove {
+.settings {
   flex: none;
 }
 .match {
+  min-height: var(--target);
   padding: 0.15rem 0.4rem;
   border-color: transparent;
   border-radius: 0.4rem;
@@ -100,20 +92,25 @@
 }
 .more {
   display: block;
-  padding: 0.15rem 0;
+  min-height: var(--target);
+  padding: 0;
   border: 0;
   color: var(--accent);
 }
 .tools {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.25rem 0.9rem;
-  margin: 0.25rem 0;
+}
+.tools:not(:has(> :not([hidden]))) {
+  display: none;
 }
 .plain {
   max-width: 100%;
+  min-height: var(--target);
   overflow: hidden;
-  padding: 0.15rem 0;
+  padding: 0;
   border: 0;
   border-radius: 0.2rem;
   text-overflow: ellipsis;
@@ -164,16 +161,16 @@ button:disabled {
 .offers :is(.some, .close)::after {
   content: ' ⚠';
 }
-/* As wide as the "×" that it replaces. */
+/* Both together are as large as the "×" that they replace, so that no row changes its size. */
 .move {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   flex: none;
-  width: 1.2rem;
-  margin-left: -0.45rem;
+  width: var(--target);
 }
 .move button {
   display: grid;
-  height: 0.75rem;
+  height: var(--target);
   padding: 0;
   place-items: center;
   border: 0;
@@ -205,6 +202,32 @@ button:disabled {
 .marks {
   position: relative;
   height: 0;
+}
+/* Where the slider was before anyone moved it. */
+.default {
+  position: absolute;
+  top: 0;
+  left: calc(0.55rem + (100% - 1.1rem) * var(--at));
+  width: 1.4rem;
+  height: 0.9rem;
+  margin-left: -0.7rem;
+  padding: 0;
+  border: 0;
+  color: var(--quiet);
+}
+/* The line itself; the button around it is wider, so that it can be hit. */
+.default::before {
+  content: '';
+  position: absolute;
+  top: 0.05rem;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 0.4rem;
+  border-radius: 1px;
+  background: currentColor;
+}
+.default:hover {
+  color: var(--accent);
 }
 /* The chosen value, above the thumb. */
 .value {
@@ -249,7 +272,11 @@ button:disabled {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 0.35rem 0.6rem;
+  gap: 0.6rem;
+}
+/* The colour of a single script is one of its settings, so it opens and closes with them. */
+.panel[hidden] + .inside {
+  display: none;
 }
 .tint .hue {
   height: 0.6rem;
@@ -272,6 +299,10 @@ button:disabled {
   border: 2px solid var(--card);
   border-radius: 50%;
   background: oklch(0.62 0.2 var(--hue));
+}
+.tint .hint {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 /* The same mix as in page.css. */
 .example {
