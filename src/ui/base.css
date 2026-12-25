@@ -11,6 +11,7 @@
   --warn: #8a6100;
   /* 24 px, the least that WCAG 2.2 asks for something to click on. */
   --target: 1.67rem;
+  --small: 0.925em;
   font: 0.9rem/1.4 system-ui, sans-serif;
   accent-color: var(--accent);
 }
@@ -28,6 +29,8 @@
 }
 body {
   margin: 0;
+  /* Otherwise Chrome takes 75 % on the pages of extensions. */
+  font-size: 0.9rem;
   background: var(--page);
 }
 [hidden] {
@@ -112,6 +115,6 @@ select {
 }
 .hint {
   margin: 0.25rem 0 0;
-  font-size: 0.85em;
+  font-size: var(--small);
   color: var(--quiet);
 }
