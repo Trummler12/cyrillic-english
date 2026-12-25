@@ -197,9 +197,9 @@ test('languages and scripts can be switched off, removed and added again', async
   for (const [list, id] of [['#languages', 'en'], ['#scripts', 'cyrillic']] as const) {
     const root = popup.locator(list);
     const offer = root.locator(`.offers [data-id="${id}"]`);
-    await root.locator('.add').click();
-    await expect(offer).toBeDisabled();
-    await root.locator('.add').click();
+    // Everything on offer is in the list, and a single entry has no order.
+    await expect(root.locator('.add')).toBeHidden();
+    await expect(root.getByRole('button', { name: 'Rearrange' })).toHaveCount(0);
     await root.locator('[type="checkbox"]').uncheck();
     await expect(words).toHaveCount(0);
     await expect(root.locator(':scope > .hint').first()).toBeVisible();
@@ -215,6 +215,7 @@ test('languages and scripts can be switched off, removed and added again', async
     await expect(root.locator('.choices > li')).toHaveCount(0);
     await root.locator('.add').click();
     await offer.click();
+    await expect(root.locator('.add')).toBeHidden();
     await expect(words.first()).toBeAttached();
   }
 });
@@ -236,8 +237,11 @@ test('colours can be chosen in the popup and show on the page', async ({ context
   const plain = await word.evaluate((w) => getComputedStyle(w, '::before').color);
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-  await popup.locator('#scripts .tools button').nth(1).click();
+  await popup.locator('#scripts').getByRole('button', { name: 'Colors' }).click();
+  const none = popup.getByText('No color until a slider is moved.');
+  await expect(none).toBeVisible();
   await popup.locator('.hue').fill('200');
+  await expect(none).toBeHidden();
   await expect.poll(() => word.evaluate((w) => getComputedStyle(w, '::before').color)).not.toBe(plain);
   expect(await popup.evaluate(async () => (await chrome.storage.sync.get()).scripts[0].tint)).toEqual({ hue: 200, strength: 35 });
   await popup.locator('.strength').fill('0');

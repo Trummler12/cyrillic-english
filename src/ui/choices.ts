@@ -189,9 +189,12 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     none.hidden = shown().some(({ on }) => on);
     order.hidden = !arranging;
     offers.replaceChildren(...Object.keys(catalog).map(offerOf));
-    colorsButton.disabled = shown().length === 0;
+    colorsButton.hidden = shown().length === 0;
     colorsButton.setAttribute('aria-pressed', String(coloring));
-    arrangeButton.disabled = shown().length < 2;
+    // Buttons without any effect would only raise questions.
+    const present = shown().map(({ id }) => id);
+    add.hidden = Object.keys(catalog).every((id) => present.includes(id));
+    arrangeButton.hidden = shown().length < 2;
     arrangeButton.setAttribute('aria-pressed', String(arranging));
   }
 

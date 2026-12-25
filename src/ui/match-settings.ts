@@ -2,7 +2,8 @@ import { evenPoint, type Layer, shares } from '../engine/coverage.ts';
 import {
   type LanguageChoice, type Matches, matchOf, type ScriptChoice, withMatch,
 } from '../shared/catalog.ts';
-import { HIGHEST_MATCH, LOWEST_MATCH } from '../shared/config.ts';
+import { DEFAULT_MATCH, HIGHEST_MATCH, LOWEST_MATCH } from '../shared/config.ts';
+import { defaultMark } from './default-mark.ts';
 import { make } from './make.ts';
 
 /** How well a script suits each word of a dialect's sample. */
@@ -32,6 +33,7 @@ export interface MatchSettingsOptions {
     /** Say how far the slider goes. */
     lowest: (value: string) => string;
     highest: (value: string) => string;
+    default: (value: string) => string;
     /** Explains the marks. */
     marks: string;
     label: (script: string) => string;
@@ -48,7 +50,7 @@ export interface MatchSettings {
 
 const atLeast = (value: number | string): string => `≥ ${value} %`;
 /** Where a value is on the slider, from 0 to 1. */
-const placeOf = (value: number): string => String((value - LOWEST_MATCH) / (HIGHEST_MATCH - LOWEST_MATCH));
+const placeOf = (value: number): number => (value - LOWEST_MATCH) / (HIGHEST_MATCH - LOWEST_MATCH);
 
 /**
  * The minimum matches of all scripts. Each has a slider for every language in the list.
@@ -130,7 +132,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
         marks.replaceChildren(...all[i]!.map(({ name, at }) => {
           const title = `${at} %: ${texts.evenWith(name)}`;
           const mark = make('button', { type: 'button', className: 'mark', title, ariaLabel: title });
-          mark.style.setProperty('--at', placeOf(at));
+          mark.style.setProperty('--at', String(placeOf(at)));
           mark.addEventListener('click', () => {
             input.value = String(at);
             input.dispatchEvent(new Event('input'));
@@ -168,7 +170,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
           const value = make('output', { className: 'value', ariaHidden: 'true' });
           const showChosen = (): void => {
             value.textContent = atLeast(input.value);
-            value.style.setProperty('--at', placeOf(Number(input.value)));
+            value.style.setProperty('--at', String(placeOf(Number(input.value))));
             input.setAttribute('aria-valuetext', value.textContent);
           };
           showChosen();
@@ -183,7 +185,8 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
           const heading = make('div', { className: 'row' }, make('span', { textContent: languageName(language) }));
           // With one language there is nothing to tell apart.
           heading.hidden = languages.length < 2;
-          return make('div', { className: 'slider' }, heading, marks, make('div', { className: 'marks' }, value), input);
+          return make('div', { className: 'slider' }, heading, marks, make('div', { className: 'marks' }, value), input,
+            defaultMark(placeOf(DEFAULT_MATCH), texts.default(atLeast(DEFAULT_MATCH))));
         }),
         make('p', { className: 'row hint ends', ariaHidden: 'true' },
           

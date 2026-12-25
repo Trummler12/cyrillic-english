@@ -17,6 +17,9 @@
   "closerSounds": {
     "message": "genauerer Klang"
   },
+  "default": {
+    "message": "Vorgabe"
+  },
   "lowestValue": {
     "message": "Minimum: $VALUE$",
     "placeholders": {
@@ -274,6 +277,9 @@
   },
   "hue": {
     "message": "Farbton"
+  },
+  "noColor": {
+    "message": "Ohne Farbe, bis ein Regler bewegt wird."
   },
   "strength": {
     "message": "Stärke"

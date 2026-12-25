@@ -27,6 +27,8 @@ export function huesOf(scripts: readonly ScriptChoice[]): number[] {
 export interface TintTexts {
   hue: string;
   strength: string;
+  /** Shown while the strength is 0, as the hue has no effect then. */
+  none: string;
   label: (setting: string, script: string) => string;
 }
 
@@ -53,13 +55,15 @@ export function tintSettings(
   };
   const hue = slider('hue', 355);
   const strength = slider('strength', STRONGEST_TINT);
+  const none = make('p', { className: 'hint', textContent: texts.none });
   const panel = make('div', { className: 'panel tint' },
     make('span', { textContent: texts.hue }), hue,
-    make('span', { textContent: texts.strength }), strength, sample);
+    make('span', { textContent: texts.strength }), strength, sample, none);
   panel.style.setProperty('--boost', String(DARK_TEXT_BOOST));
   function show(): void {
     hue.value = String(tint.hue);
     strength.value = String(tint.strength);
+    none.hidden = tint.strength > 0;
     panel.style.setProperty('--hue', String(tint.hue));
     panel.style.setProperty('--strength', `${tint.strength}%`);
   }

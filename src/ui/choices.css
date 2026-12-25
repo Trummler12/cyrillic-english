@@ -5,24 +5,19 @@
 }
 .choice {
   gap: 0.4rem;
-  padding: 0.25rem 0;
+  min-height: var(--target);
+  padding: 0.1rem 0;
 }
 .choice input {
   flex: none;
-  margin: 0;
 }
 .off .choice > :not(.remove, .move, input),
 .off .panel {
   opacity: 0.6;
 }
-.remove {
-  width: 1.2rem;
-  margin-left: -0.45rem;
-  padding: 0;
-  border: 0;
-  font-size: 1.2em;
-  line-height: 1.1;
-  color: var(--danger);
+/* Reaches into the space around it, so that the name does not have to give way. */
+.choice > :is(.remove, .move) {
+  margin: 0 -0.1rem 0 -0.7rem;
 }
 /* Where a pointer can hover, the button waits for it, but keeps its place. */
 @media (hover: hover) {
@@ -30,12 +25,8 @@
     opacity: 0;
   }
 }
-.remove:hover {
-  background: color-mix(in srgb, var(--danger) 18%, transparent);
-}
 .match,
-.settings,
-.remove {
+.settings {
   flex: none;
 }
 .match {
@@ -100,20 +91,25 @@
 }
 .more {
   display: block;
-  padding: 0.15rem 0;
+  min-height: var(--target);
+  padding: 0;
   border: 0;
   color: var(--accent);
 }
 .tools {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.25rem 0.9rem;
-  margin: 0.25rem 0;
+}
+.tools:not(:has(> :not([hidden]))) {
+  display: none;
 }
 .plain {
   max-width: 100%;
+  min-height: var(--target);
   overflow: hidden;
-  padding: 0.15rem 0;
+  padding: 0;
   border: 0;
   border-radius: 0.2rem;
   text-overflow: ellipsis;
@@ -168,12 +164,11 @@ button:disabled {
 .move {
   display: grid;
   flex: none;
-  width: 1.2rem;
-  margin-left: -0.45rem;
+  width: var(--target);
 }
 .move button {
   display: grid;
-  height: 0.75rem;
+  height: var(--target);
   padding: 0;
   place-items: center;
   border: 0;
@@ -205,6 +200,17 @@ button:disabled {
 .marks {
   position: relative;
   height: 0;
+}
+/* Where the slider was before anyone moved it. */
+.default {
+  position: absolute;
+  top: 0.05rem;
+  left: calc(0.55rem + (100% - 1.1rem) * var(--at));
+  width: 2px;
+  height: 0.4rem;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--quiet);
 }
 /* The chosen value, above the thumb. */
 .value {
@@ -272,6 +278,10 @@ button:disabled {
   border: 2px solid var(--card);
   border-radius: 50%;
   background: oklch(0.62 0.2 var(--hue));
+}
+.tint .hint {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 /* The same mix as in page.css. */
 .example {

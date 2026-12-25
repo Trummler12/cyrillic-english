@@ -83,6 +83,44 @@ test('a mark sets the slider to where both scripts get as many words', async ({ 
   await expect(row(page, 'Greek').locator('.mark')).toHaveCount(0);
 });
 
+test('everything to click on is large enough or has enough space around it', async ({ page }) => {
+  await row(page, 'Greek').locator('.settings').click();
+  await page.getByRole('button', { name: 'Colors' }).click();
+  // The rule of WCAG 2.2 (2.5.8). The marks are left out, as the slider does the same.
+  const tooClose = () => page.evaluate(() => {
+    const LEAST = 24;
+    const targets = [...document.querySelectorAll('button:not(.mark), select, input')]
+      .map((element) => ({ name: `${element.className || element.tagName} ${(element as HTMLElement).ariaLabel ?? ''}`, box: element.getBoundingClientRect() }))
+      .filter(({ box }) => box.width > 0);
+    const isSmall = ({ box }: (typeof targets)[number]) => Math.min(box.width, box.height) < LEAST - 0.1;
+    return targets.filter(isSmall).flatMap((target) => {
+      const [x, y] = [target.box.x + target.box.width / 2, target.box.y + target.box.height / 2];
+      return targets.filter((other) => {
+        if (other === target) return false;
+        const { left, right, top, bottom } = other.box;
+        const [dx, dy] = isSmall(other)
+          ? [(left + right) / 2 - x, (top + bottom) / 2 - y]
+          : [Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom)];
+        return Math.hypot(dx, dy) < (isSmall(other) ? LEAST : LEAST / 2) - 0.1;
+      }).map((other) => `${target.name} / ${other.name}`);
+    });
+  });
+  expect(await tooClose()).toEqual([]);
+  await page.getByRole('button', { name: 'Rearrange' }).click();
+  expect(await tooClose()).toEqual([]);
+});
+
+test('a small line shows where a slider started', async ({ page }) => {
+  await row(page, 'Greek').locator('.settings').click();
+  const slider = row(page, 'Greek').locator('[type="range"]');
+  const mark = row(page, 'Greek').getByTitle('Default: ≥ 85 %');
+  const [line, track] = [(await mark.boundingBox())!, (await slider.boundingBox())!];
+  expect(line.y).toBeGreaterThan(track.y + track.height / 2);
+  // A click on the slider right above the line sets it back.
+  await slider.click({ position: { x: line.x + line.width / 2 - track.x, y: track.height / 2 } });
+  await expect(slider).toHaveValue('85');
+});
+
 test('scripts can be put in another order', async ({ page }) => {
   await page.getByRole('button', { name: 'Rearrange' }).click();
   await expect(page.locator('#scripts .remove')).toHaveCount(0);
