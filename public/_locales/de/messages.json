@@ -21,15 +21,7 @@
     "message": "Seltene Buchstaben bevorzugen"
   },
   "rareHint": {
-    "message": "So viele Prozentpunkte Übereinstimmung darf ein Wort für Buchstaben verlieren, die sonst kaum vorkommen. Unter das Minimum fällt es nie."
-  },
-  "points": {
-    "message": "$VALUE$ Punkte",
-    "placeholders": {
-      "value": {
-        "content": "$1"
-      }
-    }
+    "message": "Seltene Buchstaben ersetzen dann andere, die etwas genauer klingen. Kein Wort fällt dadurch unter das Minimum."
   },
   "moreVariety": {
     "message": "mehr Abwechslung"

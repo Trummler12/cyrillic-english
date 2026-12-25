@@ -21,15 +21,7 @@
     "message": "Favour rare letters"
   },
   "rareHint": {
-    "message": "A word may lose this many percentage points of its match for letters that hardly come up otherwise. It never falls below the minimum."
-  },
-  "points": {
-    "message": "$VALUE$ points",
-    "placeholders": {
-      "value": {
-        "content": "$1"
-      }
-    }
+    "message": "Rare letters replace others that sound a little closer. No word falls below the minimum because of it."
   },
   "moreVariety": {
     "message": "more variety"

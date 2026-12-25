@@ -115,7 +115,6 @@ const match = matchSettings({
       hint: translate('rareHint'),
       lower: translate('closerSounds'),
       higher: translate('moreVariety'),
-      points: (value) => translate('points', value),
       label: (name) => translate('settingOf', [translate('rareLetters'), name]),
     },
     save: saveScripts,

@@ -7,12 +7,10 @@ export interface RareTexts {
   hint: string;
   lower: string;
   higher: string;
-  /** The value with its unit. */
-  points: (value: string) => string;
   label: (script: string) => string;
 }
 
-/** How much of the match a script may trade for letters that hardly come up otherwise. */
+/** How much a script favours letters that hardly come up otherwise. */
 export function rareSettings(
   script: ScriptChoice, { name, texts, save }: { name: string; texts: RareTexts; save: () => void },
 ): HTMLElement {
@@ -22,7 +20,7 @@ export function rareSettings(
   });
   const value = make('output', {});
   const show = (): void => {
-    value.textContent = input.ariaValueText = texts.points(Number(input.value).toLocaleString());
+    value.textContent = Number(input.value).toLocaleString();
   };
   show();
   input.addEventListener('input', show);
