@@ -1,0 +1,111 @@
+import { RARE_STEP } from '../shared/config.ts';
+import type { Sample } from './coverage.ts';
+import type { ScriptPack } from './script-pack.ts';
+import { cached, createSpeller, type Speller, type Transliteration, type Transliterator, type Worth } from './transliterate.ts';
+
+/** Shares settle long before this. */
+const ROUNDS = 60;
+/** How far the shares move towards the latest count, so that they do not swing back and forth. */
+const PACE = 0.2;
+/** The least share a letter is taken to have. With less, щ would be worth so much that it replaces ш before every vowel. */
+const LEAST = 5e-4;
+/** The strength, from 0 to 1, at which the shares are balanced. */
+const BALANCED = 0.55;
+/**
+ * What a bonus of 1 is worth at full strength, as a squared distance between sounds. With more, щ
+ * replaces ш before every vowel; the usual spelling of a sound should only give way in some places.
+ */
+const FULL = 0.0072;
+
+export type Bonuses = Readonly<Record<string, number>>;
+
+/** Lets spellings with rare letters win over ones that sound slightly closer. */
+export interface Rarity {
+  bonuses: Bonuses;
+  /** How much rare letters are favoured, from 0 to 1. */
+  strength: number;
+  /** Lowest match, in percent. No word is taken below it, so the same words are respelled at any strength. */
+  minMatch: number;
+}
+
+/** What letters are worth in a search, at a strength from 0 to 1. */
+export const worthOf = (bonuses: Bonuses, strength: number): Worth =>
+  Object.fromEntries(Object.entries(bonuses).map(([letter, bonus]) => [letter, strength * FULL * bonus]));
+
+/** The strength itself and every step of the slider below it, down to 0. */
+function stepsDown(strength: number): number[] {
+  const below = Array.from({ length: Math.ceil(strength / RARE_STEP - 1e-9) }, (_, i) => Number((i * RARE_STEP).toFixed(9)));
+  return [strength, ...below.reverse()];
+}
+
+/** A word that would fall below the minimum gets the spelling of the next lower step that keeps it above. */
+export function createRareTransliterator(speller: Speller, { bonuses, strength, minMatch }: Rarity): Transliterator {
+  const steps = stepsDown(strength).map((step) => speller(worthOf(bonuses, step)));
+  return cached((ipa) => {
+    let result: Transliteration | null = null;
+    for (const step of steps) {
+      result = step(ipa);
+      if (!result || result.match >= minMatch / 100) break;
+    }
+    return result;
+  });
+}
+
+export interface Example {
+  word: string;
+  /** With rare letters. */
+  text: string;
+  /** Without favouring any letters. */
+  closest: string;
+}
+
+/**
+ * Shows what favouring rare letters does to some words, the change that came in last first.
+ * Changes that come in at the same strength are mostly the same swap, so one word stands for them.
+ */
+export function rareExamples(
+  words: readonly { word: string; ipa: string }[], speller: Speller, { bonuses, strength, minMatch }: Rarity,
+): Example[] {
+  const steps = stepsDown(strength).map((step) => createRareTransliterator(speller, { bonuses, strength: step, minMatch }));
+  const examples = new Map<number, Example>();
+  for (const { word, ipa } of words) {
+    const results = steps.map((spell) => spell(ipa));
+    const [now, closest] = [results[0], results.at(-1)];
+    if (!now || !closest || now.match < minMatch / 100 || now.text === closest.text) continue;
+    const age = results.findIndex((result) => result!.text !== now.text);
+    if (!examples.has(age)) examples.set(age, { word, text: now.text, closest: closest.text });
+  }
+  return [...examples].sort(([a], [b]) => a - b).map(([, example]) => example);
+}
+
+/**
+ * Works out a bonus for each letter of a script for being rare in a language. A letter with the
+ * average share or more gets none. Swapping makes rare letters more frequent, so shares and
+ * bonuses are adjusted to each other until they settle: otherwise nearly every ш would become щ,
+ * and ш would be the rare one.
+ */
+export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): Record<string, number> {
+  const speller = createSpeller(pack);
+  const closest = speller();
+  const letters = [...new Set(pack.graphemes.flatMap(({ text }) => [...text]))].sort();
+  const words = sample.ipa.flatMap((ipa, i) => ((closest(ipa)?.match ?? 0) >= minMatch / 100 ? [{ ipa, weight: sample.weights[i]! }] : []));
+  let bonuses: Record<string, number> = {};
+  let shares = new Map<string, number>();
+
+  for (let round = 0; round < ROUNDS; round++) {
+    const counts = new Map(letters.map((letter) => [letter, 0]));
+    let total = 0;
+    const respell = createRareTransliterator(speller, { bonuses, strength: BALANCED, minMatch });
+    for (const { ipa, weight } of words) {
+      for (const letter of respell(ipa)!.text) {
+        counts.set(letter, counts.get(letter)! + weight);
+        total += weight;
+      }
+    }
+    const pace = round === 0 ? 1 : PACE;
+    shares = new Map(letters.map((letter) => [letter, (1 - pace) * (shares.get(letter) ?? 0) + (pace * counts.get(letter)!) / total]));
+    bonuses = Object.fromEntries(letters.map((letter) => (
+      [letter, Math.max(0, Math.log(1 / letters.length / Math.max(shares.get(letter)!, LEAST)))])));
+  }
+  return Object.fromEntries(letters.map((letter) => [letter, Number(bonuses[letter]!.toFixed(2))]).filter(([, value]) => value !== 0));
+}

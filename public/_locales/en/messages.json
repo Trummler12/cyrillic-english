@@ -17,6 +17,48 @@
   "closerSounds": {
     "message": "closer sounds"
   },
+  "lowestValue": {
+    "message": "Minimum: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "highestValue": {
+    "message": "Maximum: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "rareLetters": {
+    "message": "Favour rare letters"
+  },
+  "rareNone": {
+    "message": "Every word gets the spelling that sounds closest."
+  },
+  "rareExample": {
+    "message": "$WORD$: $TEXT$ instead of $CLOSEST$",
+    "placeholders": {
+      "word": {
+        "content": "$1"
+      },
+      "text": {
+        "content": "$2"
+      },
+      "closest": {
+        "content": "$3"
+      }
+    }
+  },
+  "never": {
+    "message": "never"
+  },
+  "often": {
+    "message": "often"
+  },
   "parts": {
     "message": "Respell in"
   },
@@ -207,6 +249,17 @@
     "placeholders": {
       "name": {
         "content": "$1"
+      }
+    }
+  },
+  "scriptSettings": {
+    "message": "Settings for $NAME$: phonetic match $VALUE$, rare letters",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "value": {
+        "content": "$2"
       }
     }
   },

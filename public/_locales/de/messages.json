@@ -17,6 +17,48 @@
   "closerSounds": {
     "message": "genauerer Klang"
   },
+  "lowestValue": {
+    "message": "Minimum: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "highestValue": {
+    "message": "Maximum: $VALUE$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "rareLetters": {
+    "message": "Seltene Buchstaben bevorzugen"
+  },
+  "rareNone": {
+    "message": "Jedes Wort wird so geschrieben, wie es am ähnlichsten klingt."
+  },
+  "rareExample": {
+    "message": "$WORD$: $TEXT$ statt $CLOSEST$",
+    "placeholders": {
+      "word": {
+        "content": "$1"
+      },
+      "text": {
+        "content": "$2"
+      },
+      "closest": {
+        "content": "$3"
+      }
+    }
+  },
+  "never": {
+    "message": "nie"
+  },
+  "often": {
+    "message": "oft"
+  },
   "parts": {
     "message": "Umschreiben in"
   },
@@ -207,6 +249,17 @@
     "placeholders": {
       "name": {
         "content": "$1"
+      }
+    }
+  },
+  "scriptSettings": {
+    "message": "Einstellungen für $NAME$: lautliche Übereinstimmung $VALUE$, seltene Buchstaben",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "value": {
+        "content": "$2"
       }
     }
   },

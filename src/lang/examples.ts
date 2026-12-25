@@ -1,0 +1,7 @@
+/**
+ * Words that show in the popup what favouring rare letters does, by language. One for each
+ * swap is enough, chosen by hand: common, short, and with no more than one swap if possible.
+ */
+export const EXAMPLE_WORDS: Readonly<Record<string, readonly string[]>> = {
+  en: ['city', 'she', 'make', 'lights', 'media', 'shirt'],
+};

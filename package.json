@@ -19,6 +19,7 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "build:dict": "node scripts/build-dict.ts",
+    "build:rarity": "node scripts/build-rarity.ts",
     "typecheck": "wxt prepare && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test"

@@ -18,13 +18,20 @@ export interface MatchSettingsOptions {
   matches: Matches;
   save: (matches: Matches) => void;
   estimate: (language: LanguageChoice, script: ScriptChoice) => Promise<Estimate>;
+  /** Further settings of a script, shown below its sliders; they are told when a minimum changes. */
+  more?: (script: ScriptChoice) => { element: HTMLElement; update: (matches: Matches) => void };
   /** With the dialect, as every dialect has a value of its own. */
   languageName: (language: LanguageChoice) => string;
   scriptName: (id: string) => string;
   texts: {
+    /** Names the button, which only has an icon: what is behind it, with the current value. */
+    button: (script: string, value: string) => string;
     title: string;
     lower: string;
     higher: string;
+    /** Say how far the slider goes. */
+    lowest: (value: string) => string;
+    highest: (value: string) => string;
     /** Explains the marks. */
     marks: string;
     label: (script: string) => string;
@@ -38,6 +45,10 @@ export interface MatchSettings {
   /** To be called when a list changed. */
   update: () => void;
 }
+
+const atLeast = (value: number | string): string => `≥ ${value} %`;
+/** Where a value is on the slider, from 0 to 1. */
+const placeOf = (value: number): string => String((value - LOWEST_MATCH) / (HIGHEST_MATCH - LOWEST_MATCH));
 
 /**
  * The minimum matches of all scripts. Each has a slider for every language in the list.
@@ -94,7 +105,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
 
   function of(script: ScriptChoice): ReturnType<MatchSettings['of']> {
     const name = texts.label(scriptName(script.id));
-    const button = make('button', { className: 'match' });
+    const button = make('button', { className: 'settings' });
     const panel = make('div', { className: 'panel' });
     let sliders: { language: LanguageChoice; input: HTMLInputElement; marks: HTMLElement }[] = [];
     let legend: HTMLElement;
@@ -104,9 +115,9 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
       const values = options.languages().map(({ variant }) => matchOf(matches, variant, script.variant));
       const [least, most] = [Math.min(...values), Math.max(...values)];
       button.disabled = values.length === 0;
-      button.textContent = values.length === 0 ? '–' : `≥ ${least === most ? least : `${least}–${most}`} %`;
-      button.title = name;
-      button.ariaLabel = `${name}: ${button.textContent}`;
+      const value = values.length === 0 ? '–' : atLeast(least === most ? least : `${least}–${most}`);
+      button.title = texts.button(scriptName(script.id), value);
+      button.ariaLabel = button.title;
     };
 
     async function showMarks(): Promise<void> {
@@ -119,7 +130,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
         marks.replaceChildren(...all[i]!.map(({ name, at }) => {
           const title = `${at} %: ${texts.evenWith(name)}`;
           const mark = make('button', { type: 'button', className: 'mark', title, ariaLabel: title });
-          mark.style.setProperty('--at', String((at - LOWEST_MATCH) / (HIGHEST_MATCH - LOWEST_MATCH)));
+          mark.style.setProperty('--at', placeOf(at));
           mark.addEventListener('click', () => {
             input.value = String(at);
             input.dispatchEvent(new Event('input'));
@@ -139,6 +150,8 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
         panel.hidden = true;
         button.setAttribute('aria-expanded', 'false');
       }
+      const more = options.more?.(script);
+      more?.update(matches);
       legend = make('p', { className: 'hint', textContent: texts.marks, hidden: true });
       sliders = languages.map((language) => {
         const input = make('input', {
@@ -151,22 +164,33 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
       panel.replaceChildren(
         make('span', { textContent: texts.title }),
         ...sliders.map(({ language, input, marks }) => {
-          const value = make('output', { textContent: `${input.value} %` });
+          // A tooltip of the browser would vanish while the slider is dragged.
+          const value = make('output', { className: 'value', ariaHidden: 'true' });
+          const showChosen = (): void => {
+            value.textContent = atLeast(input.value);
+            value.style.setProperty('--at', placeOf(Number(input.value)));
+            input.setAttribute('aria-valuetext', value.textContent);
+          };
+          showChosen();
           input.addEventListener('input', () => {
-            value.textContent = `${input.value} %`;
+            showChosen();
             matches = withMatch(matches, language.variant, script.variant, Number(input.value));
             showValue();
+            more?.update(matches);
             showAllMarks();
           });
           input.addEventListener('change', () => options.save(matches));
-          const heading = make('div', { className: 'row' }, make('span', { textContent: languageName(language) }), value);
-          // With one language the button in the row says it all.
+          const heading = make('div', { className: 'row' }, make('span', { textContent: languageName(language) }));
+          // With one language there is nothing to tell apart.
           heading.hidden = languages.length < 2;
-          return make('div', { className: 'slider' }, heading, marks, input);
+          return make('div', { className: 'slider' }, heading, marks, make('div', { className: 'marks' }, value), input);
         }),
         make('p', { className: 'row hint ends', ariaHidden: 'true' },
-          make('span', { textContent: texts.lower }), make('span', { textContent: texts.higher })),
+          
+          make('span', { textContent: texts.lower, title: texts.lowest(atLeast(LOWEST_MATCH)) }),
+          make('span', { textContent: texts.higher, title: texts.highest(atLeast(HIGHEST_MATCH)) })),
         legend,
+        ...(more ? [more.element] : []),
       );
       void showMarks();
     }

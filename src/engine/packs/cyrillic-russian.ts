@@ -21,6 +21,8 @@ const graphemes: Grapheme[] = [
   { text: 'х', sounds: 'x' },
   { text: 'ц', sounds: 't͡ s', leaves: 'hard' },
   { text: 'ч', sounds: 't͡ ɕ', leaves: 'soft' },
+  // Held longer than an English consonant, so ш is the usual spelling.
+  { text: 'щ', sounds: 'ɕ', leaves: 'soft', penalty: 0.15 },
   { text: 'м', sounds: 'm' },
   { text: 'н', sounds: 'n' },
   { text: 'л', sounds: 'l' },
@@ -35,7 +37,8 @@ const graphemes: Grapheme[] = [
   { text: 'а', sounds: 'ə', unstressed: true },
   { text: 'э', sounds: 'ɛ', after: [...APART, ...PAIRED] },
   { text: 'эй', sounds: 'e j', after: [...APART, ...PAIRED] },
-  { text: 'ы', sounds: 'ɨ', after: PAIRED },
+  // Loanwords spell a foreign i with и, so ы is the last to win for being rare.
+  { text: 'ы', sounds: 'ɨ', after: PAIRED, penalty: 0.1 },
   { text: 'о', sounds: 'o' },
   { text: 'у', sounds: 'u' },
   { text: 'и', sounds: 'i', after: [...APART, 'soft'] },
@@ -49,7 +52,7 @@ const graphemes: Grapheme[] = [
   { text: 'ё', sounds: 'ɵ', after: PAIRED, softens: true },
   { text: 'ю', sounds: 'u', after: PAIRED, softens: true },
   { text: 'я', sounds: 'a', after: PAIRED, softens: true },
-  // ч is always soft, so nothing changes there.
+  // ч and щ are always soft, so nothing changes there.
   { text: 'е', sounds: 'e', after: ['soft'] },
   { text: 'е', sounds: 'ɛ', after: ['soft'] },
   { text: 'ё', sounds: 'ɵ', after: ['soft'] },
@@ -59,7 +62,8 @@ const graphemes: Grapheme[] = [
   { text: 'и', sounds: 'i', after: ['hard'], penalty: 0.1 },
   { text: 'е', sounds: 'ɛ', after: ['hard'] },
   { text: 'ей', sounds: 'e j', after: ['hard'] },
-  { text: 'ё', sounds: 'ɵ', after: ['hard'], penalty: 0.2 },
+  // Has to cost about as much as щ: with more, "shirt" becomes "щёрт"; with less, "show" can become "шёу" for its rare letter.
+  { text: 'ё', sounds: 'ɵ', after: ['hard'], penalty: 0.15 },
 
   // At a word start and after a vowel these letters begin with j; after a consonant ь restores it.
   { text: 'е', sounds: 'j ɛ', after: APART },

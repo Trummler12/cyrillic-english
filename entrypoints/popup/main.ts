@@ -1,18 +1,21 @@
 import { browser } from 'wxt/browser';
 import { PART_NAMES } from '../../src/dom/parts.ts';
 import { matchesOf, parseSample, type Sample } from '../../src/engine/coverage.ts';
-import { PACKS } from '../../src/engine/packs/index.ts';
-import { createTransliterator } from '../../src/engine/transliterate.ts';
+import { BONUSES, PACKS } from '../../src/engine/packs/index.ts';
+import { rareExamples } from '../../src/engine/rarity.ts';
+import { createSpeller, createTransliterator, type Speller } from '../../src/engine/transliterate.ts';
+import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
 import {
-  type Dialect, known, type LanguageChoice, LANGUAGES, lookalikeOf, newLanguage, newScript, type ScriptChoice, SCRIPTS,
+  type Dialect, known, type LanguageChoice, LANGUAGES, lookalikeOf, matchOf, newLanguage, newScript, type ScriptChoice, SCRIPTS, type ScriptVariant,
 } from '../../src/shared/catalog.ts';
 import { exclusionOf, isSame, pageOf, type Reach, reachOf, siteOf, withExclusion } from '../../src/shared/exclusions.ts';
-import type { AddressRequest } from '../../src/shared/messages.ts';
+import type { AddressRequest, LookupRequest, Pronunciations } from '../../src/shared/messages.ts';
 import { changeExcluded, loadSettings, saveSettings, type Settings } from '../../src/shared/settings.ts';
 import { showChoices } from '../../src/ui/choices.ts';
 import { byId, localize, translate } from '../../src/ui/dom.ts';
 import { make } from '../../src/ui/make.ts';
 import { type Estimate, matchSettings } from '../../src/ui/match-settings.ts';
+import { rareSettings } from '../../src/ui/rare-settings.ts';
 import { huesOf, tintSettings } from '../../src/ui/tint-settings.ts';
 import { unfold } from '../../src/ui/unfold.ts';
 
@@ -54,7 +57,8 @@ function showPartCount(): void {
   partsButton.ariaLabel = `${translate('parts')}: ${partsButton.textContent}`;
 }
 showPartCount();
-unfold(partsButton, byId('parts-panel'));
+// The list is at the very end, so it would open out of sight.
+unfold(partsButton, byId('parts-panel'), () => scrollTo(0, document.documentElement.scrollHeight));
 
 const variantName = (variant: string): string => translate(`variant_${variant.replaceAll('-', '_')}`);
 const texts = {
@@ -86,12 +90,36 @@ function estimate({ variant: dialect }: LanguageChoice, { variant }: ScriptChoic
   return result;
 }
 
+const spellers = new Map<ScriptVariant, Speller>();
+function spellerOf(variant: ScriptVariant): Speller {
+  let speller = spellers.get(variant);
+  if (!speller) spellers.set(variant, (speller = createSpeller(PACKS[variant])));
+  return speller;
+}
+
+const exampleWords = new Map<Dialect, Promise<{ word: string; ipa: string }[]>>();
+function exampleWordsOf({ id, variant: dialect }: LanguageChoice): Promise<{ word: string; ipa: string }[]> {
+  let result = exampleWords.get(dialect);
+  if (!result) {
+    const words = EXAMPLE_WORDS[id] ?? [];
+    result = browser.runtime.sendMessage({ type: 'lookup', dialect, words: [...words] } satisfies LookupRequest)
+      .then((found: Pronunciations | null) => words.flatMap((word) => (found?.[word] ? [{ word, ipa: found[word][0]! }] : [])));
+    exampleWords.set(dialect, result);
+  }
+  return result;
+}
+
 // An arrow key held down on a slider saves many times in a row.
 let changes: Partial<Pick<Settings, 'scripts' | 'matches'>> = {};
 const saveChanges = limited(() => {
   void saveSettings(changes);
   changes = {};
 });
+
+const saveScripts = (): void => {
+  changes.scripts = scripts;
+  saveChanges();
+};
 
 const match = matchSettings({
   languages: () => known(languages, LANGUAGES),
@@ -102,12 +130,37 @@ const match = matchSettings({
     saveChanges();
   },
   estimate,
+  more: (script) => rareSettings(script, {
+    name: scriptName(script.id),
+    texts: {
+      title: translate('rareLetters'),
+      none: translate('rareNone'),
+      lower: translate('never'),
+      higher: translate('often'),
+      label: (name) => translate('settingOf', [translate('rareLetters'), name]),
+      example: ({ word, text, closest }) => translate('rareExample', [word, text, closest]),
+    },
+    examples: async (strength, matches) => {
+      const shown = known(languages, LANGUAGES);
+      const language = shown.find(({ on }) => on) ?? shown[0];
+      if (!language) return [];
+      return rareExamples(await exampleWordsOf(language), spellerOf(script.variant), {
+        bonuses: BONUSES[`${language.variant}/${script.variant}`],
+        strength,
+        minMatch: matchOf(matches, language.variant, script.variant),
+      });
+    },
+    save: saveScripts,
+  }),
   languageName: ({ id, variant }) => (LANGUAGES[id]!.length > 1 ? `${languageName(id)} (${variantName(variant)})` : languageName(id)),
   scriptName,
   texts: {
+    button: (name, value) => translate('scriptSettings', [name, value]),
     title: translate('minMatch'),
     lower: translate('moreWords'),
     higher: translate('closerSounds'),
+    lowest: (value) => translate('lowestValue', value),
+    highest: (value) => translate('highestValue', value),
     marks: translate('marksHint'),
     label: (name) => translate('minMatchOf', name),
     evenWith: (name) => translate('evenWith', name),
@@ -134,8 +187,7 @@ showChoices(byId('scripts'), {
   create: newScript,
   save: (entries) => {
     scripts = entries;
-    changes.scripts = scripts;
-    saveChanges();
+    saveScripts();
     match.update();
   },
   nameOf: scriptName,

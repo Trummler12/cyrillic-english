@@ -26,6 +26,8 @@ export interface Tint {
 
 export interface ScriptChoice extends Choice<ScriptVariant> {
   tint?: Tint;
+  /** How much rare letters are favoured, from 0 to 1; see `config.ts`. */
+  rare?: number;
 }
 
 /**

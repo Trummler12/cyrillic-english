@@ -4,9 +4,11 @@ import '../src/dom/page.css';
 import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
-import { PACKS } from '../src/engine/packs/index.ts';
-import { createTransliterator, spellInFirst, type Transliterator } from '../src/engine/transliterate.ts';
+import { BONUSES, PACKS } from '../src/engine/packs/index.ts';
+import { createRareTransliterator } from '../src/engine/rarity.ts';
+import { createSpeller, type Speller, spellInFirst } from '../src/engine/transliterate.ts';
 import { known, LANGUAGES, matchOf, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
+import { DEFAULT_RARE } from '../src/shared/config.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
 import type { AddressRequest, LookupRequest, Pronunciations } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
@@ -34,17 +36,17 @@ export default defineContentScript({
   matches: ['http://*/*', 'https://*/*'],
   runAt: 'document_idle',
   async main(ctx) {
-    // Kept, because each one remembers the words it has spelled.
-    const transliterators = new Map<ScriptVariant, Transliterator>();
+    // Kept, because each one remembers how sounds compare, whatever the sliders say.
+    const spellers = new Map<ScriptVariant, Speller>();
     let respeller: Respeller | null = null;
     let tooltip: Tooltip | null = null;
     let shown = '';
     let latest = 0;
 
-    function transliteratorFor(variant: ScriptVariant): Transliterator {
-      let transliterator = transliterators.get(variant);
-      if (!transliterator) transliterators.set(variant, (transliterator = createTransliterator(PACKS[variant])));
-      return transliterator;
+    function spellerFor(variant: ScriptVariant): Speller {
+      let speller = spellers.get(variant);
+      if (!speller) spellers.set(variant, (speller = createSpeller(PACKS[variant])));
+      return speller;
     }
 
     function clear(): ReadonlyMap<Node, number> | undefined {
@@ -64,8 +66,8 @@ export default defineContentScript({
       // English is the only language on offer so far, so the first one that is on decides.
       const language = known(languages, LANGUAGES).find(({ on }) => on);
       const wantedScripts = language
-        ? known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant }) => (
-            { id, variant, minMatch: matchOf(matches, language.variant, variant) }))
+        ? known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant, rare = DEFAULT_RARE }) => (
+            { id, variant, rare, minMatch: matchOf(matches, language.variant, variant) }))
         : [];
       const active = enabled && language && wantedScripts.length > 0 && !exclusionOf(excluded, new URL(location.href));
       const wanted = active
@@ -82,8 +84,13 @@ export default defineContentScript({
 
       tooltip = new Tooltip(document, showIpa);
       respeller = new Respeller(document, {
-        spell: spellInFirst(wantedScripts.map(({ id, variant, minMatch }) => (
-          { id, minMatch, transliterate: transliteratorFor(variant) }))),
+        spell: spellInFirst(wantedScripts.map(({ id, variant, rare, minMatch }) => ({
+          id,
+          minMatch,
+          transliterate: createRareTransliterator(spellerFor(variant), {
+            bonuses: BONUSES[`${language.variant}/${variant}`], strength: rare, minMatch,
+          }),
+        }))),
         scope: scopeOf(parts),
         lookup: async (words) => {
           // After an update this script is cut off, and the new one only runs in reloaded tabs.

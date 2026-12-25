@@ -8,6 +8,17 @@ export const DEFAULT_MATCH = 85;
 export const LOWEST_MATCH = 70;
 export const HIGHEST_MATCH = 95;
 
+/**
+ * How much rare letters are favoured: the start value and the end of the slider. Swaps come in one
+ * after the other as it rises. For English in Russian Cyrillic: ья for "иа" from 0.3, ц for "тс"
+ * from 0.5, ей for "эй" from 0.6 or 0.7, щи for "ши" from 0.8, ы for "и" from 0.9.
+ */
+export const DEFAULT_RARE = 0.5;
+export const MOST_RARE = 1;
+export const RARE_STEP = 0.1;
+/** How many examples of swaps are shown below that slider. */
+export const RARE_EXAMPLES = 3;
+
 /** Strength of a colour in percent: what a new colour starts with, so that it shows at once, and the end of the slider. */
 export const SUGGESTED_TINT = 35;
 /** Chosen so that text with a contrast of 4.5:1 mostly keeps at least 3:1; see page.spec.ts. */
