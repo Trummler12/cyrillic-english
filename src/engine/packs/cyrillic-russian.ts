@@ -22,7 +22,7 @@ const graphemes: Grapheme[] = [
   { text: 'ц', sounds: 't͡ s', leaves: 'hard' },
   { text: 'ч', sounds: 't͡ ɕ', leaves: 'soft' },
   // Held longer than an English consonant, so ш is the usual spelling.
-  { text: 'щ', sounds: 'ɕ', leaves: 'soft', penalty: 0.12 },
+  { text: 'щ', sounds: 'ɕ', leaves: 'soft', penalty: 0.13 },
   { text: 'м', sounds: 'm' },
   { text: 'н', sounds: 'n' },
   { text: 'л', sounds: 'l' },
@@ -61,7 +61,8 @@ const graphemes: Grapheme[] = [
   { text: 'и', sounds: 'i', after: ['hard'], penalty: 0.1 },
   { text: 'е', sounds: 'ɛ', after: ['hard'] },
   { text: 'ей', sounds: 'e j', after: ['hard'] },
-  { text: 'ё', sounds: 'ɵ', after: ['hard'], penalty: 0.1 },
+  // Together with щ: with more, "shirt" becomes "щёрт"; with less, "show" can become "шёу" for its rare letter.
+  { text: 'ё', sounds: 'ɵ', after: ['hard'], penalty: 0.13 },
 
   // At a word start and after a vowel these letters begin with j; after a consonant ь restores it.
   { text: 'е', sounds: 'j ɛ', after: APART },
