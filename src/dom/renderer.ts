@@ -1,5 +1,7 @@
 import type { Tint } from '../shared/catalog.ts';
 import { DARK_TEXT_BOOST } from '../shared/config.ts';
+import { ShadowStyles } from './shadow-styles.ts';
+import { type Ends, endsOf, isShadowRoot, parentOf, selectedIn, type Tree } from './trees.ts';
 
 /** Colour shifts by script. */
 export type Tints = ReadonlyMap<string, Tint>;
@@ -43,13 +45,17 @@ export class Renderer {
   readonly #doc: Document;
   readonly #quietly: (change: () => void) => void;
   readonly #abort = new AbortController();
+  /** The shadow roots that are part of the page. */
+  readonly #shadows = new Set<ShadowRoot>();
+  readonly #styles: ShadowStyles;
   #selected = new Set<Element>();
   #marking = false;
   #tints: Tints = new Map();
 
   /** `quietly` runs a change so that whoever watches the page does not take it for the page's own. */
-  constructor(doc: Document, quietly: (change: () => void) => void) {
+  constructor(doc: Document, styles: string, quietly: (change: () => void) => void) {
     this.#doc = doc;
+    this.#styles = new ShadowStyles(styles);
     this.#quietly = quietly;
     const signal = this.#abort.signal;
     for (const type of ['copy', 'cut']) {
@@ -63,11 +69,37 @@ export class Renderer {
     doc.addEventListener('selectionchange', () => this.#scheduleMarking(), { signal });
   }
 
+  /** Takes in a shadow root. Returns false if it was known already. */
+  enter(root: ShadowRoot): boolean {
+    if (this.#shadows.has(root)) return false;
+    this.#shadows.add(root);
+    this.unwrapCopies(root);
+    return true;
+  }
+
+  /** Restores the shadow roots that left the page. Returns whether anything in them was respelled. */
+  leaveDetached(): boolean {
+    let any = false;
+    for (const root of this.#shadows) if (!root.isConnected && this.#leave(root)) any = true;
+    return any;
+  }
+
+  #leave(root: ShadowRoot): boolean {
+    this.#shadows.delete(root);
+    const any = this.restoreWithin(root);
+    this.#styles.remove(root);
+    return any;
+  }
+
+  #all(selector: string): HTMLElement[] {
+    return [this.#doc, ...this.#shadows].flatMap((tree) => [...tree.querySelectorAll<HTMLElement>(selector)]);
+  }
+
   /** Changes the colours of what is shown already, without respelling it. */
   setTints(tints: Tints): void {
     this.#tints = tints;
     this.#quietly(() => {
-      for (const word of this.#doc.querySelectorAll<HTMLElement>('cyren-w')) this.#paint(word);
+      for (const word of this.#all('cyren-w')) this.#paint(word);
     });
   }
 
@@ -129,8 +161,18 @@ export class Renderer {
     this.#anchors.delete(node);
   }
 
-  /** Restores everything inside an element, including copies the page made of respelled text. Returns whether there was anything. */
-  restoreWithin(root: Element): boolean {
+  /** Restores everything inside an element and the shadow roots in it. */
+  restoreAcross(root: Element): void {
+    this.restoreWithin(root);
+    for (const shadow of this.#shadows) {
+      let at: Node | null = shadow;
+      while (at && at !== root) at = parentOf(at);
+      if (at) this.restoreWithin(shadow);
+    }
+  }
+
+  /** Restores everything inside a part of one tree, including copies the page made of respelled text. Returns whether there was anything. */
+  restoreWithin(root: Element | ShadowRoot): boolean {
     const containers = containersIn(root);
     for (const container of containers) {
       const anchor = this.#owners.get(container);
@@ -141,7 +183,7 @@ export class Renderer {
   }
 
   /** Turns respelled text that the page cloned or inserted as HTML back into plain text. */
-  unwrapCopies(root: Element): void {
+  unwrapCopies(root: Element | ShadowRoot): void {
     for (const container of containersIn(root)) if (!this.#owners.has(container)) unwrap(container);
   }
 
@@ -159,23 +201,26 @@ export class Renderer {
   destroy(): void {
     this.#abort.abort();
     this.restoreWithin(this.#doc.documentElement);
+    for (const root of [...this.#shadows]) this.#leave(root);
   }
 
   /** Runs a change to text nodes and puts a selection that touches them back in place. */
   keepSelection(change: () => void): void {
-    const selection = this.#doc.getSelection();
-    if (!selection || selection.isCollapsed) return change();
-    const { anchorNode, anchorOffset, focusNode, focusOffset } = selection;
-    const from = this.#locate(anchorNode, anchorOffset);
-    const to = this.#locate(focusNode, focusOffset);
+    const ends = endsOf(this.#doc, this.#shadows);
+    if (!ends) return change();
+    const from = this.#locate(...ends.anchor);
+    const to = this.#locate(...ends.focus);
     change();
-    const [a, aAt] = from ? this.#resolve(from) : [selection.anchorNode, selection.anchorOffset];
-    const [f, fAt] = to ? this.#resolve(to) : [selection.focusNode, selection.focusOffset];
-    const moved = a !== selection.anchorNode || aAt !== selection.anchorOffset || f !== selection.focusNode || fAt !== selection.focusOffset;
-    if (moved && a?.isConnected && f?.isConnected) selection.setBaseAndExtent(a, aAt, f, fAt);
+    const now = endsOf(this.#doc, this.#shadows);
+    const anchor = from ? this.#resolve(from) : (now?.anchor ?? ends.anchor);
+    const focus = to ? this.#resolve(to) : (now?.focus ?? ends.focus);
+    const moved = !now || [...anchor, ...focus].some((x, i) => x !== [...now.anchor, ...now.focus][i]);
+    if (moved && anchor[0].isConnected && focus[0].isConnected) this.#doc.getSelection()?.setBaseAndExtent(...anchor, ...focus);
   }
 
   #attach(node: Text, rendering: Rendering): void {
+    const tree = node.getRootNode();
+    if (isShadowRoot(tree)) this.#styles.ensure(tree);
     node.after(rendering.container);
     node.data = '';
     this.#anchors.set(node, rendering);
@@ -183,8 +228,7 @@ export class Renderer {
   }
 
   /** Expresses a selection end as an offset in the original text of a node. */
-  #locate(node: Node | null, offset: number): Place | null {
-    if (!node) return null;
+  #locate(node: Node, offset: number): Place | null {
     const element = node instanceof Element ? node : node.parentElement;
     const container = element?.closest('cyren-t');
     const anchor = container && this.#owners.get(container);
@@ -215,14 +259,13 @@ export class Renderer {
 
   /** Puts the page's own text in place while the browser collects a copy, so that no trace of ours gets into it. */
   #handOver(): void {
-    const selection = this.#doc.getSelection();
-    if (!selection || selection.isCollapsed || selection.rangeCount === 0) return;
-    const range = selection.getRangeAt(0);
+    const ends = endsOf(this.#doc, this.#shadows);
+    if (!ends) return;
     const lent: [Text, Rendering][] = [];
-    for (const container of this.#doc.querySelectorAll('cyren-t')) {
+    for (const { container } of this.#selectedContainers(ends)) {
       const node = this.#owners.get(container);
       const rendering = node && this.#anchors.get(node);
-      if (rendering && range.intersectsNode(container)) lent.push([node, rendering]);
+      if (rendering) lent.push([node, rendering]);
     }
     const change = (apply: () => void): void => this.#quietly(() => this.keepSelection(apply));
     change(() => {
@@ -238,10 +281,27 @@ export class Renderer {
     }, 0);
   }
 
+  *#selectedContainers(ends: Ends): Generator<{ container: Element; range: Range }> {
+    for (const tree of [this.#doc, ...this.#shadows] as Tree[]) {
+      const range = selectedIn(tree, ends);
+      if (!range || range.collapsed) continue;
+      const scope = range.commonAncestorContainer;
+      const around = (scope instanceof Element ? scope : scope.parentElement)?.closest('cyren-t');
+      const within = scope instanceof Text ? (scope.parentElement ?? tree) : (scope as ParentNode);
+      for (const container of around ? [around] : within.querySelectorAll('cyren-t')) {
+        if (range.intersectsNode(container)) yield { container, range };
+      }
+    }
+  }
+
   #showNativeBriefly(): void {
     const root = this.#doc.documentElement;
     root.setAttribute(NATIVE, '');
-    setTimeout(() => root.removeAttribute(NATIVE), 0);
+    this.#styles.showNative(true);
+    setTimeout(() => {
+      root.removeAttribute(NATIVE);
+      this.#styles.showNative(false);
+    }, 0);
   }
 
   #scheduleMarking(): void {
@@ -255,15 +315,10 @@ export class Renderer {
 
   // Text at font size 0 has no visible selection highlight, so words get their own.
   #markSelection(): void {
-    const selection = this.#doc.getSelection();
     const now = new Set<Element>();
-    if (selection && !selection.isCollapsed && selection.rangeCount > 0) {
-      const range = selection.getRangeAt(0);
-      const scope = range.commonAncestorContainer;
-      const element = scope instanceof Element ? scope : scope.parentElement;
-      const around = element?.closest('cyren-t');
-      for (const container of around ? [around] : (element?.querySelectorAll('cyren-t') ?? [])) {
-        if (!range.intersectsNode(container)) continue;
+    const ends = endsOf(this.#doc, this.#shadows);
+    if (ends) {
+      for (const { container, range } of this.#selectedContainers(ends)) {
         for (const word of container.querySelectorAll('cyren-w')) if (range.intersectsNode(word)) now.add(word);
       }
     }
@@ -273,8 +328,8 @@ export class Renderer {
   }
 }
 
-function containersIn(root: Element): Element[] {
-  return root.matches('cyren-t') ? [root] : [...root.querySelectorAll('cyren-t')];
+function containersIn(root: Element | ShadowRoot): Element[] {
+  return root instanceof Element && root.matches('cyren-t') ? [root] : [...root.querySelectorAll('cyren-t')];
 }
 
 function unwrap(container: Element): void {

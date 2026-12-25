@@ -9,7 +9,7 @@ import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
 
 declare global {
   interface Window {
-    startRespeller: (tsv: string) => Promise<void>;
+    startRespeller: (tsv: string, styles: string) => Promise<void>;
     /** Starts after a stop, as if on a new page. */
     startAgain: () => Promise<void>;
     /** Changes the settings of the running extension. */
@@ -24,11 +24,12 @@ declare global {
   }
 }
 
-window.startRespeller = async (tsv) => {
+window.startRespeller = async (tsv, styles) => {
   const dictionary = parseDictionary(tsv);
   new Tooltip(document, true);
   const start = (parts: Partial<Parts>, waiting?: ReadonlyMap<Node, number>) => {
     window.respeller = new Respeller(document, {
+      styles,
       scope: scopeOf({ ...DEFAULT_PARTS, ...parts }),
       spell: spellInFirst([{ id: 'cyrillic', transliterate: createTransliterator(cyrillicRussian), minMatch: 80 }]),
       lookup: async (words) => {

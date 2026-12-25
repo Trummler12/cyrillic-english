@@ -24,9 +24,10 @@ export const test = base.extend<object, { script: string }>({
   ],
   page: async ({ page, script }, use) => {
     await page.setContent(FIXTURE);
-    await page.addStyleTag({ content: read('src/dom/page.css') });
+    const styles = read('src/dom/page.css');
+    await page.addStyleTag({ content: styles });
     await page.addScriptTag({ content: script });
-    await page.evaluate((tsv) => window.startRespeller(tsv), dictionary);
+    await page.evaluate(([tsv, css]) => window.startRespeller(tsv!, css!), [dictionary, styles]);
     await use(page);
   },
 });

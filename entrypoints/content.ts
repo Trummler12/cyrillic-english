@@ -1,6 +1,7 @@
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import '../src/dom/page.css';
+import styles from '../src/dom/page.css?inline';
 import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
@@ -92,6 +93,7 @@ export default defineContentScript({
           }),
         }))),
         scope: scopeOf(parts),
+        styles,
         lookup: async (words) => {
           // After an update this script is cut off, and the new one only runs in reloaded tabs.
           if (ctx.isInvalid) {

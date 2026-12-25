@@ -1,4 +1,5 @@
 import { formatIpa } from '../engine/phonemes.ts';
+import { isShadowRoot } from './trees.ts';
 
 // Sized in em from a fixed base: rem would follow the page's own root font size.
 const CSS = `
@@ -43,6 +44,13 @@ const CSS = `
 const GAP = 9;
 const EDGE = 6;
 
+/** The elements in which the text under the pointer can be. */
+function around(target: Element): Element[] {
+  if (target instanceof HTMLSlotElement) return target.assignedElements({ flatten: true });
+  // Text directly in a shadow root is shown by its host.
+  return [...target.children, ...(target.shadowRoot?.children ?? [])];
+}
+
 /** Speech bubble with the original word above the hovered respelling. */
 export class Tooltip {
   showIpa: boolean;
@@ -53,7 +61,7 @@ export class Tooltip {
   readonly #ipa: HTMLElement;
   readonly #abort = new AbortController();
   #current: HTMLElement | null = null;
-  #pointer: MouseEvent | null = null;
+  #pointer: { target: EventTarget | undefined; x: number; y: number } | null = null;
   /** Hides the bubble when the page takes the word away under a resting pointer. */
   readonly #watcher = new MutationObserver(() => {
     if (!this.#current?.isConnected) this.#hide();
@@ -91,14 +99,15 @@ export class Tooltip {
 
   #onMove(event: MouseEvent): void {
     if (!this.#pointer) requestAnimationFrame(() => this.#update());
-    this.#pointer = event;
+    // Outside a shadow root the event only names its host, and only as long as it lasts.
+    this.#pointer = { target: event.composedPath()[0], x: event.clientX, y: event.clientY };
   }
 
   #update(): void {
     const pointer = this.#pointer;
     this.#pointer = null;
     if (!pointer || this.#abort.signal.aborted) return;
-    const word = pointer.target instanceof Element ? this.#wordAt(pointer.target, pointer.clientX, pointer.clientY) : null;
+    const word = pointer.target instanceof Element ? this.#wordAt(pointer.target, pointer.x, pointer.y) : null;
     if (word === this.#current) return;
     if (word) this.#show(word);
     else this.#hide();
@@ -109,8 +118,9 @@ export class Tooltip {
     const hit = (element: Element): boolean =>
       [...element.getClientRects()].some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
     // The pointer mostly moves within one word.
-    if (this.#current?.parentElement?.parentElement === target && hit(this.#current)) return this.#current;
-    for (const container of target.children) {
+    const nearby = around(target);
+    if (this.#current && nearby.includes(this.#current.parentElement!) && hit(this.#current)) return this.#current;
+    for (const container of nearby) {
       if (container.tagName !== 'CYREN-T' || !hit(container)) continue;
       for (const word of container.children) if (hit(word)) return word as HTMLElement;
     }
@@ -122,7 +132,11 @@ export class Tooltip {
     this.#word.textContent = word.textContent;
     this.#ipa.textContent = this.showIpa && word.dataset.ipa ? formatIpa(word.dataset.ipa) : '';
     if (!this.#host.isConnected) this.#doc.documentElement.append(this.#host);
-    this.#watcher.observe(this.#doc.documentElement, { childList: true, subtree: true });
+    // Changes inside a shadow root are only reported there, and it can lie in another one.
+    for (let tree: Node = word.getRootNode(); ; tree = tree.host.getRootNode()) {
+      this.#watcher.observe(tree, { childList: true, subtree: true });
+      if (!isShadowRoot(tree)) break;
+    }
     if (!this.#host.matches(':popover-open')) this.#host.showPopover();
 
     const at = word.getBoundingClientRect();

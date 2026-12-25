@@ -1,3 +1,5 @@
+import { closestAcross } from './trees.ts';
+
 /** Kinds of page elements that can be left out, in the order the popup lists them. */
 const SELECTORS = {
   headings: 'h1, h2, h3, h4, h5, h6, [role="heading"]',
@@ -45,4 +47,4 @@ export function scopeOf(parts: Parts): Scope {
   };
 }
 
-export const isSkipped = (element: Element, { skipped }: Scope): boolean => element.closest(skipped) !== null;
+export const isSkipped = (node: Node, { skipped }: Scope): boolean => closestAcross(node, skipped) !== null;

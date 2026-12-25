@@ -1,4 +1,5 @@
 import { isSkipped, type Scope } from './parts.ts';
+import { closestAcross, type Holder, isShadowRoot, parentOf } from './trees.ts';
 
 /** Skipped elements that leave no trace in the text around them. */
 const INVISIBLE = 'script, style, noscript, template, cyren-t';
@@ -24,15 +25,15 @@ export interface Piece {
 
 /** Text that a reader sees as one run. */
 export interface Block {
-  element: Element;
+  element: Holder;
   text: string;
   pieces: Piece[];
 }
 
 const isEnglish = (lang: string): boolean => /^en\b/i.test(lang);
 
-export function declaresEnglish(element: Element): boolean {
-  return isEnglish(element.closest('[lang]')?.getAttribute('lang') ?? '');
+export function declaresEnglish(element: Holder): boolean {
+  return isEnglish(closestAcross(element, '[lang]')?.getAttribute('lang') ?? '');
 }
 
 function isInline(element: Element): boolean {
@@ -42,10 +43,20 @@ function isInline(element: Element): boolean {
   return cssFloat !== 'none' || !/^(?:block|flex|grid|table|list-item|flow-root)/.test(display);
 }
 
-function blockOf(node: Node): Element | null {
-  let element = node.parentElement;
-  while (element?.parentElement && isInline(element)) element = element.parentElement;
-  return element;
+const isHolder = (node: Node | null): node is Holder => node instanceof Element || isShadowRoot(node);
+
+function blockOf(node: Node): Holder | null {
+  let holder = node.parentNode;
+  while (holder instanceof Element && isHolder(holder.parentNode) && isInline(holder)) holder = holder.parentNode;
+  return isHolder(holder) ? holder : null;
+}
+
+/** What turns up while a page is read. */
+export interface Findings {
+  /** A shadow root, before its text is read. */
+  shadow(root: ShadowRoot): void;
+  /** An element that may get a shadow root later, which no observer reports. */
+  possibleHost(element: Element): void;
 }
 
 /**
@@ -53,41 +64,49 @@ function blockOf(node: Node): Element | null {
  * a text node or inline element brings the block it is part of, because a
  * sentence can only be judged as a whole.
  */
-export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => string, scope: Scope): Block[] {
-  const whole = new Set<Element>();
-  const own = new Set<Element>();
+export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => string, scope: Scope, findings: Findings): Block[] {
+  const whole = new Set<Holder>();
+  const own = new Set<Holder>();
   for (const node of changed) {
     if (!node.isConnected) continue;
-    if (node instanceof Element) whole.add(node);
-    if (!(node instanceof Element) || isInline(node)) {
+    if (isHolder(node)) whole.add(node);
+    if (!isHolder(node) || (node instanceof Element && isInline(node))) {
       const block = blockOf(node);
       if (block) own.add(block);
     }
   }
-  const covered = (element: Element | null): boolean => {
-    for (let e = element; e; e = e.parentElement) if (whole.has(e)) return true;
+  const covered = (node: Node | null): boolean => {
+    for (let n = node; n; n = parentOf(n)) if (whole.has(n as Holder)) return true;
     return false;
   };
 
   const blocks: Block[] = [];
-  for (const root of whole) {
-    if (!isSkipped(root, scope) && !covered(root.parentElement)) walk(root, isInline(root) ? null : root, true);
+  for (const root of [...whole]) {
+    if (isSkipped(root, scope) || covered(parentOf(root))) continue;
+    if (isShadowRoot(root)) enter(root);
+    else walk(root, isInline(root) ? null : root, true);
   }
   for (const root of own) if (!isSkipped(root, scope) && !covered(root)) walk(root, root, false);
   return blocks.filter(({ text }) => /[A-Za-z]/.test(text));
 
-  /** Without an owner, text that belongs to a block outside the root is left out. */
-  function walk(root: Element, owner: Element | null, deep: boolean): void {
-    let open: Block | null = null;
+  function enter(root: ShadowRoot): void {
+    findings.shadow(root);
+    walk(root, root, true);
+  }
 
-    const append = (element: Element | null, text: string): Block | null => {
+  /** Without an owner, text that belongs to a block outside the root is left out. */
+  function walk(root: Holder, owner: Holder | null, deep: boolean): void {
+    let open: Block | null = null;
+    const shadows: ShadowRoot[] = [];
+
+    const append = (element: Holder | null, text: string): Block | null => {
       if (!element) return null;
       if (open?.element !== element) blocks.push((open = { element, text: '', pieces: [] }));
       open!.text += text;
       return open;
     };
 
-    const visit = (parent: Element, block: Element | null, foreign: boolean, kept: boolean): void => {
+    const visit = (parent: Holder, block: Holder | null, foreign: boolean, kept: boolean): void => {
       for (let child = parent.firstChild; child; child = child.nextSibling) {
         if (child instanceof Text) {
           const text = textOf(child);
@@ -100,15 +119,21 @@ export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => s
       }
     };
 
-    const visitElement = (child: Element, block: Element | null, foreign: boolean, kept: boolean): void => {
+    const visitElement = (child: Element, block: Holder | null, foreign: boolean, kept: boolean): void => {
       if (child.matches(scope.skipped)) {
         // "_" keeps the "s" in "<code>get</code>s" from being read as a word.
         if (!child.matches(INVISIBLE)) append(block, child.matches(OPAQUE) ? '_' : ' ');
-      } else if (child.tagName === 'BR') {
+        return;
+      }
+      lookInside(child);
+      if (child.tagName === 'BR') {
         append(block, '\n');
         if (open && open.text.length > LONG_BLOCK) open = null;
       } else if (INLINE_BOXES.has(child.tagName)) {
         append(block, ' ');
+      } else if (child instanceof HTMLSlotElement && isShadowRoot(child.getRootNode()) && child.assignedNodes().length > 0) {
+        // What is shown here belongs to the page outside and is read there.
+        append(block, '_');
       } else if (isInline(child)) {
         const lang = child.getAttribute('lang');
         visit(child, block, lang ? !isEnglish(lang) : foreign, kept);
@@ -119,6 +144,14 @@ export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => s
       }
     };
 
-    visit(root, owner, false, root.closest(scope.kept) !== null);
+    const lookInside = (element: Element): void => {
+      if (element.shadowRoot) shadows.push(element.shadowRoot);
+      else if (element.tagName.includes('-')) findings.possibleHost(element);
+    };
+
+    if (deep && root instanceof Element) lookInside(root);
+    visit(root, owner, false, closestAcross(root, scope.kept) !== null);
+    // The text of a component stands apart from that around it.
+    if (deep) shadows.forEach(enter);
   }
 }
