@@ -87,6 +87,12 @@ describe('homographs', () => {
     ['Export of goods', 'export', 'ˈɛ k s p ɔː ɹ t'],
     ['Then attribute the quote', 'attribute', 'ə t ɹ ˈɪ b j ˌuː t'],
     ['She refuses to combine them', 'combine', 'k ə m b ˈaɪ n'],
+    ['The journal uses several methods', 'uses', 'j ˈuː z ə z'],
+    ['We all use it', 'use', 'j ˈuː z'],
+    ['It helped construct the building', 'construct', 'k ə n s t ɹ ˈʌ k t'],
+    ['The latest update', 'update', 'ˈʌ p d ˌeɪ t'],
+    ['At the White House the next day', 'house', 'h ˈaʊ s'],
+    ['Several diagnoses', 'diagnoses', 'd ˌaɪ ə ɡ n ˈoʊ s i z'],
     // Punctuation keeps words apart.
     ['Reports of police abuse, the paper wrote', 'abuse', 'ə b j ˈuː s'],
     // The usual reading, where nothing speaks against it.
@@ -97,6 +103,16 @@ describe('homographs', () => {
     ['He was born in Reading', 'reading', 'ɹ ˈɛ d ɪ ŋ'],
     ['He believes in reading', 'reading', 'ɹ ˈiː d ɪ ŋ'],
   ])('%s', (sentence, word, expected) => expect(say(sentence, word)).toBe(expected));
+
+  it('tells "analyses" and "diagnoses" apart in British too', () => {
+    const say = (sentence: string, word: string) => {
+      const words = findWords(sentence);
+      return pickPronunciation(word, lookUp(gb, word)!, { sentence, words, at: words.findIndex(({ key }) => key === word) });
+    };
+    expect(say('Several diagnoses', 'diagnoses')).toBe('d ˌaɪ ə ɡ n ˈəʊ s iː z');
+    expect(say('Several analyses', 'analyses')).toBe('ə n ˈæ l ɪ s ˌiː z');
+    expect(say('She analyses the data', 'analyses')).toBe('ˈæ n ə l ˌaɪ z i z');
+  });
 
   it.each([['Read more', 'read'], ["We'll do it live", 'live'], ['I read the book yesterday', 'read'], ['Colour attribute', 'attribute'], ['Two axes', 'axes'], ['The team was upset', 'upset']])('skips the unclear %s', (sentence, word) =>
     expect(say(sentence, word)).toBeNull());
@@ -113,7 +129,7 @@ describe('homographs', () => {
       'invite', 'overthrow', 'perfume', 'recount', 'retard', 'transplant', 'transplants',
     ]);
     expect(gaps(gb)).toEqual([
-      'analyses', 'axes', 'consort', 'diagnoses', 'discard', 'dove', 'exploits', 'incline', 'increases', 'interchange',
+      'axes', 'consort', 'diagnoses', 'discard', 'dove', 'exploits', 'incline', 'increases', 'interchange',
       'invite', 'overthrow', 'recount', 'retard', 'transplants',
     ]);
   });

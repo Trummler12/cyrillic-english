@@ -24,16 +24,16 @@ interface Homograph {
 const set = (words: string): Set<string> => new Set(words.split(' '));
 
 const BEFORE_VERB = set(
-  "to will would can could should must may might shall cannot can't couldn't wouldn't shouldn't won't don't didn't doesn't do did does i you we they who let's i'll you'll we'll they'll he'll she'll it'll i'd you'd we'd they'd he'd she'd please",
+  "to will would can could should must may might shall cannot can't couldn't wouldn't shouldn't won't don't didn't doesn't do did does i you we they who let's i'll you'll we'll they'll he'll she'll it'll i'd you'd we'd they'd he'd she'd please help helps helped helping",
 );
 // "And", "or" and "that" stand before verbs too often to tell anything.
 const BEFORE_NOUN = set(
   'the a an this these those my your his her its our their no any some every each another of in on at by with for from as is are was were be been being new first last own other such more most many several few all both two three four five',
 );
 /** An adjective by its look, which a noun or another adjective follows. */
-const ADJECTIVE = /(?:al|ive|ic|ous|ed|ary|ful|less|able|ible|ian|ish)$/;
+const ADJECTIVE = /(?:al|ive|ic|ous|ed|ary|ful|less|able|ible|ian|ish|est)$/;
 /** After a base form these begin its object. */
-const OBJECT = set('the a an this these those my your his her its our their them it him us me');
+const OBJECT = set('the a an this these those my your his her its our their them it him us me several many');
 const THIRD_PERSON = set('he she it who which');
 const SUBJECT = set('i you we they he she it who');
 const AUXILIARY = set(
@@ -51,7 +51,7 @@ const define = (words: string, entry: Homograph): void => {
 };
 
 // Stress on the first syllable as a noun, on a later one as a verb.
-// The words in the test set of docs/contributing/pronunciation-data.md got their default from it; the few others follow words like them.
+// The defaults come from the training part of the data in docs/contributing/pronunciation-data.md; the few words it lacks follow others like them.
 define(
   'abstract addict addicts combat compact compound compounds conduct confines conflict conflicts conscript console consort contents contest contests contract contracts contrast contrasts convict convicts defect defects digest discharge discount discounts escort escorts export exports extract extracts frequent impact impacts implant implants import imports incense incline insult insults interchange intrigue object objects perfect perfume permit permits pervert perverts present presents progress project projects protest protests rebel rebels record records recount refund refunds segment segments subject subjects survey surveys suspect suspects transplant transplants transport transports',
   { noun: FIRST, verb: LATER, otherwise: FIRST },
@@ -84,7 +84,8 @@ define('implement', { noun: { lastNot: 'ɛ' }, verb: { last: 'ɛ' } });
 
 // Voiceless ending as a noun, voiced as a verb.
 define('diffuse', { noun: { last: 's' }, verb: { last: 'z' }, cues: [{ after: 'into through across', is: { last: 'z' } }] });
-define('abuse excuse house misuse', { noun: { last: 's' }, verb: { last: 'z' }, otherwise: { last: 's' } });
+define('house', { noun: { last: 's' }, verb: { last: 'z' }, cues: [{ capital: 'inside', is: { last: 's' } }], otherwise: { last: 's' } });
+define('abuse excuse misuse', { noun: { last: 's' }, verb: { last: 'z' }, otherwise: { last: 's' } });
 define('abuses uses excuses', {
   noun: { like: /s [əɪ] z$/ },
   verb: { like: /z [əɪ] z$/ },
@@ -164,7 +165,7 @@ define('desert', { noun: FIRST, verb: LATER, otherwise: FIRST });
 define('minute', { noun: FIRST, verb: FIRST, otherwise: FIRST });
 define('dove', { noun: 'ʌ', verb: 'oʊ', otherwise: 'ʌ' });
 // Plurals of "analysis" and "axis" against forms of "analyse" and "axe".
-define('analyses diagnoses', { noun: { like: /iː z$/ }, verb: { like: /[əɪ] z$/ }, otherwise: { like: /iː z$/ } });
+define('analyses diagnoses', { noun: { like: /s ˌ?iː? z$/ }, verb: { like: /(?:z [əɪi]|s [əɪ]) z$/ }, otherwise: { like: /s ˌ?iː? z$/ } });
 define('axes', { noun: 'unclear', verb: { like: /[əɪ] z$/ }, cues: [{ after: 'of', is: { like: /iː z$/ } }] });
 
 // Names that are words as well.
@@ -196,7 +197,8 @@ function choose(entry: Homograph, { sentence, words, at }: Context): Sound | 'un
   const joined = (left: number, right: number): boolean =>
     left >= 0 && right < words.length && !BREAK.test(sentence.slice(words[left]!.end, words[right]!.start));
   let left = at - 1;
-  while (left > 0 && SKIPPED.has(keyAt(left)!)) left--;
+  // "We all use it" is said of the people, "all uses" of the word itself.
+  while (left > 0 && (SKIPPED.has(keyAt(left)!) || (keyAt(left) === 'all' && SUBJECT.has(keyAt(left - 1)!)))) left--;
   const before = joined(left, at) ? keyAt(left) : undefined;
   const after = joined(at, at + 1) ? keyAt(at + 1) : undefined;
 
@@ -211,10 +213,11 @@ function choose(entry: Homograph, { sentence, words, at }: Context): Sound | 'un
   }
   if (before !== undefined) {
     if (BEFORE_VERB.has(before) || (word.key.endsWith('s') && THIRD_PERSON.has(before))) return entry.verb;
-    if (BEFORE_NOUN.has(before) || before.endsWith("'s") || ADJECTIVE.test(before)) return entry.noun;
+    if (BEFORE_NOUN.has(before) || before.endsWith("'s")) return entry.noun;
   }
   if (after === 'of') return entry.noun;
   if (after !== undefined && OBJECT.has(after)) return entry.verb;
+  if (before !== undefined && ADJECTIVE.test(before)) return entry.noun;
   return entry.otherwise;
 }
 
