@@ -253,7 +253,7 @@ async function currentAddress(): Promise<URL | null> {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined) return null;
   // Browser pages and stores run no content script, so nobody answers there.
-  const address: string | null = await browser.tabs.sendMessage(tab.id, { type: 'address' } satisfies AddressRequest).catch(() => null);
+  const address: string | null = await browser.tabs.sendMessage(tab.id, { type: 'address' } satisfies AddressRequest, { frameId: 0 }).catch(() => null);
   return address ? new URL(address) : null;
 }
 

@@ -10,7 +10,22 @@ export interface LookupRequest {
   words: string[];
 }
 
-/** Lets the popup learn the address of the current tab without the "tabs" permission. */
+/** Asks a tab for its address, which avoids the "tabs" permission. Only its topmost document answers. */
 export interface AddressRequest {
   type: 'address';
+}
+
+/** A frame asks for the address of the page it is on, which it cannot see itself. The answer is null if nothing runs there. */
+export interface PageAddressRequest {
+  type: 'page-address';
+}
+
+/** The page was left out or taken in again, which its frames have to follow. */
+export interface PageChange {
+  type: 'page-changed';
+}
+
+/** A bubble came up in a frame, so the page has to hide its own: it may not notice that the pointer went into the frame. */
+export interface FrameBubble {
+  type: 'frame-bubble';
 }

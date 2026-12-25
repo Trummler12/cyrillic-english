@@ -21,6 +21,14 @@ Some cases need extra care:
 - **Areas that become editable** are restored, so that an editor does not save the extension's elements.
 - **Clicks** go through the respelled words to the page's own element. The bubble therefore finds its word by position.
 
+## Web components and frames
+
+**Shadow roots** are read like the rest of the page, each as a text of its own. `src/dom/trees.ts` has what crosses their borders, as the usual DOM methods end there. Text shown through a slot is read where the page wrote it and not a second time in the component. No event tells when an element gets a shadow root, so elements with a hyphen in their name are checked again for about a quarter of a minute after they turned up, and whenever the page changes. The styles of the page do not reach into a shadow root; `src/dom/shadow-styles.ts` adds them there. A component that leaves the page is restored completely.
+
+**Frames** each run a content script of their own, which starts only once the frame is in view and large enough to read, as many only serve adverts or tracking. A frame cannot see which page it is on, so it asks for the address through the background script. It is left out if the page is excluded, or its own site. A frame without an address counts as the site that made it, but a frame of a third site inside an excluded one is respelled, as nothing of the excluded site is in it. Within one site, it also follows the element it is in, for example one marked `translate="no"`. The page hides its bubble when one comes up in a frame.
+
+**Pages edited as a whole** through `document.designMode`, which some editors use in a frame, are left alone.
+
 ## Excluded sites and pages
 
 `src/shared/exclusions.ts` holds the rules. A site covers its subdomains, a page is one address. A page entry without a query fits every query, one with a query only that one. "www.", a slash at the end of the path and the fragment never matter. The popup asks the content script for the address of the tab, which avoids the `tabs` permission and its warning at installation. The list is stored on the device and not synced.
@@ -54,7 +62,11 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 ## Known limits
 
 - Text that a page hides by giving it the colour of its background shines through faintly once a script has a colour.
-- Text inside iframes and shadow roots is not respelled.
+- Closed shadow roots are not respelled, nor are those that an element without a hyphen in its name gets after it was read.
+- A frame that is running already does not notice when the element around it is marked `translate="no"` later. A frame without an address is respelled if only the page that made it is excluded and not its site, or if it is sandboxed.
+- Text that a component shows through a slot does not follow what the component puts around the slot, such as a button or `translate="no"`.
+- A page that is made editable as a whole after it was respelled keeps the extension's elements until the first click or focus. If it saves itself before that, they are saved too.
+- In a small frame, the bubble can be cut off, as it cannot leave the frame.
 - A page that calls `normalize()` on a respelled paragraph deletes the emptied text nodes, which cannot be told apart from removing the text. The text then disappears until the page is reloaded.
 - A page script that reads `Text.data`, `nodeValue` or `innerHTML` of respelled text sees the emptied node or the extension's elements. If it appends to such a node after a pause, only the appended part remains; `insertData()` and `splitText()` throw an error.
 - A page that writes to a respelled text node and reads the text around it in the same step sees the old text as well.
@@ -62,7 +74,6 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 - Text that a page removes in one step and puts back in a later one disappears for a moment.
 - Buttons, menus and links that a page builds from plain elements without a `role` cannot be told from other text, so switching those kinds off does not reach them.
 - A page that moves a text node and clones its new parent right away gets an empty clone.
-- Pages edited as a whole through `document.designMode` are treated like any other page.
 - A framework that takes over server HTML in parts, long after the page has loaded, can find it already respelled and render that part again.
 - A word split over two elements stays as it is, and so do links that only a margin keeps apart.
 - The bubble needs a pointer; there is no way to reach it by keyboard yet.

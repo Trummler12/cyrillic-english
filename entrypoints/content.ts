@@ -1,6 +1,8 @@
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import '../src/dom/page.css';
+import styles from '../src/dom/page.css?inline';
+import { closestAcross } from '../src/dom/trees.ts';
 import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
@@ -10,13 +12,34 @@ import { createSpeller, type Speller, spellInFirst } from '../src/engine/transli
 import { known, LANGUAGES, matchOf, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
 import { DEFAULT_RARE } from '../src/shared/config.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
-import type { AddressRequest, LookupRequest, Pronunciations } from '../src/shared/messages.ts';
+import type { AddressRequest, FrameBubble, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 /** Longest wait, in milliseconds, for a page that never finishes loading. */
 const LOAD_LIMIT = 2000;
 /** Moving the slider by keyboard changes the setting many times in a row. */
 const SETTINGS_QUIET = 100;
+/** Width and height, in CSS pixels, below which a frame holds nothing to read. */
+const SMALLEST_FRAME = 10;
+
+const IN_FRAME = window !== window.top;
+
+/** The elements that hold this frame and those around it, as far as they are of the same site. */
+function framesAround(): Element[] {
+  const frames: Element[] = [];
+  for (let w: Window = window; w.frameElement; w = w.parent) frames.push(w.frameElement);
+  return frames;
+}
+
+/** "document.open()" replaces everything in a document and drops the listeners, but not observers of the document. */
+function onNewRoot(run: () => void): void {
+  let root = document.documentElement;
+  new MutationObserver(() => {
+    if (!document.documentElement || document.documentElement === root) return;
+    root = document.documentElement;
+    run();
+  }).observe(document, { childList: true });
+}
 
 /**
  * Frameworks that take over HTML from the server compare it with their own first
@@ -32,8 +55,43 @@ async function pageSettled(): Promise<void> {
   await new Promise<void>((resolve) => requestIdleCallback(() => resolve(), { timeout: 500 }));
 }
 
+/**
+ * Many frames only serve adverts or tracking and are never seen. An observer without
+ * a root compares with the window of the whole tab, even from within a frame.
+ */
+function frameSeen(): Promise<void> {
+  return new Promise((resolve) => {
+    let inView = false;
+    let seen = false;
+    const check = (): void => {
+      if (!inView || innerWidth < SMALLEST_FRAME || innerHeight < SMALLEST_FRAME) return;
+      seen = true;
+      observer.disconnect();
+      removeEventListener('resize', check);
+      resolve();
+    };
+    const observer = new IntersectionObserver((entries) => {
+      inView = entries.at(-1)!.isIntersecting;
+      check();
+    });
+    const watch = (): void => {
+      observer.disconnect();
+      observer.observe(document.documentElement);
+      addEventListener('resize', check);
+    };
+    watch();
+    onNewRoot(() => {
+      if (!seen) watch();
+    });
+  });
+}
+
 export default defineContentScript({
   matches: ['http://*/*', 'https://*/*'],
+  allFrames: true,
+  // Frames without an address of their own, such as those with "srcdoc", belong to the page that made them.
+  matchAboutBlank: true,
+  matchOriginAsFallback: true,
   runAt: 'document_idle',
   async main(ctx) {
     // Kept, because each one remembers how sounds compare, whatever the sliders say.
@@ -42,6 +100,7 @@ export default defineContentScript({
     let tooltip: Tooltip | null = null;
     let shown = '';
     let latest = 0;
+    let wasExcluded = false;
 
     function spellerFor(variant: ScriptVariant): Speller {
       let speller = spellers.get(variant);
@@ -56,10 +115,24 @@ export default defineContentScript({
       return waiting;
     }
 
+    /** The address of the tab, and for a frame its own one too: a site can be left out because it copes badly, wherever it is shown. */
+    async function addresses(): Promise<string[]> {
+      if (!IN_FRAME) return [location.href];
+      const page: string | null = await browser.runtime.sendMessage({ type: 'page-address' } satisfies PageAddressRequest).catch(() => null);
+      // A frame without an address of its own belongs to the site that made it.
+      const own = /^https?:$/.test(location.protocol) ? location.href : origin;
+      return [page, own].filter((address) => address !== null && address !== 'null') as string[];
+    }
+
     async function refresh(): Promise<void> {
       const turn = ++latest;
       const { enabled, languages, scripts, matches, showIpa, parts, excluded } = await loadSettings();
+      const excludedHere = (await addresses()).some((address) => exclusionOf(excluded, new URL(address)));
       if (turn !== latest) return;
+      if (!IN_FRAME && excludedHere !== wasExcluded) {
+        wasExcluded = excludedHere;
+        void browser.runtime.sendMessage({ type: 'page-changed' } satisfies PageChange).catch(() => {});
+      }
       if (tooltip) tooltip.showIpa = showIpa;
 
       // Most changes, such as leaving out another site, leave this page as it is.
@@ -69,7 +142,10 @@ export default defineContentScript({
         ? known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant, rare = DEFAULT_RARE }) => (
             { id, variant, rare, minMatch: matchOf(matches, language.variant, variant) }))
         : [];
-      const active = enabled && language && wantedScripts.length > 0 && !exclusionOf(excluded, new URL(location.href));
+      const scope = scopeOf(parts);
+      const leftOut = framesAround().some((frame) => frame.matches('[translate="no"], .notranslate')
+        || closestAcross(frame.parentNode!, `${scope.skipped}, ${scope.kept}`) !== null);
+      const active = enabled && !leftOut && language && wantedScripts.length > 0 && !excludedHere;
       const wanted = active
         ? JSON.stringify([language.variant, wantedScripts, PART_NAMES.filter((part) => parts[part])])
         : '';
@@ -82,7 +158,9 @@ export default defineContentScript({
       const waiting = clear();
       if (!active) return;
 
-      tooltip = new Tooltip(document, showIpa);
+      tooltip = new Tooltip(document, showIpa, () => {
+        if (IN_FRAME) void browser.runtime.sendMessage({ type: 'frame-bubble' } satisfies FrameBubble).catch(() => {});
+      });
       respeller = new Respeller(document, {
         spell: spellInFirst(wantedScripts.map(({ id, variant, rare, minMatch }) => ({
           id,
@@ -91,7 +169,8 @@ export default defineContentScript({
             bonuses: BONUSES[`${language.variant}/${variant}`], strength: rare, minMatch,
           }),
         }))),
-        scope: scopeOf(parts),
+        scope,
+        styles,
         lookup: async (words) => {
           // After an update this script is cut off, and the new one only runs in reloaded tabs.
           if (ctx.isInvalid) {
@@ -109,16 +188,26 @@ export default defineContentScript({
       await respeller.start(waiting);
     }
 
-    browser.runtime.onMessage.addListener((message: AddressRequest, _sender, sendResponse) => {
-      if (message?.type === 'address') sendResponse(location.href);
-    });
-    ctx.onInvalidated(() => void clear());
-    await pageSettled();
+    let started = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const refreshSoon = (): void => {
       clearTimeout(timer);
       timer = setTimeout(() => void refresh(), SETTINGS_QUIET);
     };
+
+    browser.runtime.onMessage.addListener((message: AddressRequest | PageChange | FrameBubble, _sender, sendResponse) => {
+      if (IN_FRAME && started && message?.type === 'page-changed') refreshSoon();
+      if (message?.type === 'frame-bubble') tooltip?.hide();
+      if (!IN_FRAME && message?.type === 'address') sendResponse(location.href);
+    });
+    ctx.onInvalidated(() => void clear());
+    if (IN_FRAME) await frameSeen();
+    await pageSettled();
+    started = true;
+    onNewRoot(() => {
+      shown = '';
+      refreshSoon();
+    });
     onSettingsChanged(refreshSoon);
     // Many sites change the address without loading a new page.
     if ('navigation' in window) window.navigation.addEventListener('currententrychange', refreshSoon, { signal: ctx.signal });

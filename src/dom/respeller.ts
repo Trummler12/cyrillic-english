@@ -5,6 +5,7 @@ import { findWords, isAcronym, type Word } from '../lang/words.ts';
 import type { Pronunciations } from '../shared/messages.ts';
 import { type Block, collectBlocks, declaresEnglish } from './blocks.ts';
 import { isSkipped, type Scope } from './parts.ts';
+import { parentOf } from './trees.ts';
 import { Renderer, type Replacement, type Tints } from './renderer.ts';
 
 export interface RespellerOptions {
@@ -13,6 +14,8 @@ export interface RespellerOptions {
   /** Gives nothing for words that suit no script well enough; they stay as they are. */
   spell: (ipa: string) => Spelling | null;
   scope: Scope;
+  /** The style sheet of respelled words, for shadow roots. */
+  styles: string;
 }
 
 interface Sentence {
@@ -40,6 +43,19 @@ const REMEMBERED = 2000;
 const RETRY_AFTER = 1000;
 const LONGEST_RETRY = 10_000;
 
+/** When, in milliseconds after one was found, to see whether elements have got a shadow root. */
+const HOST_CHECKS = [250, 500, 1000, 2000, 4000, 8000];
+const MOST_HOSTS = 5000;
+
+const WATCHED: MutationObserverInit = {
+  childList: true,
+  characterData: true,
+  subtree: true,
+  characterDataOldValue: true,
+  attributeFilter: ['contenteditable', 'translate', 'class', 'lang', 'role'],
+  attributeOldValue: true,
+};
+
 const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
 const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -48,7 +64,12 @@ export class Respeller {
   readonly #options: RespellerOptions;
   readonly #renderer: Renderer;
   readonly #observer: MutationObserver;
-  readonly #root: Element;
+  readonly #doc: Document;
+  readonly #abort = new AbortController();
+  /** Elements that may still get a shadow root. */
+  readonly #possibleHosts = new Set<Element>();
+  #hostChecks = 0;
+  #hostTimer: ReturnType<typeof setTimeout> | undefined;
   readonly #known = new Map<string, string[] | null>();
   /** Changed nodes and the time from which they can be handled. */
   readonly #queue = new Map<Node, number>();
@@ -65,15 +86,21 @@ export class Respeller {
   /** No lookups before this time, because the last one failed. */
   #pausedUntil = 0;
 
-  /** Watches the root element rather than the body, which some pages replace when they navigate. */
+  /** Watches the document as a whole, as some pages replace the body or even the root element. */
   constructor(doc: Document, options: RespellerOptions) {
-    this.#root = doc.documentElement;
+    this.#doc = doc;
     this.#options = options;
-    this.#renderer = new Renderer(doc, (change) => this.#quietly(change));
+    this.#renderer = new Renderer(doc, options.styles, (change) => this.#quietly(change));
     this.#observer = new MutationObserver((records) => {
       this.#onMutations(records);
       this.#showAgain(records);
     });
+    // No event tells when a page makes itself editable as a whole, but these come before the first change.
+    for (const type of ['focusin', 'pointerdown', 'beforeinput']) {
+      doc.addEventListener(type, () => {
+        if (this.#editable()) this.#quietly(() => this.#renderer.keepSelection(() => this.#renderer.restoreAcross(doc.documentElement)));
+      }, { capture: true, signal: this.#abort.signal });
+    }
   }
 
   /**
@@ -81,29 +108,62 @@ export class Respeller {
    * it, text may be growing already, which only shows after a moment.
    */
   async start(waiting?: ReadonlyMap<Node, number>): Promise<void> {
-    this.#renderer.unwrapCopies(this.#root);
-    this.#observer.observe(this.#root, {
-      childList: true,
-      characterData: true,
-      subtree: true,
-      characterDataOldValue: true,
-      attributeFilter: ['contenteditable', 'translate', 'class', 'lang', 'role'],
-      attributeOldValue: true,
-    });
+    this.#renderer.unwrapCopies(this.#doc.documentElement);
+    this.#observer.observe(this.#doc, WATCHED);
     if (waiting) for (const [node, time] of waiting) this.#queue.set(node, time);
     else await new Promise((resolve) => setTimeout(resolve, QUIET));
-    this.#queue.set(this.#root, 0);
+    this.#queue.set(this.#doc.documentElement, 0);
     return this.#run();
   }
 
   /** Returns the changed nodes that were still waiting. */
   stop(): ReadonlyMap<Node, number> {
     this.#stopped = true;
+    this.#abort.abort();
     clearTimeout(this.#timer);
+    clearTimeout(this.#hostTimer);
     this.#onMutations(this.#observer.takeRecords());
     this.#observer.disconnect();
     this.#renderer.destroy();
     return this.#queue;
+  }
+
+  /** Pages can be edited as a whole, which editors in frames make use of. */
+  #editable(): boolean {
+    return this.#doc.designMode === 'on';
+  }
+
+  #collect(nodes: Iterable<Node>): Block[] {
+    return collectBlocks(nodes, (node) => this.#renderer.textOf(node), this.#options.scope, {
+      shadow: (root) => {
+        if (this.#renderer.enter(root)) this.#observer.observe(root, WATCHED);
+      },
+      possibleHost: (element) => {
+        if (this.#possibleHosts.size >= MOST_HOSTS || this.#possibleHosts.has(element)) return;
+        this.#possibleHosts.add(element);
+        this.#hostChecks = 0;
+        this.#checkHostsLater();
+      },
+    });
+  }
+
+  /** Components often get their shadow root only once their script has loaded, and nothing reports it. */
+  #checkHostsLater(): void {
+    if (this.#hostTimer !== undefined || this.#stopped || this.#hostChecks >= HOST_CHECKS.length) return;
+    this.#hostTimer = setTimeout(() => {
+      this.#hostTimer = undefined;
+      this.#checkHosts();
+      this.#checkHostsLater();
+    }, HOST_CHECKS[this.#hostChecks++]);
+  }
+
+  #checkHosts(): void {
+    for (const host of this.#possibleHosts) {
+      if (host.isConnected && !host.shadowRoot) continue;
+      this.#possibleHosts.delete(host);
+      if (host.isConnected) this.#enqueue(host.shadowRoot!);
+    }
+    this.#schedule();
   }
 
   /** Handles what the page did so far, then hides our own changes from the observer. */
@@ -123,14 +183,14 @@ export class Respeller {
    * text once more, the two would go on forever, so the same text then has to wait.
    */
   #showAgain(records: readonly MutationRecord[]): void {
-    if (!this.#removed || this.#stopped) return;
+    if (!this.#removed || this.#stopped || this.#editable()) return;
     const added = new Set(records.flatMap((r) => [...r.addedNodes]).filter((node) => node instanceof Element && node.isConnected));
     let size = 0;
     for (const node of added) size += node.textContent?.length ?? 0;
-    if (size === 0 || size > BATCH_SIZE) return;
+    if (added.size === 0 || size > BATCH_SIZE) return;
     const now = performance.now();
     for (const [text, time] of this.#againFrom) if (time <= now) this.#againFrom.delete(text);
-    const blocks = collectBlocks(added, (node) => this.#renderer.textOf(node), this.#options.scope).filter(
+    const blocks = this.#collect(added).filter(
       ({ text, pieces }) => this.#shown.has(text) && !this.#againFrom.has(text) && pieces.every(({ node }) => !this.#queue.has(node)),
     );
     if (blocks.length === 0) return;
@@ -146,6 +206,7 @@ export class Respeller {
       if (record.type === 'attributes') this.#onAttribute(record);
       else if (record.type === 'childList') this.#onChildren(record);
     }
+    if (records.length > 0 && this.#renderer.leaveDetached()) this.#removed = true;
     this.#observer.takeRecords();
     this.#schedule();
   }
@@ -163,7 +224,7 @@ export class Respeller {
       const before = /(?:^|\s)notranslate(?:\s|$)/.test(oldValue ?? '');
       if (before === element.classList.contains('notranslate')) return;
     }
-    if (isSkipped(element, this.#options.scope)) this.#renderer.restoreWithin(element);
+    if (isSkipped(element, this.#options.scope)) this.#renderer.restoreAcross(element);
     else this.#enqueue(element);
   }
 
@@ -187,7 +248,7 @@ export class Respeller {
       if (before && renderer.isAnchor(before)) renderer.reattach(before);
       if (node instanceof Element) {
         renderer.unwrapCopies(node);
-        if (isSkipped(node, this.#options.scope)) renderer.restoreWithin(node);
+        if (isSkipped(node, this.#options.scope)) renderer.restoreAcross(node);
       }
       this.#enqueue(node);
     }
@@ -210,7 +271,8 @@ export class Respeller {
     this.#running = true;
     try {
       for (let nodes = this.#takeDue(); nodes.length > 0; nodes = this.#takeDue()) {
-        const blocks = collectBlocks(nodes, (node) => this.#renderer.textOf(node), this.#options.scope);
+        this.#checkHosts();
+        const blocks = this.#editable() ? [] : this.#collect(nodes);
         const all = [...batches(blocks)];
         for (const [i, batch] of all.entries()) {
           if (this.#stopped) return;
@@ -282,8 +344,9 @@ export class Respeller {
   }
 
   #apply({ block, sentences }: Job, atOnce: boolean): void {
+    if (this.#editable()) return;
     const current = block.pieces.every(
-      ({ node, text }) => node.isConnected && this.#renderer.textOf(node) === text && !isSkipped(node.parentElement!, this.#options.scope),
+      ({ node, text }) => node.isConnected && this.#renderer.textOf(node) === text && !isSkipped(node, this.#options.scope),
     );
     if (!current) return this.#requeue(block);
 
@@ -306,7 +369,7 @@ export class Respeller {
 
   /** Whether a node or something around it was changed a moment ago. */
   #waits(node: Node): boolean {
-    for (let n: Node | null = node; n; n = n.parentNode) if (this.#queue.has(n)) return true;
+    for (let n: Node | null = node; n; n = parentOf(n)) if (this.#queue.has(n)) return true;
     return false;
   }
 
