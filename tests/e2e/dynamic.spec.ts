@@ -547,7 +547,9 @@ const fillParts = (page: Page, style = '') => page.evaluate((css) => {
     }
   }).observe(live, { childList: true, subtree: true });
   const words = ['table', 'house', 'river', 'garden', 'music'];
-  live.innerHTML = words.map((word, i) => `<div id="part${i}" style="${css}">${`<p>This is the ${word} that we can speak about, and it is good.</p>`.repeat(100)}</div>`).join('');
+  // A word of its own for each paragraph, so that every batch has to wait for the dictionary.
+  const unique = (n: number) => `q${String(n).padStart(3, '0').replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!)}`;
+  live.innerHTML = words.map((word, i) => `<div id="part${i}" style="${css}">${Array.from({ length: 100 }, (_, n) => `<p>This is the ${word} that we can speak about, and it is good. ${unique(i * 100 + n)}</p>`).join('')}</div>`).join('');
   document.querySelector('#part3')!.scrollIntoView();
 }, style);
 const orderOf = (page: Page): Promise<string[]> => page.evaluate(() => (window as any).order);
