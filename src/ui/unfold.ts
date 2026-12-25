@@ -10,3 +10,18 @@ export function unfold(button: HTMLButtonElement, target: HTMLElement, onOpen?: 
   set(false);
   return set;
 }
+
+/** Space left around what is scrolled to, in pixels; keeps the focus ring visible. */
+const MARGIN = 6;
+
+/**
+ * Scrolls down until the end of what a button opened is visible, but never so far
+ * that the button itself leaves the view or gets behind the title row.
+ */
+export function reveal(button: HTMLElement, opened: HTMLElement): void {
+  const top = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+  const missing = opened.getBoundingClientRect().bottom + MARGIN - innerHeight;
+  const room = button.getBoundingClientRect().top - MARGIN - top;
+  const distance = Math.min(missing, room);
+  if (distance > 0) scrollBy(0, distance);
+}

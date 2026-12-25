@@ -321,6 +321,43 @@ test('the popup shows values on hover and the whole list of elements', async ({ 
   expect(await popup.evaluate(() => scrollY + innerHeight - document.documentElement.scrollHeight)).toBeGreaterThan(-1);
 });
 
+test('what a button opens is scrolled into view, but never the button out of it', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 390, height: 480 });
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const button = popup.locator('#scripts .settings');
+  const end = popup.locator('#scripts li .tint');
+  await button.click();
+  await expect(end).toBeInViewport({ ratio: 1 });
+  await expect(button).toBeInViewport({ ratio: 1 });
+  await button.click();
+
+  // Too small for both: the button stays, right below the title row.
+  await popup.setViewportSize({ width: 390, height: 300 });
+  await popup.evaluate(() => scrollTo(0, 0));
+  await button.click();
+  await expect(end).not.toBeInViewport({ ratio: 1 });
+  const [title, opener] = [(await popup.locator('header').boundingBox())!, (await button.boundingBox())!];
+  expect(opener.y - title.y - title.height).toBeGreaterThanOrEqual(0);
+  expect(opener.y - title.y - title.height).toBeLessThan(10);
+
+  // A change that draws the list again leaves the view where it is.
+  await popup.evaluate(() => scrollTo(0, 0));
+  await popup.locator('#languages .choice select').selectOption('en-gb');
+  await popup.waitForTimeout(300);
+  expect(await popup.evaluate(() => scrollY)).toBe(0);
+});
+
+test('text has the same size as in other browsers', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  for (const [name, text, hint] of [['popup', '#languages .name', 'h2'], ['options', 'main', '.hint']] as const) {
+    await page.goto(`chrome-extension://${extensionId}/${name}.html`);
+    const size = (selector: string) => page.locator(selector).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    expect(await size(text)).toBeCloseTo(13, 0);
+    expect(await size(hint)).toBeCloseTo(12, 0);
+  }
+});
+
 test('everything to click on is large enough at the text size of the browser', async ({ context, extensionId }) => {
   const page = await context.newPage();
   await page.goto(PAGE);
