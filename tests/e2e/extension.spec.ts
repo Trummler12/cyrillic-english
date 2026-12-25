@@ -487,3 +487,65 @@ test('a real copy holds the original as text and visible as rich text', async ({
   expect(html).not.toMatch(/font-size:\s*0/);
   expect(html).not.toMatch(/cyren-/);
 });
+
+test.describe('frames', () => {
+  const OTHER = 'http://127.0.0.1/';
+  const SENTENCE = 'The large model can speak good English, and we like a big test.';
+  const inner = `<!doctype html><html lang="en"><body><p id="in">${SENTENCE}</p></body></html>`;
+
+  const open = async (context: BrowserContext, html: string): Promise<Page> => {
+    await context.route(`${OTHER}**`, (route) => route.fulfill({ contentType: 'text/html', body: inner }));
+    await context.route(`${PAGE}inner`, (route) => route.fulfill({ contentType: 'text/html', body: inner }));
+    await context.route(`${PAGE}outer**`, (route) => route.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><body><p id="en">${SENTENCE}</p>${html}</body></html>` }));
+    const page = await context.newPage();
+    await page.goto(`${PAGE}outer`);
+    await expect(page.locator('#en cyren-w').first()).toBeAttached();
+    return page;
+  };
+
+  test('are respelled, wherever their content comes from', async ({ context }) => {
+    const page = await open(context, `<iframe id="same" src="/inner"></iframe><iframe id="other" src="${OTHER}"></iframe><iframe id="written" srcdoc="<p>${SENTENCE}</p>"></iframe>`);
+    for (const id of ['same', 'other', 'written']) {
+      await expect(page.frameLocator(`#${id}`).locator('cyren-w').filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'лардж');
+    }
+  });
+
+  test('are left alone until they are seen, and while they are too small to read', async ({ context }) => {
+    const page = await open(context, `<iframe id="tiny" src="/inner" width="1" height="1"></iframe><div style="height: 5000px"></div><iframe id="far" src="/inner"></iframe>`);
+    await page.waitForTimeout(1500);
+    await expect(page.frameLocator('#tiny').locator('cyren-w')).toHaveCount(0);
+    await expect(page.frameLocator('#far').locator('cyren-w')).toHaveCount(0);
+    await page.locator('#far').scrollIntoViewIfNeeded();
+    await expect(page.frameLocator('#far').locator('cyren-w').first()).toBeAttached();
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.locator('#tiny').evaluate((f) => { f.setAttribute('width', '300'); f.setAttribute('height', '100'); });
+    await expect(page.frameLocator('#tiny').locator('cyren-w').first()).toBeAttached();
+  });
+
+  test('follow the page when it is left out, also after a change of address', async ({ context, extensionId }) => {
+    const page = await open(context, `<iframe id="other" src="${OTHER}"></iframe>`);
+    const words = page.frameLocator('#other').locator('cyren-w');
+    await expect(words.first()).toBeAttached();
+    const popup = await context.newPage();
+    await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+    const leaveOut = (excluded: string[]) => popup.evaluate((list) => chrome.storage.local.set({ excluded: list }), excluded);
+
+    await leaveOut(['localhost/left-out']);
+    await page.waitForTimeout(400);
+    await expect(words.first()).toBeAttached();
+    await page.evaluate(() => history.pushState(null, '', '/left-out'));
+    await expect(words).toHaveCount(0);
+    await page.evaluate(() => history.pushState(null, '', '/outer'));
+    await expect(words.first()).toBeAttached();
+
+    await leaveOut(['127.0.0.1']);
+    await expect(words).toHaveCount(0);
+    await expect(page.locator('#en cyren-w').first()).toBeAttached();
+  });
+
+  test('are left out along with the element they are in', async ({ context }) => {
+    const page = await open(context, '<div translate="no"><iframe id="same" src="/inner"></iframe></div>');
+    await page.waitForTimeout(1500);
+    await expect(page.frameLocator('#same').locator('cyren-w')).toHaveCount(0);
+  });
+});
