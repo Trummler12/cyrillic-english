@@ -116,11 +116,15 @@ test('scripts can be put in another order', async ({ page }) => {
   // At the top there is no further up, so the focus goes to the other button.
   await expect(up).toBeDisabled();
   await expect(row(page, 'Kana').locator('.down')).toBeFocused();
-  // The names do not move when the arrows replace the "×".
-  const left = async () => (await row(page, 'Greek').locator('.name').boundingBox())!.x;
-  const arranged = await left();
+  // Nothing moves when the arrows replace the "×".
+  const places = () => page.locator('#scripts .choice, #scripts .name, #scripts :is(.move, .remove)').evaluateAll((all) => all.map((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return [x, y, width, height].map(Math.round);
+  }));
+  const arranged = await places();
   await page.getByRole('button', { name: 'Rearrange' }).click();
-  expect(Math.abs(await left() - arranged)).toBeLessThan(1);
+  await expect(page.locator('#scripts .remove')).toHaveCount(3);
+  expect(await places()).toEqual(arranged);
 });
 
 test('a double click on an arrow moves a script by one place', async ({ page }) => {

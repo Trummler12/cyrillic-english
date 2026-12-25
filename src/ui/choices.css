@@ -161,9 +161,10 @@ button:disabled {
 .offers :is(.some, .close)::after {
   content: ' ⚠';
 }
-/* As wide as the "×" that it replaces. */
+/* Both together are as large as the "×" that they replace, so that no row changes its size. */
 .move {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   flex: none;
   width: var(--target);
 }
