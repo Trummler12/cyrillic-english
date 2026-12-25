@@ -60,8 +60,8 @@ it('isAcronym spots capitals inside normal text only', () => {
 
 describe('homographs', () => {
   const say = (sentence: string, word: string) => {
-    const words = findWords(sentence).map((w) => w.key);
-    return pickPronunciation(word, lookUp(us, word) ?? [], { words, at: words.indexOf(word) });
+    const words = findWords(sentence);
+    return pickPronunciation(word, lookUp(us, word) ?? [], { sentence, words, at: words.findIndex(({ key }) => key === word) });
   };
 
   it.each([
@@ -82,9 +82,23 @@ describe('homographs', () => {
     ['He read it', 'read', 'ɹ ˈɛ d'],
     ['It uses the tool', 'uses', 'j ˈuː z ə z'],
     ['It has many uses', 'uses', 'j ˈuː s ə z'],
+    // An adjective before it, "of" after it, or an object after it.
+    ['Animals show aggressive conduct', 'conduct', 'k ˈɑː n d ə k t'],
+    ['Export of goods', 'export', 'ˈɛ k s p ɔː ɹ t'],
+    ['Then attribute the quote', 'attribute', 'ə t ɹ ˈɪ b j ˌuː t'],
+    ['She refuses to combine them', 'combine', 'k ə m b ˈaɪ n'],
+    // Punctuation keeps words apart.
+    ['Reports of police abuse, the paper wrote', 'abuse', 'ə b j ˈuː s'],
+    // The usual reading, where nothing speaks against it.
+    ['Abstract art', 'abstract', 'ˈæ b s t ɹ ˌæ k t'],
+    ['They implement the plan', 'implement', 'ˈɪ m p l ə m ɛ n t'],
+    ['Polish food', 'polish', 'p ˈoʊ l ɪ ʃ'],
+    ['Do you polish shoes', 'polish', 'p ˈɑː l ɪ ʃ'],
+    ['He was born in Reading', 'reading', 'ɹ ˈɛ d ɪ ŋ'],
+    ['He believes in reading', 'reading', 'ɹ ˈiː d ɪ ŋ'],
   ])('%s', (sentence, word, expected) => expect(say(sentence, word)).toBe(expected));
 
-  it.each([['Read more', 'read'], ["We'll do it live", 'live'], ['I read the book yesterday', 'read']])('skips the unclear %s', (sentence, word) =>
+  it.each([['Read more', 'read'], ["We'll do it live", 'live'], ['I read the book yesterday', 'read'], ['Colour attribute', 'attribute'], ['Two axes', 'axes'], ['The team was upset', 'upset']])('skips the unclear %s', (sentence, word) =>
     expect(say(sentence, word)).toBeNull());
 
   it('has every listed word in the dictionary', () => {
@@ -94,7 +108,13 @@ describe('homographs', () => {
   // The sources lack one of the two readings here, so the word is skipped where that one is meant.
   it('has both readings, apart from known gaps in the data', () => {
     const gaps = (dict: typeof us) => homographWords().filter((w) => !isResolvable(w, lookUp(dict, w) ?? [])).sort();
-    expect(gaps(us)).toEqual(['duplicates', 'escorts', 'export', 'exports']);
-    expect(gaps(gb)).toEqual(['dove', 'duplicates', 'increases']);
+    expect(gaps(us)).toEqual([
+      'analyses', 'consort', 'diagnoses', 'discard', 'escorts', 'exploits', 'export', 'exports', 'frequent', 'interchange', 'invert',
+      'invite', 'overthrow', 'perfume', 'recount', 'retard', 'transplant', 'transplants',
+    ]);
+    expect(gaps(gb)).toEqual([
+      'analyses', 'axes', 'consort', 'diagnoses', 'discard', 'dove', 'exploits', 'incline', 'increases', 'interchange',
+      'invite', 'overthrow', 'recount', 'retard', 'transplants',
+    ]);
   });
 });

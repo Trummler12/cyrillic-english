@@ -317,11 +317,10 @@ export class Respeller {
   }
 
   #replace({ text: sentence, words, offset }: Sentence): Replacement[] {
-    const keys = words.map((w) => w.key);
     return words.flatMap((word, at): Replacement[] => {
       const variants = this.#known.get(word.key);
       if (!variants || isAcronym(word.text, sentence)) return [];
-      const ipa = pickPronunciation(word.key, variants, { words: keys, at });
+      const ipa = pickPronunciation(word.key, variants, { sentence, words, at });
       const result = ipa && this.#options.spell(ipa);
       if (!result) return [];
       const { start, end, text } = word;

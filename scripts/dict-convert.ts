@@ -1,4 +1,5 @@
 import { isVowel } from '../src/engine/phonemes.ts';
+import { matches, soundsOf } from '../src/lang/homographs.ts';
 
 const ARPABET: Record<string, string> = {
   AA: 'ɑː', AE: 'æ', AH: 'ʌ', AO: 'ɔː', AW: 'aʊ', AY: 'aɪ', EH: 'ɛ', EY: 'eɪ', IH: 'ɪ', IY: 'iː',
@@ -57,4 +58,30 @@ export function americanToBritish(ipa: string): string {
     else out.push(phone);
   });
   return out.join(' ');
+}
+
+/** Endings that differ between a noun or adjective and its verb, in both directions. */
+const ENDINGS: [RegExp, string][] = [
+  [/ [əɪ] t( s)?$/, ' eɪ t$1'],
+  [/ ˌ?eɪ t( s)?$/, ' ə t$1'],
+  [/ ə n t$/, ' ɛ n t'],
+  [/ ˌ?ɛ n t$/, ' ə n t'],
+  [/ s$/, ' z'],
+  [/ z$/, ' s'],
+];
+
+/**
+ * Adds a reading of a homograph that the sources lack, such as the verb "implement", if it
+ * differs only in an ending that is regular. A shift of the stress changes other sounds too
+ * and cannot be derived; the word is then skipped where that reading is meant.
+ */
+export function withBothReadings(word: string, variants: readonly string[]): string[] {
+  const all = [...variants];
+  for (const sound of soundsOf(word)) {
+    if (all.some((ipa) => matches(ipa, sound))) continue;
+    const derived = variants.flatMap((ipa) => ENDINGS.filter(([ending]) => ending.test(ipa)).map(([ending, other]) => ipa.replace(ending, other)));
+    const found = derived.find((ipa) => matches(ipa, sound));
+    if (found) all.push(found);
+  }
+  return all;
 }

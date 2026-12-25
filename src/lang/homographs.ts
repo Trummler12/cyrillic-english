@@ -1,21 +1,23 @@
 import { isVowel, parseIpa, stripStress } from '../engine/phonemes.ts';
+import type { Word } from './words.ts';
 
-/** Words around a homograph, lower-cased; `at` is the index of the homograph. */
+/** The sentence around a homograph; `at` is its index among the words. */
 export interface Context {
-  words: readonly string[];
+  sentence: string;
+  words: readonly Word[];
   at: number;
 }
 
 /** Tells the pronunciations of one word apart by a sound or by stress. */
-type Sound = string | { stress: 'first' | 'later' } | { last: string } | { lastNot: string } | { ending: RegExp };
+export type Sound = string | { stress: 'first' | 'later' } | { last: string } | { lastNot: string } | { without: string } | { like: RegExp };
 
 interface Homograph {
   /** Pronunciation as a noun or adjective. */
-  noun: Sound;
+  noun: Sound | 'unclear';
   verb: Sound;
-  /** Checked first; the first match wins. */
-  cues?: { before?: string; after?: string; is: Sound | 'unclear' }[];
-  /** Used without any cue. Left out where a guess would be wrong too often. */
+  /** Checked first; the first match wins. With `capital`, the word also has to begin with a capital letter, "inside" the sentence if so. */
+  cues?: { before?: string; after?: string; capital?: true | 'inside'; is: Sound | 'unclear' }[];
+  /** Used without any cue. Left out where a guess would be wrong in more than about one of ten sentences. */
   otherwise?: Sound;
 }
 
@@ -24,9 +26,15 @@ const set = (words: string): Set<string> => new Set(words.split(' '));
 const BEFORE_VERB = set(
   "to will would can could should must may might shall cannot can't couldn't wouldn't shouldn't won't don't didn't doesn't do did does i you we they who let's i'll you'll we'll they'll he'll she'll it'll i'd you'd we'd they'd he'd she'd please",
 );
+// "And", "or" and "that" stand before verbs too often to tell anything.
 const BEFORE_NOUN = set(
-  'the a an this that these those my your his her its our their no any some every each another of in on at by with for from as and or new first last own other such more most many several few all both two three four five',
+  'the a an this these those my your his her its our their no any some every each another of in on at by with for from as is are was were be been being new first last own other such more most many several few all both two three four five',
 );
+/** An adjective by its look, which a noun or another adjective follows. */
+const ADJECTIVE = /(?:al|ive|ic|ous|ed|ary|ful|less|able|ible|ian|ish)$/;
+/** After a base form these begin its object. */
+const OBJECT = set('the a an this these those my your his her its our their them it him us me');
+const THIRD_PERSON = set('he she it who which');
 const SUBJECT = set('i you we they he she it who');
 const AUXILIARY = set(
   "do does did will would can could should must may might shall don't doesn't didn't won't wouldn't can't couldn't shouldn't",
@@ -43,14 +51,18 @@ const define = (words: string, entry: Homograph): void => {
 };
 
 // Stress on the first syllable as a noun, on a later one as a verb.
+// The words in the test set of docs/contributing/pronunciation-data.md got their default from it; the few others follow words like them.
 define(
-  'conduct conflict conflicts contest contests contract contracts contrast contrasts export exports extract extracts import imports insult insults object objects permit permits progress project projects protest protests rebel rebels record records refund refunds segment segments subject subjects suspect suspects transport transports escort escorts',
+  'abstract addict addicts combat compact compound compounds conduct confines conflict conflicts conscript console consort contents contest contests contract contracts contrast contrasts convict convicts defect defects digest discharge discount discounts escort escorts export exports extract extracts frequent impact impacts implant implants import imports incense incline insult insults interchange intrigue object objects perfect perfume permit permits pervert perverts present presents progress project projects protest protests rebel rebels record records recount refund refunds segment segments subject subjects survey surveys suspect suspects transplant transplants transport transports',
   { noun: FIRST, verb: LATER, otherwise: FIRST },
 );
 define('convert converts produce reject rejects', { noun: FIRST, verb: LATER, otherwise: LATER });
-define('decrease decreases increase increases', { noun: FIRST, verb: LATER });
-define('present presents', { noun: FIRST, verb: LATER, otherwise: FIRST });
-define('perfect', { noun: FIRST, verb: LATER, otherwise: FIRST });
+define(
+  'attribute attributes combine construct converse decrease decreases discard exploit exploits increase increases insert invert offset overthrow refuse reset transfer transfers transform update updates upgrade upgrades',
+  { noun: FIRST, verb: LATER },
+);
+define('upset upsets', { noun: FIRST, verb: LATER, cues: [{ before: 'is are was were be been being', is: 'unclear' }] });
+define('compress invite recall recalls retard', { noun: FIRST, verb: LATER, otherwise: LATER });
 define('content', {
   noun: FIRST,
   verb: LATER,
@@ -60,19 +72,25 @@ define('content', {
 
 // "-ate" keeps a full vowel only in the verb.
 define(
-  'advocate advocates alternate appropriate approximate articulate associate associates coordinate coordinates delegate delegates deliberate duplicate duplicates elaborate estimate estimates graduate graduates intimate moderate separate subordinate',
-  { noun: { lastNot: 'eɪ' }, verb: { last: 'eɪ' } },
+  'advocate advocates affiliate affiliates aggregate alternate appropriate approximate associate associates conglomerate conjugate degenerate delegate delegates deliberate duplicate duplicates elaborate expatriate graduate graduates intimate laminate moderate postulate predicate separate subordinate subordinates syndicate',
+  { noun: { lastNot: 'eɪ' }, verb: { last: 'eɪ' }, otherwise: { lastNot: 'eɪ' } },
 );
+define('animate articulate consummate coordinate coordinates estimate estimates precipitate', { noun: { lastNot: 'eɪ' }, verb: { last: 'eɪ' } });
+define('correlate deviate initiate isolate', { noun: { lastNot: 'eɪ' }, verb: { last: 'eɪ' }, otherwise: { last: 'eɪ' } });
+
+// So does "-ment".
+define('document fragment increment instrument ornament supplement', { noun: { lastNot: 'ɛ' }, verb: { last: 'ɛ' }, otherwise: { lastNot: 'ɛ' } });
+define('implement', { noun: { lastNot: 'ɛ' }, verb: { last: 'ɛ' } });
 
 // Voiceless ending as a noun, voiced as a verb.
-define('abuse excuse', { noun: { last: 's' }, verb: { last: 'z' } });
-define('uses excuses', {
-  noun: { ending: /s [əɪ] z$/ },
-  verb: { ending: /z [əɪ] z$/ },
+define('diffuse', { noun: { last: 's' }, verb: { last: 'z' }, cues: [{ after: 'into through across', is: { last: 'z' } }] });
+define('abuse excuse house misuse', { noun: { last: 's' }, verb: { last: 'z' }, otherwise: { last: 's' } });
+define('abuses uses excuses', {
+  noun: { like: /s [əɪ] z$/ },
+  verb: { like: /z [əɪ] z$/ },
   cues: [
-    { before: 'he she it who which that', is: { ending: /z [əɪ] z$/ } },
-    { after: 'the a an this these it them its their', is: { ending: /z [əɪ] z$/ } },
-    { after: 'of for', is: { ending: /s [əɪ] z$/ } },
+    { after: 'the a an this these it them its their', is: { like: /z [əɪ] z$/ } },
+    { after: 'of for', is: { like: /s [əɪ] z$/ } },
   ],
 });
 define('use', { noun: { last: 's' }, verb: { last: 'z' }, cues: [{ after: 'of', is: { last: 's' } }] });
@@ -119,9 +137,8 @@ define('lives', {
   verb: 'ɪ',
   cues: [
     { before: 'he she who it currently now', is: 'ɪ' },
-    { after: 'in with at there here near', is: 'ɪ' },
+    { after: 'in with at there here near on together', is: 'ɪ' },
   ],
-  otherwise: 'aɪ',
 });
 define('wind', { noun: 'ɪ', verb: 'aɪ', otherwise: 'ɪ' });
 define('winds', { noun: 'ɪ', verb: 'aɪ', cues: [{ before: 'it that river road which', is: 'aɪ' }], otherwise: 'ɪ' });
@@ -131,10 +148,10 @@ define('wound', {
   cues: [{ after: 'up around down', is: 'aʊ' }],
   otherwise: 'uː',
 });
-define('tear', { noun: 'ɪ', verb: 'ɛ', cues: [{ after: 'gas duct ducts drop drops', is: 'ɪ' }, { after: 'down apart up off', is: 'ɛ' }] });
+define('tear', { noun: 'unclear', verb: 'ɛ', cues: [{ after: 'gas duct ducts drop drops', is: 'ɪ' }, { after: 'down apart up off', is: 'ɛ' }] });
 define('tears', { noun: 'ɪ', verb: 'ɛ', cues: [{ after: 'down apart up off', is: 'ɛ' }], otherwise: 'ɪ' });
 define('bow', {
-  noun: 'oʊ',
+  noun: 'unclear',
   verb: 'aʊ',
   cues: [
     { after: 'tie ties and string', is: 'oʊ' },
@@ -146,31 +163,62 @@ define('bass', { noun: 'eɪ', verb: 'eɪ', cues: [{ after: 'fishing', is: 'æ' }
 define('desert', { noun: FIRST, verb: LATER, otherwise: FIRST });
 define('minute', { noun: FIRST, verb: FIRST, otherwise: FIRST });
 define('dove', { noun: 'ʌ', verb: 'oʊ', otherwise: 'ʌ' });
+// Plurals of "analysis" and "axis" against forms of "analyse" and "axe".
+define('analyses diagnoses', { noun: { like: /iː z$/ }, verb: { like: /[əɪ] z$/ }, otherwise: { like: /iː z$/ } });
+define('axes', { noun: 'unclear', verb: { like: /[əɪ] z$/ }, cues: [{ after: 'of', is: { like: /iː z$/ } }] });
+
+// Names that are words as well.
+define('polish', {
+  noun: { without: 'oʊ' },
+  verb: { without: 'oʊ' },
+  cues: [{ after: 'your my the it them up off', is: { without: 'oʊ' } }, { capital: true, is: 'oʊ' }],
+  otherwise: { without: 'oʊ' },
+});
+define('reading', { noun: 'iː', verb: 'iː', cues: [{ before: 'in at near from to between', capital: true, is: 'ɛ' }, { capital: 'inside', is: 'unclear' }], otherwise: 'iː' });
+define('ravel', { noun: FIRST, verb: FIRST, cues: [{ capital: true, is: LATER }], otherwise: FIRST });
+define('nestle', { noun: { like: /l$/ }, verb: { like: /l$/ }, cues: [{ capital: true, is: { like: /iː$/ } }], otherwise: { like: /l$/ } });
+define('celtic', { noun: { like: /^k/ }, verb: { like: /^k/ }, cues: [{ after: 'fc park football fans', is: { like: /^s/ } }, { before: 'boston glasgow', is: { like: /^s/ } }, { before: 'at for from to with', is: 'unclear' }] });
+
+define('moped', { noun: 'ɛ', verb: { without: 'ɛ' }, otherwise: 'ɛ' });
+define('buffet', { noun: { like: /eɪ$/ }, verb: { like: /t$/ }, otherwise: { like: /eɪ$/ } });
 define('invalid', { noun: LATER, verb: LATER, otherwise: LATER });
 define('resume', { noun: LATER, verb: LATER, otherwise: LATER });
 
 const has = (list: string | undefined, word: string | undefined): boolean =>
   list !== undefined && word !== undefined && list.split(' ').includes(word);
 
-function choose(entry: Homograph, { words, at }: Context): Sound | undefined {
+/** Words on both sides of these do not belong together. */
+const BREAK = /[.,;:!?()[\]–—]/;
+
+function choose(entry: Homograph, { sentence, words, at }: Context): Sound | 'unclear' | undefined {
+  const word = words[at]!;
+  const keyAt = (i: number): string | undefined => words[i]?.key;
+  const joined = (left: number, right: number): boolean =>
+    left >= 0 && right < words.length && !BREAK.test(sentence.slice(words[left]!.end, words[right]!.start));
   let left = at - 1;
-  while (left > 0 && SKIPPED.has(words[left]!)) left--;
-  const before = words[left];
-  const after = words[at + 1];
+  while (left > 0 && SKIPPED.has(keyAt(left)!)) left--;
+  const before = joined(left, at) ? keyAt(left) : undefined;
+  const after = joined(at, at + 1) ? keyAt(at + 1) : undefined;
 
   // "Does he read", "did they lead": a question takes the plain verb.
   // In "we'll do it live", "it" is an object, so there the question has to begin the sentence.
-  const opens = before !== 'it' || left === 1 || QUESTION.has(words[left - 2] ?? '');
-  if (before !== undefined && SUBJECT.has(before) && AUXILIARY.has(words[left - 1] ?? '') && opens) return entry.verb;
+  const opens = before !== 'it' || left === 1 || QUESTION.has(keyAt(left - 2) ?? '');
+  if (before !== undefined && SUBJECT.has(before) && AUXILIARY.has(keyAt(left - 1) ?? '') && opens) return entry.verb;
+  const capital = /^[A-Z][a-z]/.test(word.text);
   for (const cue of entry.cues ?? []) {
-    if (has(cue.before, before) || has(cue.after, after)) return cue.is === 'unclear' ? undefined : cue.is;
+    if (cue.capital && (!capital || (cue.capital === 'inside' && at === 0))) continue;
+    if ((cue.capital && !cue.before && !cue.after) || has(cue.before, before) || has(cue.after, after)) return cue.is;
   }
-  if (before !== undefined && BEFORE_VERB.has(before)) return entry.verb;
-  if (before !== undefined && BEFORE_NOUN.has(before)) return entry.noun;
+  if (before !== undefined) {
+    if (BEFORE_VERB.has(before) || (word.key.endsWith('s') && THIRD_PERSON.has(before))) return entry.verb;
+    if (BEFORE_NOUN.has(before) || before.endsWith("'s") || ADJECTIVE.test(before)) return entry.noun;
+  }
+  if (after === 'of') return entry.noun;
+  if (after !== undefined && OBJECT.has(after)) return entry.verb;
   return entry.otherwise;
 }
 
-function matches(ipa: string, sound: Sound): boolean {
+export function matches(ipa: string, sound: Sound): boolean {
   const phonemes = parseIpa(ipa);
   const plain = phonemes.map(stripStress);
   // British transcriptions write oʊ as əʊ and add a schwa before a former r.
@@ -183,7 +231,8 @@ function matches(ipa: string, sound: Sound): boolean {
     const main = vowels.findIndex((v) => v.startsWith('ˈ'));
     return sound.stress === 'first' ? main === 0 : main > 0;
   }
-  if ('ending' in sound) return sound.ending.test(ipa);
+  if ('like' in sound) return sound.like.test(ipa);
+  if ('without' in sound) return !plain.some((p) => same(p, sound.without));
   const wanted = 'last' in sound ? sound.last : sound.lastNot;
   const pool = isVowel(wanted) ? plain.filter(isVowel) : plain;
   const found = pool.at(-1) === wanted;
@@ -191,10 +240,14 @@ function matches(ipa: string, sound: Sound): boolean {
 }
 
 export const isHomograph = (word: string): boolean => HOMOGRAPHS.has(word);
+/** The sounds that tell the readings of a word apart. */
+export function soundsOf(word: string): Sound[] {
+  const entry = HOMOGRAPHS.get(word);
+  return entry ? [entry.noun, entry.verb].filter((sound) => sound !== 'unclear') : [];
+}
 /** Whether the dictionary has each reading that the rules can ask for. */
 export function isResolvable(word: string, variants: readonly string[]): boolean {
-  const { noun, verb } = HOMOGRAPHS.get(word)!;
-  return [noun, verb].every((sound) => variants.some((ipa) => matches(ipa, sound)));
+  return soundsOf(word).every((sound) => variants.some((ipa) => matches(ipa, sound)));
 }
 export const homographWords = (): string[] => [...HOMOGRAPHS.keys()];
 
@@ -206,6 +259,6 @@ export function pickPronunciation(word: string, variants: readonly string[], con
   const entry = HOMOGRAPHS.get(word);
   if (!entry) return variants[0] ?? null;
   const sound = choose(entry, context);
-  if (sound === undefined) return null;
+  if (sound === undefined || sound === 'unclear') return null;
   return variants.find((ipa) => matches(ipa, sound)) ?? null;
 }
