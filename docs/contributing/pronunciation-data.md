@@ -10,9 +10,19 @@ All files are generated: change `scripts/build-dict.ts` or `scripts/dict-convert
 
 Each line holds a word, a tab, and its pronunciations separated by `|`. Phonemes are separated by spaces and the stress mark sits on the vowel. Full forms come before weak ones, so "you" is "yoo" and not "yə"; only "a", "an" and "the" keep the weak form first.
 
+## Corrections to the sources
+
+The build changes a few things that the sources handle differently from a reader:
+
+- **Abbreviations that are spelled out**, such as "pm" and "tv", are left out, like words in capitals. "Ok" stays, as "okay" sounds the same.
+- **Abbreviations that stand for a longer word**, such as "st" and "nov", are left out if the source has the short sound or the wrong word. "Dr" is read as "doctor".
+- **The endings "-ed" and "-es"** get the same vowel in all words where they make a syllable. CMUdict has two ways to write it.
+
+An abbreviation that is a word itself, such as "no." and "fig.", is told on the page by its period if the sentence goes on after it.
+
 ## Sample
 
-`public/sample/` holds 1000 words per dialect that stand for running text: word, pronunciation, and occurrences per million. The first 500 are the most frequent words. The other 500 are picked at even distances along the rest of the list, so that each stands for the words around it. Contractions such as "don't", which the list splits, are put together again. The counts come from film subtitles, so shares on web pages differ a little. The licence covers these files only and asks for nothing from the code.
+`public/sample/` holds 2000 words per dialect that stand for running text: word, pronunciation, and occurrences per million. The first 500 are the most frequent words. The other 1500 are picked at even distances along the rest of the list, so that each stands for the words around it. Contractions such as "don't", which the list splits, are put together again. The counts come from film subtitles, so shares on web pages differ a little. The licence covers these files. `src/engine/packs/rarity.json` holds a few figures per script that are calculated from them; it is taken to be free of that licence, as it contains none of the list, but this has not been checked by a lawyer.
 
 ## Coverage
 

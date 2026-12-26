@@ -15,7 +15,7 @@ const BALANCED = 0.55;
  * What a bonus of 1 is worth at full strength, as a squared distance between sounds. With more, щ
  * replaces ш before every vowel; the usual spelling of a sound should only give way in some places.
  */
-const FULL = 0.0072;
+const FULL = 0.007;
 
 export type Bonuses = Readonly<Record<string, number>>;
 
