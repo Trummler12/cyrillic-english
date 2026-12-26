@@ -28,8 +28,6 @@ export function huesOf(scripts: readonly ScriptChoice[]): number[] {
 export interface TintTexts {
   hue: string;
   strength: string;
-  /** Tells that a strength of 0 means no colour, whatever the hue. */
-  none: string;
   help: string;
   label: (setting: string, script: string) => string;
 }
@@ -60,7 +58,6 @@ export function tintSettings(
   const panel = make('div', { className: 'panel tint' },
     make('span', { textContent: texts.hue }), hue,
     make('span', { textContent: texts.strength }), strength, sample,
-    make('p', { className: 'hint', textContent: texts.none }),
     make('p', { className: 'hint help on-colors', textContent: texts.help }));
   panel.style.setProperty('--boost', String(DARK_TEXT_BOOST));
   function show(): void {

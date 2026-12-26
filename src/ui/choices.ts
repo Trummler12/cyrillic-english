@@ -50,7 +50,7 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
 
   const list = make('ul', { className: 'choices' });
   const none = make('p', { className: 'hint', textContent: texts.none });
-  const order = make('p', { className: 'hint', textContent: arrange?.hint ?? '' });
+  const order = arrange && make('p', { className: 'hint help', textContent: arrange.hint });
   const help = make('p', { className: 'hint help below-control', textContent: texts.help ?? '' });
   const more = make('button', { type: 'button', className: 'more' });
   // A list of buttons rather than a <select>, whose options cannot explain themselves, and
@@ -58,7 +58,7 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   const add = make('button', { className: 'plain add', textContent: texts.add });
   const offers = make('ul', { className: 'offers' });
   const tools = make('div', { className: 'tools' }, add);
-  root.append(list, more, none, help, order, tools, offers);
+  root.append(list, more, none, help, ...(order ? [order] : []), tools, offers);
   // The list comes after the other buttons, so the focus is taken there.
   const showOffers = unfold(add, offers, () => {
     offers.querySelector<HTMLElement>('button:enabled')?.focus({ preventScroll: true });
@@ -212,7 +212,7 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     drawing = false;
     fold();
     none.hidden = shown().some(({ on }) => on);
-    order.hidden = isSingle() || !arrange;
+    if (order) order.hidden = isSingle();
     offers.replaceChildren(...Object.keys(catalog).map(offerOf));
     colorsButton.hidden = isSingle();
     colorsButton.setAttribute('aria-pressed', String(coloring));
