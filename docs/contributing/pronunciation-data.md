@@ -38,6 +38,10 @@ Share of running words respelled, by minimum match, as printed by `npm run rate:
 | cyrillic-ukrainian | en-gb | 85 % (85 %) | 97 % | 95 % | 90 % | 85 % | 57 % | 32 % |
 | greek-modern | en-us | 93 % (83 %) | 100 % | 99 % | 95 % | 86 % | 51 % | 31 % |
 | greek-modern | en-gb | 88 % (83 %) | 100 % | 99 % | 95 % | 78 % | 45 % | 27 % |
+| kana-hiragana | en-us | 87 % (75 %) | 95 % | 87 % | 73 % | 43 % | 27 % | 15 % |
+| kana-hiragana | en-gb | 87 % (75 %) | 95 % | 87 % | 72 % | 45 % | 28 % | 15 % |
+| kana-katakana | en-us | 87 % (75 %) | 95 % | 87 % | 73 % | 43 % | 27 % | 15 % |
+| kana-katakana | en-gb | 87 % (75 %) | 95 % | 87 % | 72 % | 45 % | 28 % | 15 % |
 
 ## Words with two readings
 

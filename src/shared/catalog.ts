@@ -10,6 +10,10 @@ const scripts = {
     'cyrillic-ukrainian',
   ],
   greek: ['greek-modern'],
+  kana: [
+    'kana-hiragana',
+    'kana-katakana',
+  ],
 } as const;
 
 export type Language = keyof typeof languages;

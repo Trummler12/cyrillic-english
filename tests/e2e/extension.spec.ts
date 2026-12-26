@@ -299,6 +299,31 @@ test('Cyrillic can be switched to Ukrainian', async ({ context, extensionId }) =
   await expect(good).toHaveAttribute('data-cyren', 'ґуд');
 });
 
+test('kana can be added, and its words do not break', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.getByRole('button', { name: '+ Add script' }).click();
+  await popup.locator('#scripts [data-id="kana"]').first().click();
+  await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
+  const kana = popup.locator('#scripts li[data-id="kana"]');
+  await kana.locator('.settings').click();
+  await expect(kana.locator('.default')).toHaveAttribute('title', /≥ 75 %/);
+  // Each kana is another syllable, so no rare one could stand in.
+  await expect(kana.locator('.rare-letters')).toHaveCount(0);
+
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  const words = page.locator('#en cyren-w');
+  await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'らーじ');
+  const broken = () => words.evaluateAll((all) => all.filter((w) => w.getClientRects().length > 1).length);
+  for (let width = 90; width <= 200; width += 10) {
+    await page.locator('#en').evaluate((p, w) => { (p as HTMLElement).style.width = `${w}px`; }, width);
+    expect(await broken()).toBe(0);
+  }
+  await kana.locator('select').selectOption({ label: 'Katakana' });
+  await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'ラージ');
+});
+
 test('Greek can be added and takes the words that Cyrillic leaves', async ({ context, extensionId }) => {
   const page = await context.newPage();
   await page.goto(PAGE);

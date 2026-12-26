@@ -14,6 +14,9 @@ export const DEFAULT_MATCH = 85;
 export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Partial<Record<Language, number>>>>>> = {
   // Many good spellings are just below 85, such as "δε" for "the".
   'greek-modern': { en: 83 },
+  // Every consonant without a vowel gets one, so even the usual spellings of loanwords are far from the English sound.
+  'kana-hiragana': { en: 75 },
+  'kana-katakana': { en: 75 },
 };
 export const LOWEST_MATCH = 70;
 export const HIGHEST_MATCH = 95;

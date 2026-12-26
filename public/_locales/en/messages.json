@@ -219,6 +219,9 @@
   "script_greek": {
     "message": "Greek"
   },
+  "script_kana": {
+    "message": "Kana"
+  },
   "variant_en_us": {
     "message": "American"
   },
@@ -233,6 +236,12 @@
   },
   "variant_greek_modern": {
     "message": "Modern"
+  },
+  "variant_kana_hiragana": {
+    "message": "Hiragana"
+  },
+  "variant_kana_katakana": {
+    "message": "Katakana"
   },
   "showMore": {
     "message": "show more"
