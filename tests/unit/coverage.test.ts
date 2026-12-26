@@ -34,6 +34,9 @@ describe('the point of equal shares', () => {
   it('does not exist where the shares jump past each other', () => {
     expect(even((min) => (min < 80 ? 0.5 : 0.3), () => 0.4)).toBeNull();
   });
+  it('exists for a side that always stays slightly behind', () => {
+    expect(even((min) => (100 - min) / 100, () => 0.31)).toBe(70);
+  });
   it('does not exist where hardly any words are left', () => {
     expect(even((min) => (min < 80 ? 0.5 : 0.001), () => 0.002)).toBeNull();
   });
@@ -50,6 +53,28 @@ describe('the sample', () => {
     // 87 % on all 50,000 words of the list; see docs/contributing/pronunciation-data.md.
     expect(shares(sample.weights, layers([0], [85]))[0]! * 100).toBeGreaterThan(85);
     expect(shares(sample.weights, layers([0], [85]))[0]! * 100).toBeLessThan(90);
+  });
+
+  it('has an even point for both scripts wherever one of them is at its own', () => {
+    let found = 0;
+    for (const order of [[0, 1], [1, 0], [0, 2], [2, 0]]) {
+      const known = new Map<string, number[]>();
+      const at = (a: number, b: number): number[] => {
+        const key = `${a}/${b}`;
+        if (!known.has(key)) known.set(key, shares(sample.weights, layers(order, [a, b])));
+        return known.get(key)!;
+      };
+      for (let other = 70; other <= 95; other++) {
+        for (const own of [0, 1]) {
+          const sharesAt = (mine: number, theirs: number): number[] => (own === 0 ? at(mine, theirs) : at(theirs, mine));
+          const even = evenPoint((min) => sharesAt(min, other)[own]!, (min) => sharesAt(min, other)[1 - own]!, 70, 95);
+          if (even === null) continue;
+          found++;
+          expect(evenPoint((min) => sharesAt(even, min)[1 - own]!, (min) => sharesAt(even, min)[own]!, 70, 95), `${order}, ${own}, ${other}`).not.toBeNull();
+        }
+      }
+    }
+    expect(found).toBeGreaterThan(50);
   });
 
   it('agrees with how a page is respelled', () => {
