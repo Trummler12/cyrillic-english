@@ -95,8 +95,8 @@
   "inactive": {
     "message": "inaktiv"
   },
-  "respellHere": {
-    "message": "Umschreiben"
+  "noFilter": {
+    "message": "Kein Filter"
   },
   "skipPage": {
     "message": "Seite auslassen"
@@ -287,9 +287,6 @@
   "hue": {
     "message": "Farbton"
   },
-  "noColor": {
-    "message": "Bei Stärke 0 ohne Farbe."
-  },
   "strength": {
     "message": "Stärke"
   },
@@ -363,7 +360,7 @@
     "message": "Verwendet Buchstaben, die sonst kaum vorkommen, wo sie fast gleich klingen. Die Beispiele zeigen, was sich ändert."
   },
   "helpColors": {
-    "message": "Umgeschriebene Wörter erhalten auf Webseiten diese Farbe, damit sich Schriften unterscheiden lassen."
+    "message": "Umgeschriebene Wörter erhalten auf Webseiten diese Farbe, damit sich Schriften unterscheiden lassen. Bei Stärke 0 ohne Farbe."
   },
   "helpIpa": {
     "message": "Die Sprechblase bei einem umgeschriebenen Wort zeigt das Original. Die Lautschrift ist die aus Wörterbüchern (IPA)."

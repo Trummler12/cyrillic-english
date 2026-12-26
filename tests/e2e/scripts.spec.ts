@@ -147,6 +147,18 @@ test('an explanation is given once, by the first script that is open', async ({ 
   await expect(row(page, 'Cyrillic').locator('.on-colors')).toBeVisible();
 });
 
+test('which script wins is only told on demand, and if there are several', async ({ page }) => {
+  const text = page.getByText('The topmost one wins.');
+  await expect(text).toBeHidden();
+  await page.evaluate(() => document.body.classList.add('hints'));
+  await expect(text).toBeVisible();
+  for (const id of ['Cyrillic', 'Greek']) {
+    await row(page, id).hover();
+    await row(page, id).locator('.remove').click();
+  }
+  await expect(text).toBeHidden();
+});
+
 test('an arrow only shows while its control is right above', async ({ page }) => {
   await page.evaluate(() => document.body.classList.add('hints'));
   const arrow = page.locator('#scripts .below-control');

@@ -95,8 +95,8 @@
   "inactive": {
     "message": "inactive"
   },
-  "respellHere": {
-    "message": "Respell"
+  "noFilter": {
+    "message": "No filter"
   },
   "skipPage": {
     "message": "Skip this page"
@@ -287,9 +287,6 @@
   "hue": {
     "message": "Hue"
   },
-  "noColor": {
-    "message": "No colour at strength 0."
-  },
   "strength": {
     "message": "Strength"
   },
@@ -363,7 +360,7 @@
     "message": "Uses letters that hardly come up otherwise, where they sound almost the same. The examples show what changes."
   },
   "helpColors": {
-    "message": "Respelled words get this colour on web pages, so that scripts can be told apart."
+    "message": "Respelled words get this colour on web pages, so that scripts can be told apart. No colour at strength 0."
   },
   "helpIpa": {
     "message": "The bubble at a respelled word shows the original. IPA is the phonetic alphabet of dictionaries."

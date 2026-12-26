@@ -246,7 +246,6 @@ showChoices(byId('scripts'), {
     texts: {
       hue: translate('hue'),
       strength: translate('strength'),
-      none: translate('noColor'),
       help: translate('helpColors'),
       label: (setting, name) => translate('settingOf', [setting, name]),
     },
