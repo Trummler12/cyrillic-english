@@ -80,11 +80,15 @@ export function rareExamples(
   return [...examples].sort(([a], [b]) => a - b).map(([, example]) => example);
 }
 
+/** A letter without the marks and the form that only its place in a word gives it, such as σ for ς. */
+const bare = (letter: string): string => letter.normalize('NFD')[0]!.toUpperCase().toLowerCase();
+
 /**
  * Works out a bonus for each letter of a script for being rare in a language. A letter with the
  * average share or more gets none. Swapping makes rare letters more frequent, so shares and
  * bonuses are adjusted to each other until they settle: otherwise nearly every ш would become щ,
- * and ш would be the rare one.
+ * and ш would be the rare one. Gives nothing for a script in which no word would change: where rare
+ * letters have a sound of their own, there is nothing to swap.
  */
 export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): Record<string, number> {
   const speller = createSpeller(pack);
@@ -99,7 +103,8 @@ export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): 
     let total = 0;
     const respell = createRareTransliterator(speller, { bonuses, strength: BALANCED, minMatch });
     for (const { ipa, weight } of words) {
-      for (const letter of respell(ipa)!.text) {
+      for (const written of respell(ipa)!.text) {
+        const letter = counts.has(written) ? written : bare(written);
         counts.set(letter, counts.get(letter)! + weight);
         total += weight;
       }
@@ -109,5 +114,7 @@ export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): 
     bonuses = Object.fromEntries(letters.map((letter) => (
       [letter, Math.max(0, Math.log(1 / letters.length / Math.max(shares.get(letter)!, LEAST)))])));
   }
+  const most = createRareTransliterator(speller, { bonuses, strength: 1, minMatch });
+  if (words.every(({ ipa }) => most(ipa)!.text === closest(ipa)!.text)) return {};
   return Object.fromEntries(letters.map((letter) => [letter, Number(bonuses[letter]!.toFixed(2))]).filter(([, value]) => value !== 0));
 }

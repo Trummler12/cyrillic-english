@@ -20,8 +20,8 @@ export interface MatchSettingsOptions {
   matches: Matches;
   save: (matches: Matches) => void;
   estimate: (language: LanguageChoice, script: ScriptChoice) => Promise<Estimate>;
-  /** Further settings of a script, shown below its sliders; they are told when a minimum changes. */
-  more?: (script: ScriptChoice) => { element: HTMLElement; update: (matches: Matches) => void };
+  /** Further settings of a script, if it has any, shown below its sliders; they are told when a minimum changes. */
+  more?: (script: ScriptChoice) => { element: HTMLElement; update: (matches: Matches) => void } | null;
   /** With the dialect, as every dialect has a value of its own. */
   languageName: (language: LanguageChoice) => string;
   scriptName: (id: string) => string;

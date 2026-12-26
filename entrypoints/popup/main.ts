@@ -127,6 +127,9 @@ const saveScripts = (): void => {
   saveChanges();
 };
 
+const hasRare = (variant: ScriptVariant): boolean =>
+  Object.values(LANGUAGES).flat().some((dialect) => Object.keys(BONUSES[`${dialect}/${variant}`]).length > 0);
+
 const match = matchSettings({
   languages: () => known(languages, LANGUAGES),
   scripts: () => known(scripts, SCRIPTS),
@@ -136,7 +139,8 @@ const match = matchSettings({
     saveChanges();
   },
   estimate,
-  more: (script) => rareSettings(script, {
+  // Without a letter to swap in any dialect, the slider would do nothing.
+  more: (script) => (hasRare(script.variant) ? rareSettings(script, {
     name: scriptName(script.id),
     texts: {
       title: translate('rareLetters'),
@@ -158,7 +162,7 @@ const match = matchSettings({
       });
     },
     save: saveScripts,
-  }),
+  }) : null),
   languageName: ({ id, variant }) => (LANGUAGES[id]!.length > 1 ? `${languageName(id)} (${variantName(variant)})` : languageName(id)),
   scriptName,
   texts: {

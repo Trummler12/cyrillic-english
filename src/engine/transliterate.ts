@@ -1,5 +1,5 @@
 import { parseIpa } from './phonemes.ts';
-import { distance, isVowelLike, type Segment, softening, toSegments } from './phonetics.ts';
+import { distance, isGlide, isVowelLike, type Segment, softening, toSegments } from './phonetics.ts';
 import type { Grapheme, Position, ScriptPack } from './script-pack.ts';
 
 export interface Transliteration {
@@ -20,6 +20,7 @@ export type Speller = (worth?: Worth) => Transliterator;
 
 // Prefers one letter over two that sound the same.
 const LETTER_COST = 1e-6;
+const ACUTE = '\u0301';
 
 export function createTransliterator(pack: ScriptPack): Transliterator {
   // Running text repeats a small set of words over and over.
@@ -39,13 +40,16 @@ export function cached<Rest extends unknown[], Result>(work: (key: string, ...re
 interface Option {
   grapheme: Grapheme;
   leaves: Position;
-  /** Number of sounds it stands for. */
-  length: number;
+  /** The letters, with a mark if they stand for the stressed vowel. */
+  text: string;
+  vowels: number;
   cost: number;
 }
 
 interface Way {
   text: string;
+  /** How many vowels with a syllable of their own it has. */
+  vowels: number;
   cost: number;
   /** The cost less what the letters are worth. */
   rank: number;
@@ -53,7 +57,6 @@ interface Way {
 
 interface Step extends Way {
   leaves: Position;
-  length: number;
 }
 
 export function createSpeller(pack: ScriptPack): Speller {
@@ -62,50 +65,68 @@ export function createSpeller(pack: ScriptPack): Speller {
     const leaves: Position = grapheme.leaves ?? (isVowelLike(sounds.at(-1)!) ? 'vowel' : 'consonant');
     return { grapheme, sounds, leaves };
   });
-  const longest = Math.max(...graphemes.map(({ sounds }) => sounds.length));
+  const lengths = [...new Set(graphemes.map(({ sounds }) => sounds.length))];
 
-  // Comparing sounds is the slow part, and words share most of their short runs of sounds.
-  const optionsFor = cached((_key, run: readonly Segment[]): Option[] => graphemes.flatMap(({ grapheme, sounds, leaves }) => {
-    const covered = run.slice(0, sounds.length);
-    if (covered.length < sounds.length || (grapheme.unstressed && covered.some(({ stressed }) => stressed))) return [];
+  // Comparing sounds is the slow part, and words share most of their short runs of sounds. Each length
+  // is looked up by itself, as runs that are longer than needed would hardly ever come up again.
+  const optionsFor = cached((_key, covered: readonly Segment[]): Option[] => graphemes.flatMap(({ grapheme, sounds, leaves }) => {
+    if (covered.length !== sounds.length || (grapheme.unstressed && covered.some(({ stressed }) => stressed))) return [];
+    const vowel = covered.find(({ sound }) => isVowelLike(sound) && !isGlide(sound));
+    if (grapheme.length && (vowel?.long ? 'long' : 'short') !== grapheme.length) return [];
     // Squares make one wrong sound weigh more than several slightly shifted ones.
     const cost =
       sounds.reduce((sum, sound, k) => sum + distance(sound, covered[k]!.sound) ** 2, 0) +
       (grapheme.softens ? softening(covered[0]!.sound) ** 2 : 0) +
       (grapheme.penalty ?? 0) ** 2 +
       LETTER_COST * grapheme.text.length;
-    return [{ grapheme, leaves, length: sounds.length, cost }];
+    const text = pack.accented && covered.some(({ main }) => main) ? grapheme.text + ACUTE : grapheme.text;
+    const vowels = !grapheme.joins && sounds.some(isVowelLike) ? 1 : 0;
+    return [{ grapheme, leaves, text, vowels, cost }];
   }));
 
+  /** The spelling as it is written: with the mark for stress only where there is a choice, and the letters for the end of a word. */
+  function finish(text: string, vowels: number): string {
+    let result = text;
+    if (pack.accented) {
+      result = vowels < 2 ? text.replaceAll(ACUTE, '')
+        // A mark on the first of two vowels tells already that they are read apart.
+        : text.replace(`${ACUTE}ϊ`, `${ACUTE}ι`).normalize('NFC');
+    }
+    const last = pack.finals?.[result.at(-1)!];
+    return last ? result.slice(0, -1) + last : result;
+  }
+
   return (worth = {}) => {
-    // Of the letters that can come next, only the best of each kind and length can be part of the best spelling.
+    // Of the letters that can come next for a run of sounds, only the best of each kind can be part of the best spelling.
     const stepsFor = cached((key, position: Position, run: readonly Segment[]): Step[] => {
       const steps = new Map<string, Step>();
-      for (const { grapheme, leaves, length, cost } of optionsFor(key.slice(key.indexOf(' ') + 1), run)) {
+      for (const { grapheme, leaves, text, vowels, cost } of optionsFor(key.slice(key.indexOf(' ') + 1), run)) {
         if (!allowed(grapheme, position)) continue;
-        const { text } = grapheme;
-        const rank = cost - [...text].reduce((sum, letter) => sum + (worth[letter] ?? 0), 0);
-        const kind = leaves + length;
-        if (rank < (steps.get(kind)?.rank ?? Infinity)) steps.set(kind, { text, cost, rank, leaves, length });
+        const rank = cost - [...grapheme.text].reduce((sum, letter) => sum + (worth[letter] ?? 0), 0);
+        if (rank < (steps.get(leaves)?.rank ?? Infinity)) steps.set(leaves, { text, vowels, cost, rank, leaves });
       }
       return [...steps.values()];
     });
 
     return (ipa) => {
       const segments = toSegments(parseIpa(ipa));
-      const names = segments.map(({ sound, stressed }) => (stressed ? `${sound}'` : sound));
+      const names = segments.map(({ sound, stressed, main, long }) => sound + (main ? "'" : stressed ? ',' : '') + (long ? ':' : ''));
       // The best way to each point, one for every kind of letter that can precede it.
       const best = Array.from({ length: segments.length + 1 }, () => new Map<Position, Way>());
-      best[0]!.set('start', { text: '', cost: 0, rank: 0 });
+      best[0]!.set('start', { text: '', vowels: 0, cost: 0, rank: 0 });
 
       for (let i = 0; i < segments.length; i++) {
-        const run = segments.slice(i, i + longest);
-        const name = names.slice(i, i + longest).join(' ');
-        for (const [position, base] of best[i]!) {
-          for (const { text, cost, rank, leaves, length } of stepsFor(`${position} ${name}`, position, run)) {
-            const ways = best[i + length]!;
-            if (base.rank + rank < (ways.get(leaves)?.rank ?? Infinity)) {
-              ways.set(leaves, { text: base.text + text, cost: base.cost + cost, rank: base.rank + rank });
+        if (best[i]!.size === 0) continue;
+        for (const length of lengths) {
+          const ways = best[i + length];
+          if (!ways) continue;
+          const run = segments.slice(i, i + length);
+          const name = names.slice(i, i + length).join(' ');
+          for (const [position, base] of best[i]!) {
+            for (const { text, vowels, cost, rank, leaves } of stepsFor(`${position} ${name}`, position, run)) {
+              if (base.rank + rank < (ways.get(leaves)?.rank ?? Infinity)) {
+                ways.set(leaves, { text: base.text + text, vowels: base.vowels + vowels, cost: base.cost + cost, rank: base.rank + rank });
+              }
             }
           }
         }
@@ -113,12 +134,13 @@ export function createSpeller(pack: ScriptPack): Speller {
 
       const done = [...best[segments.length]!.values()].sort((a, b) => a.rank - b.rank)[0];
       if (!done || segments.length === 0) return null;
-      return { text: done.text, match: 1 - Math.sqrt(done.cost / segments.length) };
+      return { text: finish(done.text, done.vowels), match: 1 - Math.sqrt(done.cost / segments.length) };
     };
   };
 }
 
-const allowed = ({ after }: Grapheme, position: Position): boolean => !after || after.includes(position);
+const allowed = ({ after, notAfter }: Grapheme, position: Position): boolean =>
+  (!after || after.includes(position)) && !notAfter?.includes(position);
 
 export interface Spelling extends Transliteration {
   script: string;
@@ -139,7 +161,8 @@ export function spellInFirst(
 
 /** Carries "Word" and "WORD" over to the new spelling. */
 export function matchCase(original: string, text: string): string {
-  if (original.length > 1 && original === original.toUpperCase()) return text.toUpperCase();
+  // Greek drops the marks for stress in capitals; for other scripts its rules change nothing.
+  if (original.length > 1 && original === original.toUpperCase()) return text.toLocaleUpperCase('el');
   if (/^[A-Z]/.test(original)) return text.charAt(0).toUpperCase() + text.slice(1);
   return text;
 }
