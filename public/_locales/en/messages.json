@@ -1,6 +1,6 @@
 {
   "extDescription": {
-    "message": "Respells English words on web pages in Cyrillic or Greek, by sound, to practise reading the script."
+    "message": "Respells words on web pages by sound in other scripts, such as Cyrillic, to practise reading them."
   },
   "notHere": {
     "message": "Not active in this tab. If it was open before the installation, reload it."
@@ -360,7 +360,7 @@
     "message": "Uses letters that hardly come up otherwise, where they sound almost the same. The examples show what changes."
   },
   "helpColors": {
-    "message": "Respelled words get this colour on web pages, so that scripts can be told apart. No colour at strength 0."
+    "message": "Respelled words get this colour on web pages, so that scripts can be told apart. No colour at strength 0."
   },
   "helpIpa": {
     "message": "The bubble at a respelled word shows the original. IPA is the phonetic alphabet of dictionaries."

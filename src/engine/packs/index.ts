@@ -3,7 +3,9 @@ import type { ScriptPack } from '../script-pack.ts';
 import { cyrillicRussian } from './cyrillic-russian.ts';
 import { cyrillicUkrainian } from './cyrillic-ukrainian.ts';
 import { greekModern } from './greek-modern.ts';
-import rarity from './rarity.json' with { type: 'json' };
+import cyrillicRussianRarity from './rarity/cyrillic-russian.json' with { type: 'json' };
+import cyrillicUkrainianRarity from './rarity/cyrillic-ukrainian.json' with { type: 'json' };
+import greekModernRarity from './rarity/greek-modern.json' with { type: 'json' };
 
 export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'cyrillic-russian': cyrillicRussian,
@@ -11,6 +13,11 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'greek-modern': greekModern,
 };
 
-const { description: _, ...bonuses } = rarity;
+type Bonuses = Record<Dialect, Record<string, number>>;
+const values = ({ description: _, ...bonuses }: Bonuses & { description: string }): Bonuses => bonuses;
 /** What the letters of a script are worth for being rare in a dialect, from scripts/build-rarity.ts. */
-export const BONUSES: Record<ScriptVariant, Record<Dialect, Record<string, number>>> = bonuses;
+export const BONUSES: Record<ScriptVariant, Bonuses> = {
+  'cyrillic-russian': values(cyrillicRussianRarity),
+  'cyrillic-ukrainian': values(cyrillicUkrainianRarity),
+  'greek-modern': values(greekModernRarity),
+};

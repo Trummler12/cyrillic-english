@@ -1,6 +1,6 @@
 {
   "extDescription": {
-    "message": "Schreibt englische Wörter auf Webseiten nach ihrem Klang in Kyrillisch oder Griechisch um, zum Üben der Schrift."
+    "message": "Schreibt Wörter auf Webseiten nach ihrem Klang in anderen Schriften, etwa Kyrillisch, zum Üben dieser Schriften."
   },
   "notHere": {
     "message": "In diesem Tab nicht aktiv. War er schon vor der Installation offen, hilft Neuladen."
@@ -360,7 +360,7 @@
     "message": "Verwendet Buchstaben, die sonst kaum vorkommen, wo sie fast gleich klingen. Die Beispiele zeigen, was sich ändert."
   },
   "helpColors": {
-    "message": "Umgeschriebene Wörter erhalten auf Webseiten diese Farbe, damit sich Schriften unterscheiden lassen. Bei Stärke 0 ohne Farbe."
+    "message": "Umgeschriebene Wörter erhalten auf Webseiten diese Farbe, damit sich Schriften unterscheiden lassen. Bei Stärke 0 ohne Farbe."
   },
   "helpIpa": {
     "message": "Die Sprechblase bei einem umgeschriebenen Wort zeigt das Original. Die Lautschrift ist die aus Wörterbüchern (IPA)."

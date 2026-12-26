@@ -1,13 +1,9 @@
-// Builds src/engine/packs/rarity.json: what each letter of a script is worth for being rare in a dialect.
+// Builds src/engine/packs/rarity/: what each letter of a script is worth for being rare in a dialect.
 // To be run after a change to a script pack, to the sound distances or to the word sample; a unit test notices if it is due.
-import { readFile, writeFile } from 'node:fs/promises';
-import { parseSample } from '../src/engine/coverage.ts';
-import { PACKS } from '../src/engine/packs/index.ts';
-import { bonusesFor } from '../src/engine/rarity.ts';
-import { defaultMatchOf, LANGUAGES, type ScriptVariant } from '../src/shared/catalog.ts';
-
-const samples = await Promise.all(Object.values(LANGUAGES).flat().map(async (dialect) => (
-  { dialect, sample: parseSample(await readFile(new URL(`../public/sample/${dialect}.tsv`, import.meta.url), 'utf8')) })));
+// Names of variants after "--" limit it to those.
+import { writeFile } from 'node:fs/promises';
+import { LANGUAGES, SCRIPTS } from '../src/shared/catalog.ts';
+import { letterValues } from './letter-values.ts';
 
 /**
  * One line for each dialect, with every letter in a column of its own, so that its values can be compared.
@@ -23,19 +19,22 @@ function table(rows: readonly { dialect: string; bonuses: Record<string, number>
       if (!(letter in bonuses)) return ' '.repeat(name.length + width + 2);
       return name + bonuses[letter]!.toFixed(2).padStart(width) + (letter === last ? '' : ', ');
     });
-    return `    ${`"${dialect}":`.padEnd(nameWidth + 3)} {${cells.join('').trimEnd()}}`;
+    return `  ${`"${dialect}":`.padEnd(nameWidth + 3)} {${cells.join('').trimEnd()}}`;
   }).join(',\n');
 }
 
 // JSON has no comments.
-const DESCRIPTION = 'What each letter is worth for being rare, by script and dialect; higher is rarer. '
+const DESCRIPTION = 'What each letter is worth for being rare, by dialect; higher is rarer. '
   + 'A gap means that the letter is common enough there to be worth nothing. '
   + 'No letters at all mean that no word would change. Built by `npm run build:rarity`.';
 
-// The same for all scripts, however long the name of a dialect or language is.
-const nameWidth = Math.max(...samples.map(({ dialect }) => dialect.length));
-const blocks = Object.entries(PACKS).map(([variant, pack]) => {
-  const rows = samples.map(({ dialect, sample }) => ({ dialect, bonuses: bonusesFor(sample, pack, defaultMatchOf(variant as ScriptVariant)) }));
-  return `  "${variant}": {\n${table(rows, nameWidth)}\n  }`;
-});
-await writeFile(new URL('../src/engine/packs/rarity.json', import.meta.url), `{\n  "description": ${JSON.stringify(DESCRIPTION)},\n${blocks.join(',\n')}\n}\n`);
+const dialects = Object.values(LANGUAGES).flat();
+const nameWidth = Math.max(...dialects.map((dialect) => dialect.length));
+const wanted = process.argv.slice(2);
+const variants = Object.values(SCRIPTS).flat().filter((variant) => wanted.length === 0 || wanted.includes(variant));
+const values = await letterValues(variants.flatMap((variant) => dialects.map((dialect) => ({ dialect, variant }))));
+await Promise.all(variants.map((variant, at) => {
+  const rows = dialects.map((dialect, i) => ({ dialect, bonuses: values[at * dialects.length + i]! }));
+  return writeFile(new URL(`../src/engine/packs/rarity/${variant}.json`, import.meta.url),
+    `{\n  "description": ${JSON.stringify(DESCRIPTION)},\n${table(rows, nameWidth)}\n}\n`);
+}));
