@@ -70,8 +70,10 @@ export function createSpeller(pack: ScriptPack): Speller {
   // Comparing sounds is the slow part, and words share most of their short runs of sounds. Each length
   // is looked up by itself, as runs that are longer than needed would hardly ever come up again.
   const optionsFor = cached((_key, covered: readonly Segment[]): Option[] => graphemes.flatMap(({ grapheme, sounds, leaves }) => {
-    if (covered.length !== sounds.length || (grapheme.unstressed && covered.some(({ stressed }) => stressed))) return [];
+    if (covered.length !== sounds.length) return [];
     const vowel = covered.find(({ sound }) => isVowelLike(sound) && !isGlide(sound));
+    // A j can be the end of a stressed diphthong and still begin the next syllable, as in "fire".
+    if (grapheme.unstressed && covered.some(({ stressed, sound }) => stressed && !isGlide(sound))) return [];
     if (grapheme.length && (vowel?.long ? 'long' : 'short') !== grapheme.length) return [];
     // Squares make one wrong sound weigh more than several slightly shifted ones.
     const cost =

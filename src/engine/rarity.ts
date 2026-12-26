@@ -95,7 +95,8 @@ const bare = (letter: string): string => letter.normalize('NFD')[0]!.toUpperCase
 export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): Record<string, number> {
   const speller = createSpeller(pack);
   const closest = speller();
-  const letters = [...new Set(pack.graphemes.flatMap(({ text }) => [...text]))].sort();
+  // Without the apostrophe, which is nothing to practise.
+  const letters = [...new Set(pack.graphemes.flatMap(({ text }) => text.match(/\p{L}/gu)!))].sort();
   const words = sample.ipa.flatMap((ipa, i) => ((closest(ipa)?.match ?? 0) >= minMatch / 100 ? [{ ipa, weight: sample.weights[i]! }] : []));
   let bonuses: Record<string, number> = {};
   let shares = new Map<string, number>();
@@ -110,6 +111,7 @@ export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): 
     const respell = createRareTransliterator(speller, { bonuses, strength: BALANCED, minMatch });
     for (const { ipa, weight } of words) {
       for (const written of respell(ipa)!.text) {
+        if (!/\p{L}/u.test(written)) continue;
         const letter = counts.has(written) ? written : bare(written);
         counts.set(letter, counts.get(letter)! + weight);
         total += weight;

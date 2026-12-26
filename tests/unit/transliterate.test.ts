@@ -43,6 +43,15 @@ describe('Russian Cyrillic', () => {
     expect(respell(ipa)!.match).toBeGreaterThanOrEqual(least);
   });
 
+  it.each([
+    ['f ˈaɪ ə ɹ', 'фаяр'],
+    ['s ˈaɪ ə n s', 'саянс'],
+    ['k ɹ i ˈeɪ t', 'криэйт'],
+    ['ɪ dʒ ˈiː ə n', 'иджиан'],
+  ])('joins the end of a diphthong with an unstressed vowel, but keeps a stressed one apart in %s', (ipa, expected) => {
+    expect(respell(ipa)!.text).toBe(expected);
+  });
+
   it('starts a word with э where ё would add a j', () => expect(respell('ˈɜː ɹ l i')!.text).toBe('эрли'));
 
   it.each(['ð ə', 'ð ˈɪ s', 'w ˈɪ ð', 'θ ˈɪ ŋ k'])('rates %s as no good match, as th has no letter', (ipa) => {

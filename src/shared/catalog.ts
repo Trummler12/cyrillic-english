@@ -1,12 +1,12 @@
 import { DEFAULT_MATCH, DEFAULT_MATCHES } from './config.ts';
 
 export type Dialect = 'en-us' | 'en-gb';
-export type ScriptVariant = 'cyrillic-russian' | 'greek-modern';
+export type ScriptVariant = 'cyrillic-russian' | 'cyrillic-ukrainian' | 'greek-modern';
 
 /** What can be added in the popup, each with its variants; the first one is the default. */
 export const LANGUAGES: Record<string, readonly Dialect[]> = { en: ['en-us', 'en-gb'] };
 export const SCRIPTS: Record<string, readonly ScriptVariant[]> = {
-  cyrillic: ['cyrillic-russian'],
+  cyrillic: ['cyrillic-russian', 'cyrillic-ukrainian'],
   greek: ['greek-modern'],
 };
 
