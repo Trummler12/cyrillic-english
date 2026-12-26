@@ -518,6 +518,29 @@ test('controls in the popup react only to the pointer on themselves', async ({ c
   await expect(popup.locator('select:hover')).toHaveCount(1);
 });
 
+test('the next address can be entered while the last one is still being stored', async ({ context, extensionId }) => {
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  // The list shows a new entry as soon as it is stored, but storing takes one more step.
+  await options.evaluate(() => {
+    const local = chrome.storage.local as unknown as { remove: (keys: string) => Promise<void> };
+    const remove = local.remove.bind(local);
+    local.remove = async (keys) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      return remove(keys);
+    };
+  });
+  await options.locator('#add').click();
+  await options.locator('#address').fill('example.com');
+  await options.locator('#address').press('Enter');
+  await expect(options.locator('#entries span')).toHaveText(['example.com']);
+  await options.locator('#add').click();
+  await options.locator('#address').fill('example.org');
+  await expect(options.locator('#status')).toContainText('example.com');
+  await expect(options.locator('#address')).toHaveValue('example.org');
+  await expect(options.locator('#address')).toBeFocused();
+});
+
 test('the list of excluded sites and pages', async ({ context, extensionId }) => {
   const page = await context.newPage();
   await page.goto(PAGE);
