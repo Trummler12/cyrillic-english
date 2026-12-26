@@ -1,11 +1,14 @@
-import { DEFAULT_MATCH } from './config.ts';
+import { DEFAULT_MATCH, DEFAULT_MATCHES } from './config.ts';
 
 export type Dialect = 'en-us' | 'en-gb';
-export type ScriptVariant = 'cyrillic-russian';
+export type ScriptVariant = 'cyrillic-russian' | 'greek-modern';
 
 /** What can be added in the popup, each with its variants; the first one is the default. */
 export const LANGUAGES: Record<string, readonly Dialect[]> = { en: ['en-us', 'en-gb'] };
-export const SCRIPTS: Record<string, readonly ScriptVariant[]> = { cyrillic: ['cyrillic-russian'] };
+export const SCRIPTS: Record<string, readonly ScriptVariant[]> = {
+  cyrillic: ['cyrillic-russian'],
+  greek: ['greek-modern'],
+};
 
 /** A language or script in the user's list. */
 export interface Choice<Variant extends string = string> {
@@ -38,8 +41,9 @@ export interface ScriptChoice extends Choice<ScriptVariant> {
 export type Matches = Record<string, number>;
 
 const pair = (dialect: Dialect, variant: ScriptVariant): string => `${dialect}/${variant}`;
+export const defaultMatchOf = (variant: ScriptVariant): number => DEFAULT_MATCHES[variant] ?? DEFAULT_MATCH;
 export const matchOf = (matches: Matches, dialect: Dialect, variant: ScriptVariant): number =>
-  matches[pair(dialect, variant)] ?? DEFAULT_MATCH;
+  matches[pair(dialect, variant)] ?? defaultMatchOf(variant);
 export const withMatch = (matches: Matches, dialect: Dialect, variant: ScriptVariant, value: number): Matches =>
   ({ ...matches, [pair(dialect, variant)]: value });
 
@@ -50,8 +54,7 @@ export interface Lookalikes {
   degree: 'some' | 'close';
 }
 
-// Nothing to compare yet. Expected first entries: Cyrillic and Greek (some), Devanagari and Bengali (close).
-export const LOOKALIKES: readonly Lookalikes[] = [];
+export const LOOKALIKES: readonly Lookalikes[] = [{ scripts: ['cyrillic', 'greek'], degree: 'some' }];
 
 /** The entry in a list that a script is most easily mistaken for. */
 export function lookalikeOf(

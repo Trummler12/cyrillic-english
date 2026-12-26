@@ -1,8 +1,8 @@
 import { evenPoint, type Layer, shares } from '../engine/coverage.ts';
 import {
-  type LanguageChoice, type Matches, matchOf, type ScriptChoice, withMatch,
+  type LanguageChoice, type Matches, defaultMatchOf, matchOf, type ScriptChoice, withMatch,
 } from '../shared/catalog.ts';
-import { DEFAULT_MATCH, HIGHEST_MATCH, LOWEST_MATCH } from '../shared/config.ts';
+import { HIGHEST_MATCH, LOWEST_MATCH } from '../shared/config.ts';
 import { defaultMark, setSlider } from './default-mark.ts';
 import { make } from './make.ts';
 import { onSet } from './slider.ts';
@@ -20,8 +20,8 @@ export interface MatchSettingsOptions {
   matches: Matches;
   save: (matches: Matches) => void;
   estimate: (language: LanguageChoice, script: ScriptChoice) => Promise<Estimate>;
-  /** Further settings of a script, shown below its sliders; they are told when a minimum changes. */
-  more?: (script: ScriptChoice) => { element: HTMLElement; update: (matches: Matches) => void };
+  /** Further settings of a script, if it has any, shown below its sliders; they are told when a minimum changes. */
+  more?: (script: ScriptChoice) => { element: HTMLElement; update: (matches: Matches) => void } | null;
   /** With the dialect, as every dialect has a value of its own. */
   languageName: (language: LanguageChoice) => string;
   scriptName: (id: string) => string;
@@ -113,6 +113,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
     let sliders: { language: LanguageChoice; input: HTMLInputElement; marks: HTMLElement }[] = [];
     let legend: HTMLElement;
     let latest = 0;
+    const start = defaultMatchOf(script.variant);
 
     const showValue = (): void => {
       const values = options.languages().map(({ variant }) => matchOf(matches, variant, script.variant));
@@ -182,7 +183,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
           // With one language there is nothing to tell apart.
           heading.hidden = languages.length < 2;
           return make('div', { className: 'slider' }, heading, marks, make('div', { className: 'marks' }, value), input,
-            defaultMark(input, DEFAULT_MATCH, texts.default(atLeast(DEFAULT_MATCH))));
+            defaultMark(input, start, texts.default(atLeast(start))));
         }),
         make('p', { className: 'row hint ends', ariaHidden: 'true' },
           

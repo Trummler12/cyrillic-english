@@ -23,7 +23,7 @@ export function parseSample(tsv: string): Sample {
   return { ipa: rows.map(([, ipa]) => ipa!), weights: rows.map(([, , weight]) => Number(weight)) };
 }
 
-export const matchesOf = (sample: Sample, transliterate: Transliterator): number[] =>
+export const matchesOf = (sample: Pick<Sample, 'ipa'>, transliterate: Transliterator): number[] =>
   sample.ipa.map((ipa) => transliterate(ipa)?.match ?? 0);
 
 /** The share of words, from 0 to 1, that each script gets. A word goes to the first one that matches well enough. */

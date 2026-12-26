@@ -4,6 +4,9 @@ import { stripStress } from './phonemes.ts';
 export interface Segment {
   sound: string;
   stressed: boolean;
+  /** Whether it has the main stress of the word: only one does, though the source gives some words two, or only a secondary one. */
+  main: boolean;
+  long: boolean;
 }
 
 interface Vowel {
@@ -43,6 +46,8 @@ const SOUNDS: Record<string, Vowel | Consonant> = {
   i: vowel(1, 0), ɪ: vowel(0.83, 0.2), ɨ: vowel(1, 0.5), e: vowel(0.6, 0), ɛ: vowel(0.33, 0), æ: vowel(0.17, 0),
   a: vowel(0, 0.5), ɑ: vowel(0, 0.8), ɐ: vowel(0.17, 0.5), ʌ: vowel(0.25, 0.6), ə: vowel(0.5, 0.5),
   ɜ: vowel(0.45, 0.5, true), ɞ: vowel(0.45, 0.7, true), ɵ: vowel(0.6, 0.5, true), ɒ: vowel(0, 1, true), ɔ: vowel(0.33, 1, true),
+  // Halfway between e and ɛ, and between o and ɔ.
+  'e̞': vowel(0.47, 0), 'o̞': vowel(0.45, 1, true),
   o: vowel(0.55, 1, true), ʊ: vowel(0.83, 0.8, true), u: vowel(1, 1, true),
   j: vowel(1, 0, false, true), w: vowel(1, 1, true, true),
 
@@ -68,17 +73,21 @@ const SPLIT: Record<string, string> = {
   tʃ: 't͡ ʃ', dʒ: 'd͡ ʒ',
 };
 
-/** Turns dictionary phonemes into segments. Vowel length is dropped, as no script so far writes it. */
+/** Turns dictionary phonemes into segments. */
 export function toSegments(phonemes: readonly string[]): Segment[] {
-  return phonemes.flatMap((phoneme) => {
+  const first = phonemes.findIndex((phoneme) => phoneme.startsWith('ˈ'));
+  const stress = first >= 0 ? first : phonemes.findIndex((phoneme) => phoneme.startsWith('ˌ'));
+  return phonemes.flatMap((phoneme, at) => {
     const plain = stripStress(phoneme).replace('ː', '');
     const stressed = /^[ˈˌ]/.test(phoneme);
-    return (SPLIT[plain] ?? plain).split(' ').map((sound) => ({ sound, stressed }));
+    const long = phoneme.endsWith('ː');
+    return (SPLIT[plain] ?? plain).split(' ').map((sound, i) => ({ sound, stressed, main: at === stress && i === 0, long }));
   });
 }
 
 export const isSound = (sound: string): boolean => sound in SOUNDS;
 export const isVowelLike = (sound: string): boolean => SOUNDS[sound]?.kind === 'vowel';
+export const isGlide = (sound: string): boolean => sound === 'j' || sound === 'w';
 
 const MANNER_GAP = 0.45;
 /** Pairs of manners that sound closer than two unrelated ones. */

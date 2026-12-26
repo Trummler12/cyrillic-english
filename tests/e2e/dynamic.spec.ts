@@ -638,7 +638,10 @@ test('another minimum match reaches the text in view before the rest is done', a
     return { before, restIsDone: has('#part0', 'good') };
   });
   expect(state).toEqual({ before: false, restIsDone: false });
-  await expect(page.locator('#part0 cyren-w', { hasText: /^the$/ }).first()).toBeAttached({ timeout: 15_000 });
+  // Every paragraph of every part, so that a failure shows where it came to a halt.
+  const done = () => page.evaluate(() => [0, 1, 2, 3, 4].map((i) =>
+    [...document.querySelectorAll(`#part${i} cyren-w`)].filter((w) => w.textContent === 'the').length));
+  await expect.poll(done, { timeout: 15_000 }).toEqual([100, 100, 100, 100, 100]);
 });
 
 test('another minimum match while text grows', async ({ page }) => {

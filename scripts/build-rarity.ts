@@ -4,13 +4,14 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { parseSample } from '../src/engine/coverage.ts';
 import { PACKS } from '../src/engine/packs/index.ts';
 import { bonusesFor } from '../src/engine/rarity.ts';
-import { LANGUAGES } from '../src/shared/catalog.ts';
-import { DEFAULT_MATCH } from '../src/shared/config.ts';
+import { defaultMatchOf, LANGUAGES, type ScriptVariant } from '../src/shared/catalog.ts';
 
 const result: Record<string, Record<string, number>> = {};
 for (const dialect of Object.values(LANGUAGES).flat()) {
   const sample = parseSample(await readFile(new URL(`../public/sample/${dialect}.tsv`, import.meta.url), 'utf8'));
-  for (const [variant, pack] of Object.entries(PACKS)) result[`${dialect}/${variant}`] = bonusesFor(sample, pack, DEFAULT_MATCH);
+  for (const [variant, pack] of Object.entries(PACKS)) {
+    result[`${dialect}/${variant}`] = bonusesFor(sample, pack, defaultMatchOf(variant as ScriptVariant));
+  }
 }
 const rows = Object.entries(result).map(([pair, bonuses]) => `  ${JSON.stringify(pair)}: ${JSON.stringify(bonuses)}`);
 await writeFile(new URL('../src/engine/packs/rarity.json', import.meta.url), `{\n${rows.join(',\n')}\n}\n`);

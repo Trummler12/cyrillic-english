@@ -23,6 +23,13 @@ body:
       options: [American, British]
     validations:
       required: true
+  - type: dropdown
+    id: script
+    attributes:
+      label: Script
+      options: [Cyrillic (Russian), Greek (Modern)]
+    validations:
+      required: true
   - type: input
     id: match
     attributes:
@@ -33,7 +40,7 @@ body:
     id: rare
     attributes:
       label: Favour rare letters
-      description: Where the slider stands, right below. It changes the spelling of some words.
+      description: Where the slider stands, right below. It changes the spelling of some words. Greek has no such setting.
       placeholder: in the middle
   - type: input
     id: shown

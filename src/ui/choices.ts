@@ -207,7 +207,7 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     drawing = false;
     fold();
     none.hidden = shown().some(({ on }) => on);
-    order.hidden = !arranging;
+    order.hidden = isSingle() || !arrange;
     offers.replaceChildren(...Object.keys(catalog).map(offerOf));
     colorsButton.hidden = isSingle();
     colorsButton.setAttribute('aria-pressed', String(coloring));

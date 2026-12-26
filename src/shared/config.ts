@@ -5,6 +5,8 @@
 
 /** Minimum match in percent: what a new pair of dialect and script starts with, and the ends of the slider. */
 export const DEFAULT_MATCH = 85;
+/** Script variants that start with another one. In Greek, many good spellings are just below 85, such as "δε" for "the". */
+export const DEFAULT_MATCHES: Readonly<Record<string, number>> = { 'greek-modern': 83 };
 export const LOWEST_MATCH = 70;
 export const HIGHEST_MATCH = 95;
 

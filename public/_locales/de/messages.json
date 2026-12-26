@@ -1,6 +1,6 @@
 {
   "extDescription": {
-    "message": "Schreibt englische Wörter auf Webseiten nach ihrem Klang in Kyrillisch um, zum Üben der Schrift."
+    "message": "Schreibt englische Wörter auf Webseiten nach ihrem Klang in Kyrillisch oder Griechisch um, zum Üben der Schrift."
   },
   "notHere": {
     "message": "In diesem Tab nicht aktiv. War er schon vor der Installation offen, hilft Neuladen."
@@ -216,6 +216,9 @@
   "script_cyrillic": {
     "message": "Kyrillisch"
   },
+  "script_greek": {
+    "message": "Griechisch"
+  },
   "variant_en_us": {
     "message": "Amerikanisch"
   },
@@ -224,6 +227,9 @@
   },
   "variant_cyrillic_russian": {
     "message": "Russisch"
+  },
+  "variant_greek_modern": {
+    "message": "Modern"
   },
   "showMore": {
     "message": "mehr anzeigen"

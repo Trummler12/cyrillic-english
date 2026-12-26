@@ -1,7 +1,7 @@
 {
   "name": "cyrillic-english",
   "version": "0.1.0",
-  "description": "Respells English words on web pages in Cyrillic, by sound, to practise reading the script.",
+  "description": "Respells English words on web pages in Cyrillic or Greek, by sound, to practise reading the script.",
   "license": "MIT",
   "private": true,
   "type": "module",
