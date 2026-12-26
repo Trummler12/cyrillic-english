@@ -290,9 +290,6 @@
   "strength": {
     "message": "Stärke"
   },
-  "marksHint": {
-    "message": "▾ zeigt, wo etwa gleich viele Wörter umgeschrieben würden wie bei der anderen Schrift oder Sprache (Schätzung)."
-  },
   "evenWith": {
     "message": "etwa gleich viele Wörter wie $NAME$",
     "placeholders": {

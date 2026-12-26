@@ -94,6 +94,44 @@ test('a mark sets the slider to where both scripts get as many words', async ({ 
   await expect(row(page, 'Greek').locator('.mark')).toHaveCount(0);
 });
 
+test('marks stay, whatever the slider is on, and nothing moves', async ({ page }) => {
+  for (const id of ['Kana', 'Greek']) await row(page, id).locator('.settings').click();
+  const [greekSlider, kanaSlider] = [row(page, 'Greek'), row(page, 'Kana')].map((r) => r.locator('[type="range"]'));
+  await expect(row(page, 'Greek').locator('.mark')).toHaveCount(1);
+  const heights = new Set<number>();
+  const [at] = /^\d+/.exec((await marks(page, 'Greek'))[0]!)!;
+  for (const step of [-1, 0, 1]) {
+    await greekSlider!.fill(String(Number(at) + step));
+    await expect.poll(() => marks(page, 'Greek')).toEqual([`${at} %: as many as Kana`]);
+    await page.waitForTimeout(200);
+    if (step === 0) expect((await marks(page, 'Kana')).join()).toContain('Greek');
+    heights.add((await row(page, 'Kana').boundingBox())!.height);
+  }
+  expect(heights.size).toBe(1);
+  // The value above the thumb leaves the mark uncovered.
+  await greekSlider!.fill(at);
+  await greekSlider!.hover();
+  const [value, mark] = [await row(page, 'Greek').locator('.value:visible').boundingBox(), await row(page, 'Greek').locator('.mark').boundingBox()];
+  expect(value!.y + value!.height).toBeLessThanOrEqual(mark!.y + 0.5);
+  await expect(kanaSlider!).toBeVisible();
+});
+
+test('a mark has the colour of the script it stands for', async ({ page }) => {
+  await row(page, 'Greek').locator('.settings').click();
+  const mark = row(page, 'Greek').locator('.mark');
+  const colours = () => mark.evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e.closest('.panel')!).color]);
+  await expect(mark).toHaveCount(1);
+  const [plain, text] = await colours();
+  expect(plain).toBe(text);
+  await page.getByRole('button', { name: 'Colors' }).click();
+  await row(page, 'Kana').locator('.hue').fill('120');
+  await row(page, 'Greek').locator('.hue').fill('300');
+  await expect.poll(async () => (await colours())[0]).toBe('oklch(0.62 0.2 120)');
+  // Without strength, the words have no colour either.
+  await row(page, 'Kana').locator('.strength').fill('0');
+  await expect.poll(async () => (await colours())[0]).toBe(text);
+});
+
 test('everything to click on is large enough or has enough space around it', async ({ page }) => {
   await row(page, 'Greek').locator('.settings').click();
   await page.getByRole('button', { name: 'Colors' }).click();

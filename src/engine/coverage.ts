@@ -38,26 +38,27 @@ export function shares(weights: readonly number[], layers: readonly Layer[]): nu
   return taken.map((weight) => weight / total);
 }
 
-/** Shares further apart than this, or smaller than this, are not worth calling even. */
-const CLOSE = 0.02;
+/**
+ * Shares further apart than this are not worth calling even. One step of the slider can move
+ * several percent of the words, so with less the point would come and go as the other side changes.
+ */
+const CLOSE = 0.09;
+/** Neither is it worth it where one side gets less than this. */
 const NOTABLE = 0.01;
 
 /**
- * The minimum match at which a script would get as many words as something else.
- * Both functions give shares at a minimum. The difference never grows with the minimum,
- * so it crosses zero at most once. There is no such value without a crossing, where the
- * shares jump past each other, or where hardly any words are left for both.
+ * The minimum match at which a script would get about as many words as something else, if there is one.
+ * Both functions give shares at a minimum. Both sides are treated alike: where one is at its even
+ * point, the other has one too, even if it always stays slightly behind.
  */
 export function evenPoint(
   own: (min: number) => number, other: (min: number) => number, lowest: number, highest: number,
 ): number | null {
-  const gap = (min: number): number => own(min) - other(min);
-  if (gap(lowest) < 0 || gap(highest) > 0) return null;
-  let best = lowest;
-  let smallest = Infinity;
+  let best: number | null = null;
+  let smallest = CLOSE;
   for (let min = lowest; min <= highest; min++) {
-    const size = Math.abs(gap(min));
-    if (size < smallest) [best, smallest] = [min, size];
+    const [a, b] = [own(min), other(min)];
+    if (Math.min(a, b) >= NOTABLE && Math.abs(a - b) < smallest) [best, smallest] = [min, Math.abs(a - b)];
   }
-  return smallest <= CLOSE && own(best) >= NOTABLE ? best : null;
+  return best;
 }

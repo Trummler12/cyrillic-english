@@ -35,11 +35,17 @@ export interface MatchSettingsOptions {
     lowest: (value: string) => string;
     highest: (value: string) => string;
     default: (value: string) => string;
-    /** Explains the marks. */
-    marks: string;
     label: (script: string) => string;
     evenWith: (name: string) => string;
   };
+}
+
+/** Where a script would get about as many words as something else. */
+interface Mark {
+  name: string;
+  at: number;
+  /** Of the other script, if its words are coloured. */
+  hue?: number | undefined;
 }
 
 export interface MatchSettings {
@@ -56,7 +62,8 @@ const placeOf = (value: number): number => (value - LOWEST_MATCH) / (HIGHEST_MAT
 /**
  * The minimum matches of all scripts. Each has a slider for every language in the list.
  * Marks on a slider show where the script would get as many words as another one does
- * in the same language, or as it gets itself in another language.
+ * in the same language, or as it gets itself in another language. The former have the colour
+ * of the other script.
  */
 export function matchSettings(options: MatchSettingsOptions): MatchSettings {
   const { texts, scriptName, languageName } = options;
@@ -67,11 +74,11 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
   };
 
   /** The scripts that are on, in order, with their minimum for a language. */
-  async function layersFor(language: LanguageChoice): Promise<{ ids: string[]; weights: readonly number[]; layers: Layer[] }> {
+  async function layersFor(language: LanguageChoice): Promise<{ scripts: ScriptChoice[]; weights: readonly number[]; layers: Layer[] }> {
     const scripts = options.scripts().filter(({ on }) => on);
     const estimates = await Promise.all(scripts.map((script) => options.estimate(language, script)));
     return {
-      ids: scripts.map(({ id }) => id),
+      scripts,
       weights: estimates[0]?.weights ?? [],
       layers: estimates.map((estimate, i) => ({
         matches: estimate.matches, min: matchOf(matches, language.variant, scripts[i]!.variant),
@@ -79,12 +86,12 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
     };
   }
 
-  async function marksFor(script: ScriptChoice, language: LanguageChoice): Promise<{ name: string; at: number }[]> {
+  async function marksFor(script: ScriptChoice, language: LanguageChoice): Promise<Mark[]> {
     if (!script.on || !language.on) return [];
     const languages = options.languages().filter(({ on, id }) => on && id !== language.id);
     if (languages.length === 0 && options.scripts().filter(({ on }) => on).length < 2) return [];
-    const { ids, weights, layers } = await layersFor(language);
-    const own = ids.indexOf(script.id);
+    const { scripts, weights, layers } = await layersFor(language);
+    const own = scripts.findIndex(({ id }) => id === script.id);
     if (own < 0) return [];
     // Moving this slider also changes what is left for the scripts further down.
     const sharesAt = (min: number): number[] =>
@@ -92,17 +99,17 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
     const steps = new Map<number, number[]>();
     for (let min = LOWEST_MATCH; min <= HIGHEST_MATCH; min++) steps.set(min, sharesAt(min));
 
-    const others = ids.flatMap((id, i) => (i === own ? [] : [{
-      name: scriptName(id), share: (min: number) => steps.get(min)![i]!,
+    const others: (Omit<Mark, 'at'> & { share: (min: number) => number })[] = scripts.flatMap(({ id, tint }, i) => (i === own ? [] : [{
+      name: scriptName(id), hue: tint?.strength ? tint.hue : undefined, share: (min: number) => steps.get(min)![i]!,
     }]));
     for (const other of languages) {
       const there = await layersFor(other);
       const share = shares(there.weights, there.layers)[own]!;
       others.push({ name: languageName(other), share: () => share });
     }
-    return others.flatMap(({ name, share }) => {
+    return others.flatMap(({ name, hue, share }) => {
       const at = evenPoint((min) => steps.get(min)![own]!, share, LOWEST_MATCH, HIGHEST_MATCH);
-      return at === null ? [] : [{ name, at }];
+      return at === null ? [] : [{ name, hue, at }];
     });
   }
 
@@ -111,7 +118,6 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
     const button = make('button', { className: 'settings' });
     const panel = make('div', { className: 'panel' });
     let sliders: { language: LanguageChoice; input: HTMLInputElement; marks: HTMLElement }[] = [];
-    let legend: HTMLElement;
     let latest = 0;
 
     const showValue = (): void => {
@@ -128,12 +134,13 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
       const turn = ++latest;
       const all = await Promise.all(sliders.map(({ language }) => marksFor(script, language)));
       if (turn !== latest) return;
-      legend.hidden = all.every((marks) => marks.length === 0);
       sliders.forEach(({ marks, input }, i) => {
-        marks.replaceChildren(...all[i]!.map(({ name, at }) => {
+        marks.replaceChildren(...all[i]!.map(({ name, hue, at }) => {
           const title = `${at} %: ${texts.evenWith(name)}`;
           const mark = make('button', { type: 'button', className: 'mark', title, ariaLabel: title });
           mark.style.setProperty('--at', String(placeOf(at)));
+          mark.classList.toggle('tinted', hue !== undefined);
+          if (hue !== undefined) mark.style.setProperty('--hue', String(hue));
           mark.addEventListener('click', () => setSlider(input, at));
           return mark;
         }));
@@ -151,7 +158,6 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
       }
       const more = options.more?.(script);
       more?.update(matches);
-      legend = make('p', { className: 'hint', textContent: texts.marks, hidden: true });
       sliders = languages.map((language) => {
         const input = make('input', {
           type: 'range', min: String(LOWEST_MATCH), max: String(HIGHEST_MATCH), step: '1',
@@ -186,10 +192,8 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
             defaultMark(input, start, texts.default(atLeast(start))));
         }),
         make('p', { className: 'row hint ends', ariaHidden: 'true' },
-          
           make('span', { textContent: texts.lower, title: texts.lowest(atLeast(LOWEST_MATCH)) }),
           make('span', { textContent: texts.higher, title: texts.highest(atLeast(HIGHEST_MATCH)) })),
-        legend,
         ...(more ? [more.element] : []),
       );
       void showMarks();

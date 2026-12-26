@@ -184,7 +184,6 @@ const match = matchSettings({
     lowest: (value) => translate('lowestValue', value),
     highest: (value) => translate('highestValue', value),
     default: (value) => `${translate('default')}: ${value}`,
-    marks: translate('marksHint'),
     label: (name) => translate('minMatchOf', name),
     evenWith: (name) => translate('evenWith', name),
   },
