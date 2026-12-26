@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
 import { judgeBlock, judgeSentence } from '../../src/lang/detect.ts';
 import { homographWords, isResolvable, pickPronunciation } from '../../src/lang/homographs.ts';
-import { findWords, isAcronym } from '../../src/lang/words.ts';
+import { findWords, isAcronym, isShortened } from '../../src/lang/words.ts';
 
 const load = (id: string) => parseDictionary(readFileSync(new URL(`../../public/dict/${id}.tsv`, import.meta.url), 'utf8'));
 const us = load('en-us');
@@ -80,14 +80,14 @@ describe('homographs', () => {
     ['Does it use much', 'use', 'j ˈuː z'],
     ['Does he read books', 'read', 'ɹ ˈiː d'],
     ['He read it', 'read', 'ɹ ˈɛ d'],
-    ['It uses the tool', 'uses', 'j ˈuː z ə z'],
-    ['It has many uses', 'uses', 'j ˈuː s ə z'],
+    ['It uses the tool', 'uses', 'j ˈuː z ɪ z'],
+    ['It has many uses', 'uses', 'j ˈuː s ɪ z'],
     // An adjective before it, "of" after it, or an object after it.
     ['Animals show aggressive conduct', 'conduct', 'k ˈɑː n d ə k t'],
     ['Export of goods', 'export', 'ˈɛ k s p ɔː ɹ t'],
     ['Then attribute the quote', 'attribute', 'ə t ɹ ˈɪ b j ˌuː t'],
     ['She refuses to combine them', 'combine', 'k ə m b ˈaɪ n'],
-    ['The journal uses several methods', 'uses', 'j ˈuː z ə z'],
+    ['The journal uses several methods', 'uses', 'j ˈuː z ɪ z'],
     ['We all use it', 'use', 'j ˈuː z'],
     ['It helped construct the building', 'construct', 'k ə n s t ɹ ˈʌ k t'],
     ['The latest update', 'update', 'ˈʌ p d ˌeɪ t'],
@@ -132,5 +132,43 @@ describe('homographs', () => {
       'axes', 'consort', 'diagnoses', 'discard', 'dove', 'exploits', 'incline', 'increases', 'interchange',
       'invite', 'overthrow', 'recount', 'retard', 'transplants',
     ]);
+  });
+});
+
+describe('abbreviations', () => {
+  it.each(['pm', 'vs', 'tv', 'dvds', 'st', 'oct', 'nov', 'rev', 'gov', 'ave', 'id'])('leaves out "%s", which is not read as the dictionary says', (word) => {
+    for (const dict of [us, gb]) expect(lookUp(dict, word)).toBeFalsy();
+  });
+
+  it('reads "Dr." as doctor, and keeps "ok" and words that only look spelled out', () => {
+    expect(lookUp(us, 'dr')![0]).toBe('d ˈɑː k t ə ɹ');
+    expect(lookUp(gb, 'dr')![0]).toBe('d ˈɒ k t ə');
+    expect(lookUp(us, 'ok')).toEqual(['ˈoʊ k ˈeɪ']);
+    expect(lookUp(us, 'abs')).toEqual(['ˈæ b z']);
+  });
+
+  it.each([
+    ['See fig. 3 below', 'fig', true],
+    ['It is no. 5 on the list', 'no', true],
+    ['Open on Sat., Sun. and Mon.', 'sat', true],
+    ['The answer is no. We left', 'no', false],
+    ['The answer is no', 'no', false],
+    ['i like this house. it is very good', 'house', false],
+    ['It was a success. (Not for everyone.)', 'success', false],
+    ['Cats, dogs etc. are fine', 'etc', false],
+    ['We met at 5:30 am in town', 'am', true],
+    ['Here I am in town', 'am', false],
+  ])('tells in "%s" whether "%s" is shortened', (text, key, expected) => {
+    const word = findWords(text).find((w) => w.key === key)!;
+    expect(isShortened(word, text.slice(0, word.start), text.slice(word.end))).toBe(expected);
+  });
+});
+
+describe('endings', () => {
+  it.each(['wanted', 'needed', 'invited', 'roses', 'places', 'houses', 'judges'])('have the same vowel in "%s" as in others', (word) => {
+    expect(lookUp(us, word)![0]).toMatch(/ ɪ [dz]$/);
+  });
+  it.each(['naked', 'sacred'])('are left alone in "%s", where they are part of the word', (word) => {
+    expect(lookUp(us, word)![0]).toMatch(/ ə d$/);
   });
 });
