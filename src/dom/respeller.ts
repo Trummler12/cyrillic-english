@@ -29,6 +29,11 @@ interface Job {
   sentences: Sentence[];
 }
 
+/**
+ * How far ahead of the reader text is respelled, in heights of the view. Each respelled word is some
+ * elements more for the browser to lay out, so on a long page the rest waits until it comes closer.
+ */
+const AHEAD = 1;
 /** Characters handled in one go, so that the page stays responsive in between. */
 const BATCH_SIZE = 8000;
 /**
@@ -73,6 +78,12 @@ export class Respeller {
   #hostChecks = 0;
   #hostTimer: ReturnType<typeof setTimeout> | undefined;
   readonly #known = new Map<string, string[] | null>();
+  /** Tells when text that waits far from the view comes closer. */
+  readonly #nearby: IntersectionObserver;
+  /** That text, by the element that is observed for it. */
+  readonly #far = new WeakMap<Element, Set<Text>>();
+  /** Text that has just come closer. */
+  readonly #arrived = new Set<Text>();
   /** Changed nodes and the time from which they can be handled. */
   readonly #queue = new Map<Node, number>();
   /** Texts of blocks that were shown respelled. */
@@ -104,6 +115,10 @@ export class Respeller {
       this.#onMutations(records);
       this.#showAgain(records);
     });
+    const margin = `${AHEAD * 100}% 0px`;
+    // With the document as root, the margin also counts in frames from other sites.
+    const area: IntersectionObserverInit & { scrollMargin: string } = { root: doc, rootMargin: margin, scrollMargin: margin };
+    this.#nearby = new IntersectionObserver((entries) => this.#onNearby(entries), area);
     this.#watchScrolling(doc);
     // No event tells when a page makes itself editable as a whole, but these come before the first change.
     for (const type of ['focusin', 'pointerdown', 'beforeinput']) {
@@ -145,6 +160,7 @@ export class Respeller {
     clearTimeout(this.#hostTimer);
     this.#onMutations(this.#observer.takeRecords());
     this.#observer.disconnect();
+    this.#nearby.disconnect();
     this.#renderer.destroy();
     return this.#queue;
   }
@@ -302,6 +318,8 @@ export class Respeller {
         while (waiting.length > 0 && !this.#restart) {
           if (this.#stopped) return;
           if (this.#scrolled && performance.now() > this.#orderedAt + REORDER_AFTER) waiting = this.#inOrder(waiting.flat());
+          // All of it may be far away by now.
+          if (waiting.length === 0) break;
           if (!(await this.#respell(waiting[0]!))) {
             this.#postpone(waiting.flat());
             return;
@@ -321,10 +339,60 @@ export class Respeller {
     tree.addEventListener('scroll', this.#onScroll, { capture: true, passive: true, signal: this.#abort.signal });
   }
 
+  /** Batches of what is near the view, nearest first. The rest is left to be observed. */
   #inOrder(blocks: readonly Block[]): Block[][] {
+    const moved = this.#scrolled;
     this.#scrolled = false;
     this.#orderedAt = performance.now();
-    return [...batches(nearestFirst(blocks))];
+    // Not worth measuring.
+    if (blocks.reduce((sum, { text }) => sum + text.length, 0) <= BATCH_SIZE) {
+      this.#arrived.clear();
+      return [...batches(blocks)];
+    }
+    const distances = new Map<Holder, number>();
+    const distance = (holder: Holder): number => {
+      let result = distances.get(holder);
+      if (result === undefined) distances.set(holder, (result = distanceOf(holder)));
+      return result;
+    };
+    const near = blocks.filter((block) => {
+      const box = boxOf(block.element);
+      if (!box || distance(box) <= AHEAD * innerHeight) return true;
+      // The observer can see what has no size to measure. After scrolling, its word may be outdated.
+      if (!moved && block.pieces.some(({ node }) => this.#arrived.has(node))) return true;
+      this.#leaveFar(box, block);
+      return false;
+    });
+    this.#arrived.clear();
+    // Infinity minus itself is not a number.
+    return [...batches(near.toSorted((a, b) => {
+      const [x, y] = [distance(a.element), distance(b.element)];
+      return x === y ? 0 : x - y;
+    }))];
+  }
+
+  #leaveFar(box: Element, { pieces }: Block): void {
+    let nodes = this.#far.get(box);
+    if (!nodes) this.#far.set(box, (nodes = new Set()));
+    for (const { node } of pieces) nodes.add(node);
+    // Anew each time, as it only reports changes, and the box may be near already.
+    this.#nearby.unobserve(box);
+    this.#nearby.observe(box);
+  }
+
+  #onNearby(entries: readonly IntersectionObserverEntry[]): void {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      this.#nearby.unobserve(target);
+      for (const node of this.#far.get(target) ?? []) {
+        // What changed a moment ago comes up by itself.
+        if (!node.isConnected || this.#queue.has(node)) continue;
+        this.#queue.set(node, 0);
+        this.#arrived.add(node);
+      }
+      this.#far.delete(target);
+    }
+    if (this.#queue.size > 0) void this.#run();
   }
 
   #takeDue(): Node[] {
@@ -452,19 +520,16 @@ function distanceOf(holder: Holder): number {
   return width === 0 && height === 0 ? Infinity : Math.max(0, top - innerHeight, -bottom);
 }
 
-/** Blocks in view come first, then the others by their distance from it, and hidden ones last. */
-function nearestFirst(blocks: readonly Block[]): readonly Block[] {
-  if (blocks.reduce((sum, { text }) => sum + text.length, 0) <= BATCH_SIZE) return blocks;
-  const distances = new Map<Holder, number>();
-  for (const { element } of blocks) {
-    if (distances.has(element)) continue;
-    distances.set(element, distanceOf(element));
+/** The element whose box holds the text, as one with "display: contents" has none and is never observed to be in view. */
+function boxOf(holder: Holder): Element | null {
+  let at: Node | null = holder;
+  while (at) {
+    if (at instanceof Element) {
+      if (getComputedStyle(at).display !== 'contents') return at;
+      at = at.assignedSlot ?? parentOf(at);
+    } else at = isShadowRoot(at) ? at.host : null;
   }
-  // Infinity minus itself is not a number.
-  return blocks.toSorted((a, b) => {
-    const [x, y] = [distances.get(a.element)!, distances.get(b.element)!];
-    return x === y ? 0 : x - y;
-  });
+  return null;
 }
 
 function* batches(blocks: readonly Block[]): Generator<Block[]> {
