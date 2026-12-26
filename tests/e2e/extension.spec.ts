@@ -9,7 +9,7 @@ const PAGE = 'http://localhost/';
 
 /** The few parts of the extension API that the tests call themselves. */
 declare const chrome: {
-  storage: { sync: { get(): Promise<Record<string, any>>; set(items: object): Promise<void> }; local: { get(): Promise<object>; set(items: object): Promise<void> } };
+  storage: { sync: { get(): Promise<Record<string, any>>; set(items: object): Promise<void> }; local: { get(): Promise<object>; set(items: object): Promise<void>; remove(key: string): Promise<void> } };
   action: { getTitle(details: object): Promise<string>; setIcon(details: object): Promise<void> };
 };
 
@@ -567,6 +567,36 @@ test('the next address can be entered while the last one is still being stored',
   await expect(options.locator('#status')).toContainText('example.com');
   await expect(options.locator('#address')).toHaveValue('example.org');
   await expect(options.locator('#address')).toBeFocused();
+});
+
+test('the popup explains itself on demand, and by default where nothing can hover', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const button = popup.locator('#hints');
+  const help = popup.locator('#languages .help');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await expect(help).toBeHidden();
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(help).toBeVisible();
+  for (const text of await popup.locator('.help').allTextContents()) expect(text).not.toBe('');
+  // The warning of a similar script is otherwise only a tooltip.
+  await popup.locator('#scripts .add').click();
+  await expect(popup.locator('#scripts .offers .help')).toContainText('Cyrillic');
+  expect(await popup.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await popup.reload();
+  await expect(help).toBeVisible();
+
+  await popup.evaluate(() => chrome.storage.local.remove('hints'));
+  await popup.addInitScript(() => {
+    const { matchMedia } = window;
+    window.matchMedia = (query) => matchMedia.call(window, query.replace('hover: hover', 'hover: none'));
+  });
+  await popup.reload();
+  await expect(help).toBeVisible();
+  await button.click();
+  await popup.reload();
+  await expect(help).toBeHidden();
 });
 
 test('the list of excluded sites and pages', async ({ context, extensionId }) => {

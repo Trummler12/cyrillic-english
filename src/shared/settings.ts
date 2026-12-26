@@ -60,6 +60,13 @@ export const isActive = ({ enabled, languages, scripts }: Settings): boolean =>
 
 export const saveSettings = (changes: Partial<Omit<Settings, 'excluded'>>): Promise<void> => browser.storage.sync.set(changes);
 
+/** Whether the popup explains itself. Kept on this device, as it depends on whether there is a pointer; null if never chosen. */
+export async function loadHints(): Promise<boolean | null> {
+  const { hints } = await browser.storage.local.get({ hints: null }) as { hints: boolean | null };
+  return hints;
+}
+export const saveHints = (hints: boolean): Promise<void> => browser.storage.local.set({ hints });
+
 async function loadExcluded(): Promise<Exclusion[]> {
   // "pausedHosts" is the name from before single pages could be left out.
   const stored = await browser.storage.local.get({ excluded: [], pausedHosts: [] }) as Record<'excluded' | 'pausedHosts', string[]>;

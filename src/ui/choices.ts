@@ -23,6 +23,8 @@ export interface ChoicesOptions<T extends Choice> {
     add: string;
     /** Shown when no entry is on. */
     none: string;
+    /** Explains the list to those who ask for it. */
+    help?: string;
     more: string;
     less: string;
     colors?: string;
@@ -49,13 +51,14 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   const list = make('ul', { className: 'choices' });
   const none = make('p', { className: 'hint', textContent: texts.none });
   const order = make('p', { className: 'hint', textContent: arrange?.hint ?? '' });
+  const help = make('p', { className: 'hint help', textContent: texts.help ?? '' });
   const more = make('button', { type: 'button', className: 'more' });
   // A list of buttons rather than a <select>, whose options cannot explain themselves, and
   // which on Windows would add the first one at a mere press of an arrow key.
   const add = make('button', { className: 'plain add', textContent: texts.add });
   const offers = make('ul', { className: 'offers' });
   const tools = make('div', { className: 'tools' }, add);
-  root.append(list, more, none, order, tools, offers);
+  root.append(list, more, none, order, help, tools, offers);
   // The list comes after the other buttons, so the focus is taken there.
   const showOffers = unfold(add, offers, () => {
     offers.querySelector<HTMLElement>('button:enabled')?.focus({ preventScroll: true });
@@ -194,7 +197,9 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
       draw();
       list.querySelector<HTMLElement>('li:last-child input')!.focus();
     });
-    return make('li', {}, offer);
+    const item = make('li', {}, offer);
+    if (lookalike) item.append(make('p', { className: 'hint help', ariaHidden: 'true', textContent: offer.title }));
+    return item;
   }
 
   function draw(): void {

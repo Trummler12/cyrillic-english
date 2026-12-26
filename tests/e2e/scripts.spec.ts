@@ -138,6 +138,9 @@ test('everything to click on is large enough or has enough space around it', asy
   expect(await tooClose(page)).toEqual([]);
   await page.getByRole('button', { name: 'Rearrange' }).click();
   expect(await tooClose(page)).toEqual([]);
+  await page.evaluate(() => document.body.classList.add('hints'));
+  await expect(row(page, 'Greek').locator('.help').first()).toBeVisible();
+  expect(await tooClose(page)).toEqual([]);
 });
 
 test('a small line shows where a slider started', async ({ page }) => {

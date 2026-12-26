@@ -343,5 +343,32 @@
         "content": "$2"
       }
     }
+  },
+  "hints": {
+    "message": "Einstellungen erklären"
+  },
+  "helpLanguages": {
+    "message": "Die Variante bestimmt, welche Aussprache zählt."
+  },
+  "helpScripts": {
+    "message": "Der Knopf am Ende einer Zeile öffnet die Einstellungen dieser Schrift."
+  },
+  "helpMatch": {
+    "message": "Wie ähnlich eine Schreibung dem englischen Wort klingen muss. Wörter ohne passende Schreibung bleiben, wie sie sind."
+  },
+  "helpDefault": {
+    "message": "Der kurze Strich unter dem Regler zeigt die Vorgabe. Ein Druck darauf stellt sie wieder ein."
+  },
+  "helpMarks": {
+    "message": "▾ zeigt, wo eine andere Schrift oder Sprache etwa gleich viele Wörter bekommt (Schätzung). Ein Druck darauf stellt den Regler dorthin."
+  },
+  "helpRare": {
+    "message": "Verwendet Buchstaben, die sonst kaum vorkommen, wo sie fast gleich klingen. Die Beispiele zeigen, was sich ändert."
+  },
+  "helpColors": {
+    "message": "Umgeschriebene Wörter erhalten auf Webseiten diese Farbe, damit sich Schriften unterscheiden lassen."
+  },
+  "helpIpa": {
+    "message": "Die Sprechblase bei einem umgeschriebenen Wort zeigt das Original. Die Lautschrift ist die aus Wörterbüchern (IPA)."
   }
 }

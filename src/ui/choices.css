@@ -161,6 +161,11 @@ button:disabled {
 .offers :is(.some, .close)::after {
   content: ' ⚠';
 }
+/* Lines up with the name, and keeps the two sentences apart. */
+.offers .help {
+  margin: 0 0.5rem 0.4rem;
+  white-space: pre-line;
+}
 /* Both together are as large as the "×" that they replace, so that no row changes its size. */
 .move {
   display: grid;

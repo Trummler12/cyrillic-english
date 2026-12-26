@@ -10,7 +10,7 @@ import {
 } from '../../src/shared/catalog.ts';
 import { exclusionOf, isSame, pageOf, type Reach, reachOf, siteOf, withExclusion } from '../../src/shared/exclusions.ts';
 import type { AddressRequest, LookupRequest, Pronunciations } from '../../src/shared/messages.ts';
-import { changeExcluded, loadSettings, saveSettings, type Settings } from '../../src/shared/settings.ts';
+import { changeExcluded, loadHints, loadSettings, saveHints, saveSettings, type Settings } from '../../src/shared/settings.ts';
 import { showChoices } from '../../src/ui/choices.ts';
 import { byId, localize, translate } from '../../src/ui/dom.ts';
 import { make } from '../../src/ui/make.ts';
@@ -21,7 +21,7 @@ import { huesOf, tintSettings } from '../../src/ui/tint-settings.ts';
 import { reveal, unfold } from '../../src/ui/unfold.ts';
 
 localize();
-const settings = await loadSettings();
+const [settings, chosenHints] = await Promise.all([loadSettings(), loadHints()]);
 
 const enabled = byId('enabled');
 const showEnabled = (): void => {
@@ -34,6 +34,21 @@ enabled.addEventListener('click', () => {
   settings.enabled = !settings.enabled;
   showEnabled();
   void saveSettings({ enabled: settings.enabled });
+});
+
+const hintsButton = byId('hints');
+hintsButton.title = translate('hints');
+hintsButton.ariaLabel = hintsButton.title;
+const showHints = (on: boolean): void => {
+  hintsButton.setAttribute('aria-pressed', String(on));
+  document.body.classList.toggle('hints', on);
+};
+// Tooltips say the same, but only a pointer can bring them up.
+showHints(chosenHints ?? !matchMedia('(hover: hover)').matches);
+hintsButton.addEventListener('click', () => {
+  const on = !document.body.classList.contains('hints');
+  showHints(on);
+  void saveHints(on);
 });
 
 const showIpa = byId<HTMLInputElement>('showIpa');
@@ -155,6 +170,7 @@ const match = matchSettings({
     name: scriptName(script.id),
     texts: {
       title: translate('rareLetters'),
+      help: translate('helpRare'),
       none: translate('rareNone'),
       lower: translate('never'),
       higher: translate('often'),
@@ -179,6 +195,9 @@ const match = matchSettings({
   texts: {
     button: (name, value) => translate('scriptSettings', [name, value]),
     title: translate('minMatch'),
+    help: translate('helpMatch'),
+    helpDefault: translate('helpDefault'),
+    helpMarks: translate('helpMarks'),
     lower: translate('moreWords'),
     higher: translate('closerSounds'),
     lowest: (value) => translate('lowestValue', value),
@@ -200,7 +219,7 @@ showChoices(byId('languages'), {
   },
   nameOf: languageName,
   variantName,
-  texts: { ...texts, add: translate('addLanguage'), none: translate('noLanguage') },
+  texts: { ...texts, add: translate('addLanguage'), none: translate('noLanguage'), help: translate('helpLanguages') },
 });
 
 showChoices(byId('scripts'), {
@@ -230,6 +249,7 @@ showChoices(byId('scripts'), {
       hue: translate('hue'),
       strength: translate('strength'),
       none: translate('noColor'),
+      help: translate('helpColors'),
       label: (setting, name) => translate('settingOf', [setting, name]),
     },
     save,
@@ -245,6 +265,7 @@ showChoices(byId('scripts'), {
     ...texts,
     add: translate('addScript'),
     none: translate('noScript'),
+    help: translate('helpScripts'),
     colors: translate('colors'),
     looksLike: (name) => translate('looksLike', name),
   },
