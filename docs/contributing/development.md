@@ -16,7 +16,7 @@ To load a build by hand: `npm run build`, then "Load unpacked" in `chrome://exte
 npm run typecheck
 npm test
 npx playwright install chromium firefox   # once
-npm run build && npm run test:e2e
+npm run build && npm run build:firefox && npm run test:e2e
 ```
 
 The clipboard test only runs in CI, because it would overwrite the clipboard of the machine.
