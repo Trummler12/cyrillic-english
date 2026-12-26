@@ -147,6 +147,35 @@ test('an explanation is given once, by the first script that is open', async ({ 
   await expect(row(page, 'Cyrillic').locator('.on-colors')).toBeVisible();
 });
 
+test('an arrow only shows while its control is right above', async ({ page }) => {
+  await page.evaluate(() => document.body.classList.add('hints'));
+  const arrow = page.locator('#scripts .below-control');
+  const distance = async () => (await arrow.boundingBox())!.y - await row(page, 'Kana').locator('.settings').evaluate((e) => e.getBoundingClientRect().bottom);
+  await expect(arrow).toBeVisible();
+  expect(await distance()).toBeLessThan(12);
+  const colors = page.getByRole('button', { name: 'Colors' });
+  await colors.click();
+  await expect(arrow).toBeHidden();
+  await colors.click();
+  await expect(arrow).toBeVisible();
+
+  const boxes = page.locator('#scripts .choice [type="checkbox"]');
+  for (const box of await boxes.all()) await box.uncheck();
+  await expect(arrow).toBeHidden();
+  await boxes.last().check();
+  await expect(arrow).toBeVisible();
+
+  // The colours of a single script are part of its settings, and folded with them.
+  for (const id of ['Cyrillic', 'Greek']) {
+    await row(page, id).hover();
+    await row(page, id).locator('.remove').click();
+  }
+  await expect(arrow).toBeVisible();
+  await row(page, 'Kana').hover();
+  await row(page, 'Kana').locator('.remove').click();
+  await expect(arrow).toBeHidden();
+});
+
 test('everything to click on is large enough or has enough space around it', async ({ page }) => {
   await row(page, 'Greek').locator('.settings').click();
   await page.getByRole('button', { name: 'Colors' }).click();

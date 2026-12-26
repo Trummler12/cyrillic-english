@@ -171,8 +171,9 @@ button:disabled {
   /* Not read out, in browsers that know how. */
   content: ' ↑' / '';
 }
-/* Whoever opened them knows the button, which is no longer right above then. */
-.choices:has(.settings[aria-expanded='true']) ~ .below-control {
+/* The control is not right above while a panel is open or a list has nothing switched on. */
+.choices:has(.settings[aria-expanded='true'], .panel:not([hidden], .inside)) ~ .below-control,
+.hint:not([hidden]) + .below-control {
   display: none;
 }
 /* The same explanation once is enough, in the first script that shows it. */

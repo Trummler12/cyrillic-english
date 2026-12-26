@@ -59,6 +59,7 @@ window.showSettings = (samples, matches) => {
     },
   });
   const texts = {
+    help: 'What this is for',
     add: '+ Add', none: 'none', more: 'show more', less: 'show less', colors: 'Colors',
     remove: (n: string) => `remove ${n}`, variantOf: (n: string) => `variant of ${n}`, looksLike: (n: string) => `looks like ${n}`,
   };
