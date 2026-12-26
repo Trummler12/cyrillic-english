@@ -22,7 +22,7 @@ interface Vowel {
 
 type Articulator = 'lips' | 'tip' | 'body' | 'throat';
 type Hiss = 'none' | 'sharp' | 'dull';
-type Manner = 'stop' | 'affricate' | 'fricative' | 'nasal' | 'approximant' | 'trill' | 'lateral';
+type Manner = 'tap' | 'stop' | 'affricate' | 'fricative' | 'nasal' | 'approximant' | 'trill' | 'lateral';
 
 interface Consonant {
   kind: 'consonant';
@@ -52,6 +52,7 @@ const SOUNDS: Record<string, Vowel | Consonant> = {
   j: vowel(1, 0, false, true), w: vowel(1, 1, true, true),
 
   p: consonant('lips', 0, 'stop', false), b: consonant('lips', 0, 'stop', true),
+  ɸ: consonant('lips', 0, 'fricative', false),
   f: consonant('lips', 0.1, 'fricative', false), v: consonant('lips', 0.1, 'fricative', true),
   m: consonant('lips', 0, 'nasal', true),
   θ: consonant('tip', 0.3, 'fricative', false), ð: consonant('tip', 0.3, 'fricative', true),
@@ -60,9 +61,10 @@ const SOUNDS: Record<string, Vowel | Consonant> = {
   s: consonant('tip', 0.35, 'fricative', false, 'sharp'), z: consonant('tip', 0.35, 'fricative', true, 'sharp'),
   ʃ: consonant('tip', 0.45, 'fricative', false, 'dull'), ʒ: consonant('tip', 0.45, 'fricative', true, 'dull'),
   ʂ: consonant('tip', 0.5, 'fricative', false, 'dull'), ʐ: consonant('tip', 0.5, 'fricative', true, 'dull'),
-  ɕ: consonant('tip', 0.55, 'fricative', false, 'dull'),
+  ɕ: consonant('tip', 0.55, 'fricative', false, 'dull'), ʑ: consonant('tip', 0.55, 'fricative', true, 'dull'),
   n: consonant('tip', 0.35, 'nasal', true), l: consonant('tip', 0.35, 'lateral', true),
   ɹ: consonant('tip', 0.45, 'approximant', true), r: consonant('tip', 0.35, 'trill', true),
+  ɾ: consonant('tip', 0.4, 'tap', true),
   k: consonant('body', 0.8, 'stop', false), ɡ: consonant('body', 0.8, 'stop', true),
   x: consonant('body', 0.8, 'fricative', false), ŋ: consonant('body', 0.8, 'nasal', true),
   h: consonant('throat', 1, 'fricative', false),
@@ -96,6 +98,9 @@ const NEAR_MANNERS: Record<string, number> = {
   'approximant trill': 0.1,
   'affricate fricative': 0.3,
   'approximant lateral': 0.35,
+  // Heard as either l or r by those who tell them apart.
+  'approximant tap': 0.15,
+  'lateral tap': 0.15,
 };
 
 function compute(a: Vowel | Consonant, b: Vowel | Consonant): number {

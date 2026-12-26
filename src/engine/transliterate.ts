@@ -40,6 +40,7 @@ export function cached<Rest extends unknown[], Result>(work: (key: string, ...re
 interface Option {
   grapheme: Grapheme;
   leaves: Position;
+  kind: string;
   /** The letters, with a mark if they stand for the stressed vowel. */
   text: string;
   vowels: number;
@@ -63,14 +64,16 @@ export function createSpeller(pack: ScriptPack): Speller {
   const graphemes = pack.graphemes.map((grapheme) => {
     const sounds = grapheme.sounds.split(' ');
     const leaves: Position = grapheme.leaves ?? (isVowelLike(sounds.at(-1)!) ? 'vowel' : 'consonant');
-    return { grapheme, sounds, leaves };
+    // Letters of one kind can stand in the same places and are followed by the same ones.
+    const { after, notAfter, atEnd } = grapheme;
+    return { grapheme, sounds, leaves, kind: [after, notAfter, atEnd, leaves].join(';') };
   });
-  const lengths = [...new Set(graphemes.map(({ sounds }) => sounds.length))];
+  const byLength = Map.groupBy(graphemes, ({ sounds }) => sounds.length);
+  const lengths = [...byLength.keys()];
 
   // Comparing sounds is the slow part, and words share most of their short runs of sounds. Each length
   // is looked up by itself, as runs that are longer than needed would hardly ever come up again.
-  const optionsFor = cached((_key, covered: readonly Segment[]): Option[] => graphemes.flatMap(({ grapheme, sounds, leaves }) => {
-    if (covered.length !== sounds.length) return [];
+  const optionsFor = cached((_key, covered: readonly Segment[]): Option[] => cheapest(byLength.get(covered.length)!.flatMap(({ grapheme, sounds, leaves, kind }) => {
     const vowel = covered.find(({ sound }) => isVowelLike(sound) && !isGlide(sound));
     // A j can be the end of a stressed diphthong and still begin the next syllable, as in "fire".
     if (grapheme.unstressed && covered.some(({ stressed, sound }) => stressed && !isGlide(sound))) return [];
@@ -83,8 +86,18 @@ export function createSpeller(pack: ScriptPack): Speller {
       LETTER_COST * grapheme.text.length;
     const text = pack.accented && covered.some(({ main }) => main) ? grapheme.text + ACUTE : grapheme.text;
     const vowels = !grapheme.joins && sounds.some(isVowelLike) ? 1 : 0;
-    return [{ grapheme, leaves, text, vowels, cost }];
-  }));
+    return [{ grapheme, leaves, kind, text, vowels, cost }];
+  })));
+
+  /** Where rare letters are not favoured, only the closest of each kind can win. Syllables are many, so this saves most of the work. */
+  function cheapest(options: Option[]): Option[] {
+    if (!pack.distinct) return options;
+    const best = new Map<string, Option>();
+    for (const option of options) {
+      if (option.cost < (best.get(option.kind)?.cost ?? Infinity)) best.set(option.kind, option);
+    }
+    return [...best.values()];
+  }
 
   /** The spelling as it is written: with the mark for stress only where there is a choice, and the letters for the end of a word. */
   function finish(text: string, vowels: number): string {
@@ -100,10 +113,10 @@ export function createSpeller(pack: ScriptPack): Speller {
 
   return (worth = {}) => {
     // Of the letters that can come next for a run of sounds, only the best of each kind can be part of the best spelling.
-    const stepsFor = cached((key, position: Position, run: readonly Segment[]): Step[] => {
+    const stepsFor = cached((key, position: Position, run: readonly Segment[], last: boolean): Step[] => {
       const steps = new Map<string, Step>();
       for (const { grapheme, leaves, text, vowels, cost } of optionsFor(key.slice(key.indexOf(' ') + 1), run)) {
-        if (!allowed(grapheme, position)) continue;
+        if (!allowed(grapheme, position) || (grapheme.atEnd && !last)) continue;
         const rank = cost - [...grapheme.text].reduce((sum, letter) => sum + (worth[letter] ?? 0), 0);
         if (rank < (steps.get(leaves)?.rank ?? Infinity)) steps.set(leaves, { text, vowels, cost, rank, leaves });
       }
@@ -123,9 +136,10 @@ export function createSpeller(pack: ScriptPack): Speller {
           const ways = best[i + length];
           if (!ways) continue;
           const run = segments.slice(i, i + length);
+          const last = i + length === segments.length;
           const name = names.slice(i, i + length).join(' ');
           for (const [position, base] of best[i]!) {
-            for (const { text, vowels, cost, rank, leaves } of stepsFor(`${position} ${name}`, position, run)) {
+            for (const { text, vowels, cost, rank, leaves } of stepsFor(`${position}${last ? '$' : ''} ${name}`, position, run, last)) {
               if (base.rank + rank < (ways.get(leaves)?.rank ?? Infinity)) {
                 ways.set(leaves, { text: base.text + text, vowels: base.vowels + vowels, cost: base.cost + cost, rank: base.rank + rank });
               }
