@@ -208,7 +208,17 @@ export default defineContentScript({
       shown = '';
       refreshSoon();
     });
-    onSettingsChanged(refreshSoon);
+    // Every open tab hears of a change at the same time, so those out of sight wait until they are looked at.
+    let outdated = false;
+    onSettingsChanged(() => {
+      if (document.hidden) outdated = true;
+      else refreshSoon();
+    });
+    ctx.addEventListener(document, 'visibilitychange', () => {
+      if (document.hidden || !outdated) return;
+      outdated = false;
+      void refresh();
+    });
     // Many sites change the address without loading a new page.
     if ('navigation' in window) window.navigation.addEventListener('currententrychange', refreshSoon, { signal: ctx.signal });
     else ctx.addEventListener(window, 'wxt:locationchange', refreshSoon);

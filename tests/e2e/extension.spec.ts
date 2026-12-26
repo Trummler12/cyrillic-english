@@ -188,6 +188,64 @@ test('the slider stays below the write limit of the browser and saves its last v
   await expect(popup.locator('#scripts .settings')).toHaveAttribute('aria-label', /≥ 90 %/);
 });
 
+test('a slider that is still held keeps its value when the popup closes', async ({ context, extensionId }) => {
+  const address = `chrome-extension://${extensionId}/popup.html`;
+  const button = (popup: Page) => popup.locator('#scripts .settings');
+  const drag = async (popup: Page, to: 'left' | 'right') => {
+    await popup.goto(address);
+    await button(popup).click();
+    const box = (await popup.locator('#scripts .slider:not(.rare-letters) input').boundingBox())!;
+    const middle = box.y + box.height / 2;
+    await popup.mouse.move(box.x + box.width / 2, middle);
+    await popup.mouse.down();
+    // Beyond the end of the slider, and never released.
+    await popup.mouse.move(to === 'right' ? box.x + box.width + 200 : 0, middle, { steps: 5 });
+    await expect(button(popup)).toHaveAttribute('aria-label', to === 'right' ? /≥ 95 %/ : /≥ 70 %/);
+  };
+  const first = await context.newPage();
+  await drag(first, 'right');
+  // At once, before the slider counts as resting.
+  await first.goto('about:blank');
+  const second = await context.newPage();
+  await second.goto(address);
+  await expect(button(second)).toHaveAttribute('aria-label', /≥ 95 %/);
+
+  await drag(second, 'left');
+  const [worker] = context.serviceWorkers();
+  await expect.poll(async () => JSON.stringify(await worker!.evaluate(() => chrome.storage.sync.get()))).toContain('70');
+});
+
+test('a tab out of sight takes over new settings once it is looked at', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  // Tabs always count as visible here, so the content script is told otherwise in its own world.
+  const session = await context.newCDPSession(page);
+  const worlds: number[] = [];
+  session.on('Runtime.executionContextCreated', ({ context: world }) => {
+    if (world.origin.startsWith(`chrome-extension://${extensionId}`)) worlds.push(world.id);
+  });
+  await session.send('Runtime.enable');
+  await page.goto(PAGE);
+  const large = page.locator('#en cyren-w').filter({ hasText: 'large' });
+  await expect(large).toHaveAttribute('data-cyren', 'лардж');
+  const show = async (hidden: boolean): Promise<void> => {
+    await session.send('Runtime.evaluate', {
+      contextId: worlds.at(-1)!,
+      expression: `Object.defineProperty(document, 'hidden', { value: ${hidden}, configurable: true }); document.dispatchEvent(new Event('visibilitychange'))`,
+    });
+  };
+  await show(true);
+
+  const seen = await context.newPage();
+  await seen.goto(PAGE);
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.locator('#languages .choice select').selectOption('en-gb');
+  await expect(seen.locator('#en cyren-w').filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'ладж');
+  await expect(large).toHaveAttribute('data-cyren', 'лардж');
+  await show(false);
+  await expect(large).toHaveAttribute('data-cyren', 'ладж');
+});
+
 test('languages and scripts can be switched off, removed and added again', async ({ context, extensionId }) => {
   const page = await context.newPage();
   await page.goto(PAGE);

@@ -3,7 +3,7 @@ import { PART_NAMES } from '../../src/dom/parts.ts';
 import { matchesOf, parseSample, type Sample } from '../../src/engine/coverage.ts';
 import { BONUSES, PACKS } from '../../src/engine/packs/index.ts';
 import { rareExamples } from '../../src/engine/rarity.ts';
-import { createSpeller, createTransliterator, type Speller } from '../../src/engine/transliterate.ts';
+import { cached, createSpeller, createTransliterator, type Speller, type Worth } from '../../src/engine/transliterate.ts';
 import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
 import {
   type Dialect, known, type LanguageChoice, LANGUAGES, lookalikeOf, matchOf, newLanguage, newScript, type ScriptChoice, SCRIPTS, type ScriptVariant,
@@ -93,7 +93,13 @@ function estimate({ variant: dialect }: LanguageChoice, { variant }: ScriptChoic
 const spellers = new Map<ScriptVariant, Speller>();
 function spellerOf(variant: ScriptVariant): Speller {
   let speller = spellers.get(variant);
-  if (!speller) spellers.set(variant, (speller = createSpeller(PACKS[variant])));
+  if (!speller) {
+    const create = createSpeller(PACKS[variant]);
+    // The examples need the same few spellings again whenever a slider moves.
+    const kept = cached((_key, worth: Worth) => cached(create(worth)));
+    speller = (worth = {}) => kept(JSON.stringify(worth), worth);
+    spellers.set(variant, speller);
+  }
   return speller;
 }
 
