@@ -1,4 +1,4 @@
-import { DEFAULT_MATCH } from './config.ts';
+import { DEFAULT_MATCH, DEFAULT_MATCHES } from './config.ts';
 
 export type Dialect = 'en-us' | 'en-gb';
 export type ScriptVariant = 'cyrillic-russian' | 'greek-modern';
@@ -41,8 +41,9 @@ export interface ScriptChoice extends Choice<ScriptVariant> {
 export type Matches = Record<string, number>;
 
 const pair = (dialect: Dialect, variant: ScriptVariant): string => `${dialect}/${variant}`;
+export const defaultMatchOf = (variant: ScriptVariant): number => DEFAULT_MATCHES[variant] ?? DEFAULT_MATCH;
 export const matchOf = (matches: Matches, dialect: Dialect, variant: ScriptVariant): number =>
-  matches[pair(dialect, variant)] ?? DEFAULT_MATCH;
+  matches[pair(dialect, variant)] ?? defaultMatchOf(variant);
 export const withMatch = (matches: Matches, dialect: Dialect, variant: ScriptVariant, value: number): Matches =>
   ({ ...matches, [pair(dialect, variant)]: value });
 

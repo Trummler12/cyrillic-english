@@ -16,6 +16,7 @@ import { byId, localize, translate } from '../../src/ui/dom.ts';
 import { make } from '../../src/ui/make.ts';
 import { type Estimate, matchSettings } from '../../src/ui/match-settings.ts';
 import { rareSettings } from '../../src/ui/rare-settings.ts';
+import { SUGGESTED_TINT } from '../../src/shared/config.ts';
 import { huesOf, tintSettings } from '../../src/ui/tint-settings.ts';
 import { reveal, unfold } from '../../src/ui/unfold.ts';
 
@@ -74,6 +75,8 @@ let { languages, scripts } = settings;
 
 const samples = new Map<Dialect, Promise<Sample>>();
 const estimates = new Map<string, Promise<Estimate>>();
+/** Words handled in one go. */
+const ESTIMATE_STEP = 50;
 function sampleOf(dialect: Dialect): Promise<Sample> {
   let sample = samples.get(dialect);
   if (!sample) samples.set(dialect, (sample = fetch(`/sample/${dialect}.tsv`).then((res) => res.text()).then(parseSample)));
@@ -83,8 +86,16 @@ function estimate({ variant: dialect }: LanguageChoice, { variant }: ScriptChoic
   const key = `${dialect}/${variant}`;
   let result = estimates.get(key);
   if (!result) {
-    result = sampleOf(dialect).then((sample) => (
-      { weights: sample.weights, matches: matchesOf(sample, createTransliterator(PACKS[variant])) }));
+    result = sampleOf(dialect).then(async ({ weights, ipa }) => {
+      const transliterate = createTransliterator(PACKS[variant]);
+      const matches: number[] = [];
+      while (matches.length < ipa.length) {
+        matches.push(...matchesOf({ ipa: ipa.slice(matches.length, matches.length + ESTIMATE_STEP) }, transliterate));
+        // Going through all words at once would freeze the popup.
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      return { weights, matches };
+    });
     estimates.set(key, result);
   }
   return result;
@@ -196,7 +207,15 @@ showChoices(byId('languages'), {
 showChoices(byId('scripts'), {
   entries: scripts,
   catalog: SCRIPTS,
-  create: newScript,
+  create: (id) => {
+    const added = newScript(id);
+    const similar = lookalikeOf(id, scripts.map((script) => script.id));
+    // Without a colour, a reader could not tell which of the two a word is in.
+    if (similar && !scripts.some((script) => script.id === similar.id && script.tint?.strength)) {
+      added.tint = { hue: huesOf([...scripts, added]).at(-1)!, strength: SUGGESTED_TINT };
+    }
+    return added;
+  },
   save: (entries) => {
     scripts = entries;
     saveScripts();

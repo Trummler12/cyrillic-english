@@ -30,6 +30,13 @@ const graphemes: Grapheme[] = [
   // Before μ, σ is read nearly like ζ, which is still the letter for a z.
   { text: 'σμ', sounds: 's m', leaves: 'm', penalty: 0.2 },
 
+  // Greek has no sh; loanwords such as "σόου" use the letters of the sharp sounds, never θ or δ, which are nearly as close.
+  { text: 'σ', sounds: 'ʃ', leaves: 's', penalty: 0.4 },
+  { text: 'ζ', sounds: 'ʒ', penalty: 0.4 },
+  { text: 'ξ', sounds: 'k ʃ', leaves: 's', penalty: 0.4 },
+  { text: 'νξ', sounds: 'ŋ k ʃ', leaves: 's', penalty: 0.41 },
+  { text: 'ψ', sounds: 'p ʃ', notAfter: ['m'], leaves: 's', penalty: 0.4 },
+
   // Two letters for one sound, which readers know from loanwords. Between vowels, some hear a nasal in them.
   { text: 'μπ', sounds: 'b', notAfter: [...VOWELS, 'm'] },
   { text: 'μπ', sounds: 'b', after: VOWELS, penalty: 0.1 },
@@ -52,7 +59,9 @@ const graphemes: Grapheme[] = [
   { text: 'ω', sounds: 'o̞', length: 'long' },
   { text: 'ου', sounds: 'u' },
   { text: 'ου', sounds: 'w' },
-  // Greek has no ɜ; loanwords such as "σερφ" and "μπέργκερ" use ε.
+  // Greek has no æ; loanwords and names such as "Μπάτμαν" and "σάντουιτς" use α, although ε is closer.
+  { text: 'α', sounds: 'æ', leaves: OPEN, penalty: 0.15 },
+  // Nor has it ɜ; loanwords such as "σερφ" and "μπέργκερ" use ε.
   { text: 'ε', sounds: 'ɜ', leaves: OPEN, penalty: 0.2 },
 
   { text: 'ϊ', sounds: 'j', after: [OPEN] },

@@ -300,6 +300,10 @@ test('Greek can be added and takes the words that Cyrillic leaves', async ({ con
   await expect(offer).toHaveAttribute('title', /similar to: Cyrillic/);
   await offer.click();
   await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'лардж');
+  // Told apart from the start, as many letters look the same.
+  await expect(words.filter({ hasText: /^The$/ }).first()).toHaveAttribute('data-cyren', 'Δε');
+  const color = (script: string) => page.locator(`#en [data-script="${script}"]`).first().evaluate((w) => getComputedStyle(w, '::before').color);
+  expect(await color('greek')).not.toBe(await color('cyrillic'));
   await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
   await expect(words.and(page.locator('[data-script="greek"]')).first()).toBeAttached();
   await expect(words.and(page.locator('[data-script="cyrillic"]'))).toHaveCount(0);

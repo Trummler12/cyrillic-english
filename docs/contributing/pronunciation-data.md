@@ -28,15 +28,16 @@ An abbreviation that is a word itself, such as "no." and "fig.", is told on the 
 
 Measured on a [subtitle word list](https://github.com/hermitdave/FrequencyWords) with 50,000 entries, by share of running words: CMUdict knows 99.0 %, Britfone alone 95.7 %.
 
-Share of running words respelled in Russian Cyrillic, by minimum match:
+Share of running words respelled, by minimum match, for American and British. This follows from the sample above, so words that the dictionaries lack do not count:
 
-| Minimum match | American | British |
-|---|---|---|
-| 70 % | 99 % | 99 % |
-| 80 % | 89 % | 85 % |
-| 85 % (default) | 87 % | 76 % |
-| 90 % | 63 % | 53 % |
-| 95 % | 31 % | 30 % |
+| Minimum match | Cyrillic (Russian), US | GB | Greek (modern), US | GB |
+|---|---|---|---|---|
+| 70 % | 100 % | 100 % | 100 % | 100 % |
+| 80 % | 90 % | 86 % | 95 % | 95 % |
+| 83 % (default for Greek) | 89 % | 80 % | 92 % | 88 % |
+| 85 % (default for Cyrillic) | 88 % | 77 % | 87 % | 78 % |
+| 90 % | 63 % | 54 % | 51 % | 45 % |
+| 95 % | 31 % | 30 % | 31 % | 27 % |
 
 ## Words with two readings
 

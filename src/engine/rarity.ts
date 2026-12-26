@@ -5,6 +5,8 @@ import { cached, createSpeller, type Speller, type Transliteration, type Transli
 
 /** Shares settle long before this. */
 const ROUNDS = 60;
+/** By then they are within a hundredth, which is enough to see whether any word would change at all. */
+const ROUNDS_TO_JUDGE = 20;
 /** How far the shares move towards the latest count, so that they do not swing back and forth. */
 const PACE = 0.2;
 /** The least share a letter is taken to have. With less, щ would be worth so much that it replaces ш before every vowel. */
@@ -99,6 +101,10 @@ export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): 
   let shares = new Map<string, number>();
 
   for (let round = 0; round < ROUNDS; round++) {
+    if (round === ROUNDS_TO_JUDGE) {
+      const most = createRareTransliterator(speller, { bonuses, strength: 1, minMatch });
+      if (words.every(({ ipa }) => most(ipa)!.text === closest(ipa)!.text)) return {};
+    }
     const counts = new Map(letters.map((letter) => [letter, 0]));
     let total = 0;
     const respell = createRareTransliterator(speller, { bonuses, strength: BALANCED, minMatch });
@@ -114,7 +120,5 @@ export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): 
     bonuses = Object.fromEntries(letters.map((letter) => (
       [letter, Math.max(0, Math.log(1 / letters.length / Math.max(shares.get(letter)!, LEAST)))])));
   }
-  const most = createRareTransliterator(speller, { bonuses, strength: 1, minMatch });
-  if (words.every(({ ipa }) => most(ipa)!.text === closest(ipa)!.text)) return {};
   return Object.fromEntries(letters.map((letter) => [letter, Number(bonuses[letter]!.toFixed(2))]).filter(([, value]) => value !== 0));
 }

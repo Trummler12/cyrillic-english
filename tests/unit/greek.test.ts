@@ -6,7 +6,7 @@ import { BONUSES } from '../../src/engine/packs/index.ts';
 import { isSound } from '../../src/engine/phonetics.ts';
 import { bonusesFor } from '../../src/engine/rarity.ts';
 import { createTransliterator, matchCase } from '../../src/engine/transliterate.ts';
-import { DEFAULT_MATCH } from '../../src/shared/config.ts';
+import { defaultMatchOf } from '../../src/shared/catalog.ts';
 
 const respell = createTransliterator(greekModern);
 
@@ -18,7 +18,9 @@ describe('Greek', () => {
     ['two letters for one sound', 'b ˈɜː ɹ d', 'μπερντ'],
     ['nd and nt end alike', 'w ˈɑː n t', 'ουάντ'],
     ['one letter for two sounds', 'b ˈɑː k s', 'μπαξ'],
-    ['σ at the end', 'k ˈæ t s', 'κετς'],
+    ['σ at the end', 'k ˈæ t s', 'κατς'],
+    ['σ for sh', 'ʃ ˈoʊ', 'σόου'],
+    ['one letter for k and sh', 'ˈæ k ʃ ə n', 'άξεν'],
     ['σ before μ', 's m ˈɔː l', 'σμωλ'],
     ['j before a vowel', 'j ˈuː', 'γιου'],
     ['j before ε', 'j ˈɛ s', 'γες'],
@@ -30,10 +32,21 @@ describe('Greek', () => {
     ['on the main stress', 'b ɪ f ˈɔː ɹ', 'μπιφώρ'],
     ['on the second letter of ου', 'm ˈuː v ɪ ŋ', 'μούβινγκ'],
     ['on a diphthong, which has two vowels in Greek', 'm ˈaɪ', 'μάι'],
-    ['not in a word with one vowel', 'ð ˈæ t', 'δετ'],
+    ['not in a word with one vowel', 'ð ˈæ t', 'δατ'],
     ['with dots where αι would be read as one', 'aɪ d ˈɛ n t ə f ˌaɪ', 'αϊντέντεφαϊ'],
     ['together with the dots', 'n aɪ ˈiː v', 'ναϊήβ'],
   ])('has a mark %s', (_rule, ipa, expected) => expect(respell(ipa)!.text).toBe(expected.normalize('NFC')));
+
+  it.each([
+    ['the first of two main stresses', 'b ˈeɪ s b ˈɔː l', 'μπέισμπωλ'],
+    ['the first, with the dots for the second', 'ˈaʊ t s ˈaɪ d', 'άουτσαϊντ'],
+    ['the secondary stress if there is no other', 'ɹ ɪ h ˌæ b', 'ριχάμπ'],
+  ])('marks %s', (_rule, ipa, expected) => expect(respell(ipa)!.text).toBe(expected));
+
+  it('writes the a of "man" as in loanwords', () => {
+    expect(respell('m ˈæ n')!.text).toBe('μαν');
+    expect(respell('m ˈɛ n')!.text).toBe('μεν');
+  });
 
   it('keeps the mark in front and drops it in capitals', () => {
     expect(matchCase('Under', 'άντερ')).toBe('Άντερ');
@@ -60,7 +73,7 @@ describe.each(['en-us', 'en-gb'] as const)('Greek for %s', (dialect) => {
 
   // If this fails, `npm run build:rarity` is due.
   it('has no letters to swap', () => {
-    expect(BONUSES[`${dialect}/greek-modern`]).toEqual(bonusesFor(sample, greekModern, DEFAULT_MATCH));
+    expect(BONUSES[`${dialect}/greek-modern`]).toEqual(bonusesFor(sample, greekModern, defaultMatchOf('greek-modern')));
     expect(BONUSES[`${dialect}/greek-modern`]).toEqual({});
   }, 20_000);
 });

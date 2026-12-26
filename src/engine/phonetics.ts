@@ -4,7 +4,7 @@ import { stripStress } from './phonemes.ts';
 export interface Segment {
   sound: string;
   stressed: boolean;
-  /** Whether it has the main stress of the word. */
+  /** Whether it has the main stress of the word: only one does, though the source gives some words two, or only a secondary one. */
   main: boolean;
   long: boolean;
 }
@@ -75,12 +75,13 @@ const SPLIT: Record<string, string> = {
 
 /** Turns dictionary phonemes into segments. */
 export function toSegments(phonemes: readonly string[]): Segment[] {
-  return phonemes.flatMap((phoneme) => {
+  const first = phonemes.findIndex((phoneme) => phoneme.startsWith('ˈ'));
+  const stress = first >= 0 ? first : phonemes.findIndex((phoneme) => phoneme.startsWith('ˌ'));
+  return phonemes.flatMap((phoneme, at) => {
     const plain = stripStress(phoneme).replace('ː', '');
     const stressed = /^[ˈˌ]/.test(phoneme);
-    const main = phoneme.startsWith('ˈ');
     const long = phoneme.endsWith('ː');
-    return (SPLIT[plain] ?? plain).split(' ').map((sound, i) => ({ sound, stressed, main: main && i === 0, long }));
+    return (SPLIT[plain] ?? plain).split(' ').map((sound, i) => ({ sound, stressed, main: at === stress && i === 0, long }));
   });
 }
 
