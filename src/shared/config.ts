@@ -3,13 +3,20 @@
  * What a user can choose is in `settings.ts`; the weights for comparing sounds are in `engine/phonetics.ts`.
  */
 
-import type { ScriptVariant } from './catalog.ts';
+import type { Language, ScriptVariant } from './catalog.ts';
 
 /** Minimum match in percent: what a new pair of dialect and script starts with, and the ends of the slider. */
 export const DEFAULT_MATCH = 85;
-/** Script variants that start with another one. In Greek, many good spellings are just below 85, such as "δε" for "the". */
-export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, number>>> = {
-  'greek-modern': 83,
+/**
+ * Pairs that start with another one, by script and then by language: how well the sounds of a script fit
+ * depends on both. A new language starts with the usual value until it gets its own here.
+ */
+export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Partial<Record<Language, number>>>>>> = {
+  // Many good spellings are just below 85, such as "δε" for "the".
+  'greek-modern': { en: 83 },
+  // Every consonant without a vowel gets one, so even the usual spellings of loanwords are far from the English sound.
+  'kana-hiragana': { en: 75 },
+  'kana-katakana': { en: 75 },
 };
 export const LOWEST_MATCH = 70;
 export const HIGHEST_MATCH = 95;

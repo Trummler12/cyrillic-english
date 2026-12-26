@@ -17,6 +17,11 @@ html:not([data-cyren-native]) cyren-w::before {
   content: attr(data-cyren) / '';
 }
 
+/* Kana could otherwise break anywhere, as Japanese has no spaces. These are words between spaces. */
+html:not([data-cyren-native]) cyren-w[data-script='kana']::before {
+  word-break: keep-all;
+}
+
 /*
  * Mixed into the page's own colour, so that links and dark pages keep their look. Turning
  * the hue alone would not show on black, grey and white text.

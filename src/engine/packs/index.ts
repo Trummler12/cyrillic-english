@@ -3,14 +3,19 @@ import type { ScriptPack } from '../script-pack.ts';
 import { cyrillicRussian } from './cyrillic-russian.ts';
 import { cyrillicUkrainian } from './cyrillic-ukrainian.ts';
 import { greekModern } from './greek-modern.ts';
+import { kanaHiragana, kanaKatakana } from './kana.ts';
 import cyrillicRussianRarity from './rarity/cyrillic-russian.json' with { type: 'json' };
 import cyrillicUkrainianRarity from './rarity/cyrillic-ukrainian.json' with { type: 'json' };
 import greekModernRarity from './rarity/greek-modern.json' with { type: 'json' };
+import kanaHiraganaRarity from './rarity/kana-hiragana.json' with { type: 'json' };
+import kanaKatakanaRarity from './rarity/kana-katakana.json' with { type: 'json' };
 
 export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'cyrillic-russian': cyrillicRussian,
   'cyrillic-ukrainian': cyrillicUkrainian,
   'greek-modern': greekModern,
+  'kana-hiragana': kanaHiragana,
+  'kana-katakana': kanaKatakana,
 };
 
 type Bonuses = Record<Dialect, Record<string, number>>;
@@ -20,4 +25,6 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'cyrillic-russian': values(cyrillicRussianRarity),
   'cyrillic-ukrainian': values(cyrillicUkrainianRarity),
   'greek-modern': values(greekModernRarity),
+  'kana-hiragana': values(kanaHiraganaRarity),
+  'kana-katakana': values(kanaKatakanaRarity),
 };

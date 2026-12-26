@@ -16,7 +16,7 @@ for (const variant of Object.values(SCRIPTS).flat()) {
     const sample = parseSample(await readFile(new URL(`../public/sample/${dialect}.tsv`, import.meta.url), 'utf8'));
     const matches = matchesOf(sample, transliterate);
     const share = (min: number): string => `${(100 * shares(sample.weights, [{ matches, min }])[0]!).toFixed(0)} %`;
-    const usual = defaultMatchOf(variant);
+    const usual = defaultMatchOf(dialect, variant);
     rows.push([variant, dialect, `${share(usual)} (${usual} %)`, ...MINIMUMS.map(share)]);
   }
 }

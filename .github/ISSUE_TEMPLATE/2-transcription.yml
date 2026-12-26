@@ -33,6 +33,8 @@ body:
         - Cyrillic (Russian)
         - Cyrillic (Ukrainian)
         - Greek (Modern)
+        - Kana (Hiragana)
+        - Kana (Katakana)
     validations:
       required: true
   - type: input

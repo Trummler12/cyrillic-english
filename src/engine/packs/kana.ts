@@ -1,0 +1,133 @@
+import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+
+// How loanwords are written follows the cabinet notice of 1991 on the spelling of loanwords (外来語の表記).
+// Everything is given in katakana, the usual script for them; hiragana has the same syllables.
+
+/** What a letter leaves behind: only a short vowel can come before ッ, and a dropped r depends on the vowel. */
+const SHORT: Position = 'vowel';
+const SHORT_CLOSE: Position = 'open';
+const LONG: Position = 'hard';
+const LONG_CLOSE: Position = 'soft';
+const CLOSED: Position = 'consonant';
+/** After a consonant with an added vowel: another vowel would be read together with it, "スイ" like "swi". */
+const ADDED: Position = 'n';
+
+const VOWELS = ['a', 'i', 'u', 'e̞', 'o̞'];
+
+/** Syllables by the sounds they begin with, for a, i, u, e and o. "-" where there is none. */
+const ROWS: readonly (readonly [string, string])[] = [
+  ['', 'ア イ ウ エ オ'],
+  ['k', 'カ キ ク ケ コ'], ['ɡ', 'ガ ギ グ ゲ ゴ'],
+  ['s', 'サ - ス セ ソ'], ['z', 'ザ - ズ ゼ ゾ'],
+  ['t', 'タ ティ トゥ テ ト'], ['d', 'ダ ディ ドゥ デ ド'],
+  ['n', 'ナ ニ ヌ ネ ノ'], ['m', 'マ ミ ム メ モ'],
+  ['h', 'ハ ヒ - ヘ ホ'], ['ɸ', 'ファ フィ フ フェ フォ'],
+  ['p', 'パ ピ プ ペ ポ'], ['b', 'バ ビ ブ ベ ボ'],
+  ['ɾ', 'ラ リ ル レ ロ'],
+  ['ɕ', 'シャ シ シュ シェ ショ'], ['t͡ ɕ', 'チャ チ チュ チェ チョ'],
+  // Between vowels, the stop of ジ is mostly dropped.
+  ['d͡ ʑ', 'ジャ ジ ジュ ジェ ジョ'], ['ʑ', 'ジャ ジ ジュ ジェ ジョ'],
+  ['t͡ s', 'ツァ ツィ ツ ツェ ツォ'],
+  ['j', 'ヤ - ユ イェ ヨ'], ['w', 'ワ ウィ - ウェ ウォ'],
+  ['k w', 'クァ クィ - クェ クォ'], ['ɡ w', 'グァ - - - -'],
+  ['k j', 'キャ - キュ - キョ'], ['ɡ j', 'ギャ - ギュ - ギョ'],
+  ['n j', 'ニャ - ニュ - ニョ'], ['m j', 'ミャ - ミュ - ミョ'],
+  ['h j', 'ヒャ - ヒュ - ヒョ'], ['ɾ j', 'リャ - リュ - リョ'],
+  ['p j', 'ピャ - ピュ - ピョ'], ['b j', 'ビャ - ビュ - ビョ'],
+  ['t j', '- - テュ - -'], ['d j', '- - デュ - -'], ['ɸ j', '- - フュ - -'],
+];
+/**
+ * Written to come close to the original: ヴ is read with a b by many, and スィ and ズィ are not in the notice,
+ * which leaves such sounds open. シ and ジ would be read as "she" and "gee".
+ */
+const CLOSER_ROWS: typeof ROWS = [
+  ['v', 'ヴァ ヴィ ヴ ヴェ ヴォ'], ['v j', '- - ヴュ - -'], ['s', '- スィ - - -'], ['z', '- ズィ - - -'],
+];
+
+/** A short and a long syllable. */
+function syllable(text: string, sounds: string, close: boolean, penalty = 0): Grapheme[] {
+  const notAfter = 'アイウエオ'.includes(text) ? [ADDED] : undefined;
+  return [
+    { text, sounds, length: 'short', notAfter, leaves: close ? SHORT_CLOSE : SHORT, penalty },
+    { text: `${text}ー`, sounds, length: 'long', notAfter, leaves: close ? LONG_CLOSE : LONG, penalty },
+  ];
+}
+
+function rows(table: typeof ROWS, penalty = 0): Grapheme[] {
+  return table.flatMap(([onset, letters]) => letters.split(' ').flatMap((text, i) => {
+    if (text === '-') return [];
+    const sounds = (vowel: string): string => (onset ? `${onset} ${vowel}` : vowel);
+    // e, i and u are followed by ア for an r, as in "エア" and "ギア".
+    const own = syllable(text, sounds(VOWELS[i]!), i === 1 || i === 2 || i === 3, penalty);
+    if (i > 0) return own;
+    // Japanese has none of these; loanwords mostly use the row of a.
+    return [...own, ...['æ', 'ə', 'ɜ'].flatMap((vowel) => syllable(text, sounds(vowel), false, Math.hypot(penalty, 0.15)))];
+  }));
+}
+
+/**
+ * Consonants without a vowel after them get one that is heard. Between voiceless sounds and at the
+ * end, u and i are only whispered, as in "ス" and "シ", so they stand out less than others.
+ */
+const WHISPERED = 0.2;
+const HEARD = 0.3;
+const ALONE: readonly (readonly [string, string, number])[] = [
+  ['k', 'ク', WHISPERED], ['s', 'ス', WHISPERED], ['p', 'プ', WHISPERED], ['ɸ', 'フ', WHISPERED],
+  ['ɕ', 'シュ', WHISPERED], ['t͡ ɕ', 'チ', WHISPERED], ['t͡ s', 'ツ', WHISPERED],
+  ['t', 'ト', HEARD], ['d', 'ド', HEARD], ['ɡ', 'グ', HEARD], ['b', 'ブ', HEARD], ['v', 'ヴ', HEARD],
+  ['z', 'ズ', HEARD], ['m', 'ム', HEARD], ['ɾ', 'ル', HEARD], ['d͡ ʑ', 'ジ', HEARD], ['ʑ', 'ジ', HEARD],
+];
+/** Doubled at the end after a short vowel, as in "カップ", "ベッド" and "キャッシュ", but not "バス". */
+const DOUBLED = new Set(['k', 'p', 'ɕ', 't͡ ɕ', 't͡ s', 't', 'd', 'ɡ', 'd͡ ʑ']);
+
+const alone = ALONE.flatMap(([sounds, text, penalty]): Grapheme[] => [
+  { text, sounds, leaves: ADDED, penalty: DOUBLED.has(sounds) ? Math.hypot(penalty, 0.02) : penalty },
+  ...(DOUBLED.has(sounds) ? [{ text: `ッ${text}`, sounds, after: [SHORT, SHORT_CLOSE], penalty, atEnd: true }] : []),
+]);
+
+const katakana: Grapheme[] = [
+  ...rows(ROWS),
+  ...rows(CLOSER_ROWS, 0.15),
+  ...alone,
+  // As in "ブックス" and "キッズ".
+  { text: 'ックス', sounds: 'k s', after: [SHORT, SHORT_CLOSE], penalty: 0.28, atEnd: true },
+  { text: 'ップス', sounds: 'p s', after: [SHORT, SHORT_CLOSE], penalty: 0.28, atEnd: true },
+  { text: 'ッズ', sounds: 'd͡ z', after: [SHORT, SHORT_CLOSE], penalty: HEARD, atEnd: true },
+  // "Who" is "フー", as h and f are one sound before u.
+  ...syllable('フ', 'h u', true, 0.15),
+  // Japanese has no ji and wu: "イースト" for "yeast", "ウッド" for "wood".
+  ...syllable('イ', 'j i', true, 0.08),
+  ...syllable('ウ', 'w u', true, 0.08),
+  // As in "キャット" and "ギャラリー".
+  ...syllable('キャ', 'k æ', false, 0.13),
+  ...syllable('ギャ', 'ɡ æ', false, 0.13),
+
+  { text: 'ン', sounds: 'n', leaves: CLOSED },
+  { text: 'ング', sounds: 'ŋ', leaves: ADDED, penalty: 0.25 },
+  // The end of a diphthong.
+  { text: 'イ', sounds: 'j', after: [SHORT, SHORT_CLOSE], leaves: CLOSED, penalty: 0.08 },
+  { text: 'ウ', sounds: 'w', after: [SHORT, SHORT_CLOSE], leaves: CLOSED, penalty: 0.08 },
+
+  // An r before no vowel is dropped, as in British English: "カー", "コンピューター", "ギア".
+  { text: 'ー', sounds: 'ɹ', after: [SHORT], leaves: LONG, penalty: 0.25 },
+  { text: 'ア', sounds: 'ɹ', after: [SHORT_CLOSE, LONG_CLOSE], leaves: LONG, penalty: 0.25 },
+  { text: '', sounds: 'ɹ', after: [LONG], leaves: LONG, penalty: 0.25 },
+];
+// ン takes on the place of the consonant after it, as in "バンク" and "ランプ".
+const nasals = katakana.flatMap((grapheme): Grapheme[] => {
+  const first = grapheme.sounds[0]!;
+  const nasal = 'kɡ'.includes(first) ? 'ŋ' : 'pb'.includes(first) ? 'm' : null;
+  return nasal && !grapheme.text.startsWith('ッ') ? [{ ...grapheme, text: `ン${grapheme.text}`, sounds: `${nasal} ${grapheme.sounds}` }] : [];
+});
+
+const graphemes = [...katakana, ...nasals];
+/** Hiragana comes in the same order in Unicode; ー is used for both. */
+const inHiragana = (text: string): string =>
+  text.replaceAll(/[ァ-ヶ]/g, (letter) => String.fromCodePoint(letter.codePointAt(0)! - 0x60));
+
+export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true };
+export const kanaHiragana: ScriptPack = {
+  lang: 'ja-Hira',
+  distinct: true,
+  graphemes: graphemes.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) })),
+};
