@@ -301,8 +301,10 @@ test('lookups that fail for a while on a long page', async ({ page }) => {
   await live(page).evaluate((e) => {
     e.innerHTML = ['rabbit', 'wood', 'lake', 'fox', 'milk'].map((w) => `<p>There is a ${w} here. ${'This is it. '.repeat(800)}</p>`).join('');
   });
-  // The other words are known from the fixture already.
-  await expect.poll(() => respelled(page, '#live'), { timeout: 12_000 }).toEqual(expect.arrayContaining(['rabbit', 'wood', 'lake', 'fox', 'milk']));
+  for (const [i, word] of ['rabbit', 'wood', 'lake', 'fox', 'milk'].entries()) {
+    await live(page).locator('p').nth(i).evaluate((e) => e.scrollIntoView());
+    await expect.poll(() => respelled(page, '#live'), { timeout: 12_000 }).toContain(word);
+  }
 });
 
 test('a language declared later', async ({ page }) => {
@@ -574,6 +576,8 @@ const orderOf = (page: Page): Promise<string[]> => page.evaluate(() => (window a
 
 test('text in view comes before the rest', async ({ page }) => {
   await fillParts(page);
+  await expect(page.locator('#part3 cyren-w').first()).toBeAttached({ timeout: 15_000 });
+  await page.evaluate(() => scrollTo(0, 0));
   await expect(page.locator('#part0 cyren-w').first()).toBeAttached({ timeout: 15_000 });
   const order = await orderOf(page);
   expect([order[0], order.at(-1)]).toEqual(['part3', 'part0']);
@@ -599,7 +603,7 @@ test('the order follows a reader who scrolls away', async ({ page }) => {
 test('text in elements without a box of their own counts as in view', async ({ page }) => {
   await page.addStyleTag({ content: '#part3 p { display: contents }' });
   await fillParts(page);
-  await expect(page.locator('#part0 cyren-w').first()).toBeAttached({ timeout: 15_000 });
+  await expect(page.locator('#part3 cyren-w').first()).toBeAttached({ timeout: 15_000 });
   expect((await orderOf(page))[0]).toBe('part3');
 });
 
@@ -614,11 +618,13 @@ test('areas that the browser skips are not measured', async ({ page }) => {
     };
   });
   await fillParts(page, 'content-visibility: auto; contain-intrinsic-size: auto 5000px');
-  await expect(page.locator('#part0 cyren-w').first()).toBeAttached({ timeout: 15_000 });
+  await expect(page.locator('#part3 cyren-w').first()).toBeAttached({ timeout: 15_000 });
   expect((await orderOf(page))[0]).toBe('part3');
   const measured: string[] = await page.evaluate(() => (window as any).measured);
   expect(measured).toContain('part3');
   expect(measured).not.toContain('part0');
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator('#part0 cyren-w').first()).toBeAttached({ timeout: 15_000 });
 });
 
 test('another minimum match reaches the text in view before the rest is done', async ({ page }) => {
@@ -638,10 +644,8 @@ test('another minimum match reaches the text in view before the rest is done', a
     return { before, restIsDone: has('#part0', 'good') };
   });
   expect(state).toEqual({ before: false, restIsDone: false });
-  // Every paragraph of every part, so that a failure shows where it came to a halt.
-  const done = () => page.evaluate(() => [0, 1, 2, 3, 4].map((i) =>
-    [...document.querySelectorAll(`#part${i} cyren-w`)].filter((w) => w.textContent === 'the').length));
-  await expect.poll(done, { timeout: 15_000 }).toEqual([100, 100, 100, 100, 100]);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator('#part0 cyren-w', { hasText: /^the$/ }).first()).toBeAttached({ timeout: 15_000 });
 });
 
 test('another minimum match while text grows', async ({ page }) => {
@@ -657,4 +661,129 @@ test('another minimum match while text grows', async ({ page }) => {
     }
   });
   expect(await text(page)).toBe('We like a big line of good text.');
+});
+
+const wordsIn = (page: Page, selector: string) => page.locator(`${selector} cyren-w`).count();
+/** Long enough for everything that is going to happen without the reader doing anything. */
+const settled = async (page: Page) => {
+  await expect(page.locator('#part3 cyren-w').first()).toBeAttached({ timeout: 15_000 });
+  await page.waitForTimeout(1000);
+};
+
+test('text far from the view waits until the reader comes closer', async ({ page }) => {
+  await fillParts(page);
+  await settled(page);
+  expect(await wordsIn(page, '#part0')).toBe(0);
+  // A view ahead is ready before it is seen.
+  const ahead = await page.evaluate(() => [...document.querySelectorAll('#live p')].filter((p) => {
+    const { top, bottom } = p.getBoundingClientRect();
+    return bottom > -innerHeight * 0.9 && top < innerHeight * 1.9 && !p.querySelector('cyren-w');
+  }).length);
+  expect(ahead).toBe(0);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator('#part0 p').first().locator('cyren-w').first()).toBeAttached();
+  await page.waitForTimeout(500);
+  expect(await wordsIn(page, '#part1 p:nth-child(50)')).toBe(0);
+});
+
+test('far text without a box of its own is respelled on arrival', async ({ page }) => {
+  await page.addStyleTag({ content: '#part0 p { display: contents }' });
+  await fillParts(page);
+  await settled(page);
+  expect(await wordsIn(page, '#part0')).toBe(0);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator('#part0 cyren-w').first()).toBeAttached();
+});
+
+test('folded text is respelled when it is opened', async ({ page }) => {
+  await fillParts(page);
+  await page.evaluate(() => {
+    document.querySelector('#part3')!.insertAdjacentHTML('afterbegin', '<details><summary>More</summary><p id="folded">This is the house that we can speak about, and it is good.</p></details><p id="hidden" hidden>This is the house that we can speak about, and it is good.</p>');
+    // A small change would be handled at once, so all the text moves with it.
+    const live = document.querySelector('#live')!;
+    live.append(...live.children);
+    document.querySelector('#part3')!.scrollIntoView();
+  });
+  await settled(page);
+  expect(await wordsIn(page, '#folded') + await wordsIn(page, '#hidden')).toBe(0);
+  await page.evaluate(() => {
+    document.querySelector('details')!.open = true;
+    document.querySelector<HTMLElement>('#hidden')!.hidden = false;
+    document.querySelector('details')!.scrollIntoView();
+  });
+  await expect(page.locator('#folded cyren-w').first()).toBeAttached();
+  await expect(page.locator('#hidden cyren-w').first()).toBeAttached();
+});
+
+test('text in an area that scrolls by itself', async ({ page }) => {
+  await page.addStyleTag({ content: '#live { height: 400px; overflow: auto }' });
+  await fillParts(page);
+  await settled(page);
+  expect(await wordsIn(page, '#part0')).toBe(0);
+  await live(page).evaluate((e) => e.scrollTo(0, 0));
+  await expect(page.locator('#part0 cyren-w').first()).toBeAttached();
+});
+
+test('far text in a shadow root', async ({ page }) => {
+  await fillParts(page);
+  await page.evaluate(() => {
+    const host = document.createElement('div');
+    host.id = 'host';
+    host.attachShadow({ mode: 'open' }).innerHTML = '<p>This is the house that we can speak about, and it is good.</p>'.repeat(200);
+    document.querySelector('#part0')!.prepend(host);
+    document.querySelector('#part3')!.scrollIntoView();
+  });
+  await settled(page);
+  expect(await wordsIn(page, '#host')).toBe(0);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator('#host cyren-w').first()).toBeAttached();
+});
+
+test('another minimum match reaches text that was left behind', async ({ page }) => {
+  await fillParts(page);
+  await page.evaluate(() => scrollTo(0, 0));
+  const the = page.locator('#part0 cyren-w', { hasText: /^the$/ });
+  await expect(page.locator('#part0 cyren-w').first()).toBeAttached();
+  await page.evaluate(() => document.querySelector('#part3')!.scrollIntoView());
+  await settled(page);
+  await page.evaluate(() => window.chooseMatch(70));
+  await expect(page.locator('#part3 cyren-w', { hasText: /^the$/ }).first()).toBeAttached();
+  await expect(the).toHaveCount(0);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(the.first()).toBeAttached();
+});
+
+test('far text that changes meanwhile', async ({ page }) => {
+  await fillParts(page);
+  await settled(page);
+  await page.evaluate(() => {
+    document.querySelector('#part0 p')!.firstChild!.nodeValue = 'We like the river a lot, and that is good.';
+    document.querySelector('#part0 p:nth-child(2)')!.remove();
+  });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator('#part0 p').first()).toHaveText('We like the river a lot, and that is good.');
+  await expect(page.locator('#part0 p').first().locator('cyren-w').first()).toBeAttached();
+  await expect(page.locator('#part0 p').nth(1).locator('cyren-w').first()).toBeAttached();
+});
+
+test('text being read stays in place while text above it is respelled', async ({ page }) => {
+  // Respelled words are made wide, so that every paragraph above grows by lines.
+  await page.addStyleTag({ content: '#live p { width: 300px } #live cyren-w { letter-spacing: 6px }' });
+  await fillParts(page);
+  await settled(page);
+  const moved = await page.evaluate(async () => {
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    let most = 0;
+    for (let i = 0; i < 12; i++) {
+      scrollBy(0, -400);
+      await new Promise(requestAnimationFrame);
+      const seen = [...document.querySelectorAll('#live p')].find((p) => p.getBoundingClientRect().top >= 0)!;
+      const { top } = seen.getBoundingClientRect();
+      await wait(250);
+      most = Math.max(most, Math.abs(seen.getBoundingClientRect().top - top));
+    }
+    return most;
+  });
+  expect(moved).toBeLessThan(5);
 });
