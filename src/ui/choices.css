@@ -191,6 +191,8 @@ button:disabled {
 }
 .slider {
   position: relative;
+  /* For the marks, also without any, so that nothing moves when one comes or goes. */
+  padding-top: 0.35rem;
 }
 .panel .row {
   padding: 0.2rem 0 0;
@@ -233,7 +235,8 @@ button:disabled {
 .value {
   position: absolute;
   z-index: 2;
-  bottom: 0.15rem;
+  /* Clear of a mark at the same place. */
+  bottom: 0.4rem;
   left: calc(0.55rem + (100% - 1.1rem) * var(--at));
   padding: 0.05rem 0.4rem;
   border-radius: 0.3rem;
@@ -259,14 +262,15 @@ button:disabled {
   margin-left: -0.4rem;
   padding: 0;
   border: 0;
-  background: var(--accent);
+  /* Like text that has no colour of its own. */
+  background: currentColor;
   clip-path: polygon(15% 0, 85% 0, 50% 100%);
 }
-.mark:hover {
-  background: currentColor;
+.mark.tinted {
+  background: oklch(0.62 0.2 var(--hue));
 }
-.slider:has(.mark) {
-  padding-top: 0.35rem;
+.mark:hover {
+  background: var(--accent);
 }
 .tint {
   display: grid;

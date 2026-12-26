@@ -54,7 +54,7 @@ window.showSettings = (samples, matches) => {
     texts: {
       button: (name, value) => `Settings for ${name}: ${value}`,
       title: 'Phonetic match at least', lower: 'more words', higher: 'closer sounds',
-      lowest: (value) => `Minimum: ${value}`, highest: (value) => `Maximum: ${value}`, default: (value) => `Default: ${value}`, marks: '▾ marks where as many words are respelled',
+      lowest: (value) => `Minimum: ${value}`, highest: (value) => `Maximum: ${value}`, default: (value) => `Default: ${value}`,
       label: (name) => `Match for ${name}`, evenWith: (name) => `as many as ${name}`,
     },
   });

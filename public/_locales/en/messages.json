@@ -290,9 +290,6 @@
   "strength": {
     "message": "Strength"
   },
-  "marksHint": {
-    "message": "▾ marks where the same number of words would be respelled as with the other script or language (estimate)."
-  },
   "evenWith": {
     "message": "about as many words as $NAME$",
     "placeholders": {
