@@ -15,10 +15,10 @@ Each line holds a word, a tab, and its pronunciations separated by `|`. Phonemes
 The build changes a few things that the sources handle differently from a reader:
 
 - **Abbreviations that are spelled out**, such as "pm" and "tv", are left out, like words in capitals. "Ok" stays, as "okay" sounds the same.
-- **Abbreviations that stand for a longer word**, such as "st" and "nov", are left out if the source has the short sound or the wrong word. "Dr" is read as "doctor".
+- **Abbreviations that stand for a longer word**, such as "st", "nov" and "id", are left out if the source has the short sound or the wrong word. "Dr" is read as "doctor".
 - **The endings "-ed" and "-es"** get the same vowel in all words where they make a syllable. CMUdict has two ways to write it.
 
-An abbreviation that is a word itself, such as "no." and "fig.", is told on the page by its period if the sentence goes on after it.
+An abbreviation that is a word itself, such as "no." and "fig.", is told on the page by its period if the text goes on after it. `src/lang/words.ts` lists these, as the same can be the end of a sentence where people write without capitals. "Am" is left out after a number.
 
 ## Sample
 

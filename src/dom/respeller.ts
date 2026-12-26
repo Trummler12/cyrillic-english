@@ -1,7 +1,7 @@
 import { matchCase, type Spelling } from '../engine/transliterate.ts';
 import { judgeBlock } from '../lang/detect.ts';
 import { pickPronunciation } from '../lang/homographs.ts';
-import { findWords, isAcronym, isCutShort, type Word } from '../lang/words.ts';
+import { findWords, isAcronym, isShortened, type Word } from '../lang/words.ts';
 import type { Pronunciations } from '../shared/messages.ts';
 import { type Block, collectBlocks, declaresEnglish } from './blocks.ts';
 import { isSkipped, type Scope } from './parts.ts';
@@ -406,9 +406,10 @@ export class Respeller {
     return words.flatMap((word, at): Replacement[] => {
       const variants = this.#known.get(word.key);
       if (!variants || isAcronym(word.text, sentence)) return [];
-      const ipa = pickPronunciation(word.key, variants, { sentence, words, at });
       // Beyond the sentence, as a period can look like its end.
-      if (ipa && isCutShort(word, ipa, whole.slice(offset + word.end, offset + word.end + 4))) return [];
+      const [from, to] = [offset + word.start, offset + word.end];
+      if (isShortened(word, whole.slice(Math.max(0, from - 4), from), whole.slice(to, to + 4))) return [];
+      const ipa = pickPronunciation(word.key, variants, { sentence, words, at });
       const result = ipa && this.#options.spell(ipa);
       if (!result) return [];
       const { start, end, text } = word;

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
 import { judgeBlock, judgeSentence } from '../../src/lang/detect.ts';
 import { homographWords, isResolvable, pickPronunciation } from '../../src/lang/homographs.ts';
-import { findWords, isAcronym, isCutShort } from '../../src/lang/words.ts';
+import { findWords, isAcronym, isShortened } from '../../src/lang/words.ts';
 
 const load = (id: string) => parseDictionary(readFileSync(new URL(`../../public/dict/${id}.tsv`, import.meta.url), 'utf8'));
 const us = load('en-us');
@@ -136,7 +136,7 @@ describe('homographs', () => {
 });
 
 describe('abbreviations', () => {
-  it.each(['pm', 'vs', 'tv', 'dvds', 'st', 'oct', 'nov'])('leaves out "%s", which is not read as the dictionary says', (word) => {
+  it.each(['pm', 'vs', 'tv', 'dvds', 'st', 'oct', 'nov', 'rev', 'gov', 'ave', 'id'])('leaves out "%s", which is not read as the dictionary says', (word) => {
     for (const dict of [us, gb]) expect(lookUp(dict, word)).toBeFalsy();
   });
 
@@ -153,11 +153,14 @@ describe('abbreviations', () => {
     ['Open on Sat., Sun. and Mon.', 'sat', true],
     ['The answer is no. We left', 'no', false],
     ['The answer is no', 'no', false],
+    ['i like this house. it is very good', 'house', false],
+    ['It was a success. (Not for everyone.)', 'success', false],
     ['Cats, dogs etc. are fine', 'etc', false],
-    ['John Smith Jr. was there', 'jr', false],
-  ])('tells by the period in "%s" whether "%s" is cut short', (text, key, expected) => {
+    ['We met at 5:30 am in town', 'am', true],
+    ['Here I am in town', 'am', false],
+  ])('tells in "%s" whether "%s" is shortened', (text, key, expected) => {
     const word = findWords(text).find((w) => w.key === key)!;
-    expect(isCutShort(word, lookUp(us, key)![0]!, text.slice(word.end))).toBe(expected);
+    expect(isShortened(word, text.slice(0, word.start), text.slice(word.end))).toBe(expected);
   });
 });
 

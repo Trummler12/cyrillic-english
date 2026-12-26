@@ -33,8 +33,9 @@ for (const line of await download(CMUDICT)) {
 }
 
 // Abbreviations that are read in full, but have the sound of the short form or of another word here.
+// "Id" is one of Freud's terms in the source, and nearly always a user's on the web.
 // Those that are words themselves, such as "sat" and "no", are told by the period in the text.
-const dropped = new Set(['st', 'gen', 'sen', 'maj', 'jun', 'sep', 'sept', 'oct', 'nov', 'dec', 'mon', 'tue', 'thur']);
+const dropped = new Set(['st', 'gen', 'sen', 'maj', 'jun', 'sep', 'sept', 'oct', 'nov', 'dec', 'mon', 'tue', 'thur', 'rev', 'gov', 'ave', 'id']);
 // "Drive" comes first in the source.
 us.get('dr')!.reverse();
 
