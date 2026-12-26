@@ -288,6 +288,17 @@ test('a slider changes the spelling without going back to English in between', a
   expect(await page.evaluate(() => (window as unknown as { removed: string[] }).removed)).toEqual([]);
 });
 
+test('Cyrillic can be switched to Ukrainian', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  const good = page.locator('#en cyren-w').filter({ hasText: 'good' }).first();
+  await expect(good).toHaveAttribute('data-cyren', 'гуд');
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.locator('#scripts li[data-id="cyrillic"] select').selectOption({ label: 'Ukrainian' });
+  await expect(good).toHaveAttribute('data-cyren', 'ґуд');
+});
+
 test('Greek can be added and takes the words that Cyrillic leaves', async ({ context, extensionId }) => {
   const page = await context.newPage();
   await page.goto(PAGE);

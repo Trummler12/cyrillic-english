@@ -228,6 +228,9 @@
   "variant_cyrillic_russian": {
     "message": "Russisch"
   },
+  "variant_cyrillic_ukrainian": {
+    "message": "Ukrainisch"
+  },
   "variant_greek_modern": {
     "message": "Modern"
   },

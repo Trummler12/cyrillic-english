@@ -30,14 +30,14 @@ Measured on a [subtitle word list](https://github.com/hermitdave/FrequencyWords)
 
 Share of running words respelled, by minimum match, for American and British. This follows from the sample above, so words that the dictionaries lack do not count:
 
-| Minimum match | Cyrillic (Russian), US | GB | Greek (modern), US | GB |
-|---|---|---|---|---|
-| 70 % | 100 % | 100 % | 100 % | 100 % |
-| 80 % | 90 % | 86 % | 95 % | 95 % |
-| 83 % (default for Greek) | 89 % | 80 % | 92 % | 88 % |
-| 85 % (default for Cyrillic) | 88 % | 77 % | 87 % | 78 % |
-| 90 % | 63 % | 54 % | 51 % | 45 % |
-| 95 % | 31 % | 30 % | 31 % | 27 % |
+| Minimum match | Cyrillic (Russian), US | GB | Cyrillic (Ukrainian), US | GB | Greek (modern), US | GB |
+|---|---|---|---|---|---|---|
+| 70 % | 100 % | 100 % | 97 % | 97 % | 100 % | 100 % |
+| 80 % | 90 % | 86 % | 90 % | 90 % | 95 % | 95 % |
+| 83 % (default for Greek) | 89 % | 80 % | 88 % | 86 % | 93 % | 88 % |
+| 85 % (default for Cyrillic) | 88 % | 77 % | 87 % | 85 % | 86 % | 78 % |
+| 90 % | 63 % | 54 % | 66 % | 57 % | 51 % | 45 % |
+| 95 % | 31 % | 30 % | 30 % | 32 % | 31 % | 27 % |
 
 ## Words with two readings
 

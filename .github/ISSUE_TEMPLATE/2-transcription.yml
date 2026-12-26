@@ -27,7 +27,7 @@ body:
     id: script
     attributes:
       label: Script
-      options: [Cyrillic (Russian), Greek (Modern)]
+      options: [Cyrillic (Russian), Cyrillic (Ukrainian), Greek (Modern)]
     validations:
       required: true
   - type: input
