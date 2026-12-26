@@ -267,7 +267,7 @@
     }
   },
   "colors": {
-    "message": "Colors"
+    "message": "Colours"
   },
   "arrange": {
     "message": "Rearrange"
@@ -279,7 +279,7 @@
     "message": "Hue"
   },
   "noColor": {
-    "message": "No color at strength 0."
+    "message": "No colour at strength 0."
   },
   "strength": {
     "message": "Strength"
@@ -312,7 +312,7 @@
     }
   },
   "looksLike": {
-    "message": "This script looks very similar to: $NAME$\nIt is not recommended to have both active at the same time without telling them apart by color.",
+    "message": "This script looks very similar to: $NAME$\nIt is not recommended to have both active at the same time without telling them apart by colour.",
     "placeholders": {
       "name": {
         "content": "$1"
