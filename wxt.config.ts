@@ -1,8 +1,15 @@
+import { resolve } from 'node:path';
 import { defineConfig } from 'wxt';
 
 export default defineConfig({
   manifestVersion: 3,
   imports: false,
+  hooks: {
+    // The licence asks to come along with every copy.
+    'build:publicAssets': (_, files) => {
+      files.push({ absoluteSrc: resolve('LICENSE'), relativeDest: 'LICENSE.txt' });
+    },
+  },
   manifest: ({ browser }) => ({
     name: 'Cyrillic English',
     description: '__MSG_extDescription__',
