@@ -215,9 +215,9 @@ test('a slider that is still held keeps its value when the popup closes', async 
   await expect.poll(async () => JSON.stringify(await worker!.evaluate(() => chrome.storage.sync.get()))).toContain('70');
 });
 
-test('a tab out of sight takes over new settings once it is looked at', async ({ context, extensionId }) => {
+/** Opens the test page and gives access to the world of the content script. */
+async function openWithWorld(context: BrowserContext, extensionId: string): Promise<{ page: Page; inWorld: (expression: string) => Promise<void> }> {
   const page = await context.newPage();
-  // Tabs always count as visible here, so the content script is told otherwise in its own world.
   const session = await context.newCDPSession(page);
   const worlds: number[] = [];
   session.on('Runtime.executionContextCreated', ({ context: world }) => {
@@ -225,25 +225,67 @@ test('a tab out of sight takes over new settings once it is looked at', async ({
   });
   await session.send('Runtime.enable');
   await page.goto(PAGE);
-  const large = page.locator('#en cyren-w').filter({ hasText: 'large' });
-  await expect(large).toHaveAttribute('data-cyren', 'лардж');
-  const show = async (hidden: boolean): Promise<void> => {
-    await session.send('Runtime.evaluate', {
-      contextId: worlds.at(-1)!,
-      expression: `Object.defineProperty(document, 'hidden', { value: ${hidden}, configurable: true }); document.dispatchEvent(new Event('visibilitychange'))`,
-    });
-  };
-  await show(true);
+  return { page, inWorld: async (expression) => void (await session.send('Runtime.evaluate', { contextId: worlds.at(-1)!, expression })) };
+}
 
-  const seen = await context.newPage();
-  await seen.goto(PAGE);
+/** Tabs always count as visible in these tests, so the content script is told otherwise. */
+const hide = (hidden: boolean): string => `Object.defineProperty(document, 'hidden', { value: ${hidden}, configurable: true });`;
+const TELL = "document.dispatchEvent(new Event('visibilitychange'));";
+const RETURN = "window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));";
+
+for (const [name, rewritten, back] of [
+  ['a tab out of sight takes over new settings once it is looked at', false, TELL],
+  ['so does one whose page was written anew by a script', true, TELL],
+  ['so does a page that comes back by the back button', false, RETURN],
+  ['so does a page that was written anew and comes back by the back button', true, RETURN],
+] as const) {
+  test(name, async ({ context, extensionId }) => {
+    const { page, inWorld } = await openWithWorld(context, extensionId);
+    const large = page.locator('#en cyren-w').filter({ hasText: 'large' });
+    await expect(large).toHaveAttribute('data-cyren', 'лардж');
+    if (rewritten) {
+      await page.evaluate((html) => {
+        document.open();
+        document.write(html);
+        document.close();
+      }, FIXTURE);
+      await expect(large).toHaveAttribute('data-cyren', 'лардж');
+    }
+    await inWorld(hide(true));
+
+    const seen = await context.newPage();
+    await seen.goto(PAGE);
+    const popup = await context.newPage();
+    await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+    await popup.locator('#languages .choice select').selectOption('en-gb');
+    await expect(seen.locator('#en cyren-w').filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'ладж');
+    // Long enough for a tab that does not wait.
+    await page.waitForTimeout(500);
+    await expect(large).toHaveAttribute('data-cyren', 'лардж');
+    await inWorld(hide(false) + back);
+    await expect(large).toHaveAttribute('data-cyren', 'ладж');
+  });
+}
+
+test('a slider changes the spelling without going back to English in between', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  const words = page.locator('#en cyren-w');
+  await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'лардж');
+  await expect(words.filter({ hasText: 'The' })).toHaveCount(0);
+  await page.evaluate(() => {
+    const removed: string[] = [];
+    Object.assign(window, { removed });
+    new MutationObserver(() => {
+      if (![...document.querySelectorAll('#en cyren-w')].some((w) => w.textContent === 'large')) removed.push('large');
+    }).observe(document, { childList: true, subtree: true });
+  });
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-  await popup.locator('#languages .choice select').selectOption('en-gb');
-  await expect(seen.locator('#en cyren-w').filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'ладж');
-  await expect(large).toHaveAttribute('data-cyren', 'лардж');
-  await show(false);
-  await expect(large).toHaveAttribute('data-cyren', 'ладж');
+  await popup.locator('#scripts .settings').click();
+  await popup.locator('#scripts .slider:not(.rare-letters) input').fill('71');
+  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
+  expect(await page.evaluate(() => (window as unknown as { removed: string[] }).removed)).toEqual([]);
 });
 
 test('languages and scripts can be switched off, removed and added again', async ({ context, extensionId }) => {

@@ -99,6 +99,8 @@ export default defineContentScript({
     let respeller: Respeller | null = null;
     let tooltip: Tooltip | null = null;
     let shown = '';
+    /** The part of it that takes a new respeller to change. */
+    let base = '';
     let latest = 0;
     let wasExcluded = false;
 
@@ -125,6 +127,8 @@ export default defineContentScript({
     }
 
     async function refresh(): Promise<void> {
+      // After an update, this script is cut off from the settings.
+      if (ctx.isInvalid) return;
       const turn = ++latest;
       const { enabled, languages, scripts, matches, showIpa, parts, excluded } = await loadSettings();
       const excludedHere = (await addresses()).some((address) => exclusionOf(excluded, new URL(address)));
@@ -146,29 +150,37 @@ export default defineContentScript({
       const leftOut = framesAround().some((frame) => frame.matches('[translate="no"], .notranslate')
         || closestAcross(frame.parentNode!, `${scope.skipped}, ${scope.kept}`) !== null);
       const active = enabled && !leftOut && language && wantedScripts.length > 0 && !excludedHere;
-      const wanted = active
-        ? JSON.stringify([language.variant, wantedScripts, PART_NAMES.filter((part) => parts[part])])
-        : '';
+      const wantedBase = active ? JSON.stringify([language.variant, PART_NAMES.filter((part) => parts[part])]) : '';
+      const wanted = active ? wantedBase + JSON.stringify(wantedScripts) : '';
       const tints = new Map(scripts.flatMap(({ id, tint }) => (tint ? [[id, tint]] : [])));
       if (wanted === shown) {
         respeller?.setTints(tints);
         return;
       }
       shown = wanted;
+      const sameBase = wantedBase === base;
+      base = wantedBase;
+      const spell = active && spellInFirst(wantedScripts.map(({ id, variant, rare, minMatch }) => ({
+        id,
+        minMatch,
+        transliterate: createRareTransliterator(spellerFor(variant), {
+          bonuses: BONUSES[`${language.variant}/${variant}`], strength: rare, minMatch,
+        }),
+      })));
+      // Sliders change the spelling several times in a row, and the page should not jump back to English each time.
+      if (spell && respeller && sameBase) {
+        respeller.setTints(tints);
+        await respeller.setSpell(spell);
+        return;
+      }
       const waiting = clear();
-      if (!active) return;
+      if (!spell) return;
 
       tooltip = new Tooltip(document, showIpa, () => {
         if (IN_FRAME) void browser.runtime.sendMessage({ type: 'frame-bubble' } satisfies FrameBubble).catch(() => {});
       });
       respeller = new Respeller(document, {
-        spell: spellInFirst(wantedScripts.map(({ id, variant, rare, minMatch }) => ({
-          id,
-          minMatch,
-          transliterate: createRareTransliterator(spellerFor(variant), {
-            bonuses: BONUSES[`${language.variant}/${variant}`], strength: rare, minMatch,
-          }),
-        }))),
+        spell,
         scope,
         styles,
         lookup: async (words) => {
@@ -204,21 +216,26 @@ export default defineContentScript({
     if (IN_FRAME) await frameSeen();
     await pageSettled();
     started = true;
+    // Every open tab hears of a change at the same time, so those out of sight wait until they are looked at.
+    const onVisible = (): void => {
+      if (!document.hidden) refreshSoon();
+    };
+    // Firefox does not tell a page that is kept for the back button of changes.
+    const onReturn = ({ persisted }: PageTransitionEvent): void => {
+      if (persisted) refreshSoon();
+    };
+    const listen = (): void => {
+      document.addEventListener('visibilitychange', onVisible, { signal: ctx.signal });
+      window.addEventListener('pageshow', onReturn, { signal: ctx.signal });
+    };
+    listen();
     onNewRoot(() => {
-      shown = '';
+      shown = base = '';
+      // They went away with the old content.
+      listen();
       refreshSoon();
     });
-    // Every open tab hears of a change at the same time, so those out of sight wait until they are looked at.
-    let outdated = false;
-    onSettingsChanged(() => {
-      if (document.hidden) outdated = true;
-      else refreshSoon();
-    });
-    ctx.addEventListener(document, 'visibilitychange', () => {
-      if (document.hidden || !outdated) return;
-      outdated = false;
-      void refresh();
-    });
+    onSettingsChanged(onVisible);
     // Many sites change the address without loading a new page.
     if ('navigation' in window) window.navigation.addEventListener('currententrychange', refreshSoon, { signal: ctx.signal });
     else ctx.addEventListener(window, 'wxt:locationchange', refreshSoon);

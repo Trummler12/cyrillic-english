@@ -63,7 +63,7 @@ const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolv
 
 /** Keeps a page respelled, including text that appears later. */
 export class Respeller {
-  readonly #options: RespellerOptions;
+  #options: RespellerOptions;
   readonly #renderer: Renderer;
   readonly #observer: MutationObserver;
   readonly #doc: Document;
@@ -87,7 +87,10 @@ export class Respeller {
   #scrolled = false;
   #orderedAt = 0;
   readonly #onScroll = (): void => { this.#scrolled = true; };
+  #started = false;
   #stopped = false;
+  /** Whether the whole page is to be gone through again, whatever is left of this time. */
+  #restart = false;
   #failures = 0;
   /** No lookups before this time, because the last one failed. */
   #pausedUntil = 0;
@@ -119,6 +122,17 @@ export class Respeller {
     this.#observer.observe(this.#doc, WATCHED);
     if (waiting) for (const [node, time] of waiting) this.#queue.set(node, time);
     else await new Promise((resolve) => setTimeout(resolve, QUIET));
+    this.#started = true;
+    this.#queue.set(this.#doc.documentElement, 0);
+    return this.#run();
+  }
+
+  /** Takes over another way to spell. Text that stays the same is left alone, and none turns back in between. */
+  async setSpell(spell: RespellerOptions['spell']): Promise<void> {
+    this.#options = { ...this.#options, spell };
+    // The first run is still to come, and waits to see which text is growing.
+    if (!this.#started) return;
+    this.#restart = true;
     this.#queue.set(this.#doc.documentElement, 0);
     return this.#run();
   }
@@ -281,10 +295,11 @@ export class Respeller {
     this.#running = true;
     try {
       for (let nodes = this.#takeDue(); nodes.length > 0; nodes = this.#takeDue()) {
+        this.#restart = false;
         this.#checkHosts();
         const blocks = this.#editable() ? [] : this.#collect(nodes);
         let waiting = this.#inOrder(blocks);
-        while (waiting.length > 0) {
+        while (waiting.length > 0 && !this.#restart) {
           if (this.#stopped) return;
           if (this.#scrolled && performance.now() > this.#orderedAt + REORDER_AFTER) waiting = this.#inOrder(waiting.flat());
           if (!(await this.#respell(waiting[0]!))) {
