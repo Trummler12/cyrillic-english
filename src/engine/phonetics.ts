@@ -109,8 +109,9 @@ function compute(a: Vowel | Consonant, b: Vowel | Consonant): number {
   }
   if (a.kind === 'vowel' || b.kind === 'vowel') return 1;
 
-  const throaty = a.articulator === 'throat' || b.articulator === 'throat';
-  const moved = a.articulator === b.articulator ? 0 : throaty ? 0.1 : 0.35;
+  // h is close to x, which is made right in front of it, but not to sounds of the lips or the tip of the tongue.
+  const next = [a, b].every(({ articulator }) => articulator === 'throat' || articulator === 'body');
+  const moved = a.articulator === b.articulator ? 0 : next ? 0.1 : 0.35;
   const manner = a.manner === b.manner ? 0 : (NEAR_MANNERS[[a.manner, b.manner].sort().join(' ')] ?? MANNER_GAP);
   return Math.min(
     1,
