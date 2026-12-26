@@ -33,10 +33,8 @@ export interface Grapheme {
  * suit an English sound follows from the phonetic distance.
  */
 export interface ScriptPack {
-  id: string;
   /** BCP 47 tag of the language whose reading rules apply. */
   lang: string;
-  name: string;
   graphemes: Grapheme[];
   /** Letters that look different at the end of a word. */
   finals?: Readonly<Record<string, string>>;

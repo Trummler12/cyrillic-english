@@ -1,0 +1,21 @@
+# Adding a script or language
+
+The type check and `tests/unit/catalog-complete.test.ts` name whatever is missing, so the order of the steps does not matter.
+
+## A script, or a variant of one
+
+1. **Catalog:** add the variant to `ScriptVariant` and `SCRIPTS` in `src/shared/catalog.ts`, and to `LOOKALIKES` if it is easily mistaken for another script.
+2. **Pack:** describe its letters in `src/engine/packs/<variant>.ts` and list it in `PACKS` next to it. Letters are given with the sounds that readers of the script know them by, not with English ones. `src/engine/script-pack.ts` has the rules to choose from; see [Matching sounds](architecture.md#matching-sounds).
+3. **Names:** add `script_…` and `variant_…` to every file in `public/_locales/`, and an option to the form in `.github/ISSUE_TEMPLATE/2-transcription.yml`.
+4. **Default match:** compare the shares of respelled words at different values, as in [Coverage](pronunciation-data.md#coverage). If good spellings are left out at the usual default, give the variant its own in `DEFAULT_MATCHES`.
+5. **Rare letters:** run `npm run build:rarity`. The result is in `src/engine/packs/rarity.json`, by script and then by dialect, so that the values of a letter can be compared between languages. No values means that no word would change; the popup then leaves out the setting.
+6. **Tests:** write down typical words and every special rule, as in `tests/unit/greek.test.ts`.
+
+## A dialect or language
+
+1. **Catalog:** add it to `Dialect` and `LANGUAGES`.
+2. **Data:** let `scripts/build-dict.ts` write `public/dict/<dialect>.tsv` and `public/sample/<dialect>.tsv`; see [Pronunciation data](pronunciation-data.md). Check the licences.
+3. **Sounds:** add sounds that no language had before to `src/engine/phonemes.ts` and `phonetics.ts`.
+4. **Names, rare letters and tests** as above, and words for `src/lang/examples.ts`.
+
+A language other than English takes more than that: detecting sentences, finding words and choosing between readings only know English so far.

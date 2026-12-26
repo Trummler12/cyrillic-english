@@ -3,10 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseSample } from '../../src/engine/coverage.ts';
 import { greekModern } from '../../src/engine/packs/greek-modern.ts';
 import { BONUSES } from '../../src/engine/packs/index.ts';
-import { isSound } from '../../src/engine/phonetics.ts';
-import { bonusesFor } from '../../src/engine/rarity.ts';
 import { createTransliterator, matchCase } from '../../src/engine/transliterate.ts';
-import { defaultMatchOf } from '../../src/shared/catalog.ts';
 
 const respell = createTransliterator(greekModern);
 
@@ -53,10 +50,6 @@ describe('Greek', () => {
     expect(matchCase('UNDER', 'άντερ')).toBe('ΑΝΤΕΡ');
     expect(matchCase('CATS', 'κετς')).toBe('ΚΕΤΣ');
   });
-
-  it('only uses known sounds', () => {
-    expect(greekModern.graphemes.flatMap((g) => g.sounds.split(' ')).filter((s) => !isSound(s))).toEqual([]);
-  });
 });
 
 describe.each(['en-us', 'en-gb'] as const)('Greek for %s', (dialect) => {
@@ -71,9 +64,5 @@ describe.each(['en-us', 'en-gb'] as const)('Greek for %s', (dialect) => {
     expect(texts.filter((text) => /σ$|ς.|νντ|μμπ|(?<!γ)κσ|(?<!μ)πσ/.test(text))).toEqual([]);
   });
 
-  // If this fails, `npm run build:rarity` is due.
-  it('has no letters to swap', () => {
-    expect(BONUSES[`${dialect}/greek-modern`]).toEqual(bonusesFor(sample, greekModern, defaultMatchOf('greek-modern')));
-    expect(BONUSES[`${dialect}/greek-modern`]).toEqual({});
-  }, 20_000);
+  it('has no letters to swap', () => expect(BONUSES['greek-modern'][dialect]).toEqual({}));
 });

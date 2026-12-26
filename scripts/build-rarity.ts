@@ -6,12 +6,13 @@ import { PACKS } from '../src/engine/packs/index.ts';
 import { bonusesFor } from '../src/engine/rarity.ts';
 import { defaultMatchOf, LANGUAGES, type ScriptVariant } from '../src/shared/catalog.ts';
 
-const result: Record<string, Record<string, number>> = {};
-for (const dialect of Object.values(LANGUAGES).flat()) {
-  const sample = parseSample(await readFile(new URL(`../public/sample/${dialect}.tsv`, import.meta.url), 'utf8'));
-  for (const [variant, pack] of Object.entries(PACKS)) {
-    result[`${dialect}/${variant}`] = bonusesFor(sample, pack, defaultMatchOf(variant as ScriptVariant));
-  }
-}
-const rows = Object.entries(result).map(([pair, bonuses]) => `  ${JSON.stringify(pair)}: ${JSON.stringify(bonuses)}`);
-await writeFile(new URL('../src/engine/packs/rarity.json', import.meta.url), `{\n${rows.join(',\n')}\n}\n`);
+const samples = await Promise.all(Object.values(LANGUAGES).flat().map(async (dialect) => (
+  { dialect, sample: parseSample(await readFile(new URL(`../public/sample/${dialect}.tsv`, import.meta.url), 'utf8')) })));
+
+// One line for each dialect below its script, so that the values of the same letters can be compared.
+const blocks = Object.entries(PACKS).map(([variant, pack]) => {
+  const rows = samples.map(({ dialect, sample }) =>
+    `    "${dialect}": ${JSON.stringify(bonusesFor(sample, pack, defaultMatchOf(variant as ScriptVariant)))}`);
+  return `  "${variant}": {\n${rows.join(',\n')}\n  }`;
+});
+await writeFile(new URL('../src/engine/packs/rarity.json', import.meta.url), `{\n${blocks.join(',\n')}\n}\n`);

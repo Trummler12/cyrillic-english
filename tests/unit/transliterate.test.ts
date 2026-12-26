@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
-import { distance, isSound, toSegments } from '../../src/engine/phonetics.ts';
+import { distance, toSegments } from '../../src/engine/phonetics.ts';
 import { createTransliterator, matchCase } from '../../src/engine/transliterate.ts';
 
 const respell = createTransliterator(cyrillicRussian);
@@ -51,11 +51,6 @@ describe('Russian Cyrillic', () => {
 
   it('rates a missing sound worse in a short word than in a long one', () => {
     expect(respell('ð ə')!.match).toBeLessThan(respell('s ˈʌ m θ ɪ ŋ')!.match);
-  });
-
-  it('only uses known sounds', () => {
-    const unknown = cyrillicRussian.graphemes.flatMap((g) => g.sounds.split(' ')).filter((s) => !isSound(s));
-    expect(unknown).toEqual([]);
   });
 });
 

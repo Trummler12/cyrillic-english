@@ -1,0 +1,62 @@
+// What every script and language on offer needs. A new one is covered as soon as it is in the catalog.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parseSample } from '../../src/engine/coverage.ts';
+import { BONUSES, PACKS } from '../../src/engine/packs/index.ts';
+import { isSound } from '../../src/engine/phonetics.ts';
+import { bonusesFor } from '../../src/engine/rarity.ts';
+import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
+import { defaultMatchOf, LANGUAGES, LOOKALIKES, SCRIPTS } from '../../src/shared/catalog.ts';
+import { HIGHEST_MATCH, LOWEST_MATCH } from '../../src/shared/config.ts';
+
+const dialects = Object.values(LANGUAGES).flat();
+const variants = Object.values(SCRIPTS).flat();
+const messages = (locale: string): Record<string, { message: string }> =>
+  JSON.parse(readFileSync(`public/_locales/${locale}/messages.json`, 'utf8'));
+const key = (kind: string, id: string): string => `${kind}_${id.replaceAll('-', '_')}`;
+
+describe.each(variants)('%s', (variant) => {
+  it('only uses known sounds', () => {
+    expect(PACKS[variant].graphemes.flatMap(({ sounds }) => sounds.split(' ')).filter((sound) => !isSound(sound))).toEqual([]);
+  });
+
+  it('starts within the ends of the slider', () => {
+    expect(defaultMatchOf(variant)).toBeGreaterThanOrEqual(LOWEST_MATCH);
+    expect(defaultMatchOf(variant)).toBeLessThanOrEqual(HIGHEST_MATCH);
+  });
+
+  // If this fails, `npm run build:rarity` is due.
+  it.each(dialects)('has letters rated by the current sounds and words of %s', (dialect) => {
+    const sample = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
+    expect(BONUSES[variant][dialect]).toEqual(bonusesFor(sample, PACKS[variant], defaultMatchOf(variant)));
+  }, 20_000);
+});
+
+it.each(dialects)('%s has a dictionary', (dialect) => expect(existsSync(`public/dict/${dialect}.tsv`)).toBe(true));
+
+it('every language has example words', () => expect(Object.keys(EXAMPLE_WORDS)).toEqual(Object.keys(LANGUAGES)));
+
+it('scripts that look alike are in the catalog', () => {
+  expect(LOOKALIKES.flatMap(({ scripts }) => scripts).filter((id) => !Object.hasOwn(SCRIPTS, id))).toEqual([]);
+});
+
+it.each(readdirSync('public/_locales'))('the texts in "%s" are complete', (locale) => {
+  const names = [
+    ...Object.keys(LANGUAGES).map((id) => key('language', id)),
+    ...Object.keys(SCRIPTS).map((id) => key('script', id)),
+    ...[...dialects, ...variants].map((id) => key('variant', id)),
+  ];
+  expect(Object.keys(messages(locale))).toEqual(expect.arrayContaining([...names, ...Object.keys(messages('en'))]));
+});
+
+it('the form for wrong respellings offers every script and dialect', () => {
+  const form = readFileSync('.github/ISSUE_TEMPLATE/2-transcription.yml', 'utf8');
+  const texts = messages('en');
+  const name = (kind: string, id: string): string => texts[key(kind, id)]!.message;
+  const expected = [
+    ...dialects.map((id) => name('variant', id)),
+    ...Object.entries(SCRIPTS).flatMap(([id, all]) => all.map((variant) => `${name('script', id)} (${name('variant', variant)})`)),
+  ];
+  const offered = [...form.matchAll(/options: \[(.*)\]/g)].flatMap(([, list]) => list!.split(', '));
+  expect(offered).toEqual(expect.arrayContaining(expected));
+});
