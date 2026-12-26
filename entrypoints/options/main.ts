@@ -99,9 +99,10 @@ form.addEventListener('submit', async (event) => {
     fail(translate('knownAddress', readable(entry)));
     return input.focus();
   }
+  // Not after storing, as the next address may be on its way by then.
+  openForm(false);
   show(await changeExcluded((all) => [...all, entry]));
   byId('status').textContent = translate('added', readable(entry));
-  openForm(false);
 });
 
 const reload = async (): Promise<void> => {
