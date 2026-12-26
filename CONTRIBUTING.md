@@ -1,5 +1,8 @@
 # Contributing
 
+- [Setup, builds and tests](docs/contributing/development.md)
+- [Architecture](docs/contributing/architecture.md)
+- [Pronunciation data](docs/contributing/pronunciation-data.md)
 - [Branches, commits and releases](docs/contributing/branching.md)
 - [Labels](docs/contributing/labels.md)
 - [Publishing to the browser stores](docs/contributing/publishing.md)

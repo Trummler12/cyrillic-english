@@ -239,7 +239,7 @@ test('colours can be chosen in the popup and show on the page', async ({ context
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   // With a single script its colour is one of its settings.
-  await expect(popup.getByRole('button', { name: 'Colors' })).toHaveCount(0);
+  await expect(popup.getByRole('button', { name: 'Colours' })).toHaveCount(0);
   await expect(popup.locator('.hue')).toBeHidden();
   await popup.locator('#scripts .settings').click();
   await popup.locator('.hue').fill('200');

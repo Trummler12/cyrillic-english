@@ -6,8 +6,8 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   projects: [
-    { name: 'chromium', use: { browserName: 'chromium' } },
-    // Playwright cannot load extensions into Firefox, so only the page layer runs there.
-    { name: 'firefox', use: { browserName: 'firefox' }, testIgnore: 'extension.spec.ts' },
+    { name: 'chromium', use: { browserName: 'chromium' }, testIgnore: 'firefox-extension.spec.ts' },
+    // Playwright cannot load extensions into Firefox. Mostly the page layer runs there, and one test loads the extension by itself.
+    { name: 'firefox', use: { browserName: 'firefox' }, testIgnore: '**/extension.spec.ts' },
   ],
 });

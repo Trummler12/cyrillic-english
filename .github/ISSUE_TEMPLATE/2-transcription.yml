@@ -24,6 +24,18 @@ body:
     validations:
       required: true
   - type: input
+    id: match
+    attributes:
+      label: Phonetic match
+      description: In the settings of the script in the popup, in percent.
+      placeholder: "85"
+  - type: input
+    id: rare
+    attributes:
+      label: Favour rare letters
+      description: Where the slider stands, right below. It changes the spelling of some words.
+      placeholder: in the middle
+  - type: input
     id: shown
     attributes:
       label: Shown spelling
