@@ -164,7 +164,7 @@ export default defineContentScript({
         id,
         minMatch,
         transliterate: createRareTransliterator(spellerFor(variant), {
-          bonuses: BONUSES[`${language.variant}/${variant}`], strength: rare, minMatch,
+          bonuses: BONUSES[variant][language.variant], strength: rare, minMatch,
         }),
       })));
       // Sliders change the spelling several times in a row, and the page should not jump back to English each time.

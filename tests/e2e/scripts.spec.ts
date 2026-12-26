@@ -58,6 +58,16 @@ test('every language and dialect has its own minimum for a script', async ({ pag
   await expect(greekRow.locator('.settings')).toHaveAttribute('aria-label', 'Settings for Greek: ≥ 72–80 %');
 });
 
+test('the mark for the default follows the variant', async ({ page }) => {
+  const cyrillic = row(page, 'Cyrillic');
+  await cyrillic.locator('.settings').click();
+  await expect(cyrillic.locator('.default')).toHaveAttribute('title', 'Default: ≥ 85 %');
+  await cyrillic.locator('select').selectOption('greek-modern');
+  await expect(cyrillic.locator('.default')).toHaveAttribute('title', 'Default: ≥ 83 %');
+  await cyrillic.locator('.default').click();
+  await expect(cyrillic.locator('[type="range"]').first()).toHaveValue('83');
+});
+
 test('a mark sets the slider to where both scripts get as many words', async ({ page }) => {
   const kana = row(page, 'Kana');
   await kana.locator('.settings').click();

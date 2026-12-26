@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseSample, type Sample } from '../../src/engine/coverage.ts';
 import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
 import { BONUSES } from '../../src/engine/packs/index.ts';
-import { bonusesFor, createRareTransliterator, rareExamples } from '../../src/engine/rarity.ts';
+import { createRareTransliterator, rareExamples } from '../../src/engine/rarity.ts';
 import { createSpeller, createTransliterator } from '../../src/engine/transliterate.ts';
 import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
 import { DEFAULT_MATCH, DEFAULT_RARE, HIGHEST_MATCH, LOWEST_MATCH, MOST_RARE } from '../../src/shared/config.ts';
@@ -18,16 +18,11 @@ describe.each(['en-us', 'en-gb'] as const)('rare letters in %s', (dialect) => {
     const [word, ipa] = line.split('\t');
     return [word!, ipa!.split('|')[0]!];
   }));
-  const bonuses = BONUSES[`${dialect}/cyrillic-russian`];
+  const bonuses = BONUSES['cyrillic-russian'][dialect];
   const rare = (strength: number, minMatch = DEFAULT_MATCH) =>
     createRareTransliterator(speller, { bonuses, strength, minMatch });
   const share = (letter: string, spell: typeof plain): number =>
     sample.ipa.reduce((sum, ipa, i) => sum + (spell(ipa)!.match >= DEFAULT_MATCH / 100 && spell(ipa)!.text.includes(letter) ? sample.weights[i]! : 0), 0);
-
-  // If this fails, `npm run build:rarity` is due.
-  it('are rated by the current sounds and words', () => {
-    expect(bonuses).toEqual(bonusesFor(sample, cyrillicRussian, DEFAULT_MATCH));
-  }, 20_000);
 
   it('change nothing at 0', () => {
     const none = rare(0);

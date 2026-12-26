@@ -77,9 +77,7 @@ const graphemes: Grapheme[] = [
 ];
 
 export const greekModern: ScriptPack = {
-  id: 'grek-el',
   lang: 'el-Grek',
-  name: 'Greek (modern)',
   graphemes,
   finals: { σ: 'ς' },
   accented: true,

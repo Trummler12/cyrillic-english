@@ -139,7 +139,7 @@ const saveScripts = (): void => {
 };
 
 const hasRare = (variant: ScriptVariant): boolean =>
-  Object.values(LANGUAGES).flat().some((dialect) => Object.keys(BONUSES[`${dialect}/${variant}`]).length > 0);
+  Object.values(BONUSES[variant]).some((bonuses) => Object.keys(bonuses).length > 0);
 
 const match = matchSettings({
   languages: () => known(languages, LANGUAGES),
@@ -167,7 +167,7 @@ const match = matchSettings({
       const language = shown.find(({ on }) => on) ?? shown[0];
       if (!language) return [];
       return rareExamples(await exampleWordsOf(language), spellerOf(script.variant), {
-        bonuses: BONUSES[`${language.variant}/${script.variant}`],
+        bonuses: BONUSES[script.variant][language.variant],
         strength,
         minMatch: matchOf(matches, language.variant, script.variant),
       });
