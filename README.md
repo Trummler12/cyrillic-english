@@ -1,6 +1,6 @@
 # Cyrillic English
 
-A browser extension for learning to read Cyrillic (Russian or Ukrainian) or Greek: it respells English words on web pages by their sound, so "large" shows up as "лардж" and "this" as "δις". Words that the script cannot express well stay as they are and give context to guess from.
+A browser extension for learning to read other scripts, such as Cyrillic or Greek: it respells English words on web pages by their sound, so "large" shows up as "лардж" and "this" as "δις". Words that the script cannot express well stay as they are and give context to guess from.
 
 - Hovering over a respelled word shows the original and its IPA transcription.
 - Copying a text, and tools that read pages aloud, still get the original English.

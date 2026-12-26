@@ -1,13 +1,12 @@
 // What every script and language on offer needs. A new one is covered as soon as it is in the catalog.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseSample } from '../../src/engine/coverage.ts';
 import { BONUSES, PACKS } from '../../src/engine/packs/index.ts';
 import { isSound } from '../../src/engine/phonetics.ts';
-import { bonusesFor } from '../../src/engine/rarity.ts';
 import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
 import { defaultMatchOf, LANGUAGES, LOOKALIKES, SCRIPTS } from '../../src/shared/catalog.ts';
 import { HIGHEST_MATCH, LOWEST_MATCH } from '../../src/shared/config.ts';
+import { letterValues } from '../../scripts/letter-values.ts';
 
 const dialects = Object.values(LANGUAGES).flat();
 const variants = Object.values(SCRIPTS).flat();
@@ -24,13 +23,15 @@ describe.each(variants)('%s', (variant) => {
     expect(defaultMatchOf(variant)).toBeGreaterThanOrEqual(LOWEST_MATCH);
     expect(defaultMatchOf(variant)).toBeLessThanOrEqual(HIGHEST_MATCH);
   });
-
-  // If this fails, `npm run build:rarity` is due.
-  it.each(dialects)('has letters rated by the current sounds and words of %s', (dialect) => {
-    const sample = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
-    expect(BONUSES[variant][dialect]).toEqual(bonusesFor(sample, PACKS[variant], defaultMatchOf(variant)));
-  }, 20_000);
 });
+
+// If this fails, `npm run build:rarity` is due.
+it('the letters of every script are rated by the current sounds and words', async () => {
+  const pairs = variants.flatMap((variant) => dialects.map((dialect) => ({ dialect, variant })));
+  const current = await letterValues(pairs);
+  const named = (values: Record<string, number>[]) => Object.fromEntries(pairs.map(({ dialect, variant }, i) => [`${dialect}/${variant}`, values[i]]));
+  expect(named(pairs.map(({ dialect, variant }) => BONUSES[variant][dialect]))).toEqual(named(current));
+}, 180_000);
 
 it.each(dialects)('%s has a dictionary', (dialect) => expect(existsSync(`public/dict/${dialect}.tsv`)).toBe(true));
 
@@ -57,6 +58,6 @@ it('the form for wrong respellings offers every script and dialect', () => {
     ...dialects.map((id) => name('variant', id)),
     ...Object.entries(SCRIPTS).flatMap(([id, all]) => all.map((variant) => `${name('script', id)} (${name('variant', variant)})`)),
   ];
-  const offered = [...form.matchAll(/options: \[(.*)\]/g)].flatMap(([, list]) => list!.split(', '));
+  const offered = [...form.matchAll(/^ +- (?!type:)(.+)$/gm)].map(([, option]) => option);
   expect(offered).toEqual(expect.arrayContaining(expected));
 });

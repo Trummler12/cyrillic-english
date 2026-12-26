@@ -1,14 +1,23 @@
 import { DEFAULT_MATCH, DEFAULT_MATCHES } from './config.ts';
 
-export type Dialect = 'en-us' | 'en-gb';
-export type ScriptVariant = 'cyrillic-russian' | 'cyrillic-ukrainian' | 'greek-modern';
+// One entry per line, so that branches which add different ones are easy to merge.
+const languages = {
+  en: ['en-us', 'en-gb'],
+} as const;
+const scripts = {
+  cyrillic: [
+    'cyrillic-russian',
+    'cyrillic-ukrainian',
+  ],
+  greek: ['greek-modern'],
+} as const;
+
+export type Dialect = (typeof languages)[keyof typeof languages][number];
+export type ScriptVariant = (typeof scripts)[keyof typeof scripts][number];
 
 /** What can be added in the popup, each with its variants; the first one is the default. */
-export const LANGUAGES: Record<string, readonly Dialect[]> = { en: ['en-us', 'en-gb'] };
-export const SCRIPTS: Record<string, readonly ScriptVariant[]> = {
-  cyrillic: ['cyrillic-russian', 'cyrillic-ukrainian'],
-  greek: ['greek-modern'],
-};
+export const LANGUAGES: Record<string, readonly Dialect[]> = languages;
+export const SCRIPTS: Record<string, readonly ScriptVariant[]> = scripts;
 
 /** A language or script in the user's list. */
 export interface Choice<Variant extends string = string> {
@@ -54,7 +63,9 @@ export interface Lookalikes {
   degree: 'some' | 'close';
 }
 
-export const LOOKALIKES: readonly Lookalikes[] = [{ scripts: ['cyrillic', 'greek'], degree: 'some' }];
+export const LOOKALIKES: readonly Lookalikes[] = [
+  { scripts: ['cyrillic', 'greek'], degree: 'some' },
+];
 
 /** The entry in a list that a script is most easily mistaken for. */
 export function lookalikeOf(
