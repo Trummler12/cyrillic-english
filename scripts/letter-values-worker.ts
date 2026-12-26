@@ -8,5 +8,5 @@ import type { Pair } from './letter-values.ts';
 
 parentPort!.on('message', async ({ dialect, variant }: Pair) => {
   const sample = parseSample(await readFile(new URL(`../public/sample/${dialect}.tsv`, import.meta.url), 'utf8'));
-  parentPort!.postMessage(bonusesFor(sample, PACKS[variant], defaultMatchOf(variant)));
+  parentPort!.postMessage(bonusesFor(sample, PACKS[variant], defaultMatchOf(dialect, variant)));
 });

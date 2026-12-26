@@ -12,6 +12,7 @@ const scripts = {
   greek: ['greek-modern'],
 } as const;
 
+export type Language = keyof typeof languages;
 export type Dialect = (typeof languages)[keyof typeof languages][number];
 export type ScriptVariant = (typeof scripts)[keyof typeof scripts][number];
 
@@ -50,9 +51,12 @@ export interface ScriptChoice extends Choice<ScriptVariant> {
 export type Matches = Record<string, number>;
 
 const pair = (dialect: Dialect, variant: ScriptVariant): string => `${dialect}/${variant}`;
-export const defaultMatchOf = (variant: ScriptVariant): number => DEFAULT_MATCHES[variant] ?? DEFAULT_MATCH;
+export function defaultMatchOf(dialect: Dialect, variant: ScriptVariant): number {
+  const language = Object.keys(languages).find((id) => LANGUAGES[id]!.includes(dialect)) as Language;
+  return DEFAULT_MATCHES[variant]?.[language] ?? DEFAULT_MATCH;
+}
 export const matchOf = (matches: Matches, dialect: Dialect, variant: ScriptVariant): number =>
-  matches[pair(dialect, variant)] ?? defaultMatchOf(variant);
+  matches[pair(dialect, variant)] ?? defaultMatchOf(dialect, variant);
 export const withMatch = (matches: Matches, dialect: Dialect, variant: ScriptVariant, value: number): Matches =>
   ({ ...matches, [pair(dialect, variant)]: value });
 
