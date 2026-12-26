@@ -9,5 +9,6 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'greek-modern': greekModern,
 };
 
+const { description: _, ...bonuses } = rarity;
 /** What the letters of a script are worth for being rare in a dialect, from scripts/build-rarity.ts. */
-export const BONUSES: Record<ScriptVariant, Record<Dialect, Record<string, number>>> = rarity;
+export const BONUSES: Record<ScriptVariant, Record<Dialect, Record<string, number>>> = bonuses;
