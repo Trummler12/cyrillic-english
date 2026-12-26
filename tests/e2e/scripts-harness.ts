@@ -78,7 +78,7 @@ window.showSettings = (samples, matches) => {
     save: (entries) => { state.scripts = entries; match.update(); },
     settings: match.of,
     colors: (script, save) => tintSettings(script, huesOf(state.scripts)[state.scripts.indexOf(script)]!, {
-      name: script.id, example: 'абв', save, texts: { hue: 'Hue', strength: 'Strength', none: 'No color yet', label: (s, n) => `${s} for ${n}` },
+      name: script.id, example: 'абв', save, texts: { hue: 'Hue', strength: 'Strength', none: 'No color yet', help: 'What it is for', label: (s, n) => `${s} for ${n}` },
     }),
     lookalike: (id, present) => lookalikeOf(id, present, LOOKALIKES),
     arrange: { button: 'Rearrange', hint: 'The topmost one wins.', up: (n) => `move ${n} up`, down: (n) => `move ${n} down` },

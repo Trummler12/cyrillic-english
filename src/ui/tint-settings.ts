@@ -30,7 +30,7 @@ export interface TintTexts {
   strength: string;
   /** Tells that a strength of 0 means no colour, whatever the hue. */
   none: string;
-  help?: string;
+  help: string;
   label: (setting: string, script: string) => string;
 }
 
