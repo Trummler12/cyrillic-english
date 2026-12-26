@@ -279,7 +279,7 @@
     "message": "Anordnen"
   },
   "arrangeHint": {
-    "message": "Passt ein Wort zu mehreren Schriften, bekommt es die oberste."
+    "message": "Passt ein Wort zu mehreren Schriften, gilt die oberste."
   },
   "hue": {
     "message": "Farbton"
@@ -348,16 +348,10 @@
     "message": "Einstellungen erklären"
   },
   "helpLanguages": {
-    "message": "Die Variante bestimmt, welche Aussprache zählt."
+    "message": "Der Dialekt beeinflusst die Aussprache"
   },
   "helpScripts": {
-    "message": "Der Knopf am Ende einer Zeile öffnet die Einstellungen dieser Schrift."
-  },
-  "helpMatch": {
-    "message": "Wie ähnlich eine Schreibung dem englischen Wort klingen muss. Wörter ohne passende Schreibung bleiben, wie sie sind."
-  },
-  "helpDefault": {
-    "message": "Der kurze Strich unter dem Regler zeigt die Vorgabe. Ein Druck darauf stellt sie wieder ein."
+    "message": "Öffnet die Einstellungen der Schrift"
   },
   "helpMarks": {
     "message": "▾ zeigt, wo eine andere Schrift oder Sprache etwa gleich viele Wörter bekommt (Schätzung). Ein Druck darauf stellt den Regler dorthin."

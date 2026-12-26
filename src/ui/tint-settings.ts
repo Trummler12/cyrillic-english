@@ -61,7 +61,7 @@ export function tintSettings(
     make('span', { textContent: texts.hue }), hue,
     make('span', { textContent: texts.strength }), strength, sample,
     make('p', { className: 'hint', textContent: texts.none }),
-    make('p', { className: 'hint help', textContent: texts.help ?? '' }));
+    make('p', { className: 'hint help on-colors', textContent: texts.help ?? '' }));
   panel.style.setProperty('--boost', String(DARK_TEXT_BOOST));
   function show(): void {
     hue.value = String(tint.hue);

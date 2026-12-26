@@ -195,8 +195,6 @@ const match = matchSettings({
   texts: {
     button: (name, value) => translate('scriptSettings', [name, value]),
     title: translate('minMatch'),
-    help: translate('helpMatch'),
-    helpDefault: translate('helpDefault'),
     helpMarks: translate('helpMarks'),
     lower: translate('moreWords'),
     higher: translate('closerSounds'),

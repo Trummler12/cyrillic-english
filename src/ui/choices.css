@@ -161,6 +161,26 @@ button:disabled {
 .offers :is(.some, .close)::after {
   content: ' ⚠';
 }
+/* Points at the control at the end of the row above. */
+.below-control {
+  padding-right: 0.55rem;
+  text-align: end;
+}
+.below-control::after {
+  content: ' ↑';
+  /* Not read out, in browsers that know how. */
+  content: ' ↑' / '';
+}
+/* Whoever opened them knows the button, which is no longer right above then. */
+.choices:has(.settings[aria-expanded='true']) ~ .below-control {
+  display: none;
+}
+/* The same explanation once is enough, in the first script that shows it. */
+li:has(> .panel:not([hidden]) .on-marks) ~ li .on-marks,
+li:has(> .panel:not([hidden]) .on-rare) ~ li .on-rare,
+li:has(> .panel:not([hidden]) .on-colors) ~ li .on-colors {
+  display: none;
+}
 /* Lines up with the name, and keeps the two sentences apart. */
 .offers .help {
   margin: 0 0.5rem 0.4rem;

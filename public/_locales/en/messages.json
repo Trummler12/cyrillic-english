@@ -279,7 +279,7 @@
     "message": "Rearrange"
   },
   "arrangeHint": {
-    "message": "A word that suits several scripts goes to the topmost one."
+    "message": "If a word suits several scripts, the topmost one wins."
   },
   "hue": {
     "message": "Hue"
@@ -348,16 +348,10 @@
     "message": "Explain the settings"
   },
   "helpLanguages": {
-    "message": "The variant decides which pronunciation counts."
+    "message": "The dialect affects the pronunciation"
   },
   "helpScripts": {
-    "message": "The button at the end of a row opens the settings of that script."
-  },
-  "helpMatch": {
-    "message": "How closely a spelling has to sound like the English word. Words that no spelling suits well enough stay as they are."
-  },
-  "helpDefault": {
-    "message": "The short line below the slider marks the default. Press it to go back there."
+    "message": "Opens the settings of the script"
   },
   "helpMarks": {
     "message": "▾ marks where another script or language gets about as many words (estimate). Press it to move the slider there."

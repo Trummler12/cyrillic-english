@@ -132,6 +132,21 @@ test('a mark has the colour of the script it stands for', async ({ page }) => {
   await expect.poll(async () => (await colours())[0]).toBe(text);
 });
 
+test('an explanation is given once, by the first script that is open', async ({ page }) => {
+  await page.evaluate(() => document.body.classList.add('hints'));
+  const shown = page.locator('.on-marks:visible');
+  await row(page, 'Kana').locator('.settings').click();
+  await expect(shown).toHaveCount(1);
+  await row(page, 'Greek').locator('.settings').click();
+  await expect(shown).toHaveCount(1);
+  await expect(row(page, 'Greek').locator('.on-marks')).toBeVisible();
+  await row(page, 'Greek').locator('.settings').click();
+  await expect(row(page, 'Kana').locator('.on-marks')).toBeVisible();
+  await page.getByRole('button', { name: 'Colors' }).click();
+  await expect(page.locator('.on-colors:visible')).toHaveCount(1);
+  await expect(row(page, 'Cyrillic').locator('.on-colors')).toBeVisible();
+});
+
 test('everything to click on is large enough or has enough space around it', async ({ page }) => {
   await row(page, 'Greek').locator('.settings').click();
   await page.getByRole('button', { name: 'Colors' }).click();

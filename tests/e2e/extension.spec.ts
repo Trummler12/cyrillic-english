@@ -580,6 +580,11 @@ test('the popup explains itself on demand, and by default where nothing can hove
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   await expect(help).toBeVisible();
   for (const text of await popup.locator('.help').allTextContents()) expect(text).not.toBe('');
+  // Each points at the control right above it, so it has to stay on one line.
+  const lines = await popup.locator('.below-control').evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))));
+  expect(lines).toEqual([1, 1]);
+  await popup.locator('#scripts .settings').click();
+  await expect(popup.locator('#scripts .below-control')).toBeHidden();
   // The warning of a similar script is otherwise only a tooltip.
   await popup.locator('#scripts .add').click();
   await expect(popup.locator('#scripts .offers .help')).toContainText('Cyrillic');

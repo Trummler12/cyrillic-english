@@ -29,8 +29,6 @@ export interface MatchSettingsOptions {
     /** Names the button, which only has an icon: what is behind it, with the current value. */
     button: (script: string, value: string) => string;
     title: string;
-    help: string;
-    helpDefault: string;
     helpMarks: string;
     lower: string;
     higher: string;
@@ -172,7 +170,6 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
       const comparable = Math.max(...[languages, options.scripts()].map((list) => list.filter(({ on }) => on).length)) > 1;
       panel.replaceChildren(
         make('span', { textContent: texts.title }),
-        make('p', { className: 'hint help', textContent: texts.help }),
         ...sliders.map(({ language, input, marks }) => {
           // A tooltip of the browser would vanish while the slider is dragged.
           const value = make('output', { className: 'value', ariaHidden: 'true' });
@@ -199,9 +196,8 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
         make('p', { className: 'row hint ends', ariaHidden: 'true' },
           make('span', { textContent: texts.lower, title: texts.lowest(atLeast(LOWEST_MATCH)) }),
           make('span', { textContent: texts.higher, title: texts.highest(atLeast(HIGHEST_MATCH)) })),
-        make('p', { className: 'hint help', textContent: texts.helpDefault }),
         // Also while there is no mark, as nothing should move when one comes or goes.
-        ...(comparable ? [make('p', { className: 'hint help', textContent: texts.helpMarks })] : []),
+        ...(comparable ? [make('p', { className: 'hint help on-marks', textContent: texts.helpMarks })] : []),
         ...(more ? [more.element] : []),
       );
       void showMarks();

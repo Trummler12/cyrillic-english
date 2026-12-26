@@ -53,7 +53,7 @@ window.showSettings = (samples, matches) => {
     scriptName: (id) => id,
     texts: {
       button: (name, value) => `Settings for ${name}: ${value}`,
-      title: 'Phonetic match at least', help: 'How close', helpDefault: 'The line', helpMarks: 'The triangle', lower: 'more words', higher: 'closer sounds',
+      title: 'Phonetic match at least', helpMarks: 'The triangle', lower: 'more words', higher: 'closer sounds',
       lowest: (value) => `Minimum: ${value}`, highest: (value) => `Maximum: ${value}`, default: (value) => `Default: ${value}`,
       label: (name) => `Match for ${name}`, evenWith: (name) => `as many as ${name}`,
     },
