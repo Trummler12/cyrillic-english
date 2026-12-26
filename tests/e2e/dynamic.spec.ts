@@ -620,3 +620,38 @@ test('areas that the browser skips are not measured', async ({ page }) => {
   expect(measured).toContain('part3');
   expect(measured).not.toContain('part0');
 });
+
+test('another minimum match reaches the text in view before the rest is done', async ({ page }) => {
+  await page.evaluate(() => { window.lookupDelay = 400; });
+  await fillParts(page);
+  // From within the page, as the next batches would be done before a call from outside arrives.
+  const state = await page.evaluate(async () => {
+    const has = (selector: string, word: string) =>
+      [...document.querySelectorAll(`${selector} cyren-w`)].some((w) => w.textContent === word);
+    const appears = async (selector: string, word: string) => {
+      while (!has(selector, word)) await new Promise((resolve) => setTimeout(resolve, 10));
+    };
+    await appears('#part3', 'good');
+    const before = has('#part3', 'the');
+    void window.chooseMatch(70);
+    await appears('#part3', 'the');
+    return { before, restIsDone: has('#part0', 'good') };
+  });
+  expect(state).toEqual({ before: false, restIsDone: false });
+  await expect(page.locator('#part0 cyren-w', { hasText: /^the$/ }).first()).toBeAttached({ timeout: 15_000 });
+});
+
+test('another minimum match while text grows', async ({ page }) => {
+  await live(page).evaluate(async (e) => {
+    window.respeller.stop();
+    const node = document.createTextNode('We like a big');
+    e.append(node);
+    void window.startAgain();
+    void window.chooseMatch(70);
+    for (const part of [' line', ' of', ' good', ' text.']) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      node.data += part;
+    }
+  });
+  expect(await text(page)).toBe('We like a big line of good text.');
+});

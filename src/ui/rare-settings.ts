@@ -3,6 +3,7 @@ import type { Matches, ScriptChoice } from '../shared/catalog.ts';
 import { DEFAULT_RARE, MOST_RARE, RARE_EXAMPLES, RARE_STEP } from '../shared/config.ts';
 import { defaultMark } from './default-mark.ts';
 import { make } from './make.ts';
+import { onSet } from './slider.ts';
 
 export interface RareTexts {
   title: string;
@@ -49,7 +50,7 @@ export function rareSettings(
     list.replaceChildren(...lines.map((textContent) => make('div', { textContent })));
   }
   input.addEventListener('input', () => void show());
-  input.addEventListener('change', () => {
+  onSet(input, () => {
     script.rare = Number(input.value);
     save();
   });

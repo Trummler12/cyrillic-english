@@ -1,6 +1,7 @@
 import type { ScriptChoice, Tint } from '../shared/catalog.ts';
 import { DARK_TEXT_BOOST, STRONGEST_TINT, SUGGESTED_TINT } from '../shared/config.ts';
 import { make } from './make.ts';
+import { onSet } from './slider.ts';
 
 /** Hues closer than this are hard to tell apart. */
 const DISTINCT = 40;
@@ -47,7 +48,7 @@ export function tintSettings(
       if (kind === 'hue' && tint.strength === 0) tint.strength = SUGGESTED_TINT;
       show();
     });
-    input.addEventListener('change', () => {
+    onSet(input, () => {
       script.tint = { ...tint };
       save();
     });

@@ -5,6 +5,7 @@ import {
 import { DEFAULT_MATCH, HIGHEST_MATCH, LOWEST_MATCH } from '../shared/config.ts';
 import { defaultMark, setSlider } from './default-mark.ts';
 import { make } from './make.ts';
+import { onSet } from './slider.ts';
 
 /** How well a script suits each word of a dialect's sample. */
 export interface Estimate {
@@ -176,7 +177,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
             more?.update(matches);
             showAllMarks();
           });
-          input.addEventListener('change', () => options.save(matches));
+          onSet(input, () => options.save(matches));
           const heading = make('div', { className: 'row' }, make('span', { textContent: languageName(language) }));
           // With one language there is nothing to tell apart.
           heading.hidden = languages.length < 2;
