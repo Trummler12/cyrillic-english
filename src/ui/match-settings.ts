@@ -113,7 +113,6 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
     let sliders: { language: LanguageChoice; input: HTMLInputElement; marks: HTMLElement }[] = [];
     let legend: HTMLElement;
     let latest = 0;
-    const start = defaultMatchOf(script.variant);
 
     const showValue = (): void => {
       const values = options.languages().map(({ variant }) => matchOf(matches, variant, script.variant));
@@ -142,6 +141,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
     }
 
     function update(): void {
+      const start = defaultMatchOf(script.variant);
       showValue();
       const languages = options.languages();
       // The button is disabled without a language, so it could not close the panel any more.
