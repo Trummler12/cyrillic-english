@@ -85,3 +85,28 @@ export function withBothReadings(word: string, variants: readonly string[]): str
   }
   return all;
 }
+
+/** The names of the letters in American, each possibly with variants. */
+const LETTER_NAMES: Record<string, string> = {
+  a: 'eɪ', b: 'b iː', c: 's iː', d: 'd iː', e: 'iː', f: 'ɛ f', g: 'dʒ iː', h: 'eɪ tʃ', i: 'aɪ', j: 'dʒ eɪ', k: 'k eɪ', l: 'ɛ l', m: 'ɛ m',
+  n: 'ɛ n', o: 'oʊ', p: 'p iː', q: 'k j uː', r: 'ɑː ɹ', s: 'ɛ s', t: 't iː', u: 'j uː', v: 'v iː', w: 'd ʌ b ə l j uː', x: 'ɛ k s', y: 'w aɪ', z: 'z iː',
+};
+const plain = (ipa: string): string => ipa.replace(/[ˈˌ ː]/g, '');
+
+/** Whether an American pronunciation reads out the letters, as in "pm". A plural counts too, as in "DVDs". */
+export function isSpelledOut(word: string, ipa: string): boolean {
+  if (word.length < 2) return false;
+  const read = (letters: string): string => plain([...letters].map((letter) => LETTER_NAMES[letter] ?? '?').join(' '));
+  const sounds = plain(ipa);
+  return sounds === read(word) || (word.length > 2 && word.endsWith('s') && (sounds === `${read(word.slice(0, -1))}z` || sounds === `${read(word.slice(0, -1))}s`));
+}
+
+/**
+ * The endings "-ed" and "-es" that make a syllable of their own have one vowel, which CMUdict
+ * writes sometimes as in "roses" and sometimes as in "Rosa's". One spelling for all of them.
+ */
+export function withEvenEnding(word: string, ipa: string): string {
+  if (/ed$/.test(word)) return ipa.replace(/(?<= [td]) ə d$/, ' ɪ d');
+  if (/(?:es|'s)$/.test(word)) return ipa.replace(/(?<= (?:s|z|ʃ|ʒ|tʃ|dʒ)) ə z$/, ' ɪ z');
+  return ipa;
+}

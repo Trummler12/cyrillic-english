@@ -1,7 +1,7 @@
 import { matchCase, type Spelling } from '../engine/transliterate.ts';
 import { judgeBlock } from '../lang/detect.ts';
 import { pickPronunciation } from '../lang/homographs.ts';
-import { findWords, isAcronym, type Word } from '../lang/words.ts';
+import { findWords, isAcronym, isShortened, type Word } from '../lang/words.ts';
 import type { Pronunciations } from '../shared/messages.ts';
 import { type Block, collectBlocks, declaresEnglish } from './blocks.ts';
 import { isSkipped, type Scope } from './parts.ts';
@@ -373,7 +373,7 @@ export class Respeller {
     );
     if (!current) return this.#requeue(block);
 
-    const all = sentences.flatMap((sentence) => this.#replace(sentence));
+    const all = sentences.flatMap((sentence) => this.#replace(sentence, block.text));
     if (all.length > 0) this.#remember(block.text);
     let next = 0;
     for (const { node, text, start, kept } of block.pieces) {
@@ -402,10 +402,13 @@ export class Respeller {
     if (this.#shown.size > REMEMBERED) this.#shown.delete(this.#shown.values().next().value!);
   }
 
-  #replace({ text: sentence, words, offset }: Sentence): Replacement[] {
+  #replace({ text: sentence, words, offset }: Sentence, whole: string): Replacement[] {
     return words.flatMap((word, at): Replacement[] => {
       const variants = this.#known.get(word.key);
       if (!variants || isAcronym(word.text, sentence)) return [];
+      // Beyond the sentence, as a period can look like its end.
+      const [from, to] = [offset + word.start, offset + word.end];
+      if (isShortened(word, whole.slice(Math.max(0, from - 4), from), whole.slice(to, to + 4))) return [];
       const ipa = pickPronunciation(word.key, variants, { sentence, words, at });
       const result = ipa && this.#options.spell(ipa);
       if (!result) return [];
