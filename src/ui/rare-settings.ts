@@ -7,6 +7,7 @@ import { onSet } from './slider.ts';
 
 export interface RareTexts {
   title: string;
+  help: string;
   /** Shown when no letter is favoured. */
   none: string;
   lower: string;
@@ -56,6 +57,7 @@ export function rareSettings(
   });
   const element = make('div', { className: 'slider rare-letters' },
     make('span', { textContent: texts.title }),
+    make('p', { className: 'hint help on-rare', textContent: texts.help }),
     input,
     defaultMark(input, DEFAULT_RARE, texts.default),
     make('p', { className: 'row hint ends', ariaHidden: 'true' },

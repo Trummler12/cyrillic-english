@@ -113,6 +113,10 @@ select {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Explains something, for those who ask for it or cannot hover for a tooltip. */
+body:not(.hints) .help {
+  display: none;
+}
 .hint {
   margin: 0.25rem 0 0;
   font-size: var(--small);

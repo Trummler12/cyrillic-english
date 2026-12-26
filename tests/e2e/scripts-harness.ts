@@ -53,12 +53,13 @@ window.showSettings = (samples, matches) => {
     scriptName: (id) => id,
     texts: {
       button: (name, value) => `Settings for ${name}: ${value}`,
-      title: 'Phonetic match at least', lower: 'more words', higher: 'closer sounds',
+      title: 'Phonetic match at least', helpMarks: 'The triangle', lower: 'more words', higher: 'closer sounds',
       lowest: (value) => `Minimum: ${value}`, highest: (value) => `Maximum: ${value}`, default: (value) => `Default: ${value}`,
       label: (name) => `Match for ${name}`, evenWith: (name) => `as many as ${name}`,
     },
   });
   const texts = {
+    help: 'What this is for',
     add: '+ Add', none: 'none', more: 'show more', less: 'show less', colors: 'Colors',
     remove: (n: string) => `remove ${n}`, variantOf: (n: string) => `variant of ${n}`, looksLike: (n: string) => `looks like ${n}`,
   };
@@ -78,7 +79,7 @@ window.showSettings = (samples, matches) => {
     save: (entries) => { state.scripts = entries; match.update(); },
     settings: match.of,
     colors: (script, save) => tintSettings(script, huesOf(state.scripts)[state.scripts.indexOf(script)]!, {
-      name: script.id, example: 'абв', save, texts: { hue: 'Hue', strength: 'Strength', none: 'No color yet', label: (s, n) => `${s} for ${n}` },
+      name: script.id, example: 'абв', save, texts: { hue: 'Hue', strength: 'Strength', none: 'No color yet', help: 'What it is for', label: (s, n) => `${s} for ${n}` },
     }),
     lookalike: (id, present) => lookalikeOf(id, present, LOOKALIKES),
     arrange: { button: 'Rearrange', hint: 'The topmost one wins.', up: (n) => `move ${n} up`, down: (n) => `move ${n} down` },

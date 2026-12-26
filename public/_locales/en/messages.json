@@ -279,7 +279,7 @@
     "message": "Rearrange"
   },
   "arrangeHint": {
-    "message": "A word that suits several scripts goes to the topmost one."
+    "message": "If a word suits several scripts, the topmost one wins."
   },
   "hue": {
     "message": "Hue"
@@ -343,5 +343,26 @@
         "content": "$2"
       }
     }
+  },
+  "hints": {
+    "message": "Explain the settings"
+  },
+  "helpLanguages": {
+    "message": "The dialect affects the pronunciation"
+  },
+  "helpScripts": {
+    "message": "Opens the settings of the script"
+  },
+  "helpMarks": {
+    "message": "▾ marks where another script or language gets about as many words (estimate). Press it to move the slider there."
+  },
+  "helpRare": {
+    "message": "Uses letters that hardly come up otherwise, where they sound almost the same. The examples show what changes."
+  },
+  "helpColors": {
+    "message": "Respelled words get this colour on web pages, so that scripts can be told apart."
+  },
+  "helpIpa": {
+    "message": "The bubble at a respelled word shows the original. IPA is the phonetic alphabet of dictionaries."
   }
 }

@@ -11,13 +11,13 @@ const dictionaries = { us: load('en-us'), gb: load('en-gb') };
 
 describe.each(Object.entries(dictionaries))('%s dictionary', (_id, dict) => {
   it('contains only known phonemes', () => {
-    const unknown = new Set<string>();
+    // The same few come up again and again, and checking each time took close to the time limit.
+    const all = new Set<string>();
     for (const entry of dict.values()) {
-      for (const ipa of entry.split('|')) {
-        for (const p of parseIpa(ipa)) if (!isPhoneme(stripStress(p)) || !toSegments([p]).every((s) => isSound(s.sound))) unknown.add(p);
-      }
+      for (const ipa of entry.split('|')) for (const p of parseIpa(ipa)) all.add(p);
     }
-    expect([...unknown]).toEqual([]);
+    expect(all.size).toBeGreaterThan(40);
+    expect([...all].filter((p) => !isPhoneme(stripStress(p)) || !toSegments([p]).every((s) => isSound(s.sound)))).toEqual([]);
   });
 
   it('builds possessives it does not list', () => {

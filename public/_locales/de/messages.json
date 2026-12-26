@@ -279,7 +279,7 @@
     "message": "Anordnen"
   },
   "arrangeHint": {
-    "message": "Passt ein Wort zu mehreren Schriften, bekommt es die oberste."
+    "message": "Passt ein Wort zu mehreren Schriften, gilt die oberste."
   },
   "hue": {
     "message": "Farbton"
@@ -343,5 +343,26 @@
         "content": "$2"
       }
     }
+  },
+  "hints": {
+    "message": "Einstellungen erklären"
+  },
+  "helpLanguages": {
+    "message": "Der Dialekt beeinflusst die Aussprache"
+  },
+  "helpScripts": {
+    "message": "Öffnet die Einstellungen der Schrift"
+  },
+  "helpMarks": {
+    "message": "▾ zeigt, wo eine andere Schrift oder Sprache etwa gleich viele Wörter bekommt (Schätzung). Ein Druck darauf stellt den Regler dorthin."
+  },
+  "helpRare": {
+    "message": "Verwendet Buchstaben, die sonst kaum vorkommen, wo sie fast gleich klingen. Die Beispiele zeigen, was sich ändert."
+  },
+  "helpColors": {
+    "message": "Umgeschriebene Wörter erhalten auf Webseiten diese Farbe, damit sich Schriften unterscheiden lassen."
+  },
+  "helpIpa": {
+    "message": "Die Sprechblase bei einem umgeschriebenen Wort zeigt das Original. Die Lautschrift ist die aus Wörterbüchern (IPA)."
   }
 }

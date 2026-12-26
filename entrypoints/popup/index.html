@@ -11,6 +11,7 @@
   <body>
     <header>
       <h1 id="title">Cyrillic English</h1>
+      <button type="button" id="hints">?</button>
       <button type="button" role="switch" id="enabled" aria-labelledby="title enabled-state"><span id="enabled-state"></span></button>
     </header>
     <main>
@@ -35,6 +36,7 @@
       <h2 data-i18n="display"></h2>
       <section>
         <div class="row"><span id="showIpa-name" data-i18n="showIpa"></span><input type="checkbox" id="showIpa" aria-labelledby="showIpa-name" /></div>
+        <p class="hint help" data-i18n="helpIpa"></p>
         <div class="row"><span data-i18n="parts"></span><button type="button" class="match" id="parts-button"></button></div>
         <div class="panel" id="parts-panel">
           <div id="parts"></div>
