@@ -109,5 +109,6 @@ const reload = async (): Promise<void> => {
   // Drawing the same list again would take the focus away.
   if (excluded.toSorted().join('\n') !== entries.toSorted().join('\n')) show(excluded);
 };
-show((await loadSettings()).excluded);
+// Listening comes first, so that no change gets lost while the list loads.
 onSettingsChanged(() => void reload());
+show((await loadSettings()).excluded);

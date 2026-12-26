@@ -5,7 +5,7 @@ import { findWords, isAcronym, type Word } from '../lang/words.ts';
 import type { Pronunciations } from '../shared/messages.ts';
 import { type Block, collectBlocks, declaresEnglish } from './blocks.ts';
 import { isSkipped, type Scope } from './parts.ts';
-import { parentOf } from './trees.ts';
+import { type Holder, isShadowRoot, parentOf, type Tree } from './trees.ts';
 import { Renderer, type Replacement, type Tints } from './renderer.ts';
 
 export interface RespellerOptions {
@@ -40,6 +40,8 @@ const QUIET = 250;
 const GROWING_QUIET = 3000;
 /** How many texts are remembered to show them again at once. */
 const REMEMBERED = 2000;
+/** How long, in milliseconds, an order of blocks is kept at least while the reader scrolls. */
+const REORDER_AFTER = 200;
 const RETRY_AFTER = 1000;
 const LONGEST_RETRY = 10_000;
 
@@ -81,6 +83,10 @@ export class Respeller {
   readonly #againFrom = new Map<string, number>();
   #timer: ReturnType<typeof setTimeout> | undefined;
   #running = false;
+  /** Whether anything was scrolled since the waiting blocks were put in order, and when that was. */
+  #scrolled = false;
+  #orderedAt = 0;
+  readonly #onScroll = (): void => { this.#scrolled = true; };
   #stopped = false;
   #failures = 0;
   /** No lookups before this time, because the last one failed. */
@@ -95,6 +101,7 @@ export class Respeller {
       this.#onMutations(records);
       this.#showAgain(records);
     });
+    this.#watchScrolling(doc);
     // No event tells when a page makes itself editable as a whole, but these come before the first change.
     for (const type of ['focusin', 'pointerdown', 'beforeinput']) {
       doc.addEventListener(type, () => {
@@ -136,7 +143,9 @@ export class Respeller {
   #collect(nodes: Iterable<Node>): Block[] {
     return collectBlocks(nodes, (node) => this.#renderer.textOf(node), this.#options.scope, {
       shadow: (root) => {
-        if (this.#renderer.enter(root)) this.#observer.observe(root, WATCHED);
+        if (!this.#renderer.enter(root)) return;
+        this.#observer.observe(root, WATCHED);
+        this.#watchScrolling(root);
       },
       possibleHost: (element) => {
         if (this.#possibleHosts.size >= MOST_HOSTS || this.#possibleHosts.has(element)) return;
@@ -202,6 +211,7 @@ export class Respeller {
     this.#removed = false;
     // Text first: a node the page wrote to must not get its old text back when it was also moved.
     for (const record of records) if (record.type === 'characterData') this.#onText(record);
+    for (const node of this.#renderer.undoNormalize(records.flatMap((r) => [...r.removedNodes]))) this.#enqueue(node);
     for (const record of records) {
       if (record.type === 'attributes') this.#onAttribute(record);
       else if (record.type === 'childList') this.#onChildren(record);
@@ -273,13 +283,15 @@ export class Respeller {
       for (let nodes = this.#takeDue(); nodes.length > 0; nodes = this.#takeDue()) {
         this.#checkHosts();
         const blocks = this.#editable() ? [] : this.#collect(nodes);
-        const all = [...batches(blocks)];
-        for (const [i, batch] of all.entries()) {
+        let waiting = this.#inOrder(blocks);
+        while (waiting.length > 0) {
           if (this.#stopped) return;
-          if (!(await this.#respell(batch))) {
-            this.#postpone(all.slice(i).flat());
+          if (this.#scrolled && performance.now() > this.#orderedAt + REORDER_AFTER) waiting = this.#inOrder(waiting.flat());
+          if (!(await this.#respell(waiting[0]!))) {
+            this.#postpone(waiting.flat());
             return;
           }
+          waiting.shift();
           await nextTask();
         }
       }
@@ -287,6 +299,17 @@ export class Respeller {
       this.#running = false;
       this.#schedule();
     }
+  }
+
+  /** Captured, as pages can also scroll in an area of their own. These events do not leave a shadow root. */
+  #watchScrolling(tree: Tree): void {
+    tree.addEventListener('scroll', this.#onScroll, { capture: true, passive: true, signal: this.#abort.signal });
+  }
+
+  #inOrder(blocks: readonly Block[]): Block[][] {
+    this.#scrolled = false;
+    this.#orderedAt = performance.now();
+    return [...batches(nearestFirst(blocks))];
   }
 
   #takeDue(): Node[] {
@@ -390,6 +413,40 @@ export class Respeller {
       return [{ start: offset + start, end: offset + end, text: matchCase(text, result.text), ipa, script: result.script }];
     });
   }
+}
+
+/** How far, in pixels, something is above or below the view; infinitely far if it is not shown. */
+function distanceOf(holder: Holder): number {
+  let box: Element | null = isShadowRoot(holder) ? holder.host : holder;
+  let measured: Element | Range = box;
+  // Measuring what the browser skips ("content-visibility: auto") would make it lay out each such area by itself.
+  while (box && !box.checkVisibility({ contentVisibilityAuto: true })) {
+    if (getComputedStyle(box).display !== 'contents') return Infinity;
+    // It has no box of its own, but what is in it has.
+    if (measured instanceof Element) {
+      measured = document.createRange();
+      measured.selectNodeContents(holder);
+    }
+    const parent: Node | null = box.assignedSlot ?? parentOf(box);
+    box = isShadowRoot(parent) ? parent.host : (parent as Element | null);
+  }
+  const { top, bottom, width, height } = measured.getBoundingClientRect();
+  return width === 0 && height === 0 ? Infinity : Math.max(0, top - innerHeight, -bottom);
+}
+
+/** Blocks in view come first, then the others by their distance from it, and hidden ones last. */
+function nearestFirst(blocks: readonly Block[]): readonly Block[] {
+  if (blocks.reduce((sum, { text }) => sum + text.length, 0) <= BATCH_SIZE) return blocks;
+  const distances = new Map<Holder, number>();
+  for (const { element } of blocks) {
+    if (distances.has(element)) continue;
+    distances.set(element, distanceOf(element));
+  }
+  // Infinity minus itself is not a number.
+  return blocks.toSorted((a, b) => {
+    const [x, y] = [distances.get(a.element)!, distances.get(b.element)!];
+    return x === y ? 0 : x - y;
+  });
 }
 
 function* batches(blocks: readonly Block[]): Generator<Block[]> {

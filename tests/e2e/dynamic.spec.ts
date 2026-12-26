@@ -504,3 +504,119 @@ test('random changes give the same page as without the extension', async ({ page
   });
   expect(differences).toEqual([]);
 });
+
+test('text survives a page that normalizes it, also in a part it then removes', async ({ page }) => {
+  const TEXT = 'The large model can speak good English.';
+  await page.evaluate((text) => { document.querySelector('#live')!.innerHTML = `<p id="a">${text}</p><p id="b">${text}</p>`; }, TEXT);
+  await expect(page.locator('#b cyren-w').first()).toBeAttached();
+  const texts = await page.evaluate(async () => {
+    const [a, b] = ['#a', '#b'].map((id) => document.querySelector(id)!);
+    a!.normalize();
+    const during = a!.textContent;
+    b!.normalize();
+    b!.remove();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return [during, a!.textContent, b!.innerHTML];
+  });
+  expect(texts).toEqual([TEXT, TEXT, TEXT]);
+  await expect(page.locator('#a cyren-w').first()).toBeAttached();
+  // Removing only the text node still removes the text.
+  await page.evaluate(() => { const a = document.querySelector('#a')!; a.removeChild(a.firstChild!); });
+  await expect(page.locator('#a')).toHaveText('');
+});
+
+test('a selection survives normalize()', async ({ page }) => {
+  await expect(page.locator('#en cyren-w').first()).toBeAttached();
+  expect(await page.evaluate(async () => {
+    const p = document.querySelector('#en')!;
+    getSelection()!.selectAllChildren(p);
+    p.normalize();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return getSelection()!.toString() === p.textContent;
+  })).toBe(true);
+});
+
+test('normalizing a long page asks for the selection only a few times', async ({ page }) => {
+  await page.evaluate(() => {
+    document.querySelector('#live')!.innerHTML = '<p>This is a good test of it.</p>'.repeat(300);
+  });
+  await expect(page.locator('#live p:last-child cyren-w').first()).toBeAttached();
+  const [asked, text] = await page.evaluate(async () => {
+    const live = document.querySelector('#live')!;
+    let count = 0;
+    const { getSelection } = document;
+    document.getSelection = () => { count++; return getSelection.call(document); };
+    live.normalize();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return [count, live.textContent] as const;
+  });
+  expect(text).toBe('This is a good test of it.'.repeat(300));
+  expect(asked).toBeLessThan(10);
+});
+
+/** Fills the page with long parts and notes the order in which they are first respelled. */
+const fillParts = (page: Page, style = '') => page.evaluate((css) => {
+  const live = document.querySelector('#live')!;
+  const order: string[] = ((window as any).order = []);
+  new MutationObserver((records) => {
+    for (const { target } of records) {
+      const id = (target as Element).closest?.('#live > div')?.id;
+      if (id && !order.includes(id) && document.querySelector(`#${id} cyren-w`)) order.push(id);
+    }
+  }).observe(live, { childList: true, subtree: true });
+  const words = ['table', 'house', 'river', 'garden', 'music'];
+  // A word of its own for each paragraph, so that every batch has to wait for the dictionary.
+  const unique = (n: number) => `q${String(n).padStart(3, '0').replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!)}`;
+  live.innerHTML = words.map((word, i) => `<div id="part${i}" style="${css}">${Array.from({ length: 100 }, (_, n) => `<p>This is the ${word} that we can speak about, and it is good. ${unique(i * 100 + n)}</p>`).join('')}</div>`).join('');
+  document.querySelector('#part3')!.scrollIntoView();
+}, style);
+const orderOf = (page: Page): Promise<string[]> => page.evaluate(() => (window as any).order);
+
+test('text in view comes before the rest', async ({ page }) => {
+  await fillParts(page);
+  await expect(page.locator('#part0 cyren-w').first()).toBeAttached({ timeout: 15_000 });
+  const order = await orderOf(page);
+  expect([order[0], order.at(-1)]).toEqual(['part3', 'part0']);
+});
+
+test('the order follows a reader who scrolls away', async ({ page }) => {
+  await page.evaluate(() => { window.lookupDelay = 400; });
+  await fillParts(page);
+  // From within the page, as the next batches would be done before a call from outside arrives.
+  const endIsDone = await page.evaluate(async () => {
+    const appears = async (selector: string) => {
+      while (!document.querySelector(`${selector} cyren-w`)) await new Promise((resolve) => setTimeout(resolve, 10));
+    };
+    await appears('#part3');
+    scrollTo(0, 0);
+    await appears('#part0 p:first-child');
+    return document.querySelector('#part4 p:last-child cyren-w') !== null;
+  });
+  // Seen from where the reader was before, the end is nearer than the beginning.
+  expect(endIsDone).toBe(false);
+});
+
+test('text in elements without a box of their own counts as in view', async ({ page }) => {
+  await page.addStyleTag({ content: '#part3 p { display: contents }' });
+  await fillParts(page);
+  await expect(page.locator('#part0 cyren-w').first()).toBeAttached({ timeout: 15_000 });
+  expect((await orderOf(page))[0]).toBe('part3');
+});
+
+test('areas that the browser skips are not measured', async ({ page }) => {
+  await page.evaluate(() => {
+    const measured: string[] = ((window as any).measured = []);
+    const { getBoundingClientRect } = Element.prototype;
+    Element.prototype.getBoundingClientRect = function () {
+      const part = this.closest('#live > div');
+      if (part && part !== this) measured.push(part.id);
+      return getBoundingClientRect.call(this);
+    };
+  });
+  await fillParts(page, 'content-visibility: auto; contain-intrinsic-size: auto 5000px');
+  await expect(page.locator('#part0 cyren-w').first()).toBeAttached({ timeout: 15_000 });
+  expect((await orderOf(page))[0]).toBe('part3');
+  const measured: string[] = await page.evaluate(() => (window as any).measured);
+  expect(measured).toContain('part3');
+  expect(measured).not.toContain('part0');
+});

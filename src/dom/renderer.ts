@@ -18,6 +18,8 @@ interface Rendering {
   original: string;
   replacements: readonly Replacement[];
   container: HTMLElement;
+  /** An empty text node at the end of the container, see `undoNormalize`. */
+  canary: Text;
 }
 
 interface Place {
@@ -144,7 +146,30 @@ export class Renderer {
       at = end;
     }
     if (at < original.length) container.append(original.slice(at));
-    this.#attach(node, { original, replacements, container });
+    const canary = this.#doc.createTextNode('');
+    container.append(canary);
+    this.#attach(node, { original, replacements, container, canary });
+  }
+
+  /**
+   * `normalize()` deletes empty text nodes, and so the page's own. That looks like the
+   * page removing its text, except that our empty node in the container is gone as well.
+   * Puts such text back as the page had it, and returns its nodes. All at once, because
+   * reading the selection after each change can make the browser lay out the page again.
+   */
+  undoNormalize(removed: Iterable<Node>): Text[] {
+    const lost = [...new Set(removed)].filter((node): node is Text => {
+      const rendering = this.#anchors.get(node as Text);
+      return Boolean(rendering && !node.parentNode && !rendering.canary.parentNode && rendering.container.parentNode);
+    });
+    if (lost.length === 0) return lost;
+    this.keepSelection(() => {
+      for (const node of lost) {
+        this.#anchors.get(node)!.container.before(node);
+        this.restore(node);
+      }
+    });
+    return lost;
   }
 
   /** Gives a text node its original text back. */
