@@ -33,6 +33,9 @@ const graphemes: Grapheme[] = [
   // Greek has no sh; loanwords such as "σόου" use the letters of the sharp sounds, never θ or δ, which are nearly as close.
   { text: 'σ', sounds: 'ʃ', leaves: 's', penalty: 0.4 },
   { text: 'ζ', sounds: 'ʒ', penalty: 0.4 },
+  // As in "τσεκ" and "τζιν"; otherwise d and ζ apart would win, as "ντζ".
+  { text: 'τσ', sounds: 't͡ ʃ', leaves: 's', penalty: 0.4 },
+  { text: 'τζ', sounds: 'd͡ ʒ', penalty: 0.4 },
   { text: 'ξ', sounds: 'k ʃ', leaves: 's', penalty: 0.4 },
   { text: 'νξ', sounds: 'ŋ k ʃ', leaves: 's', penalty: 0.41 },
   { text: 'ψ', sounds: 'p ʃ', notAfter: ['m'], leaves: 's', penalty: 0.4 },
