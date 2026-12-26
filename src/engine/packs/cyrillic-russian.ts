@@ -79,8 +79,6 @@ const graphemes: Grapheme[] = [
 ];
 
 export const cyrillicRussian: ScriptPack = {
-  id: 'cyrl-ru',
   lang: 'ru-Cyrl',
-  name: 'Cyrillic (Russian)',
   graphemes,
 };

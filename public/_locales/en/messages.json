@@ -1,6 +1,6 @@
 {
   "extDescription": {
-    "message": "Respells English words on web pages in Cyrillic, by sound, to practise reading the script."
+    "message": "Respells English words on web pages in Cyrillic or Greek, by sound, to practise reading the script."
   },
   "notHere": {
     "message": "Not active in this tab. If it was open before the installation, reload it."
@@ -216,6 +216,9 @@
   "script_cyrillic": {
     "message": "Cyrillic"
   },
+  "script_greek": {
+    "message": "Greek"
+  },
   "variant_en_us": {
     "message": "American"
   },
@@ -224,6 +227,9 @@
   },
   "variant_cyrillic_russian": {
     "message": "Russian"
+  },
+  "variant_greek_modern": {
+    "message": "Modern"
   },
   "showMore": {
     "message": "show more"

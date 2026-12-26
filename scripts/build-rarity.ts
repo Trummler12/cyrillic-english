@@ -4,13 +4,33 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { parseSample } from '../src/engine/coverage.ts';
 import { PACKS } from '../src/engine/packs/index.ts';
 import { bonusesFor } from '../src/engine/rarity.ts';
-import { LANGUAGES } from '../src/shared/catalog.ts';
-import { DEFAULT_MATCH } from '../src/shared/config.ts';
+import { defaultMatchOf, LANGUAGES, type ScriptVariant } from '../src/shared/catalog.ts';
 
-const result: Record<string, Record<string, number>> = {};
-for (const dialect of Object.values(LANGUAGES).flat()) {
-  const sample = parseSample(await readFile(new URL(`../public/sample/${dialect}.tsv`, import.meta.url), 'utf8'));
-  for (const [variant, pack] of Object.entries(PACKS)) result[`${dialect}/${variant}`] = bonusesFor(sample, pack, DEFAULT_MATCH);
+const samples = await Promise.all(Object.values(LANGUAGES).flat().map(async (dialect) => (
+  { dialect, sample: parseSample(await readFile(new URL(`../public/sample/${dialect}.tsv`, import.meta.url), 'utf8')) })));
+
+/**
+ * One line for each dialect, with every letter in a column of its own, so that its values can be compared.
+ * A letter that is worth nothing in a dialect leaves a gap.
+ */
+function table(rows: readonly { dialect: string; bonuses: Record<string, number> }[], nameWidth: number): string {
+  const letters = [...new Set(rows.flatMap(({ bonuses }) => Object.keys(bonuses)))].sort();
+  const width = Math.max(...rows.flatMap(({ bonuses }) => Object.values(bonuses).map((value) => value.toFixed(2).length)));
+  return rows.map(({ dialect, bonuses }) => {
+    const last = letters.findLast((letter) => letter in bonuses);
+    const cells = letters.map((letter) => {
+      const name = `"${letter}": `;
+      if (!(letter in bonuses)) return ' '.repeat(name.length + width + 2);
+      return name + bonuses[letter]!.toFixed(2).padStart(width) + (letter === last ? '' : ', ');
+    });
+    return `    ${`"${dialect}":`.padEnd(nameWidth + 3)} {${cells.join('').trimEnd()}}`;
+  }).join(',\n');
 }
-const rows = Object.entries(result).map(([pair, bonuses]) => `  ${JSON.stringify(pair)}: ${JSON.stringify(bonuses)}`);
-await writeFile(new URL('../src/engine/packs/rarity.json', import.meta.url), `{\n${rows.join(',\n')}\n}\n`);
+
+// The same for all scripts, however long the name of a dialect or language is.
+const nameWidth = Math.max(...samples.map(({ dialect }) => dialect.length));
+const blocks = Object.entries(PACKS).map(([variant, pack]) => {
+  const rows = samples.map(({ dialect, sample }) => ({ dialect, bonuses: bonusesFor(sample, pack, defaultMatchOf(variant as ScriptVariant)) }));
+  return `  "${variant}": {\n${table(rows, nameWidth)}\n  }`;
+});
+await writeFile(new URL('../src/engine/packs/rarity.json', import.meta.url), `{\n${blocks.join(',\n')}\n}\n`);

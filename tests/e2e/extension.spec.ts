@@ -288,6 +288,33 @@ test('a slider changes the spelling without going back to English in between', a
   expect(await page.evaluate(() => (window as unknown as { removed: string[] }).removed)).toEqual([]);
 });
 
+test('Greek can be added and takes the words that Cyrillic leaves', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  const words = page.locator('#en cyren-w');
+  await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-script', 'cyrillic');
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.getByRole('button', { name: '+ Add script' }).click();
+  const offer = popup.locator('#scripts [data-id="greek"]').first();
+  await expect(offer).toHaveAttribute('title', /similar to: Cyrillic/);
+  await offer.click();
+  await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'лардж');
+  // Told apart from the start, as many letters look the same.
+  await expect(words.filter({ hasText: /^The$/ }).first()).toHaveAttribute('data-cyren', 'Δε');
+  const color = (script: string) => page.locator(`#en [data-script="${script}"]`).first().evaluate((w) => getComputedStyle(w, '::before').color);
+  expect(await color('greek')).not.toBe(await color('cyrillic'));
+  await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
+  await expect(words.and(page.locator('[data-script="greek"]')).first()).toBeAttached();
+  await expect(words.and(page.locator('[data-script="cyrillic"]'))).toHaveCount(0);
+
+  // No letter could be swapped in Greek, so there is no slider for it.
+  const greek = popup.locator('#scripts li[data-id="greek"]');
+  await greek.locator('.settings').click();
+  await expect(greek.locator('.slider')).toHaveCount(1);
+  await expect(greek.locator('.rare-letters')).toHaveCount(0);
+});
+
 test('languages and scripts can be switched off, removed and added again', async ({ context, extensionId }) => {
   const page = await context.newPage();
   await page.goto(PAGE);
@@ -298,8 +325,9 @@ test('languages and scripts can be switched off, removed and added again', async
   for (const [list, id] of [['#languages', 'en'], ['#scripts', 'cyrillic']] as const) {
     const root = popup.locator(list);
     const offer = root.locator(`.offers [data-id="${id}"]`);
-    // Everything on offer is in the list, and a single entry has no order.
-    await expect(root.locator('.add')).toBeHidden();
+    // With everything on offer in the list, there is nothing to add. A single entry has no order.
+    const add = expect(root.locator('.add'));
+    await (id === 'en' ? add.toBeHidden() : add.toBeVisible());
     await expect(root.getByRole('button', { name: 'Rearrange' })).toHaveCount(0);
     await root.locator('[type="checkbox"]').uncheck();
     await expect(words).toHaveCount(0);
@@ -316,7 +344,7 @@ test('languages and scripts can be switched off, removed and added again', async
     await expect(root.locator('.choices > li')).toHaveCount(0);
     await root.locator('.add').click();
     await offer.click();
-    await expect(root.locator('.add')).toBeHidden();
+    await (id === 'en' ? add.toBeHidden() : add.toBeVisible());
     await expect(words.first()).toBeAttached();
   }
 });
