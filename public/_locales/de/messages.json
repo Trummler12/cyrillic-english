@@ -240,6 +240,12 @@
   "script_kana": {
     "message": "Kana"
   },
+  "script_kannada": {
+    "message": "Kannada"
+  },
+  "script_telugu": {
+    "message": "Telugu"
+  },
   "script_thai": {
     "message": "Thailändisch"
   },
@@ -287,6 +293,12 @@
   },
   "variant_kana_katakana": {
     "message": "Katakana"
+  },
+  "variant_kannada_standard": {
+    "message": "Standard"
+  },
+  "variant_telugu_standard": {
+    "message": "Standard"
   },
   "variant_thai_standard": {
     "message": "Standard"

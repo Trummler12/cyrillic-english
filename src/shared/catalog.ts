@@ -22,6 +22,8 @@ const scripts = {
     'kana-hiragana',
     'kana-katakana',
   ],
+  kannada: ['kannada-standard'],
+  telugu: ['telugu-standard'],
   thai: ['thai-standard'],
 } as const;
 
@@ -81,6 +83,7 @@ export interface Lookalikes {
 
 export const LOOKALIKES: readonly Lookalikes[] = [
   { scripts: ['cyrillic', 'greek'], degree: 'some' },
+  { scripts: ['kannada', 'telugu'], degree: 'close' },
 ];
 
 /** The entry in a list that a script is most easily mistaken for. */

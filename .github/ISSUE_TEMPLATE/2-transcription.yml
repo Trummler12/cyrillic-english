@@ -43,6 +43,8 @@ body:
         - Hangul (Korean)
         - Kana (Hiragana)
         - Kana (Katakana)
+        - Kannada (Standard)
+        - Telugu (Standard)
         - Thai (Standard)
     validations:
       required: true
