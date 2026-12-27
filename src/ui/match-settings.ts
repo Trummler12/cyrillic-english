@@ -149,7 +149,6 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
     }
 
     function update(): void {
-      const start = defaultMatchOf(script.variant);
       showValue();
       const languages = options.languages();
       // The button is disabled without a language, so it could not close the panel any more.
@@ -179,6 +178,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
             input.setAttribute('aria-valuetext', value.textContent);
           };
           showChosen();
+          const start = defaultMatchOf(language.variant, script.variant);
           input.addEventListener('input', () => {
             showChosen();
             matches = withMatch(matches, language.variant, script.variant, Number(input.value));

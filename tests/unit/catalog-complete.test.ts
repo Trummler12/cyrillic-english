@@ -19,9 +19,9 @@ describe.each(variants)('%s', (variant) => {
     expect(PACKS[variant].graphemes.flatMap(({ sounds }) => sounds.split(' ')).filter((sound) => !isSound(sound))).toEqual([]);
   });
 
-  it('starts within the ends of the slider', () => {
-    expect(defaultMatchOf(variant)).toBeGreaterThanOrEqual(LOWEST_MATCH);
-    expect(defaultMatchOf(variant)).toBeLessThanOrEqual(HIGHEST_MATCH);
+  it.each(dialects)('starts within the ends of the slider for %s', (dialect) => {
+    expect(defaultMatchOf(dialect, variant)).toBeGreaterThanOrEqual(LOWEST_MATCH);
+    expect(defaultMatchOf(dialect, variant)).toBeLessThanOrEqual(HIGHEST_MATCH);
   });
 });
 
