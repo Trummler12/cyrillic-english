@@ -1,9 +1,12 @@
+import type { Dialect, Language } from '../shared/catalog.ts';
+
 /**
  * What a grapheme follows: the word start, a consonant or a vowel (j and w count as vowels).
  * "hard" and "soft" are consonants that stay so whatever letter comes next. The others are for letters
  * that are read differently together: n, m and s, and "open" for vowels like α, ε and ο before ι.
+ * A script whose letters depend on more than that names its own, with a "~" in front.
  */
-export type Position = 'start' | 'consonant' | 'hard' | 'soft' | 'n' | 'm' | 's' | 'vowel' | 'open';
+export type Position = 'start' | 'consonant' | 'hard' | 'soft' | 'n' | 'm' | 's' | 'vowel' | 'open' | `~${string}`;
 
 /** One letter or letter group and how readers of the script pronounce it. */
 export interface Grapheme {
@@ -18,12 +21,23 @@ export interface Grapheme {
   full?: boolean;
   /** Limits it to the end of a word. */
   atEnd?: boolean;
+  /** Keeps it from the end of a word, as more letters have to follow. */
+  notAtEnd?: boolean;
   /** Limits the reading to long or short vowels of the source language, where the script has a letter for each. */
   length?: 'long' | 'short';
   /** A vowel letter without a syllable of its own. */
   joins?: boolean;
   /** Limits the reading to unstressed syllables. */
   unstressed?: boolean;
+  /** Keeps an affricate or a glide in its sounds from standing for two sounds or a full vowel: "outside" has no ts. */
+  strict?: boolean;
+  /**
+   * Limits it to words of these languages or dialects, or rules them out, where the script has a habit of
+   * its own for one. The usual reading should be the one without a limit or with `except`, so that a new
+   * language has it from the start.
+   */
+  only?: readonly (Language | Dialect)[];
+  except?: readonly (Language | Dialect)[];
   /** What it leaves behind for the next one, where its last sound does not tell. */
   leaves?: Position;
   /** A vowel that softens the consonant before it. */
@@ -41,10 +55,12 @@ export interface ScriptPack {
   lang: string;
   graphemes: Grapheme[];
   /**
-   * Set if every letter has a sound of its own, as each kana is another syllable. Favouring rare letters
-   * would then only make words sound wrong, so it is not offered.
+   * Set if every letter has a sound of its own, as each kana is another syllable, or if those that share
+   * one are not up for choice. Favouring rare letters would then only make words wrong, so it is not offered.
    */
   distinct?: boolean;
+  /** Shown for the script's colour, where its first letters would not do. */
+  example?: string;
   /** Letters that look different at the end of a word. */
   finals?: Readonly<Record<string, string>>;
   /** Whether words with several vowels carry a mark on the stressed one. */

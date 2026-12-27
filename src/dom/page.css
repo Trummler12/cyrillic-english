@@ -17,8 +17,8 @@ html:not([data-cyren-native]) cyren-w::before {
   content: attr(data-cyren) / '';
 }
 
-/* Kana could otherwise break anywhere, as Japanese has no spaces. These are words between spaces. */
-html:not([data-cyren-native]) cyren-w[data-script='kana']::before {
+/* Kana and Hangul could otherwise break between any two syllables. These are words between spaces. */
+html:not([data-cyren-native]) cyren-w:is([data-script='kana'], [data-script='hangul'])::before {
   word-break: keep-all;
 }
 

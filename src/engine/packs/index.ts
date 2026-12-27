@@ -1,5 +1,5 @@
-import type { Dialect, ScriptVariant } from '../../shared/catalog.ts';
-import type { ScriptPack } from '../script-pack.ts';
+import { type Dialect, languageOf, type ScriptVariant } from '../../shared/catalog.ts';
+import type { Grapheme, ScriptPack } from '../script-pack.ts';
 // The imports of a script stay together, so that branches which add different ones are easy to merge.
 import { cyrillicRussian } from './cyrillic-russian.ts';
 import cyrillicRussianRarity from './rarity/cyrillic-russian.json' with { type: 'json' };
@@ -7,6 +7,8 @@ import { cyrillicUkrainian } from './cyrillic-ukrainian.ts';
 import cyrillicUkrainianRarity from './rarity/cyrillic-ukrainian.json' with { type: 'json' };
 import { greekModern } from './greek-modern.ts';
 import greekModernRarity from './rarity/greek-modern.json' with { type: 'json' };
+import { hangulKorean } from './hangul.ts';
+import hangulKoreanRarity from './rarity/hangul-korean.json' with { type: 'json' };
 import { kanaHiragana, kanaKatakana } from './kana.ts';
 import kanaHiraganaRarity from './rarity/kana-hiragana.json' with { type: 'json' };
 import kanaKatakanaRarity from './rarity/kana-katakana.json' with { type: 'json' };
@@ -15,9 +17,23 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'cyrillic-russian': cyrillicRussian,
   'cyrillic-ukrainian': cyrillicUkrainian,
   'greek-modern': greekModern,
+  'hangul-korean': hangulKorean,
   'kana-hiragana': kanaHiragana,
   'kana-katakana': kanaKatakana,
 };
+
+const used = new Map<string, ScriptPack>();
+/** The script as it is used for a dialect. Always the same object for the same letters, so that results can be kept by it. */
+export function packFor(variant: ScriptVariant, dialect: Dialect): ScriptPack {
+  const pack = PACKS[variant];
+  const covers = (list: Grapheme['only']): boolean => list!.includes(dialect) || list!.includes(languageOf(dialect));
+  const wanted = pack.graphemes.map(({ only, except }) => (!only || covers(only)) && !(except && covers(except)));
+  if (!wanted.includes(false)) return pack;
+  const key = `${variant} ${wanted.map(Number).join('')}`;
+  let result = used.get(key);
+  if (!result) used.set(key, (result = { ...pack, graphemes: pack.graphemes.filter((_, i) => wanted[i]) }));
+  return result;
+}
 
 type Bonuses = Record<Dialect, Record<string, number>>;
 const values = ({ description: _, ...bonuses }: Bonuses & { description: string }): Bonuses => bonuses;
@@ -26,6 +42,7 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'cyrillic-russian': values(cyrillicRussianRarity),
   'cyrillic-ukrainian': values(cyrillicUkrainianRarity),
   'greek-modern': values(greekModernRarity),
+  'hangul-korean': values(hangulKoreanRarity),
   'kana-hiragana': values(kanaHiraganaRarity),
   'kana-katakana': values(kanaKatakanaRarity),
 };

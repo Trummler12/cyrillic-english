@@ -5,7 +5,7 @@ import { BONUSES, PACKS } from '../../src/engine/packs/index.ts';
 import { isSound } from '../../src/engine/phonetics.ts';
 import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
 import { defaultMatchOf, LANGUAGES, LOOKALIKES, SCRIPTS } from '../../src/shared/catalog.ts';
-import { HIGHEST_MATCH, LOWEST_MATCH } from '../../src/shared/config.ts';
+import { HIGHEST_MATCH, LOWEST_DEFAULT } from '../../src/shared/config.ts';
 import { letterValues } from '../../scripts/letter-values.ts';
 
 const dialects = Object.values(LANGUAGES).flat();
@@ -19,8 +19,8 @@ describe.each(variants)('%s', (variant) => {
     expect(PACKS[variant].graphemes.flatMap(({ sounds }) => sounds.split(' ')).filter((sound) => !isSound(sound))).toEqual([]);
   });
 
-  it.each(dialects)('starts within the ends of the slider for %s', (dialect) => {
-    expect(defaultMatchOf(dialect, variant)).toBeGreaterThanOrEqual(LOWEST_MATCH);
+  it.each(dialects)('starts with a match that is of use, within the slider, for %s', (dialect) => {
+    expect(defaultMatchOf(dialect, variant)).toBeGreaterThanOrEqual(LOWEST_DEFAULT);
     expect(defaultMatchOf(dialect, variant)).toBeLessThanOrEqual(HIGHEST_MATCH);
   });
 });

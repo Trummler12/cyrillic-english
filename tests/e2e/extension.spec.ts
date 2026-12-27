@@ -349,7 +349,7 @@ test('kana can be added, and its words do not break', async ({ context, extensio
   await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
   const kana = popup.locator('#scripts li[data-id="kana"]');
   await kana.locator('.settings').click();
-  await expect(kana.locator('.default')).toHaveAttribute('title', /≥ 75 %/);
+  await expect(kana.locator('.default')).toHaveAttribute('title', /≥ 80 %/);
   // Each kana is another syllable, so no rare one could stand in.
   await expect(kana.locator('.rare-letters')).toHaveCount(0);
   await popup.getByRole('button', { name: 'Colours' }).click();
@@ -367,6 +367,30 @@ test('kana can be added, and its words do not break', async ({ context, extensio
   }
   await kana.locator('select').selectOption({ label: 'Katakana' });
   await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'ラージ');
+});
+
+test('Korean can be added, and its words do not break', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.getByRole('button', { name: '+ Add script' }).click();
+  await popup.locator('#scripts [data-id="hangul"]').first().click();
+  await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
+  const hangul = popup.locator('#scripts li[data-id="hangul"]');
+  await hangul.locator('.settings').click();
+  await expect(hangul.locator('.default')).toHaveAttribute('title', /≥ 80 %/);
+  await expect(hangul.locator('.rare-letters')).toHaveCount(0);
+  await popup.getByRole('button', { name: 'Colours' }).click();
+  await expect(hangul.locator('.example')).toHaveText('가나다');
+
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  const words = page.locator('#en cyren-w');
+  await expect(words.filter({ hasText: 'speak' })).toHaveAttribute('data-cyren', '스피크');
+  const broken = () => words.evaluateAll((all) => all.filter((w) => w.getClientRects().length > 1).length);
+  for (let width = 90; width <= 200; width += 10) {
+    await page.locator('#en').evaluate((p, w) => { (p as HTMLElement).style.width = `${w}px`; }, width);
+    expect(await broken()).toBe(0);
+  }
 });
 
 test('Greek can be added and takes the words that Cyrillic leaves', async ({ context, extensionId }) => {

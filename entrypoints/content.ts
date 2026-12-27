@@ -6,10 +6,11 @@ import { closestAcross } from '../src/dom/trees.ts';
 import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
-import { BONUSES, PACKS } from '../src/engine/packs/index.ts';
+import { BONUSES, packFor } from '../src/engine/packs/index.ts';
 import { createRareTransliterator } from '../src/engine/rarity.ts';
+import type { ScriptPack } from '../src/engine/script-pack.ts';
 import { createSpeller, type Speller, type Spelling, spellInFirst } from '../src/engine/transliterate.ts';
-import { known, type Language, LANGUAGES, matchOf, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
+import { type Dialect, known, type Language, LANGUAGES, matchOf, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
 import { DEFAULT_RARE } from '../src/shared/config.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
 import type { AddressRequest, FrameBubble, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
@@ -95,7 +96,7 @@ export default defineContentScript({
   runAt: 'document_idle',
   async main(ctx) {
     // Kept, because each one remembers how sounds compare, whatever the sliders say.
-    const spellers = new Map<ScriptVariant, Speller>();
+    const spellers = new Map<ScriptPack, Speller>();
     let respeller: Respeller | null = null;
     let tooltip: Tooltip | null = null;
     let shown = '';
@@ -104,9 +105,10 @@ export default defineContentScript({
     let latest = 0;
     let wasExcluded = false;
 
-    function spellerFor(variant: ScriptVariant): Speller {
-      let speller = spellers.get(variant);
-      if (!speller) spellers.set(variant, (speller = createSpeller(PACKS[variant])));
+    function spellerFor(variant: ScriptVariant, dialect: Dialect): Speller {
+      const pack = packFor(variant, dialect);
+      let speller = spellers.get(pack);
+      if (!speller) spellers.set(pack, (speller = createSpeller(pack)));
       return speller;
     }
 
@@ -161,7 +163,7 @@ export default defineContentScript({
         wantedScripts.map(({ id, variant, rare, minMatches }) => ({
           id,
           minMatch: minMatches[i]!,
-          transliterate: createRareTransliterator(spellerFor(variant), {
+          transliterate: createRareTransliterator(spellerFor(variant, dialect), {
             bonuses: BONUSES[variant][dialect], strength: rare, minMatch: minMatches[i]!,
           }),
         })),

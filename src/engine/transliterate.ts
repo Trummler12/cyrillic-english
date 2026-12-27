@@ -65,8 +65,8 @@ export function createSpeller(pack: ScriptPack): Speller {
     const sounds = grapheme.sounds.split(' ');
     const leaves: Position = grapheme.leaves ?? (isVowelLike(sounds.at(-1)!) ? 'vowel' : 'consonant');
     // Letters of one kind can stand in the same places and are followed by the same ones.
-    const { after, notAfter, atEnd } = grapheme;
-    return { grapheme, sounds, leaves, kind: [after, notAfter, atEnd, leaves].join(';') };
+    const { after, notAfter, atEnd, notAtEnd } = grapheme;
+    return { grapheme, sounds, leaves, kind: [after, notAfter, atEnd, notAtEnd, leaves].join(';') };
   });
   const byLength = Map.groupBy(graphemes, ({ sounds }) => sounds.length);
   const lengths = [...byLength.keys()];
@@ -75,6 +75,7 @@ export function createSpeller(pack: ScriptPack): Speller {
   // is looked up by itself, as runs that are longer than needed would hardly ever come up again.
   const optionsFor = cached((_key, covered: readonly Segment[]): Option[] => cheapest(byLength.get(covered.length)!.flatMap(({ grapheme, sounds, leaves, kind }) => {
     const vowel = covered.find(({ sound }) => isVowelLike(sound) && !isGlide(sound));
+    if (grapheme.strict && sounds.some((sound, k) => isWhole(sound) && !isWhole(covered[k]!.sound))) return [];
     if (grapheme.full && isGlide(covered.at(-1)!.sound)) return [];
     // A j can be the end of a stressed diphthong and still begin the next syllable, as in "fire".
     if (grapheme.unstressed && covered.some(({ stressed, sound }) => stressed && !isGlide(sound))) return [];
@@ -100,9 +101,9 @@ export function createSpeller(pack: ScriptPack): Speller {
     return [...best.values()];
   }
 
-  /** The spelling as it is written: with the mark for stress only where there is a choice, and the letters for the end of a word. */
+  /** The spelling as it is written: with the mark for stress only where there is a choice, the letters for the end of a word, and those of a Korean syllable as one. */
   function finish(text: string, vowels: number): string {
-    let result = text;
+    let result = text.normalize('NFC');
     if (pack.accented) {
       result = vowels < 2 ? text.replaceAll(ACUTE, '')
         // A mark on the first of two vowels tells already that they are read apart.
@@ -117,7 +118,7 @@ export function createSpeller(pack: ScriptPack): Speller {
     const stepsFor = cached((key, position: Position, run: readonly Segment[], last: boolean): Step[] => {
       const steps = new Map<string, Step>();
       for (const { grapheme, leaves, text, vowels, cost } of optionsFor(key.slice(key.indexOf(' ') + 1), run)) {
-        if (!allowed(grapheme, position) || (grapheme.atEnd && !last)) continue;
+        if (!allowed(grapheme, position) || (last ? grapheme.notAtEnd : grapheme.atEnd)) continue;
         const rank = cost - [...grapheme.text].reduce((sum, letter) => sum + (worth[letter] ?? 0), 0);
         if (rank < (steps.get(leaves)?.rank ?? Infinity)) steps.set(leaves, { text, vowels, cost, rank, leaves });
       }
@@ -155,6 +156,8 @@ export function createSpeller(pack: ScriptPack): Speller {
     };
   };
 }
+
+const isWhole = (sound: string): boolean => isGlide(sound) || sound.endsWith('\u0361');
 
 const allowed = ({ after, notAfter }: Grapheme, position: Position): boolean =>
   (!after || after.includes(position)) && !notAfter?.includes(position);
