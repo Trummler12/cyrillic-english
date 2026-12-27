@@ -8,7 +8,7 @@ The type check and `tests/unit/catalog-complete.test.ts` name whatever is missin
 2. **Pack:** describe its letters in `src/engine/packs/<variant>.ts` and list it in `PACKS` and `BONUSES` in `index.ts` next to it. Lists have one entry per line, so that branches which add different ones are easy to merge. Letters are given with the sounds that readers of the script know them by, not with English ones. `src/engine/script-pack.ts` has the rules to choose from; see [Matching sounds](architecture.md#matching-sounds).
 3. **Names:** add `script_…` and `variant_…` to every file in `public/_locales/`, and an option to the form in `.github/ISSUE_TEMPLATE/2-transcription.yml`. A new script or language also needs its name as its own readers write it, in `src/shared/own-names.ts`. The README lists the scripts as well.
 4. **Default match:** compare the shares of respelled words at different values, which `npm run rate:coverage` writes to [Coverage](coverage.md). If good spellings are left out at the usual default, give the pair of script and language its own in `DEFAULT_MATCHES`.
-5. **Rare letters:** create `src/engine/packs/rarity/<variant>.json` with `{ "description": "", "inputs": "" }` and an empty object for each dialect, and run `npm run build:rarity`, which works out only what is out of date. It has a line for each dialect, so that the values of a letter can be compared between languages. No values means that no word would change; the popup then leaves out the setting.
+5. **Rare letters:** create `src/engine/packs/rarity/<variant>.json` with `{ "description": "", "inputs": {} }` and an empty object for each dialect, and run `npm run build:rarity`, which works out only the pairs that are out of date. For a new dialect, running it is enough. It has a line for each dialect, so that the values of a letter can be compared between languages. No values means that no word would change; the popup then leaves out the setting.
 6. **Tests:** write down typical words and every special rule, as in `tests/unit/greek.test.ts`.
 
 ## A dialect or language
@@ -22,5 +22,7 @@ The type check and `tests/unit/catalog-complete.test.ts` name whatever is missin
 ## Merging branches that add different ones
 
 Both sides of a conflict in a list are kept. In `messages.json`, Git counts the `},` that both entries end with only once, so it has to be added between them.
+
+Branches that add different languages also clash in every file of `src/engine/packs/rarity/`. Merge `src/shared/catalog.ts` by hand, then take either side of the rest and work out what it lacks: `git checkout --ours src/engine/packs/rarity && npm run build:rarity`.
 
 The files that scripts write are not merged by hand: `npm run build:rarity` and `npm run rate:coverage` bring them up to date afterwards. That is also needed without a conflict if one branch added a language and the other a script, as they lack the values for each other.

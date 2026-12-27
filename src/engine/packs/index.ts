@@ -78,7 +78,7 @@ export function packFor(variant: ScriptVariant, dialect: Dialect): ScriptPack {
 }
 
 type Bonuses = Record<Dialect, Record<string, number>>;
-const values = ({ description: _, inputs: __, ...bonuses }: Bonuses & { description: string; inputs: string }): Bonuses => bonuses;
+const values = ({ description: _, inputs: __, ...bonuses }: Bonuses & { description: string; inputs: object }): Bonuses => bonuses;
 /** What the letters of a script are worth for being rare in a dialect, from scripts/build-rarity.ts. */
 export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'armenian-eastern': values(armenianEasternRarity),
