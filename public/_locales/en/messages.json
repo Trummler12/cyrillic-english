@@ -1,478 +1,123 @@
 {
-  "extDescription": {
-    "message": "Respells words on web pages by sound in other scripts, such as Cyrillic, to practise reading them."
-  },
-  "notHere": {
-    "message": "Not active in this tab. If it was open before the installation, reload it."
-  },
-  "showIpa": {
-    "message": "Show IPA in the bubble"
-  },
-  "minMatch": {
-    "message": "Phonetic match at least"
-  },
-  "moreWords": {
-    "message": "more words"
-  },
-  "closerSounds": {
-    "message": "closer sounds"
-  },
-  "default": {
-    "message": "Reset to default"
-  },
-  "lowestValue": {
-    "message": "Minimum: $VALUE$",
-    "placeholders": {
-      "value": {
-        "content": "$1"
-      }
-    }
-  },
-  "highestValue": {
-    "message": "Maximum: $VALUE$",
-    "placeholders": {
-      "value": {
-        "content": "$1"
-      }
-    }
-  },
-  "rareLetters": {
-    "message": "Favour rare letters"
-  },
-  "rareNone": {
-    "message": "Every word gets the spelling that sounds closest."
-  },
-  "rareUnchanged": {
-    "message": "None of the example words changes at this setting."
-  },
-  "rareExample": {
-    "message": "$WORD$: $TEXT$ instead of $CLOSEST$",
-    "placeholders": {
-      "word": {
-        "content": "$1"
-      },
-      "text": {
-        "content": "$2"
-      },
-      "closest": {
-        "content": "$3"
-      }
-    }
-  },
-  "never": {
-    "message": "never"
-  },
-  "often": {
-    "message": "often"
-  },
-  "parts": {
-    "message": "Respell in"
-  },
-  "neverFields": {
-    "message": "Text fields always stay as they are."
-  },
-  "part_headings": {
-    "message": "Headings"
-  },
-  "part_links": {
-    "message": "Links"
-  },
-  "part_buttons": {
-    "message": "Buttons"
-  },
-  "part_menus": {
-    "message": "Menus and navigation"
-  },
-  "part_labels": {
-    "message": "Form labels"
-  },
-  "part_tables": {
-    "message": "Tables"
-  },
-  "part_code": {
-    "message": "Code"
-  },
-  "active": {
-    "message": "active"
-  },
-  "inactive": {
-    "message": "inactive"
-  },
-  "noFilter": {
-    "message": "No filter"
-  },
-  "skipPage": {
-    "message": "Skip this page"
-  },
-  "skipSite": {
-    "message": "Skip whole site"
-  },
-  "skippedBy": {
-    "message": "Left out because of the entry “$ENTRY$”.",
-    "placeholders": {
-      "entry": {
-        "content": "$1"
-      }
-    }
-  },
-  "display": {
-    "message": "Display"
-  },
-  "excludedTitle": {
-    "message": "Page & website filters"
-  },
-  "excludedHint": {
-    "message": "Text stays as it is on the sites and pages in this list. The list is kept on this device only."
-  },
-  "excludedEmpty": {
-    "message": "Nothing is excluded."
-  },
-  "addAddress": {
-    "message": "Add a site or page"
-  },
-  "address": {
-    "message": "Address of a site or page"
-  },
-  "leaveOut": {
-    "message": "Leave out"
-  },
-  "onlyPage": {
-    "message": "Only this page:"
-  },
-  "wholeSite": {
-    "message": "Whole site:"
-  },
-  "cancel": {
-    "message": "Cancel"
-  },
-  "addEntry": {
-    "message": "Add"
-  },
-  "site": {
-    "message": "Site"
-  },
-  "page": {
-    "message": "Page"
-  },
-  "removeEntry": {
-    "message": "Remove $ENTRY$",
-    "placeholders": {
-      "entry": {
-        "content": "$1"
-      }
-    }
-  },
-  "removed": {
-    "message": "$ENTRY$ removed",
-    "placeholders": {
-      "entry": {
-        "content": "$1"
-      }
-    }
-  },
-  "added": {
-    "message": "$ENTRY$ added",
-    "placeholders": {
-      "entry": {
-        "content": "$1"
-      }
-    }
-  },
-  "badAddress": {
-    "message": "This is no web address. Example: example.com"
-  },
-  "knownAddress": {
-    "message": "$ENTRY$ is in the list already.",
-    "placeholders": {
-      "entry": {
-        "content": "$1"
-      }
-    }
-  },
-  "filters": {
-    "message": "Filter pages & websites"
-  },
-  "manageFilters": {
-    "message": "Manage page & website filters"
-  },
-  "languages": {
-    "message": "Languages"
-  },
-  "scripts": {
-    "message": "Scripts"
-  },
-  "addLanguage": {
-    "message": "+ Add language"
-  },
-  "addScript": {
-    "message": "+ Add script"
-  },
-  "noLanguage": {
-    "message": "Nothing is respelled without a language."
-  },
-  "noScript": {
-    "message": "Nothing is respelled without a script."
-  },
-  "language_en": {
-    "message": "English"
-  },
-  "language_de": {
-    "message": "German"
-  },
-  "script_armenian": {
-    "message": "Armenian"
-  },
-  "script_bengali": {
-    "message": "Bengali"
-  },
-  "script_cyrillic": {
-    "message": "Cyrillic"
-  },
-  "script_devanagari": {
-    "message": "Devanagari"
-  },
-  "script_georgian": {
-    "message": "Georgian"
-  },
-  "script_greek": {
-    "message": "Greek"
-  },
-  "script_gujarati": {
-    "message": "Gujarati"
-  },
-  "script_hangul": {
-    "message": "Hangul"
-  },
-  "script_kana": {
-    "message": "Kana"
-  },
-  "script_kannada": {
-    "message": "Kannada"
-  },
-  "script_telugu": {
-    "message": "Telugu"
-  },
-  "script_thai": {
-    "message": "Thai"
-  },
-  "variant_en_us": {
-    "message": "American"
-  },
-  "variant_en_gb": {
-    "message": "British"
-  },
-  "variant_de_de": {
-    "message": "Standard"
-  },
-  "variant_armenian_eastern": {
-    "message": "Eastern"
-  },
-  "variant_bengali_standard": {
-    "message": "Standard"
-  },
-  "variant_cyrillic_bulgarian": {
-    "message": "Bulgarian"
-  },
-  "variant_cyrillic_kazakh": {
-    "message": "Kazakh"
-  },
-  "variant_cyrillic_kyrgyz": {
-    "message": "Kyrgyz"
-  },
-  "variant_cyrillic_macedonian": {
-    "message": "Macedonian"
-  },
-  "variant_cyrillic_mongolian": {
-    "message": "Mongolian"
-  },
-  "variant_cyrillic_russian": {
-    "message": "Russian"
-  },
-  "variant_cyrillic_serbian": {
-    "message": "Serbian"
-  },
-  "variant_cyrillic_ukrainian": {
-    "message": "Ukrainian"
-  },
-  "variant_devanagari_hindi": {
-    "message": "Hindi"
-  },
-  "variant_georgian_mkhedruli": {
-    "message": "Mkhedruli"
-  },
-  "variant_greek_modern": {
-    "message": "Modern"
-  },
-  "variant_gujarati_standard": {
-    "message": "Standard"
-  },
-  "variant_hangul_korean": {
-    "message": "Korean"
-  },
-  "variant_kana_hiragana": {
-    "message": "Hiragana"
-  },
-  "variant_kana_katakana": {
-    "message": "Katakana"
-  },
-  "variant_kannada_standard": {
-    "message": "Standard"
-  },
-  "variant_telugu_standard": {
-    "message": "Standard"
-  },
-  "variant_thai_standard": {
-    "message": "Standard"
-  },
-  "showMore": {
-    "message": "show more"
-  },
-  "showLess": {
-    "message": "show less"
-  },
-  "variantOf": {
-    "message": "Variant of $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "removeChoice": {
-    "message": "Remove $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "minMatchOf": {
-    "message": "Phonetic match for $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "scriptSettings": {
-    "message": "Settings for $NAME$: phonetic match $VALUE$, rare letters",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      },
-      "value": {
-        "content": "$2"
-      }
-    }
-  },
-  "colors": {
-    "message": "Colours"
-  },
-  "arrange": {
-    "message": "Rearrange"
-  },
-  "arrangeHint": {
-    "message": "If a word suits several scripts, the topmost one wins."
-  },
-  "hue": {
-    "message": "Hue"
-  },
-  "strength": {
-    "message": "Strength"
-  },
-  "evenWith": {
-    "message": "about as many words as $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "moveUp": {
-    "message": "Move $NAME$ up",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "moveDown": {
-    "message": "Move $NAME$ down",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "looksLike": {
-    "message": "This script looks very similar to: $NAME$\nIt is not recommended to have both active at the same time without telling them apart by colour.",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "settingOf": {
-    "message": "$NAME$ for $OTHER$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      },
-      "other": {
-        "content": "$2"
-      }
-    }
-  },
-  "partCount": {
-    "message": "$NAME$ of $OTHER$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      },
-      "other": {
-        "content": "$2"
-      }
-    }
-  },
-  "hints": {
-    "message": "Explain the settings"
-  },
-  "helpLanguages": {
-    "message": "The dialect affects the pronunciation"
-  },
-  "helpScripts": {
-    "message": "Opens the settings of the script"
-  },
-  "helpMarks": {
-    "message": "▾ marks where another script or language gets about as many words (estimate). Press it to move the slider there."
-  },
-  "helpRare": {
-    "message": "Uses letters that hardly come up otherwise, where they sound almost the same. The examples show what changes."
-  },
-  "helpColors": {
-    "message": "Respelled words get this colour on web pages, so that scripts can be told apart. No colour at strength 0."
-  },
-  "helpIpa": {
-    "message": "The bubble at a respelled word shows the original. IPA is the phonetic alphabet of dictionaries."
-  },
-  "unsaved": {
-    "message": "The browser did not save the last change. It will be tried again with the next one."
-  },
-  "unsavedList": {
-    "message": "The browser did not save the change."
-  },
-  "pairOf": {
-    "message": "Respell $LANGUAGE$ in $SCRIPT$",
-    "placeholders": {
-      "language": {
-        "content": "$1"
-      },
-      "script": {
-        "content": "$2"
-      }
-    }
-  },
-  "noPair": {
-    "message": "No language is respelled in these scripts at the moment. Languages can be chosen in the settings of each script."
-  }
+  "extDescription": { "message": "Respells words on web pages by sound in other scripts, such as Cyrillic, to practise reading them." },
+  "notHere": { "message": "Not active in this tab. If it was open before the installation, reload it." },
+  "showIpa": { "message": "Show IPA in the bubble" },
+  "minMatch": { "message": "Phonetic match at least" },
+  "moreWords": { "message": "more words" },
+  "closerSounds": { "message": "closer sounds" },
+  "default": { "message": "Reset to default" },
+  "lowestValue": { "message": "Minimum: $1" },
+  "highestValue": { "message": "Maximum: $1" },
+  "rareLetters": { "message": "Favour rare letters" },
+  "rareNone": { "message": "Every word gets the spelling that sounds closest." },
+  "rareUnchanged": { "message": "None of the example words changes at this setting." },
+  "rareExample": { "message": "$1: $2 instead of $3" },
+  "never": { "message": "never" },
+  "often": { "message": "often" },
+  "parts": { "message": "Respell in" },
+  "neverFields": { "message": "Text fields always stay as they are." },
+  "part_headings": { "message": "Headings" },
+  "part_links": { "message": "Links" },
+  "part_buttons": { "message": "Buttons" },
+  "part_menus": { "message": "Menus and navigation" },
+  "part_labels": { "message": "Form labels" },
+  "part_tables": { "message": "Tables" },
+  "part_code": { "message": "Code" },
+  "active": { "message": "active" },
+  "inactive": { "message": "inactive" },
+  "noFilter": { "message": "No filter" },
+  "skipPage": { "message": "Skip this page" },
+  "skipSite": { "message": "Skip whole site" },
+  "skippedBy": { "message": "Left out because of the entry “$1”." },
+  "display": { "message": "Display" },
+  "excludedTitle": { "message": "Page & website filters" },
+  "excludedHint": { "message": "Text stays as it is on the sites and pages in this list. The list is kept on this device only." },
+  "excludedEmpty": { "message": "Nothing is excluded." },
+  "addAddress": { "message": "Add a site or page" },
+  "address": { "message": "Address of a site or page" },
+  "leaveOut": { "message": "Leave out" },
+  "onlyPage": { "message": "Only this page:" },
+  "wholeSite": { "message": "Whole site:" },
+  "cancel": { "message": "Cancel" },
+  "addEntry": { "message": "Add" },
+  "site": { "message": "Site" },
+  "page": { "message": "Page" },
+  "removeEntry": { "message": "Remove $1" },
+  "removed": { "message": "$1 removed" },
+  "added": { "message": "$1 added" },
+  "badAddress": { "message": "This is no web address. Example: example.com" },
+  "knownAddress": { "message": "$1 is in the list already." },
+  "filters": { "message": "Filter pages & websites" },
+  "manageFilters": { "message": "Manage page & website filters" },
+  "languages": { "message": "Languages" },
+  "scripts": { "message": "Scripts" },
+  "addLanguage": { "message": "+ Add language" },
+  "addScript": { "message": "+ Add script" },
+  "noLanguage": { "message": "Nothing is respelled without a language." },
+  "noScript": { "message": "Nothing is respelled without a script." },
+  "language_en": { "message": "English" },
+  "language_de": { "message": "German" },
+  "script_armenian": { "message": "Armenian" },
+  "script_bengali": { "message": "Bengali" },
+  "script_cyrillic": { "message": "Cyrillic" },
+  "script_devanagari": { "message": "Devanagari" },
+  "script_georgian": { "message": "Georgian" },
+  "script_greek": { "message": "Greek" },
+  "script_gujarati": { "message": "Gujarati" },
+  "script_hangul": { "message": "Hangul" },
+  "script_kana": { "message": "Kana" },
+  "script_kannada": { "message": "Kannada" },
+  "script_telugu": { "message": "Telugu" },
+  "script_thai": { "message": "Thai" },
+  "variant_en_us": { "message": "American" },
+  "variant_en_gb": { "message": "British" },
+  "variant_de_de": { "message": "Standard" },
+  "variant_armenian_eastern": { "message": "Eastern" },
+  "variant_bengali_standard": { "message": "Standard" },
+  "variant_cyrillic_bulgarian": { "message": "Bulgarian" },
+  "variant_cyrillic_kazakh": { "message": "Kazakh" },
+  "variant_cyrillic_kyrgyz": { "message": "Kyrgyz" },
+  "variant_cyrillic_macedonian": { "message": "Macedonian" },
+  "variant_cyrillic_mongolian": { "message": "Mongolian" },
+  "variant_cyrillic_russian": { "message": "Russian" },
+  "variant_cyrillic_serbian": { "message": "Serbian" },
+  "variant_cyrillic_ukrainian": { "message": "Ukrainian" },
+  "variant_devanagari_hindi": { "message": "Hindi" },
+  "variant_georgian_mkhedruli": { "message": "Mkhedruli" },
+  "variant_greek_modern": { "message": "Modern" },
+  "variant_gujarati_standard": { "message": "Standard" },
+  "variant_hangul_korean": { "message": "Korean" },
+  "variant_kana_hiragana": { "message": "Hiragana" },
+  "variant_kana_katakana": { "message": "Katakana" },
+  "variant_kannada_standard": { "message": "Standard" },
+  "variant_telugu_standard": { "message": "Standard" },
+  "variant_thai_standard": { "message": "Standard" },
+  "showMore": { "message": "show more" },
+  "showLess": { "message": "show less" },
+  "variantOf": { "message": "Variant of $1" },
+  "removeChoice": { "message": "Remove $1" },
+  "minMatchOf": { "message": "Phonetic match for $1" },
+  "scriptSettings": { "message": "Settings for $1: phonetic match $2, rare letters" },
+  "colors": { "message": "Colours" },
+  "arrange": { "message": "Rearrange" },
+  "arrangeHint": { "message": "If a word suits several scripts, the topmost one wins." },
+  "hue": { "message": "Hue" },
+  "strength": { "message": "Strength" },
+  "evenWith": { "message": "about as many words as $1" },
+  "moveUp": { "message": "Move $1 up" },
+  "moveDown": { "message": "Move $1 down" },
+  "looksLike": { "message": "This script looks very similar to: $1\nIt is not recommended to have both active at the same time without telling them apart by colour." },
+  "settingOf": { "message": "$1 for $2" },
+  "partCount": { "message": "$1 of $2" },
+  "hints": { "message": "Explain the settings" },
+  "helpLanguages": { "message": "The dialect affects the pronunciation" },
+  "helpScripts": { "message": "Opens the settings of the script" },
+  "helpMarks": { "message": "▾ marks where another script or language gets about as many words (estimate). Press it to move the slider there." },
+  "helpRare": { "message": "Uses letters that hardly come up otherwise, where they sound almost the same. The examples show what changes." },
+  "helpColors": { "message": "Respelled words get this colour on web pages, so that scripts can be told apart. No colour at strength 0." },
+  "helpIpa": { "message": "The bubble at a respelled word shows the original. IPA is the phonetic alphabet of dictionaries." },
+  "unsaved": { "message": "The browser did not save the last change. It will be tried again with the next one." },
+  "unsavedList": { "message": "The browser did not save the change." },
+  "pairOf": { "message": "Respell $1 in $2" },
+  "noPair": { "message": "No language is respelled in these scripts at the moment. Languages can be chosen in the settings of each script." }
 }

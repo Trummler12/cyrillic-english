@@ -1,7 +1,7 @@
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
-import '../src/dom/page.css';
-import styles from '../src/dom/page.css?inline';
+import '../src/styles/page.css';
+import styles from '../src/styles/page.css?inline';
 import { closestAcross } from '../src/dom/trees.ts';
 import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { noteLanguage, Respeller } from '../src/dom/respeller.ts';
@@ -9,7 +9,7 @@ import { Tooltip } from '../src/dom/tooltip.ts';
 import { createLetterStore } from '../src/engine/letters.ts';
 import { createRareTransliterator } from '../src/engine/rarity.ts';
 import { type Spelling, spellInFirst } from '../src/engine/transliterate.ts';
-import { type Dialect, isPaired, known, type Language, LANGUAGES, matchOf, SCRIPTS } from '../src/shared/catalog.ts';
+import { isPaired, known, type Language, LANGUAGES, matchOf, SCRIPTS } from '../src/shared/catalog.ts';
 import { DEFAULT_RARE } from '../src/shared/config.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
 import type { AddressRequest, FrameBubble, LettersRequest, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';

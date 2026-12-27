@@ -29,6 +29,6 @@ test('the example in the popup is mixed like the words on a page', () => {
   const mixes = (file: string): string[] => (readFileSync(file, 'utf8').match(/oklch\((from currentColor|0\.62).*/g) ?? [])
     .map((mix) => mix.replaceAll(/var\(--[\w-]+\)/g, 'var'))
     .filter((mix) => mix.includes('0.62') ? mix.includes('var) var') : true);
-  expect(mixes('src/dom/page.css')).toHaveLength(3);
-  expect(mixes('src/ui/choices.css')).toEqual(mixes('src/dom/page.css'));
+  expect(mixes('src/styles/page.css')).toHaveLength(3);
+  expect(mixes('src/styles/sliders.css')).toEqual(mixes('src/styles/page.css'));
 });

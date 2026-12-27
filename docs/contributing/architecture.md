@@ -1,5 +1,21 @@
 # Architecture
 
+## Where things are
+
+| Folder | Holds |
+|---|---|
+| `entrypoints/` | What the browser starts: the script in web pages, the background script, and the popup and options page. `popup/` is divided by the parts of the popup |
+| `src/dom/` | Everything that touches a web page: finding text, showing the respelling, the bubble |
+| `src/engine/` | From IPA to letters, without any browser: sounds, distances, rare letters, and in `packs/` one file for each script |
+| `src/lang/` | Source languages: telling them apart, finding words, choosing a pronunciation |
+| `src/shared/` | What several of these need: the catalog of languages and scripts, settings, messages, defaults |
+| `src/ui/` | Building blocks of the popup and options page, which know no single language or script |
+| `src/styles/` | All styles. `page.css` is for web pages, the others are for the extension's own pages |
+| `public/` | Copied into the extension as it is: dictionaries, word samples, icons, texts |
+| `scripts/` | Build the dictionaries and letter values, and measure |
+
+The place and the format of `public/_locales/<language>/messages.json` are set by the browsers: an object with `message` for each text, and `$1` to `$9` for what is filled in.
+
 ## From page text to respelling
 
 1. `src/dom/blocks.ts` collects text nodes and groups them by block, so that a sentence with links or bold words stays one sentence. Code, inputs, editable areas, and anything marked `translate="no"` are left out. Elements the user switched off (`src/dom/parts.ts`) and inline elements declared in another language stay as they are, but still count when their sentence is judged.

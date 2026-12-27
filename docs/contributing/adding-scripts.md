@@ -21,6 +21,6 @@ The type check and `tests/unit/catalog-complete.test.ts` name whatever is missin
 
 ## Merging branches that add different ones
 
-Both sides of a conflict in a list are kept. In `messages.json`, Git counts the `},` that both entries end with only once, so it has to be added between them.
+Both sides of a conflict in a list are kept. `messages.json` has one text per line; if both sides added one at the end, a comma is missing between them.
 
 The files that scripts write are not merged by hand: `npm run build:rarity` and `npm run rate:coverage` bring them up to date afterwards. That is also needed without a conflict if one branch added a language and the other a script, as they lack the values for each other.
