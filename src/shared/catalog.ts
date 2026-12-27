@@ -12,6 +12,7 @@ const scripts = {
     'cyrillic-russian',
     'cyrillic-bulgarian',
     'cyrillic-macedonian',
+    'cyrillic-mongolian',
     'cyrillic-serbian',
     'cyrillic-ukrainian',
   ],
