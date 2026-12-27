@@ -225,6 +225,9 @@
   "script_greek": {
     "message": "Greek"
   },
+  "script_hangul": {
+    "message": "Hangul"
+  },
   "script_kana": {
     "message": "Kana"
   },
@@ -245,6 +248,9 @@
   },
   "variant_greek_modern": {
     "message": "Modern"
+  },
+  "variant_hangul_korean": {
+    "message": "Korean"
   },
   "variant_kana_hiragana": {
     "message": "Hiragana"
