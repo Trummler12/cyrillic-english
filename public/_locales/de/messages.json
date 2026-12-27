@@ -243,6 +243,9 @@
   "script_kana": {
     "message": "Kana"
   },
+  "script_thai": {
+    "message": "Thailändisch"
+  },
   "variant_en_us": {
     "message": "Amerikanisch"
   },
@@ -290,6 +293,9 @@
   },
   "variant_kana_katakana": {
     "message": "Katakana"
+  },
+  "variant_thai_standard": {
+    "message": "Standard"
   },
   "showMore": {
     "message": "mehr anzeigen"
