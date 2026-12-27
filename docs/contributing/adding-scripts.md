@@ -18,6 +18,10 @@ The type check and `tests/unit/catalog-complete.test.ts` name whatever is missin
 3. **Sounds:** add sounds that no language had before to `src/engine/phonemes.ts` and `phonetics.ts`.
 4. **Names, rare letters and tests** as above, and words for `src/lang/examples.ts`.
 
-A language and a script that were added in separate branches lack the letter values for each other, although Git merges them without a conflict. Bring the second branch up to date with `main` before it is merged and run `npm run build:rarity` there.
-
 A language other than English takes more than that: detecting sentences, finding words and choosing between readings only know English so far.
+
+## Merging branches that add different ones
+
+Both sides of a conflict in a list are kept. In `messages.json`, Git counts the `},` that both entries end with only once, so it has to be added between them.
+
+A language and a script that were added in separate branches lack the letter values for each other, although Git merges them without a conflict. Bring the second branch up to date with `main` before it is merged and run `npm run build:rarity` there.

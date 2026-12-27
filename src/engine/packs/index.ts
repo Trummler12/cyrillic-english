@@ -1,10 +1,11 @@
 import type { Dialect, ScriptVariant } from '../../shared/catalog.ts';
 import type { ScriptPack } from '../script-pack.ts';
+// The imports of a script stay together, so that branches which add different ones are easy to merge.
 import { cyrillicRussian } from './cyrillic-russian.ts';
-import { cyrillicUkrainian } from './cyrillic-ukrainian.ts';
-import { greekModern } from './greek-modern.ts';
 import cyrillicRussianRarity from './rarity/cyrillic-russian.json' with { type: 'json' };
+import { cyrillicUkrainian } from './cyrillic-ukrainian.ts';
 import cyrillicUkrainianRarity from './rarity/cyrillic-ukrainian.json' with { type: 'json' };
+import { greekModern } from './greek-modern.ts';
 import greekModernRarity from './rarity/greek-modern.json' with { type: 'json' };
 
 export const PACKS: Record<ScriptVariant, ScriptPack> = {
