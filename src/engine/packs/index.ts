@@ -9,6 +9,8 @@ import { cyrillicBulgarian } from './cyrillic-bulgarian.ts';
 import cyrillicBulgarianRarity from './rarity/cyrillic-bulgarian.json' with { type: 'json' };
 import { cyrillicKazakh } from './cyrillic-kazakh.ts';
 import cyrillicKazakhRarity from './rarity/cyrillic-kazakh.json' with { type: 'json' };
+import { cyrillicKyrgyz } from './cyrillic-kyrgyz.ts';
+import cyrillicKyrgyzRarity from './rarity/cyrillic-kyrgyz.json' with { type: 'json' };
 import { cyrillicMacedonian } from './cyrillic-macedonian.ts';
 import cyrillicMacedonianRarity from './rarity/cyrillic-macedonian.json' with { type: 'json' };
 import { cyrillicRussian } from './cyrillic-russian.ts';
@@ -38,6 +40,7 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'bengali-standard': bengaliStandard,
   'cyrillic-bulgarian': cyrillicBulgarian,
   'cyrillic-kazakh': cyrillicKazakh,
+  'cyrillic-kyrgyz': cyrillicKyrgyz,
   'cyrillic-macedonian': cyrillicMacedonian,
   'cyrillic-russian': cyrillicRussian,
   'cyrillic-serbian': cyrillicSerbian,
@@ -73,6 +76,7 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'bengali-standard': values(bengaliStandardRarity),
   'cyrillic-bulgarian': values(cyrillicBulgarianRarity),
   'cyrillic-kazakh': values(cyrillicKazakhRarity),
+  'cyrillic-kyrgyz': values(cyrillicKyrgyzRarity),
   'cyrillic-macedonian': values(cyrillicMacedonianRarity),
   'cyrillic-russian': values(cyrillicRussianRarity),
   'cyrillic-serbian': values(cyrillicSerbianRarity),

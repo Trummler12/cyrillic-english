@@ -19,6 +19,9 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-kazakh | en-us | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 84 % | 62 % |
 | cyrillic-kazakh | en-gb | 98 % (85 %) | 100 % | 100 % | 100 % | 98 % | 76 % | 59 % |
 | cyrillic-kazakh | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 67 % |
+| cyrillic-kyrgyz | en-us | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 84 % | 55 % |
+| cyrillic-kyrgyz | en-gb | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 77 % | 54 % |
+| cyrillic-kyrgyz | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 69 % |
 | cyrillic-macedonian | en-us | 87 % (83 %) | 97 % | 95 % | 88 % | 87 % | 56 % | 25 % |
 | cyrillic-macedonian | en-gb | 87 % (83 %) | 97 % | 94 % | 88 % | 84 % | 47 % | 26 % |
 | cyrillic-macedonian | de-de | 100 % (83 %) | 100 % | 100 % | 100 % | 100 % | 74 % | 40 % |
