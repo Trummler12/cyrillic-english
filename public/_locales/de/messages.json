@@ -213,6 +213,9 @@
   "language_en": {
     "message": "Englisch"
   },
+  "language_de": {
+    "message": "Deutsch"
+  },
   "script_cyrillic": {
     "message": "Kyrillisch"
   },
@@ -227,6 +230,9 @@
   },
   "variant_en_gb": {
     "message": "Britisch"
+  },
+  "variant_de_de": {
+    "message": "Standarddeutsch"
   },
   "variant_cyrillic_russian": {
     "message": "Russisch"

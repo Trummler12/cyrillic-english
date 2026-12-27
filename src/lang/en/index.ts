@@ -14,4 +14,12 @@ export function isShortened({ key }: Word, before: string, after: string): boole
   return SHORTENED.has(key) && GOES_ON.test(after);
 }
 
-export const english: LanguageRules = { letters: 'A-Za-z', isShortened, pickPronunciation };
+const VOICELESS = /(?:p|t|k|f|θ)$/;
+const HISSING = /(?:s|z|ʃ|ʒ|tʃ|dʒ)$/;
+
+function shortS(ipa: string): string {
+  if (HISSING.test(ipa)) return 'ɪ z';
+  return VOICELESS.test(ipa) ? 's' : 'z';
+}
+
+export const english: LanguageRules = { letters: 'A-Za-z', isShortened, shortS, pickPronunciation };

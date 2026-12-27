@@ -4,11 +4,13 @@
 // `npm run build:dict` builds all languages; names after `--` limit it to those.
 import { mkdir, writeFile } from 'node:fs/promises';
 import type { Language } from '../src/shared/catalog.ts';
+import { german } from './dict/de.ts';
 import { english } from './dict/en.ts';
 import type { Dictionaries } from './dict/sources.ts';
 
 const BUILDERS: Record<Language, () => Promise<Dictionaries>> = {
   en: english,
+  de: german,
 };
 
 // The most frequent words as they are, then evenly spaced picks that stand for the words around them.

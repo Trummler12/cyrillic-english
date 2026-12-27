@@ -15,8 +15,9 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   // Many good spellings are just below 85, such as "δε" for "the".
   'greek-modern': { en: 83 },
   // Every consonant without a vowel gets one, so even the usual spellings of loanwords are far from the English sound.
-  'kana-hiragana': { en: 75 },
-  'kana-katakana': { en: 75 },
+  // German suits kana better, as most of its syllables end in a vowel or n.
+  'kana-hiragana': { en: 75, de: 80 },
+  'kana-katakana': { en: 75, de: 80 },
 };
 export const LOWEST_MATCH = 70;
 export const HIGHEST_MATCH = 95;

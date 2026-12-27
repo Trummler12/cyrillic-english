@@ -6,6 +6,7 @@ import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
 import { createTransliterator, spellInFirst } from '../../src/engine/transliterate.ts';
 import type { Tint } from '../../src/shared/catalog.ts';
 import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
+import { RULES } from '../../src/lang/rules.ts';
 
 declare global {
   interface Window {
@@ -46,7 +47,7 @@ window.startRespeller = async (tsv, styles) => {
           window.lookupFailures--;
           throw new Error('No answer');
         }
-        return Object.fromEntries(words.flatMap((w) => { const p = lookUp(dictionary, w); return p ? [[w, p]] : []; }));
+        return Object.fromEntries(words.flatMap((w) => { const p = lookUp(dictionary, w, RULES.en); return p ? [[w, p]] : []; }));
       },
     });
     return window.respeller.start(waiting);

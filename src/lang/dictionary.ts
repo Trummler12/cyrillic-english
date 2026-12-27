@@ -1,3 +1,5 @@
+import type { LanguageRules } from './rules.ts';
+
 export type Dictionary = Map<string, string>;
 
 export function parseDictionary(tsv: string): Dictionary {
@@ -9,22 +11,14 @@ export function parseDictionary(tsv: string): Dictionary {
   return dict;
 }
 
-const VOICELESS = /(?:p|t|k|f|θ)$/;
-const HISSING = /(?:s|z|ʃ|ʒ|tʃ|dʒ)$/;
-
-/** Returns all pronunciations of a lower-cased word, or null. */
-export function lookUp(dict: Dictionary, word: string): string[] | null {
+/** Returns all pronunciations of a word as the dictionary spells it, or null. */
+export function lookUp(dict: Dictionary, word: string, { shortS }: Pick<LanguageRules, 'shortS'>): string[] | null {
   const direct = dict.get(word);
   if (direct) return direct.split('|');
 
   if (word.endsWith("'s")) {
     const stem = dict.get(word.slice(0, -2));
-    return stem ? stem.split('|').map(addPossessive) : null;
+    return stem ? stem.split('|').map((ipa) => `${ipa} ${shortS(ipa)}`) : null;
   }
   return null;
-}
-
-function addPossessive(ipa: string): string {
-  if (HISSING.test(ipa)) return `${ipa} ɪ z`;
-  return `${ipa} ${VOICELESS.test(ipa) ? 's' : 'z'}`;
 }

@@ -3,6 +3,7 @@ import { DEFAULT_MATCH, DEFAULT_MATCHES } from './config.ts';
 // One entry per line, so that branches which add different ones are easy to merge.
 const languages = {
   en: ['en-us', 'en-gb'],
+  de: ['de-de'],
 } as const;
 const scripts = {
   cyrillic: [
@@ -55,10 +56,9 @@ export interface ScriptChoice extends Choice<ScriptVariant> {
 export type Matches = Record<string, number>;
 
 const pair = (dialect: Dialect, variant: ScriptVariant): string => `${dialect}/${variant}`;
-export function defaultMatchOf(dialect: Dialect, variant: ScriptVariant): number {
-  const language = Object.keys(languages).find((id) => LANGUAGES[id]!.includes(dialect)) as Language;
-  return DEFAULT_MATCHES[variant]?.[language] ?? DEFAULT_MATCH;
-}
+export const languageOf = (dialect: Dialect): Language => Object.keys(languages).find((id) => LANGUAGES[id]!.includes(dialect)) as Language;
+export const defaultMatchOf = (dialect: Dialect, variant: ScriptVariant): number =>
+  DEFAULT_MATCHES[variant]?.[languageOf(dialect)] ?? DEFAULT_MATCH;
 export const matchOf = (matches: Matches, dialect: Dialect, variant: ScriptVariant): number =>
   matches[pair(dialect, variant)] ?? defaultMatchOf(dialect, variant);
 export const withMatch = (matches: Matches, dialect: Dialect, variant: ScriptVariant, value: number): Matches =>
@@ -97,10 +97,10 @@ export function newLanguage(id: string, systemLanguage: string): LanguageChoice 
 
 export const newScript = (id: string): ScriptChoice => ({ id, on: true, variant: SCRIPTS[id]![0]! });
 
-/** The list before anyone changed it: the system's language if it is on offer, otherwise English. */
+/** The list before anyone changed it: the system's language if it is on offer, and English, which much of the web is in. */
 export function defaultLanguages(systemLanguage: string): LanguageChoice[] {
   const id = systemLanguage.split('-')[0]!.toLowerCase();
-  return [newLanguage(Object.hasOwn(LANGUAGES, id) ? id : 'en', systemLanguage)];
+  return [...new Set([Object.hasOwn(LANGUAGES, id) ? id : 'en', 'en'])].map((one) => newLanguage(one, systemLanguage));
 }
 
 /**

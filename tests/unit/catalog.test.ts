@@ -4,9 +4,13 @@ import { defaultLanguages, known, LANGUAGES, lookalikeOf, matchOf, newScript, SC
 test.each([
   ['en-US', 'en-us'], ['en', 'en-us'], ['en-CA', 'en-us'], ['en-GB', 'en-gb'], ['en-AU', 'en-gb'],
   // Not on offer yet, or never.
-  ['de-CH', 'en-us'], ['constructor', 'en-us'],
+  ['fr-CH', 'en-us'], ['constructor', 'en-us'],
 ])('a system in %s starts with %s', (system, variant) => {
   expect(defaultLanguages(system)).toEqual([{ id: 'en', on: true, variant }]);
+});
+
+test('a system in another language on offer starts with that and English', () => {
+  expect(defaultLanguages('de-CH')).toEqual([{ id: 'de', on: true, variant: 'de-de' }, { id: 'en', on: true, variant: 'en-us' }]);
 });
 
 test('entries from a later version are dropped', () => {

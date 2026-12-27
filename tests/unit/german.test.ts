@@ -1,0 +1,110 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { wiktionaryToIpa } from '../../scripts/dict/de-convert.ts';
+import { formatIpa, isPhoneme, parseIpa, stripStress } from '../../src/engine/phonemes.ts';
+import { isSound, toSegments } from '../../src/engine/phonetics.ts';
+import { PACKS } from '../../src/engine/packs/index.ts';
+import { createTransliterator } from '../../src/engine/transliterate.ts';
+import { judgeSentence } from '../../src/lang/detect.ts';
+import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
+import { RULES } from '../../src/lang/rules.ts';
+import { findWords } from '../../src/lang/words.ts';
+import type { ScriptVariant } from '../../src/shared/catalog.ts';
+
+const dictionary = parseDictionary(readFileSync('public/dict/de-de.tsv', 'utf8'));
+const { letters, pickPronunciation, isShortened } = RULES.de;
+const sound = (word: string): string => (lookUp(dictionary, word, RULES.de)?.[0] ?? '-').replaceAll(' ', '');
+
+it.each([
+  ['/ˈfaːɐ̯ˌʁaːt/', 'f ˈaː ɐ ʁ ˌaː t'],
+  ['/ˈhɔɪ̯zɐ/', 'h ˈɔɪ z ɐ'],
+  ['/t͡svaɪ̯/', 'ts v aɪ'],
+  ['/ˈleːbn̩/', 'l ˈeː b ɘ n'],
+  ['/faˈmiːli̯ə/', 'f a m ˈiː l j ɘ'],
+  ['/mɪlç/', 'm ɪ l ç'],
+  ['/ʁɛstoˈʁɑ̃ː/', 'ʁ ɛ s t o ʁ ˈa ŋ'],
+])('reads %s from Wiktionary', (source, ipa) => expect(wiktionaryToIpa(source)).toBe(ipa));
+
+it('gives nothing for sounds that no script is described for', () => expect(wiktionaryToIpa('/ˈɬa/')).toBeNull());
+
+describe('the German dictionary', () => {
+  it('contains only known phonemes, and a stress in every word', () => {
+    const all = new Set<string>();
+    const flat: string[] = [];
+    for (const [word, entry] of dictionary) {
+      for (const ipa of entry.split('|')) {
+        for (const p of parseIpa(ipa.replace('^', ''))) all.add(p);
+        if (!ipa.includes('ˈ')) flat.push(word);
+      }
+    }
+    expect([...all].filter((p) => !isPhoneme(stripStress(p)) || !toSegments([p]).every((s) => isSound(s.sound)))).toEqual([]);
+    expect(flat).toEqual([]);
+  });
+
+  it.each([
+    ['richtig', 'ʁˈɪçtɪç'], ['könige', 'kˈøːnɪɡɘ'], ['leben', 'lˈeːbɘn'], ['daran', 'daʁˈan'], ['unmöglich', 'ˈʊnmøːklɪç'],
+    ['übersetzt', 'ˌyːbɐzˈɛtst'], ['ist', 'ˈɪst'], ['anders', 'ˈandɐs'], ['tun', 'tˈuːn'], ['die', 'dˈiː'], ['kosten', 'kˈɔstɘn'],
+  ])('has the usual pronunciation of "%s"', (word, expected) => expect(sound(word)).toBe(expected));
+
+  it('gives Swiss spellings the vowel of those with ß', () => {
+    for (const [swiss, german] of [['strasse', 'straße'], ['grosse', 'große'], ['fuss', 'fuß'], ['weiss', 'weiß'], ['schliessen', 'schließen']]) {
+      expect(sound(swiss!)).toBe(sound(german!));
+    }
+    // Words of their own.
+    expect(sound('masse')).toBe('mˈasɘ');
+    expect(sound('busse')).toBe('bˈʊsɘ');
+    // From before 1996.
+    expect(sound('daß')).toBe(sound('dass'));
+  });
+
+  it.each(['modern', 'umfahren', 'montage'])('leaves out "%s", which is two words', (word) => expect(sound(word)).toBe('-'));
+
+  it('takes the short form of "es"', () => expect(sound("geht's")).toBe('ɡˈeːts'));
+});
+
+describe('words with and without a capital', () => {
+  const say = (sentence: string, word: string): string | undefined => {
+    const words = findWords(sentence, letters);
+    const at = words.findIndex(({ text }) => text === word);
+    return pickPronunciation(words[at]!.key, lookUp(dictionary, words[at]!.key, RULES.de)!, { sentence, words, at })?.replaceAll(' ', '');
+  };
+  it('are told apart within a sentence', () => {
+    expect(say('Das ist der Weg nach Hause.', 'Weg')).toBe('vˈeːk');
+    expect(say('Er ist schon weg.', 'weg')).toBe('vˈɛk');
+    expect(say('Sie sucht nach der Sucht.', 'sucht')).toBe('zˈuːxt');
+    expect(say('Sie sucht nach der Sucht.', 'Sucht')).toBe('zˈʊxt');
+  });
+  it('stay as they are at the beginning of one', () => {
+    expect(say('Weg damit!', 'Weg')).toBeUndefined();
+    expect(say('Die Frau geht.', 'Die')).toBe('dˈiː');
+  });
+});
+
+it('tells abbreviations by what follows', () => {
+  const [word] = findWords('Nr. 5', letters);
+  expect(isShortened(word!, '', '. 5')).toBe(true);
+  expect(isShortened(word!, '', ' 5')).toBe(false);
+});
+
+it.each([
+  'Das Modell wurde mit einer grossen Menge Text trainiert.',
+  'Über die Brücke fährt heute kein Zug mehr, weil sie für den Verkehr gesperrt ist.',
+])('recognises %s', (sentence) => {
+  expect(judgeSentence(sentence, 'de')).toBe('yes');
+  expect(judgeSentence(sentence, 'en')).toBe('no');
+});
+
+describe('spelling German', () => {
+  const words = ['nacht', 'ich', 'schule', 'haben', 'zwei', 'müller', 'zurück', 'könig', 'rot', 'deutsch'];
+  it.each([
+    ['cyrillic-russian', 'нахт их шуле хабен цвай мюла цурюк кёних рот дойч'],
+    ['cyrillic-ukrainian', 'нахт іх шуле габен цвай мюла цурюк кених рот дойч'],
+    ['greek-modern', 'ναχτ ιχ σούλε χάμπεν τσβάι μύλα τσουρύκ κένιχ ρωτ ντόιτς'],
+    ['kana-katakana', 'ナッハト イヒ シューレ ハーベン ツヴァイ ミュラ ツリュック ケーニヒ ロート ドイチ'],
+  ] as [ScriptVariant, string][])('in %s', (variant, expected) => {
+    const spell = createTransliterator(PACKS[variant]);
+    expect(words.map((word) => spell(lookUp(dictionary, word, RULES.de)![0]!)!.text).join(' ')).toBe(expected);
+  });
+});
+
+it('shows the weak e as dictionaries write it', () => expect(formatIpa('h ˈaː b ɘ n')).toBe('/hˈaːbən/'));
