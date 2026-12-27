@@ -301,7 +301,7 @@ test('Cyrillic can be switched to Ukrainian', async ({ context, extensionId }) =
 
 test('German can be added next to English, sentence by sentence', async ({ context, extensionId }) => {
   await context.route(`${PAGE}de`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<html lang="de">
-    <p id="de">Die Schule in der Strasse ist für alle Kinder da, und der Weg ist nicht weit.</p>
+    <p id="de">Die Schule in der Strasse ist für alle Kinder da, und der Weg über die Brücke ist nicht weit.</p>
     <p id="start">Unterschied ist das keiner. Weg ist das nicht. Der Gerichtsmediziner ist nicht da.</p>
     <p id="mixed">Er hat das nicht so gemeint. This is what they said to him about the school. <span lang="en">Weekend</span></p>
     <p id="quote">Das ist für mich ein <i lang="en">weekend</i> und nicht mehr.</p></html>` }));
@@ -318,6 +318,7 @@ test('German can be added next to English, sentence by sentence', async ({ conte
   await expect(word('de', 'Schule')).toHaveAttribute('data-cyren', 'Шуле');
   await expect(word('de', 'Strasse')).toHaveAttribute('data-cyren', 'Штрасе');
   await expect(word('de', 'für')).toHaveAttribute('data-cyren', 'фюа');
+  await expect(word('de', 'über')).toHaveAttribute('data-cyren', 'юба');
   // The noun, not "weg" with its short vowel.
   await expect(word('de', 'Weg')).toHaveAttribute('data-ipa', 'v ˈeː k');
   await expect(word('mixed', 'nicht')).toBeAttached();
