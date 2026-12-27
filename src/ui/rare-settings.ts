@@ -24,7 +24,8 @@ export interface RareOptions {
   name: string;
   texts: RareTexts;
   save: () => void;
-  examples: (strength: number, matches: Matches) => Promise<Example[]>;
+  /** Null while no language in use has letters to favour. */
+  examples: (strength: number, matches: Matches) => Promise<Example[] | null>;
 }
 
 /**
@@ -49,7 +50,8 @@ export function rareSettings(
     const strength = Number(input.value);
     const found = await examples(strength, current);
     if (turn !== latest) return;
-    const lines = strength === 0 ? [texts.none] : found.length === 0 ? [texts.unchanged] : found.slice(0, RARE_EXAMPLES).map(texts.example);
+    element.inert = found === null;
+    const lines = found === null ? [] : strength === 0 ? [texts.none] : found.length === 0 ? [texts.unchanged] : found.slice(0, RARE_EXAMPLES).map(texts.example);
     list.replaceChildren(...lines.map((textContent) => make('div', { textContent })));
   }
   input.addEventListener('input', () => void show());

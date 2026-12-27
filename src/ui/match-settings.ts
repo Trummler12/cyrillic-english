@@ -20,6 +20,12 @@ export interface MatchSettingsOptions {
   matches: Matches;
   save: (matches: Matches) => void;
   estimate: (language: LanguageChoice, script: ScriptChoice) => Promise<Estimate>;
+  /** Whether a language is respelled in a script at all. */
+  pairs: {
+    isOn: (language: LanguageChoice, script: ScriptChoice) => boolean;
+    startsOn: (language: LanguageChoice, script: ScriptChoice) => boolean;
+    save: (language: LanguageChoice, script: ScriptChoice, on: boolean) => void;
+  };
   /** Further settings of a script, if it has any, shown below its sliders; they are told when a minimum changes. */
   more?: (script: ScriptChoice) => { element: HTMLElement; update: (matches: Matches) => void } | null;
   /** With the dialect, as every dialect has a value of its own. */
@@ -37,6 +43,7 @@ export interface MatchSettingsOptions {
     highest: (value: string) => string;
     default: (value: string) => string;
     label: (script: string) => string;
+    pair: (language: string, script: string) => string;
     evenWith: (name: string) => string;
   };
 }
@@ -76,7 +83,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
 
   /** The scripts that are on, in order, with their minimum for a language. */
   async function layersFor(language: LanguageChoice): Promise<{ scripts: ScriptChoice[]; weights: readonly number[]; layers: Layer[] }> {
-    const scripts = options.scripts().filter(({ on }) => on);
+    const scripts = options.scripts().filter((script) => script.on && options.pairs.isOn(language, script));
     const estimates = await Promise.all(scripts.map((script) => options.estimate(language, script)));
     return {
       scripts,
@@ -88,8 +95,8 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
   }
 
   async function marksFor(script: ScriptChoice, language: LanguageChoice): Promise<Mark[]> {
-    if (!script.on || !language.on) return [];
-    const languages = options.languages().filter(({ on, id }) => on && id !== language.id);
+    if (!script.on || !language.on || !options.pairs.isOn(language, script)) return [];
+    const languages = options.languages().filter((other) => other.on && other.id !== language.id && options.pairs.isOn(other, script));
     if (languages.length === 0 && options.scripts().filter(({ on }) => on).length < 2) return [];
     const { scripts, weights, layers } = await layersFor(language);
     const own = scripts.findIndex(({ id }) => id === script.id);
@@ -122,9 +129,10 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
     let latest = 0;
 
     const showValue = (): void => {
-      const values = options.languages().map(({ variant }) => matchOf(matches, variant, script.variant));
+      const languages = options.languages();
+      const values = languages.filter((language) => options.pairs.isOn(language, script)).map(({ variant }) => matchOf(matches, variant, script.variant));
       const [least, most] = [Math.min(...values), Math.max(...values)];
-      button.disabled = values.length === 0;
+      button.disabled = languages.length === 0;
       const value = values.length === 0 ? '–' : atLeast(least === most ? least : `${least}–${most}`);
       button.title = texts.button(scriptName(script.id), value);
       button.ariaLabel = button.title;
@@ -187,11 +195,22 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
             showAllMarks();
           });
           onSet(input, () => options.save(matches));
-          const heading = make('div', { className: 'row' }, make('span', { textContent: languageName(language) }));
-          // With one language there is nothing to tell apart.
-          heading.hidden = languages.length < 2;
-          return make('div', { className: 'slider' }, heading, marks, make('div', { className: 'marks' }, value), input,
+          const box = make('input', {
+            type: 'checkbox', checked: options.pairs.isOn(language, script), ariaLabel: texts.pair(languageName(language), scriptName(script.id)),
+          });
+          const heading = make('div', { className: 'row pair' }, box, make('span', { textContent: languageName(language) }));
+          // With one language, the script itself can be switched off instead.
+          const needed = languages.length > 1 || !options.pairs.startsOn(language, script) || !box.checked;
+          const control = make('div', { className: 'control', inert: !box.checked }, marks, make('div', { className: 'marks' }, value), input,
             defaultMark(input, start, texts.default(atLeast(start))));
+          box.addEventListener('change', () => {
+            control.inert = !box.checked;
+            options.pairs.save(language, script, box.checked);
+            showValue();
+            more?.update(matches);
+            showAllMarks();
+          });
+          return make('div', { className: 'slider' }, ...(needed ? [heading] : []), control);
         }),
         make('p', { className: 'row hint ends', ariaHidden: 'true' },
           make('span', { textContent: texts.lower, title: texts.lowest(atLeast(LOWEST_MATCH)) }),
