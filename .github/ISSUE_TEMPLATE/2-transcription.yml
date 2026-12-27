@@ -20,14 +20,19 @@ body:
     id: dialect
     attributes:
       label: Dialect setting
-      options: [American, British]
+      options:
+        - American
+        - British
     validations:
       required: true
   - type: dropdown
     id: script
     attributes:
       label: Script
-      options: [Cyrillic (Russian), Cyrillic (Ukrainian), Greek (Modern)]
+      options:
+        - Cyrillic (Russian)
+        - Cyrillic (Ukrainian)
+        - Greek (Modern)
     validations:
       required: true
   - type: input
@@ -40,7 +45,7 @@ body:
     id: rare
     attributes:
       label: Favour rare letters
-      description: Where the slider stands, right below. It changes the spelling of some words. Greek has no such setting.
+      description: Where the slider stands, right below. It changes the spelling of some words. Some scripts have no such setting.
       placeholder: in the middle
   - type: input
     id: shown

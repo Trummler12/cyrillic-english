@@ -22,22 +22,22 @@ An abbreviation that is a word itself, such as "no." and "fig.", is told on the 
 
 ## Sample
 
-`public/sample/` holds 2000 words per dialect that stand for running text: word, pronunciation, and occurrences per million. The first 500 are the most frequent words. The other 1500 are picked at even distances along the rest of the list, so that each stands for the words around it. Contractions such as "don't", which the list splits, are put together again. The counts come from film subtitles, so shares on web pages differ a little. The licence covers these files. `src/engine/packs/rarity.json` holds a few figures per script that are calculated from them; it is taken to be free of that licence, as it contains none of the list, but this has not been checked by a lawyer.
+`public/sample/` holds 2000 words per dialect that stand for running text: word, pronunciation, and occurrences per million. The first 500 are the most frequent words. The other 1500 are picked at even distances along the rest of the list, so that each stands for the words around it. Contractions such as "don't", which the list splits, are put together again. The counts come from film subtitles, so shares on web pages differ a little. The licence covers these files. `src/engine/packs/rarity/` holds a few figures per script that are calculated from them; it is taken to be free of that licence, as it contains none of the list, but this has not been checked by a lawyer.
 
 ## Coverage
 
 Measured on a [subtitle word list](https://github.com/hermitdave/FrequencyWords) with 50,000 entries, by share of running words: CMUdict knows 99.0 %, Britfone alone 95.7 %.
 
-Share of running words respelled, by minimum match, for American and British. This follows from the sample above, so words that the dictionaries lack do not count:
+Share of running words respelled, by minimum match, as printed by `npm run rate:coverage`. This follows from the sample above, so words that the dictionaries lack do not count:
 
-| Minimum match | Cyrillic (Russian), US | GB | Cyrillic (Ukrainian), US | GB | Greek (modern), US | GB |
-|---|---|---|---|---|---|---|
-| 70 % | 100 % | 100 % | 97 % | 97 % | 100 % | 100 % |
-| 80 % | 90 % | 86 % | 90 % | 90 % | 95 % | 95 % |
-| 83 % (default for Greek) | 89 % | 80 % | 88 % | 86 % | 93 % | 88 % |
-| 85 % (default for Cyrillic) | 88 % | 77 % | 87 % | 85 % | 86 % | 78 % |
-| 90 % | 63 % | 54 % | 66 % | 57 % | 51 % | 45 % |
-| 95 % | 31 % | 30 % | 30 % | 32 % | 31 % | 27 % |
+| Script | Dialect | At its default | 70 % | 75 % | 80 % | 85 % | 90 % | 95 % |
+|---|---|---|---|---|---|---|---|---|
+| cyrillic-russian | en-us | 88 % (85 %) | 100 % | 95 % | 90 % | 88 % | 63 % | 31 % |
+| cyrillic-russian | en-gb | 77 % (85 %) | 100 % | 94 % | 86 % | 77 % | 54 % | 30 % |
+| cyrillic-ukrainian | en-us | 87 % (85 %) | 97 % | 96 % | 90 % | 87 % | 66 % | 30 % |
+| cyrillic-ukrainian | en-gb | 85 % (85 %) | 97 % | 95 % | 90 % | 85 % | 57 % | 32 % |
+| greek-modern | en-us | 93 % (83 %) | 100 % | 99 % | 95 % | 86 % | 51 % | 31 % |
+| greek-modern | en-gb | 88 % (83 %) | 100 % | 99 % | 95 % | 78 % | 45 % | 27 % |
 
 ## Words with two readings
 

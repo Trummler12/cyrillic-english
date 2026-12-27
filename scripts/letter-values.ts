@@ -1,0 +1,32 @@
+import { availableParallelism } from 'node:os';
+import { Worker } from 'node:worker_threads';
+import type { Dialect, ScriptVariant } from '../src/shared/catalog.ts';
+
+export interface Pair {
+  dialect: Dialect;
+  variant: ScriptVariant;
+}
+
+/** Works out what the letters of a script are worth in a dialect, for many pairs at once, in the order given. */
+export async function letterValues(pairs: readonly Pair[]): Promise<Record<string, number>[]> {
+  const results: Record<string, number>[] = [];
+  let next = 0;
+  // Each pair takes seconds, but half of the machine stays free for other work.
+  const workers = Math.min(pairs.length, Math.max(1, Math.floor(availableParallelism() / 2)));
+  await Promise.all(Array.from({ length: workers }, () => new Promise<void>((resolve, reject) => {
+    const worker = new Worker(new URL('./letter-values-worker.ts', import.meta.url));
+    let current = -1;
+    const give = (): void => {
+      current = next++;
+      if (current < pairs.length) worker.postMessage(pairs[current]);
+      else void worker.terminate().then(() => resolve());
+    };
+    worker.on('message', (values: Record<string, number>) => {
+      results[current] = values;
+      give();
+    });
+    worker.on('error', reject);
+    give();
+  })));
+  return results;
+}
