@@ -1,6 +1,8 @@
 import { type Dialect, languageOf, type ScriptVariant } from '../../shared/catalog.ts';
 import type { Grapheme, ScriptPack } from '../script-pack.ts';
 // The imports of a script stay together, so that branches which add different ones are easy to merge.
+import { cyrillicBulgarian } from './cyrillic-bulgarian.ts';
+import cyrillicBulgarianRarity from './rarity/cyrillic-bulgarian.json' with { type: 'json' };
 import { cyrillicRussian } from './cyrillic-russian.ts';
 import cyrillicRussianRarity from './rarity/cyrillic-russian.json' with { type: 'json' };
 import { cyrillicUkrainian } from './cyrillic-ukrainian.ts';
@@ -16,6 +18,7 @@ import { thaiStandard } from './thai-standard.ts';
 import thaiStandardRarity from './rarity/thai-standard.json' with { type: 'json' };
 
 export const PACKS: Record<ScriptVariant, ScriptPack> = {
+  'cyrillic-bulgarian': cyrillicBulgarian,
   'cyrillic-russian': cyrillicRussian,
   'cyrillic-ukrainian': cyrillicUkrainian,
   'greek-modern': greekModern,
@@ -42,6 +45,7 @@ type Bonuses = Record<Dialect, Record<string, number>>;
 const values = ({ description: _, inputs: __, ...bonuses }: Bonuses & { description: string; inputs: string }): Bonuses => bonuses;
 /** What the letters of a script are worth for being rare in a dialect, from scripts/build-rarity.ts. */
 export const BONUSES: Record<ScriptVariant, Bonuses> = {
+  'cyrillic-bulgarian': values(cyrillicBulgarianRarity),
   'cyrillic-russian': values(cyrillicRussianRarity),
   'cyrillic-ukrainian': values(cyrillicUkrainianRarity),
   'greek-modern': values(greekModernRarity),
