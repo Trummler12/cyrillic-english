@@ -276,6 +276,8 @@ test('a failure that is told only after the next change was saved does not matte
     let failures = 1;
     sync.set = (items) => (failures-- > 0 ? new Promise((_, fail) => setTimeout(() => fail(new Error('Full')), 700)) : set(items));
   });
+  // Unchecked as well until the settings are loaded.
+  await expect(popup.locator('#showIpa')).toBeChecked();
   await popup.locator('#showIpa').uncheck();
   await popup.locator('#enabled').click();
   await popup.waitForTimeout(1200);
