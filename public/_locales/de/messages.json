@@ -219,6 +219,9 @@
   "language_de": {
     "message": "Deutsch"
   },
+  "script_armenian": {
+    "message": "Armenisch"
+  },
   "script_cyrillic": {
     "message": "Kyrillisch"
   },
@@ -245,6 +248,9 @@
   },
   "variant_de_de": {
     "message": "Standard"
+  },
+  "variant_armenian_eastern": {
+    "message": "Ostarmenisch"
   },
   "variant_cyrillic_bulgarian": {
     "message": "Bulgarisch"

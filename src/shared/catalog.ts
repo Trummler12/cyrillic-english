@@ -6,6 +6,7 @@ const languages = {
   de: ['de-de'],
 } as const;
 const scripts = {
+  armenian: ['armenian-eastern'],
   cyrillic: [
     'cyrillic-russian',
     'cyrillic-bulgarian',
