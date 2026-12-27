@@ -60,8 +60,11 @@ function rows(table: typeof ROWS, penalty = 0): Grapheme[] {
     const sounds = (vowel: string): string => (onset ? `${onset} ${vowel}` : vowel);
     // e, i and u are followed by ア for an r, as in "エア" and "ギア".
     const own = syllable(text, sounds(VOWELS[i]!), i === 1 || i === 2 || i === 3, penalty);
-    // "フォーワード", not "フォールアード"; but "スイート" and "トゥエンティ" are usual.
-    if (i === 2 && !['s', 't', 'd', 'ɡ'].includes(onset)) for (const grapheme of own) grapheme.full = true;
+    // "フォーワード", not "フォールアード", and "ソーフトウェア"; but "スイート" and "トゥエンティ" are usual at the start.
+    if (i === 2 && !['ʑ', 'ɡ'].includes(onset)) {
+      const merged: Grapheme[] = ['s', 't', 'd', 'z'].includes(onset) ? own.map((grapheme) => ({ ...grapheme, after: ['start'] })) : [];
+      return [...own.map((grapheme) => ({ ...grapheme, full: true })), ...merged];
+    }
     if (i > 0) return own;
     // Japanese has none of these; loanwords mostly use the row of a.
     return [...own, ...['æ', 'ə', 'ɜ'].flatMap((vowel) => syllable(text, sounds(vowel), false, Math.hypot(penalty, 0.15)))];
@@ -104,7 +107,7 @@ const katakana: Grapheme[] = [
   ...syllable('フ', 'h u', true, 0.15),
   // Japanese has no ji and wu: "イースト" for "yeast", "ウッド" for "wood".
   ...syllable('イ', 'j i', true, 0.08),
-  ...syllable('ウ', 'w u', true, 0.08),
+  ...syllable('ウ', 'w u', true, 0.08).map((grapheme) => ({ ...grapheme, notAfter: undefined })),
   // As in "キャット" and "ギャラリー".
   ...syllable('キャ', 'k æ', false, 0.13),
   ...syllable('ギャ', 'ɡ æ', false, 0.13),
