@@ -176,6 +176,7 @@ const match = matchSettings({
       title: translate('rareLetters'),
       help: translate('helpRare'),
       none: translate('rareNone'),
+      unchanged: translate('rareUnchanged'),
       lower: translate('never'),
       higher: translate('often'),
       default: translate('default'),

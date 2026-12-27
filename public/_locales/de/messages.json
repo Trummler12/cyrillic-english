@@ -42,6 +42,9 @@
   "rareNone": {
     "message": "Jedes Wort wird so geschrieben, wie es am ähnlichsten klingt."
   },
+  "rareUnchanged": {
+    "message": "Bei dieser Einstellung ändert sich keines der Beispielwörter."
+  },
   "rareExample": {
     "message": "$WORD$: $TEXT$ statt $CLOSEST$",
     "placeholders": {

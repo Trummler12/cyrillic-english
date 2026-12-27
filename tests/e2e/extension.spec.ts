@@ -328,6 +328,11 @@ test('German can be added next to English, sentence by sentence', async ({ conte
   await popup.locator('#languages li[data-id="en"] input[type="checkbox"]').first().uncheck();
   await expect(word('mixed', 'school')).toHaveCount(0);
   await expect(word('mixed', 'nicht')).toBeAttached();
+  await popup.locator('#languages li[data-id="en"] input[type="checkbox"]').first().check();
+  await popup.locator('#languages li[data-id="de"] input[type="checkbox"]').first().uncheck();
+  await expect(word('mixed', 'school')).toBeAttached();
+  await expect(word('mixed', 'nicht')).toHaveCount(0);
+  await expect(page.locator('#de cyren-w')).toHaveCount(0);
 });
 
 test('kana can be added, and its words do not break', async ({ context, extensionId }) => {
@@ -387,6 +392,7 @@ test('Greek can be added and takes the words that Cyrillic leaves', async ({ con
   await popup.getByRole('button', { name: '+ Add language' }).click();
   await popup.locator('#languages .offers [data-id="de"]').click();
   await expect(greek.locator('.rare-letters')).toBeVisible();
+  await expect(greek.locator('.examples')).toHaveText('None of the example words changes at this setting.');
   await greek.locator('.rare').fill('1');
   await expect(greek.locator('.examples')).toContainText('familie');
   await popup.locator('#languages li[data-id="de"] input[type="checkbox"]').uncheck();
