@@ -28,7 +28,8 @@ describe.each(variants)('%s', (variant) => {
 
 // If this fails, `npm run build:rarity` is due.
 it.each(variants)('the letters of %s are rated by the current sounds and words', async (variant) => {
-  expect(JSON.parse(readFileSync(`src/engine/packs/rarity/${variant}.json`, 'utf8')).inputs).toBe(await rarityInputs(variant));
+  const current = await Promise.all(dialects.map(async (dialect) => [dialect, await rarityInputs(variant, dialect)] as const));
+  expect(JSON.parse(readFileSync(`src/engine/packs/rarity/${variant}.json`, 'utf8')).inputs).toEqual(Object.fromEntries(current));
 });
 
 // All of them would take minutes.
