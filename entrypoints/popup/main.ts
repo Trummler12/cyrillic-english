@@ -44,6 +44,9 @@ function save(changes: typeof unsaved): void {
   const all = (unsaved = { ...unsaved, ...changes });
   void report(saveSettings(all).then(() => {
     if (unsaved === all) unsaved = {};
+  }, (error) => {
+    // A later change may have taken this one along already.
+    if (Object.keys(unsaved).length > 0) throw error;
   }), translate('unsaved'));
 }
 

@@ -83,8 +83,13 @@ b,
   margin: 0;
   white-space: nowrap;
 }
-/* For screen readers only: what happened to the list is visible in the list itself. */
-#status {
+/* A change that failed cannot be seen in the list. */
+#status.failed {
+  margin: 1rem 0 0;
+  color: var(--danger);
+}
+/* For screen readers only: any other change is visible in the list itself. */
+#status:not(.failed) {
   position: absolute;
   width: 1px;
   height: 1px;

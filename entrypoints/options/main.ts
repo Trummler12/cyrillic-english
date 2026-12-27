@@ -48,13 +48,18 @@ function show(next: Exclusion[]): void {
   byId('empty').hidden = entries.length > 0;
 }
 
+function tell(message: string, failed = false): void {
+  byId('status').textContent = message;
+  byId('status').classList.toggle('failed', failed);
+}
+
 /** Gives nothing if the browser does not store the list. */
 async function change(to: (all: Exclusion[]) => Exclusion[]): Promise<Exclusion[] | undefined> {
   try {
     return await changeExcluded(to);
   } catch (error) {
     console.warn('Cyrillic English: saving failed', error);
-    byId('status').textContent = translate('unsavedList');
+    tell(translate('unsavedList'), true);
     return undefined;
   }
 }
@@ -64,7 +69,7 @@ async function removeEntry(entry: Exclusion): Promise<void> {
   const left = await change((all) => all.filter((e) => e !== entry));
   if (!left) return;
   show(left);
-  byId('status').textContent = translate('removed', readable(entry));
+  tell(translate('removed', readable(entry)));
   // The button that had the focus is gone.
   const buttons = list.querySelectorAll('button');
   (buttons[Math.min(at, buttons.length - 1)] ?? add).focus();
@@ -115,9 +120,17 @@ form.addEventListener('submit', async (event) => {
   // Not after storing, as the next address may be on its way by then.
   openForm(false);
   const all = await change((all) => [...all, entry]);
-  if (!all) return;
+  if (!all) {
+    // To try again without typing it once more, unless the next address is on its way.
+    if (form.hidden) {
+      openForm(true);
+      input.value = readable(entry);
+      update();
+    }
+    return;
+  }
   show(all);
-  byId('status').textContent = translate('added', readable(entry));
+  tell(translate('added', readable(entry)));
 });
 
 const reload = async (): Promise<void> => {

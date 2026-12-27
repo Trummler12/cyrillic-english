@@ -214,11 +214,42 @@ test('a change that the browser does not save is told, and goes along with the n
 test('a site that the browser does not save is told in the list', async ({ context, extensionId }) => {
   const options = await context.newPage();
   await options.goto(`chrome-extension://${extensionId}/options.html`);
-  await options.evaluate(() => { chrome.storage.local.set = () => Promise.reject(new Error('Full')); });
+  await options.evaluate(() => {
+    const { local } = chrome.storage;
+    const set = local.set.bind(local);
+    let failures = 1;
+    local.set = (items) => (failures-- > 0 ? Promise.reject(new Error('Full')) : set(items));
+  });
   await options.locator('#add').click();
   await options.locator('#address').fill('example.com');
   await options.keyboard.press('Enter');
-  await expect(options.locator('#status')).toHaveText('The browser did not save the change.');
+  const status = options.locator('#status');
+  await expect(status).toHaveText('The browser did not save the change.');
+  // Text meant only for screen readers is one pixel in size, but counts as visible.
+  await expect(status).toBeInViewport({ ratio: 1 });
+  expect((await status.boundingBox())!.height).toBeGreaterThan(10);
+
+  // The address is still there to try again. Afterwards, the list itself shows what happened.
+  await expect(options.locator('#address')).toHaveValue('example.com');
+  await options.keyboard.press('Enter');
+  await expect(options.locator('#entries')).toContainText('example.com');
+  await expect(status).not.toHaveClass(/failed/);
+});
+
+test('a failure that is told only after the next change was saved does not matter', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(() => {
+    const { sync } = chrome.storage;
+    const set = sync.set.bind(sync);
+    let failures = 1;
+    sync.set = (items) => (failures-- > 0 ? new Promise((_, fail) => setTimeout(() => fail(new Error('Full')), 700)) : set(items));
+  });
+  await popup.locator('#showIpa').uncheck();
+  await popup.locator('#enabled').click();
+  await popup.waitForTimeout(1200);
+  await expect(popup.locator('#unsaved')).toBeHidden();
+  expect(await popup.evaluate(() => chrome.storage.sync.get())).toMatchObject({ showIpa: false, enabled: false });
 });
 
 test('a slider that is still held keeps its value when the popup closes', async ({ context, extensionId }) => {
