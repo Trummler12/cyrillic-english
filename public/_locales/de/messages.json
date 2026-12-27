@@ -225,6 +225,9 @@
   "script_devanagari": {
     "message": "Devanagari"
   },
+  "script_georgian": {
+    "message": "Georgisch"
+  },
   "script_greek": {
     "message": "Griechisch"
   },
@@ -246,14 +249,23 @@
   "variant_cyrillic_bulgarian": {
     "message": "Bulgarisch"
   },
+  "variant_cyrillic_macedonian": {
+    "message": "Mazedonisch"
+  },
   "variant_cyrillic_russian": {
     "message": "Russisch"
+  },
+  "variant_cyrillic_serbian": {
+    "message": "Serbisch"
   },
   "variant_cyrillic_ukrainian": {
     "message": "Ukrainisch"
   },
   "variant_devanagari_hindi": {
     "message": "Hindi"
+  },
+  "variant_georgian_mkhedruli": {
+    "message": "Mchedruli"
   },
   "variant_greek_modern": {
     "message": "Modern"

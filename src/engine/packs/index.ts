@@ -3,12 +3,18 @@ import type { Grapheme, ScriptPack } from '../script-pack.ts';
 // The imports of a script stay together, so that branches which add different ones are easy to merge.
 import { cyrillicBulgarian } from './cyrillic-bulgarian.ts';
 import cyrillicBulgarianRarity from './rarity/cyrillic-bulgarian.json' with { type: 'json' };
+import { cyrillicMacedonian } from './cyrillic-macedonian.ts';
+import cyrillicMacedonianRarity from './rarity/cyrillic-macedonian.json' with { type: 'json' };
 import { cyrillicRussian } from './cyrillic-russian.ts';
 import cyrillicRussianRarity from './rarity/cyrillic-russian.json' with { type: 'json' };
+import { cyrillicSerbian } from './cyrillic-serbian.ts';
+import cyrillicSerbianRarity from './rarity/cyrillic-serbian.json' with { type: 'json' };
 import { cyrillicUkrainian } from './cyrillic-ukrainian.ts';
 import cyrillicUkrainianRarity from './rarity/cyrillic-ukrainian.json' with { type: 'json' };
 import { devanagariHindi } from './devanagari-hindi.ts';
 import devanagariHindiRarity from './rarity/devanagari-hindi.json' with { type: 'json' };
+import { georgianMkhedruli } from './georgian-mkhedruli.ts';
+import georgianMkhedruliRarity from './rarity/georgian-mkhedruli.json' with { type: 'json' };
 import { greekModern } from './greek-modern.ts';
 import greekModernRarity from './rarity/greek-modern.json' with { type: 'json' };
 import { hangulKorean } from './hangul.ts';
@@ -19,9 +25,12 @@ import kanaKatakanaRarity from './rarity/kana-katakana.json' with { type: 'json'
 
 export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'cyrillic-bulgarian': cyrillicBulgarian,
+  'cyrillic-macedonian': cyrillicMacedonian,
   'cyrillic-russian': cyrillicRussian,
+  'cyrillic-serbian': cyrillicSerbian,
   'cyrillic-ukrainian': cyrillicUkrainian,
   'devanagari-hindi': devanagariHindi,
+  'georgian-mkhedruli': georgianMkhedruli,
   'greek-modern': greekModern,
   'hangul-korean': hangulKorean,
   'kana-hiragana': kanaHiragana,
@@ -46,9 +55,12 @@ const values = ({ description: _, inputs: __, ...bonuses }: Bonuses & { descript
 /** What the letters of a script are worth for being rare in a dialect, from scripts/build-rarity.ts. */
 export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'cyrillic-bulgarian': values(cyrillicBulgarianRarity),
+  'cyrillic-macedonian': values(cyrillicMacedonianRarity),
   'cyrillic-russian': values(cyrillicRussianRarity),
+  'cyrillic-serbian': values(cyrillicSerbianRarity),
   'cyrillic-ukrainian': values(cyrillicUkrainianRarity),
   'devanagari-hindi': values(devanagariHindiRarity),
+  'georgian-mkhedruli': values(georgianMkhedruliRarity),
   'greek-modern': values(greekModernRarity),
   'hangul-korean': values(hangulKoreanRarity),
   'kana-hiragana': values(kanaHiraganaRarity),
