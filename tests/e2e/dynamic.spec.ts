@@ -811,4 +811,9 @@ test('a page that the browser translates', async ({ page }) => {
   await root.evaluate((e) => e.setAttribute('lang', 'en'));
   await expect(live(page).locator('cyren-w').first()).toBeAttached();
   expect(await live(page).locator('cyren-t').first().getAttribute('translate')).toBeNull();
+
+  // A translator always declares a language.
+  await root.evaluate((e) => e.removeAttribute('lang'));
+  await settle(page);
+  await expect(live(page).locator('cyren-w').first()).toBeAttached();
 });

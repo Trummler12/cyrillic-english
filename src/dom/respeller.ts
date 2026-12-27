@@ -71,10 +71,18 @@ const WATCHED: MutationObserverInit = {
   attributeOldValue: true,
 };
 
-/** The language each page declared at first. Kept beyond a respeller, as new settings start another one. */
-const declaredAtFirst = new WeakMap<Document, string>();
+/**
+ * The language each page declared at first, by its root element, as a document can be written anew.
+ * Kept beyond a respeller, as new settings start another one.
+ */
+const declaredAtFirst = new WeakMap<Element, string>();
 /** Without the region: "en" for "en-GB". */
 const rootLanguage = (doc: Document): string => (doc.documentElement?.lang ?? '').toLowerCase().split('-')[0]!;
+/** Remembers the language of a page, unless that was done before. To be called early, as a browser may translate on its own. */
+export function noteLanguage(doc: Document): void {
+  const root = doc.documentElement;
+  if (root && !declaredAtFirst.has(root)) declaredAtFirst.set(root, rootLanguage(doc));
+}
 
 const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
 const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
@@ -123,7 +131,7 @@ export class Respeller {
   constructor(doc: Document, options: RespellerOptions) {
     this.#doc = doc;
     this.#options = options;
-    if (!declaredAtFirst.has(doc)) declaredAtFirst.set(doc, rootLanguage(doc));
+    noteLanguage(doc);
     this.#renderer = new Renderer(doc, options.styles, (change) => this.#quietly(change));
     this.#observer = new MutationObserver((records) => {
       this.#onMutations(records);
@@ -190,8 +198,10 @@ export class Respeller {
    * given back then, and what is still in another language is left to the translator.
    */
   #onlyLanguage(): string | null {
+    noteLanguage(this.#doc);
     const now = rootLanguage(this.#doc);
-    return now === declaredAtFirst.get(this.#doc) ? null : now;
+    // A translator always declares one.
+    return now === '' || now === declaredAtFirst.get(this.#doc.documentElement) ? null : now;
   }
 
   #collect(nodes: Iterable<Node>): Block[] {

@@ -85,6 +85,7 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 - Text that a component shows through a slot does not follow what the component puts around the slot, such as a button or `translate="no"`.
 - A page that is made editable as a whole after it was respelled keeps the extension's elements until the first click or focus. If it saves itself before that, they are saved too.
 - In a small frame, the bubble can be cut off, as it cannot leave the frame.
+- A page that declares its language only after a while cannot be told from one that is being translated: text in other languages is then no longer respelled.
 - A page script that reads `Text.data`, `nodeValue` or `innerHTML` of respelled text sees the emptied node or the extension's elements. If it appends to such a node after a pause, only the appended part remains; `insertData()` and `splitText()` throw an error.
 - A page that writes to a respelled text node and reads the text around it in the same step sees the old text as well.
 - An element that a page replaces with one of exactly the same text loses that text if the page then goes on appending to the same text node.
