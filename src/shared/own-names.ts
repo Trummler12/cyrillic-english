@@ -6,7 +6,8 @@ export interface OwnName {
   lang: string;
 }
 
-// The names come from the Unicode locale data (CLDR), and stand for those who know a script by its looks only.
+// The names follow the Unicode locale data (CLDR), with a capital first letter. Greek has the more usual "Ελληνικά"
+// instead of "Ελληνικό". They stand for those who know a script by its looks only.
 export const OWN_LANGUAGE_NAMES: Record<Language, OwnName> = {
   en: { text: 'English', lang: 'en' },
   de: { text: 'Deutsch', lang: 'de' },
