@@ -1,5 +1,5 @@
 import type { Grapheme, ScriptPack } from '../script-pack.ts';
-import { AFTER_I, AFTER_W, ANY_BARE, BARE, BARE_STOP, VOWEL } from './abugida.ts';
+import { AFTER_I, AFTER_W, ANY_BARE, VOWEL } from './abugida.ts';
 import { devanagariHindi } from './devanagari-hindi.ts';
 
 // Gujarati has the letters of Hindi in shapes of its own, and spells English words by the same rules:
@@ -20,14 +20,9 @@ const SHORT = ['j u', 'j ʊ'].flatMap((sounds): Grapheme[] => [
   { text: 'યુ', sounds, after: ['start', VOWEL, AFTER_I, AFTER_W], leaves: VOWEL, full: true, notAtEnd: true },
   { text: '્યુ', sounds, after: ANY_BARE, leaves: VOWEL, full: true, notAtEnd: true },
 ]);
-/** Side by side where Hindi joins them, as in "વેબસાઇટ" and "ઓનલાઇન". */
-const APART: Grapheme[] = [
-  { text: 'બસ', sounds: 'b s', after: [VOWEL, AFTER_I, AFTER_W], leaves: BARE_STOP },
-  { text: 'નલ', sounds: 'n l', after: [VOWEL, AFTER_I, AFTER_W], leaves: BARE },
-];
 
 export const gujaratiStandard: ScriptPack = {
   lang: 'gu',
-  graphemes: [...SHORT, ...APART, ...devanagariHindi.graphemes.map((grapheme) => ({ ...grapheme, text: toGujarati(grapheme.text) })).filter(isDot)],
+  graphemes: [...SHORT, ...devanagariHindi.graphemes.map((grapheme) => ({ ...grapheme, text: toGujarati(grapheme.text) })).filter(isDot)],
   distinct: true,
 };
