@@ -28,6 +28,13 @@ describe('Hindi', () => {
     ['a vowel letter of its own for "office"', 'ˈɔ f ɪ s', 'ऑफ़िस'],
     ['इयो in German', 'm ɪ l j ˈoː n', 'मिलियोन', 'de-de'],
     ['इया in German', 'j ˈuː l j a', 'यूलिया', 'de-de'],
+    ['parts of a word side by side', 'f ˈʊ t b ˌɔː l', 'फ़ुटबॉल'],
+    ['the same before w', 'n ˈɛ t w ˌɜː ɹ k', 'नेटवर्क'],
+    ['but joined elsewhere', 'd ˈɑː k t ə ɹ', 'डाक्टर'],
+    ['ई at the end of "my"', 'm ˈaɪ', 'माई'],
+    ['no second i in "trying"', 't ɹ ˈaɪ ɪ ŋ', 'ट्राइंग'],
+    ['व before a vowel', 'ˈɛ n i w ˌeɪ', 'एनीवे'],
+    ['no double य', 'j ˈʏ ŋ ɐ', 'यूंगा', 'de-de'],
     ['यू for ü', 'm ˈʏ n ç ɘ n', 'म्यून्ख़ेन'],
   ] as [string, string, string, 'de-de'?][])('%s: %s', (_rule, ipa, expected, language) => {
     const dialect = language ?? (/[ɘœ]/.test(ipa) ? 'de-de' : 'en-us');

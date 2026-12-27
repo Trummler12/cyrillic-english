@@ -1,13 +1,19 @@
 import type { Grapheme, ScriptPack } from '../script-pack.ts';
-import { AFTER_I, BARE, consonant, VOWEL, vowel } from './abugida.ts';
+import { AFTER_I, AFTER_W, ANY_BARE, BARE, BARE_STOP, BARE_T, consonant, VOWEL, vowel } from './abugida.ts';
 
 // Spelled as Hindi spells English words: t and d are the ones made further back (ट and ड), and a dot
 // below tells sounds from abroad, such as फ़ for f and ज़ for z.
 
-const letter = consonant('्');
+const join = consonant('्');
+// Not p, for the "pf" of German.
+const STOPS = [...'बकगसशचजथद', 'फ़', 'ज़', 'ख़'].map((one) => one.normalize('NFC'));
+const leaves = (text: string) => ('टड'.includes(text) ? BARE_T : STOPS.includes(text.normalize('NFC')) ? BARE_STOP : BARE);
+/** Where two parts of a word meet, Hindi does not join them: "फ़ुटबॉल", "फ़ेसबुक", "नेटवर्क", "स्मार्टफ़ोन". */
+const unjoined = (text: string) => ([...'बहमग', 'फ़'].map((one) => one.normalize('NFC')).includes(text.normalize('NFC')) ? [BARE_STOP, BARE_T] : 'वलन'.includes(text) ? [BARE_T] : []);
+const letter = (text: string, sounds: string, limits: Parameters<typeof join>[2] = {}) => join(text, sounds, { leaves: leaves(text), ...limits }, unjoined(text));
 
 /** A nasal before a consonant made in the same place is a dot above the vowel, as in "इंडिया" and "पंप". */
-const nasal = (text: string, sounds: string, penalty = 0): Grapheme => ({ text: `ं${text}`, sounds, after: [VOWEL, AFTER_I], leaves: BARE, penalty });
+const nasal = (text: string, sounds: string, penalty = 0): Grapheme => ({ text: `ं${text}`, sounds, after: [VOWEL, AFTER_I], leaves: leaves(text), penalty });
 
 const graphemes: Grapheme[] = [
   ...Object.entries({
@@ -56,15 +62,20 @@ const graphemes: Grapheme[] = [
 
   // Languages other than English have an i there, as in "मिलियन".
   ...([['ियो', 'j o'], ['िया', 'j a']] as const).map(([text, sounds]): Grapheme => (
-    { text, sounds, after: [BARE], leaves: VOWEL, except: ['en'], strict: true, full: true, penalty: 0.03 })),
+    { text, sounds, after: ANY_BARE, leaves: VOWEL, except: ['en'], strict: true, full: true, penalty: 0.03 })),
 
   ...vowel('ऑय', 'ॉय', 'ɔ j', { atEnd: true }),
   // The end of a diphthong, as in "टाइम" and "हाउस".
-  { text: 'इ', sounds: 'j', after: [VOWEL, AFTER_I], leaves: VOWEL },
-  { text: 'उ', sounds: 'w', after: [VOWEL, AFTER_I], leaves: VOWEL },
+  { text: 'इ', sounds: 'j', after: [VOWEL, AFTER_I], leaves: VOWEL, notAtEnd: true },
+  // At the end it is long, as in "वाई-फ़ाई".
+  { text: 'ई', sounds: 'j', after: [VOWEL, AFTER_I], leaves: VOWEL, atEnd: true },
+  // Another i after it needs no letter, as in "ट्राइंग".
+  { text: 'इ', sounds: 'j ɪ', after: [VOWEL], leaves: VOWEL, notAtEnd: true },
+  { text: 'ई', sounds: 'j i', after: [VOWEL], leaves: VOWEL },
+  { text: 'उ', sounds: 'w', after: [VOWEL], leaves: AFTER_W },
 
   // For ü and ö, as in "म्यूनिख" and "गेटे".
-  ...letter('यू', 'y', { penalty: 0.1 }).map((grapheme) => ({ ...grapheme, leaves: VOWEL })),
+  ...['y', 'j y'].flatMap((sounds) => letter('यू', sounds, { penalty: 0.1 })).map((grapheme) => ({ ...grapheme, leaves: VOWEL })),
   ...vowel('ए', 'े', 'ø', { full: true, penalty: 0.25 }),
   ...vowel('ए', 'े', 'ɘ', { full: true, except: ['en'], penalty: 0.1 }),
 ];
