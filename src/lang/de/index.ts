@@ -19,7 +19,9 @@ function pickPronunciation(_word: string, variants: readonly string[], { words, 
 
 export const german: LanguageRules = {
   letters: 'A-Za-zÄÖÜäöüß',
-  isShortened: ({ key }: Word, _before, after) => SHORTENED.has(key) && GOES_ON.test(after),
+  // "z. B." and "5 m" are read in full, while "Vitamin C" is not.
+  isShortened: ({ key }: Word, before, after) => (key.length === 1 && (after.startsWith('.') || /\d\s*$/.test(before)))
+    || (SHORTENED.has(key) && GOES_ON.test(after)),
   shortS: () => 's',
   pickPronunciation,
 };

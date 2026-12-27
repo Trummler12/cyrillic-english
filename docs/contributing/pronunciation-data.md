@@ -25,8 +25,8 @@ An abbreviation that is a word itself, such as "no." and "fig.", is told on the 
 
 Wiktionary has 700,000 words, forms included. Those that occur at least twice in a list of words from subtitles are kept, 167,000 of them. They make up 94.8 % of the running words there; most of the rest are names and foreign words.
 
-- **Several pronunciations:** the source has them in alphabetical order, so `scripts/dict/de.ts` picks one by rules: "-ig" as in "ich", "-en" with an n, "daran" stressed on the second syllable. The most frequent words that these rules get wrong are listed there.
-- **Capitals:** 420 words are pronounced differently with a capital, such as "weg" and "Weg". The second pronunciation then begins with `^`. At the beginning of a sentence, such a word stays as it is.
+- **Several pronunciations:** the source has them in alphabetical order, so `scripts/dict/de.ts` picks one by rules: "-ig" as in "ich", "-en" with an n, "daran" stressed on the second syllable. The most frequent words that these rules get wrong are listed there, as well as a few that the source lacks, such as "darum".
+- **Capitals:** about 350 words are pronounced differently with a capital, such as "weg" and "Weg". The second pronunciation then begins with `^`. At the beginning of a sentence, such a word stays as it is, unless hardly anyone means the one without a capital, as with "Daten".
 - **Two words with the same spelling,** such as "modern" and "umfahren", are left out.
 - **Swiss spellings** get the pronunciation of the word with ß: "Strasse" has a long a. "Masse" and "Busse" are words of their own.
 - **The weak e,** as at the end of "Schule", is stored as ɘ and shown as ə. It is closer to an e than the English one, and scripts write it with an e.
@@ -46,19 +46,19 @@ Share of running words respelled, by minimum match, as printed by `npm run rate:
 |---|---|---|---|---|---|---|---|---|
 | cyrillic-russian | en-us | 88 % (85 %) | 100 % | 95 % | 90 % | 88 % | 63 % | 31 % |
 | cyrillic-russian | en-gb | 77 % (85 %) | 100 % | 94 % | 86 % | 77 % | 54 % | 30 % |
-| cyrillic-russian | de-de | 99 % (85 %) | 100 % | 100 % | 100 % | 99 % | 71 % | 33 % |
+| cyrillic-russian | de-de | 99 % (85 %) | 100 % | 100 % | 100 % | 99 % | 70 % | 33 % |
 | cyrillic-ukrainian | en-us | 87 % (85 %) | 97 % | 96 % | 90 % | 87 % | 66 % | 30 % |
 | cyrillic-ukrainian | en-gb | 85 % (85 %) | 97 % | 95 % | 90 % | 85 % | 57 % | 32 % |
-| cyrillic-ukrainian | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 83 % | 49 % |
+| cyrillic-ukrainian | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 82 % | 49 % |
 | greek-modern | en-us | 93 % (83 %) | 100 % | 99 % | 95 % | 86 % | 51 % | 31 % |
 | greek-modern | en-gb | 88 % (83 %) | 100 % | 99 % | 95 % | 78 % | 45 % | 27 % |
 | greek-modern | de-de | 93 % (85 %) | 100 % | 100 % | 99 % | 93 % | 72 % | 40 % |
 | kana-hiragana | en-us | 87 % (75 %) | 95 % | 87 % | 73 % | 43 % | 27 % | 15 % |
 | kana-hiragana | en-gb | 87 % (75 %) | 95 % | 87 % | 72 % | 45 % | 29 % | 16 % |
-| kana-hiragana | de-de | 88 % (80 %) | 100 % | 99 % | 88 % | 63 % | 39 % | 19 % |
+| kana-hiragana | de-de | 87 % (80 %) | 100 % | 99 % | 87 % | 63 % | 38 % | 19 % |
 | kana-katakana | en-us | 87 % (75 %) | 95 % | 87 % | 73 % | 43 % | 27 % | 15 % |
 | kana-katakana | en-gb | 87 % (75 %) | 95 % | 87 % | 72 % | 45 % | 29 % | 16 % |
-| kana-katakana | de-de | 88 % (80 %) | 100 % | 99 % | 88 % | 63 % | 39 % | 19 % |
+| kana-katakana | de-de | 87 % (80 %) | 100 % | 99 % | 87 % | 63 % | 38 % | 19 % |
 
 ## Words with two readings
 

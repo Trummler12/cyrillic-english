@@ -123,9 +123,22 @@ const katakana: Grapheme[] = [
 
   // The "ch" of German takes on the vowel before it: "バッハ" for "Bach", "ブーフ" for "Buch"; the one of "ich" is ヒ.
   { text: 'ハ', sounds: 'x', after: [LONG], leaves: ADDED, penalty: WHISPERED },
-  { text: 'ッハ', sounds: 'x', after: [SHORT], leaves: ADDED, penalty: WHISPERED },
+  { text: 'ハ', sounds: 'x', after: [SHORT], leaves: ADDED, penalty: Math.hypot(WHISPERED, 0.02) },
+  { text: 'ッハ', sounds: 'x', after: [SHORT], leaves: ADDED, penalty: WHISPERED, atEnd: true },
+  // After o and au it is ホ: "コッホ" for "Koch", "アウホ" for "auch".
+  { text: 'ウホ', sounds: 'w x', after: [SHORT], leaves: ADDED, penalty: WHISPERED },
+  ...ROWS.concat(V_ROWS).flatMap(([onset, letters]): Grapheme[] => {
+    const text = letters.split(' ')[4]!;
+    const sounds = `${onset} o̞ x`.trim();
+    return text === '-' ? [] : [
+      { text: `${text}ホ`, sounds, length: 'short', leaves: ADDED, penalty: Math.hypot(WHISPERED, 0.02) },
+      { text: `${text}ッホ`, sounds, length: 'short', leaves: ADDED, penalty: WHISPERED, atEnd: true },
+      { text: `${text}ーホ`, sounds, length: 'long', leaves: ADDED, penalty: WHISPERED },
+    ];
+  }),
   { text: 'フ', sounds: 'x', after: [LONG_CLOSE, CLOSED], leaves: ADDED, penalty: WHISPERED },
-  { text: 'ッフ', sounds: 'x', after: [SHORT_CLOSE], leaves: ADDED, penalty: WHISPERED },
+  { text: 'フ', sounds: 'x', after: [SHORT_CLOSE], leaves: ADDED, penalty: Math.hypot(WHISPERED, 0.02) },
+  { text: 'ッフ', sounds: 'x', after: [SHORT_CLOSE], leaves: ADDED, penalty: WHISPERED, atEnd: true },
   { text: 'ヒ', sounds: 'ç', leaves: ADDED, penalty: WHISPERED },
 
   { text: 'ン', sounds: 'n', notAfter: ['start', NASAL], leaves: NASAL },

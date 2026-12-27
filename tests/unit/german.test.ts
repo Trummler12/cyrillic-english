@@ -59,6 +59,12 @@ describe('the German dictionary', () => {
 
   it.each(['modern', 'umfahren', 'montage'])('leaves out "%s", which is two words', (word) => expect(sound(word)).toBe('-'));
 
+  it.each([
+    ['besondere', 'bɘzˈɔndɘʁɘ'], ['jener', 'jˈeːnɐ'], ['tausend', 'tˈaʊzɘnt'], ['jeglicher', 'jˈeːklɪçɐ'],
+    ['schlossen', 'ʃlˈɔsɘn'], ['floss', 'flˈɔs'], ['ross', 'ʁˈɔs'], ['schoss', 'ʃˈɔs'],
+    ['darum', 'daʁˈʊm'], ['wiederholen', 'viːdɐhˈoːlɘn'], ['durchaus', 'dʊʁçˈaʊs'],
+  ])('does not mistake "%s" for another word or form', (word, expected) => expect(sound(word)).toBe(expected));
+
   it('takes the short form of "es"', () => expect(sound("geht's")).toBe('ɡˈeːts'));
 });
 
@@ -77,6 +83,9 @@ describe('words with and without a capital', () => {
   it('stay as they are at the beginning of one', () => {
     expect(say('Weg damit!', 'Weg')).toBeUndefined();
     expect(say('Die Frau geht.', 'Die')).toBe('dˈiː');
+    // Hardly anyone means "daten" for going on a date.
+    expect(say('Daten fehlen.', 'Daten')).toBe('dˈaːtɘn');
+    expect(say('Eis ist kalt.', 'Eis')).toBe('ˈaɪs');
   });
 });
 
@@ -84,6 +93,15 @@ it('tells abbreviations by what follows', () => {
   const [word] = findWords('Nr. 5', letters);
   expect(isShortened(word!, '', '. 5')).toBe(true);
   expect(isShortened(word!, '', ' 5')).toBe(false);
+});
+
+it.each([
+  ['z. B. hier', 'z', true], ['z. B. hier', 'b', true], ['i. d. R. gut', 'r', true], ['42 m lang', 'm', true], ['42\u00a0m lang', 'm', true],
+  ['Vitamin C hilft', 'c', false], ['Plan B gilt', 'b', false],
+])('in "%s", "%s" is an abbreviation: %s', (text, key, expected) => {
+  const word = findWords(text, letters).find((one) => one.key === key)!;
+  const start = text.toLowerCase().indexOf(key);
+  expect(isShortened(word, text.slice(0, start), text.slice(start + 1))).toBe(expected);
 });
 
 it.each([
@@ -100,11 +118,17 @@ describe('spelling German', () => {
     ['cyrillic-russian', 'нахт их шуле хабен цвай мюла цурюк кёних рот дойч'],
     ['cyrillic-ukrainian', 'нахт іх шуле габен цвай мюла цурюк кених рот дойч'],
     ['greek-modern', 'ναχτ ιχ σούλε χάμπεν τσβάι μύλα τσουρύκ κένιχ ρωτ ντόιτς'],
-    ['kana-katakana', 'ナッハト イヒ シューレ ハーベン ツヴァイ ミュラ ツリュック ケーニヒ ロート ドイチ'],
+    ['kana-katakana', 'ナハト イヒ シューレ ハーベン ツヴァイ ミュラ ツリュック ケーニヒ ロート ドイチ'],
   ] as [ScriptVariant, string][])('in %s', (variant, expected) => {
     const spell = createTransliterator(PACKS[variant]);
     expect(words.map((word) => spell(lookUp(dictionary, word, RULES.de)![0]!)!.text).join(' ')).toBe(expected);
   });
+});
+
+it('writes the "ch" in kana with the vowel before it, and doubles it only at the end', () => {
+  const spell = createTransliterator(PACKS['kana-katakana']);
+  const spelled = ['noch', 'hoch', 'auch', 'tochter', 'macht', 'bach', 'buch'].map((word) => spell(lookUp(dictionary, word, RULES.de)![0]!)!.text);
+  expect(spelled).toEqual(['ノッホ', 'ホーホ', 'アウホ', 'トホタ', 'マハト', 'バッハ', 'ブーフ']);
 });
 
 it('shows the weak e as dictionaries write it', () => expect(formatIpa('h ˈaː b ɘ n')).toBe('/hˈaːbən/'));
