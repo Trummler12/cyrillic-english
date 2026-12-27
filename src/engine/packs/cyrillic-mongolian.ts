@@ -5,7 +5,9 @@ import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
 
 /** After a vowel written twice, where the same one is not written a third time. */
 const after = (text: string): Position => `~after-${text}`;
-const AFTER_VOWEL: Position[] = ['vowel', ...[...'аоэиүө'].map(after)];
+/** After й, where an э would only spell out what е says by itself. */
+const AFTER_J: Position = '~after-j';
+const AFTER_VOWEL: Position[] = ['vowel', AFTER_J, ...[...'аоэиүө'].map(after)];
 const APART: Position[] = ['start', ...AFTER_VOWEL];
 const CONSONANT: Position[] = ['consonant'];
 
@@ -39,7 +41,7 @@ const graphemes: Grapheme[] = [
   { text: 'а', sounds: 'ə', atEnd: true, penalty: 0.15 },
 
   // The end of a diphthong: "тайм", "хаус".
-  { text: 'й', sounds: 'j', after: AFTER_VOWEL }, { text: 'у', sounds: 'w', after: AFTER_VOWEL },
+  { text: 'й', sounds: 'j', after: AFTER_VOWEL, leaves: AFTER_J }, { text: 'у', sounds: 'w', after: AFTER_VOWEL },
   { text: 'эй', sounds: 'e j' }, { text: 'оу', sounds: 'o w' },
 
   { text: 'ю', sounds: 'j u' }, { text: 'ю', sounds: 'j ʊ' }, { text: 'я', sounds: 'j a' }, { text: 'ё', sounds: 'j ɔ', after: APART },
@@ -59,5 +61,8 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicMongolian: ScriptPack = {
   lang: 'mn-Cyrl',
-  graphemes: graphemes.map((one) => (/^[аоэиүө]/.test(one.text) ? { ...one, notAfter: [after(one.text[0]!)] } : one)),
+  graphemes: [
+    ...graphemes.map((one) => (/^[аоэиүө]/.test(one.text) ? { ...one, notAfter: [after(one.text[0]!), ...(one.text[0] === 'э' ? [AFTER_J] : [])] } : one)),
+    ...['ɛ', 'e', 'ɘ'].map((sounds): Grapheme => ({ text: 'э', sounds, after: [AFTER_J], penalty: 0.2 })),
+  ],
 };

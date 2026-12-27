@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseSample } from '../../src/engine/coverage.ts';
-import { packFor } from '../../src/engine/packs/index.ts';
-import { createTransliterator } from '../../src/engine/transliterate.ts';
+import { BONUSES, packFor } from '../../src/engine/packs/index.ts';
+import { createRareTransliterator } from '../../src/engine/rarity.ts';
+import { createSpeller, createTransliterator } from '../../src/engine/transliterate.ts';
+import { DEFAULT_MATCH, DEFAULT_RARE } from '../../src/shared/config.ts';
 
 describe('Mongolian Cyrillic', () => {
   it.each([
@@ -17,15 +19,16 @@ describe('Mongolian Cyrillic', () => {
     ['нг', 'k ˈɪ ŋ', 'кинг'],
     ['е with a j at the start of a word', 'j ˈɛ s', 'ес'],
     ['иа at the end', 'ˈɪ n d i ə', 'индиа'],
+    ['е for the j in "neue" too', 'n ˈɔɪ ɘ', 'ное', 'de-de'],
     ['ю for ü', 'm ˈʏ n ç ɘ n', 'мюнхэн', 'de-de'],
     ['a long a before a weak r', 'v ˈaː ɐ', 'ваа', 'de-de'],
   ] as [string, string, string, 'de-de'?][])('%s: %s', (_rule, ipa, expected, dialect) => {
     expect(createTransliterator(packFor('cyrillic-mongolian', dialect ?? 'en-us'))(ipa)!.text).toBe(expected);
   });
 
-  it.each(['en-us', 'en-gb', 'de-de'] as const)('never writes a letter three times, or a j apart from its vowel, in the words of %s', (dialect) => {
+  it.each((['en-us', 'en-gb', 'de-de'] as const).flatMap((dialect) => [[dialect, 0], [dialect, DEFAULT_RARE]] as const))('never writes a letter three times, or a j apart from its vowel, in the words of %s, with rare letters at %d', (dialect, strength) => {
     const { ipa } = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
-    const spell = createTransliterator(packFor('cyrillic-mongolian', dialect));
-    expect(ipa.map((one) => spell(one)?.text ?? '').filter((text) => /(.)\1\1|^й/u.test(text))).toEqual([]);
+    const spell = createRareTransliterator(createSpeller(packFor('cyrillic-mongolian', dialect)), { bonuses: BONUSES['cyrillic-mongolian'][dialect], strength, minMatch: DEFAULT_MATCH });
+    expect(ipa.map((one) => spell(one)?.text ?? '').filter((text) => /(.)\1\1|^й|й[эеа]/u.test(text))).toEqual([]);
   });
 });
