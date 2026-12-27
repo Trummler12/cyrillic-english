@@ -19,6 +19,9 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-ukrainian | en-us | 87 % (85 %) | 97 % | 96 % | 90 % | 87 % | 66 % | 30 % |
 | cyrillic-ukrainian | en-gb | 85 % (85 %) | 97 % | 95 % | 90 % | 85 % | 57 % | 32 % |
 | cyrillic-ukrainian | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 82 % | 49 % |
+| devanagari-hindi | en-us | 96 % (85 %) | 100 % | 100 % | 97 % | 96 % | 82 % | 61 % |
+| devanagari-hindi | en-gb | 95 % (85 %) | 100 % | 100 % | 97 % | 95 % | 72 % | 57 % |
+| devanagari-hindi | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 94 % | 63 % |
 | georgian-mkhedruli | en-us | 89 % (83 %) | 100 % | 97 % | 90 % | 88 % | 60 % | 29 % |
 | georgian-mkhedruli | en-gb | 89 % (83 %) | 100 % | 97 % | 89 % | 86 % | 50 % | 30 % |
 | georgian-mkhedruli | de-de | 100 % (83 %) | 100 % | 100 % | 100 % | 100 % | 75 % | 43 % |
