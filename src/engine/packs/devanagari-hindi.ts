@@ -20,6 +20,8 @@ const graphemes: Grapheme[] = [
     प: 'p', ब: 'b', ट: 't', ड: 'd', क: 'k', ग: 'ɡ', फ़: 'f', स: 's', ज़: 'z', श: 'ʃ', ख़: 'x', ह: 'h',
     च: 't͡ ʃ', ज: 'd͡ ʒ', म: 'm', न: 'n', ल: 'l', र: 'r', व: 'v',
   }).flatMap(([text, sounds]) => letter(text, sounds)),
+  // Side by side too, as in "वेबसाइट" and "ऑनलाइन".
+  { text: 'बस', sounds: 'b s', after: [VOWEL, AFTER_I, AFTER_W], leaves: BARE_STOP }, { text: 'नल', sounds: 'n l', after: [VOWEL, AFTER_I, AFTER_W], leaves: BARE },
   // One letter stands for v and w, which is read as either: "वीकेंड".
   ...letter('व', 'w', { notAtEnd: true }),
   ...letter('य', 'j', { notAtEnd: true, only: ['en'] }),
