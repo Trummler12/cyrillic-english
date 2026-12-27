@@ -1,28 +1,35 @@
 import { matchCase, type Spelling } from '../engine/transliterate.ts';
 import { judgeBlock } from '../lang/detect.ts';
-import { pickPronunciation } from '../lang/homographs.ts';
-import { findWords, isAcronym, isShortened, type Word } from '../lang/words.ts';
+import { RULES } from '../lang/rules.ts';
+import { findWords, isAcronym, type Word } from '../lang/words.ts';
+import type { Language } from '../shared/catalog.ts';
 import type { Pronunciations } from '../shared/messages.ts';
-import { type Block, collectBlocks, declaresEnglish } from './blocks.ts';
+import { type Block, collectBlocks, declaredLanguage } from './blocks.ts';
 import { isSkipped, type Scope } from './parts.ts';
 import { type Holder, isShadowRoot, parentOf, type Tree } from './trees.ts';
 import { Renderer, type Replacement, type Tints } from './renderer.ts';
 
 export interface RespellerOptions {
+  /** The languages whose words are respelled. */
+  languages: readonly Language[];
   /** Rejects when the dictionary cannot be reached, as opposed to a word it lacks. */
-  lookup: (words: string[]) => Promise<Pronunciations>;
+  lookup: (language: Language, words: string[]) => Promise<Pronunciations>;
   /** Gives nothing for words that suit no script well enough; they stay as they are. */
-  spell: (ipa: string) => Spelling | null;
+  spell: (language: Language, ipa: string) => Spelling | null;
   scope: Scope;
   /** The style sheet of respelled words, for shadow roots. */
   styles: string;
 }
 
 interface Sentence {
+  language: Language;
   text: string;
   words: Word[];
   offset: number;
 }
+
+/** A replacement in a block, before it is clear in which node. */
+type Found = Replacement & { language: Language };
 
 interface Job {
   block: Block;
@@ -77,7 +84,7 @@ export class Respeller {
   readonly #possibleHosts = new Set<Element>();
   #hostChecks = 0;
   #hostTimer: ReturnType<typeof setTimeout> | undefined;
-  readonly #known = new Map<string, string[] | null>();
+  readonly #known = new Map<Language, Map<string, string[] | null>>();
   /** Tells when text that waits far from the view comes closer. */
   readonly #nearby: IntersectionObserver;
   /** That text, by the element that is observed for it. */
@@ -234,7 +241,7 @@ export class Respeller {
     );
     if (blocks.length === 0) return;
     for (const { text } of blocks) this.#againFrom.set(text, now + QUIET);
-    this.#show(blocks.map(readBlock), true);
+    this.#show(blocks.map((block) => this.#read(block)), true);
   }
 
   #onMutations(records: MutationRecord[]): void {
@@ -405,7 +412,7 @@ export class Respeller {
 
   /** Returns false if the dictionary could not be reached. */
   async #respell(blocks: Block[]): Promise<boolean> {
-    const jobs = blocks.map(readBlock);
+    const jobs = blocks.map((block) => this.#read(block));
     if (!(await this.#lookUp(jobs))) return false;
     if (this.#stopped) return true;
     this.#show(jobs);
@@ -426,18 +433,34 @@ export class Respeller {
   }
 
   async #lookUp(jobs: readonly Job[]): Promise<boolean> {
-    const words = new Set(jobs.flatMap((job) => job.sentences.flatMap((s) => s.words.map((w) => w.key))));
-    const missing = [...words].filter((word) => !this.#known.has(word));
-    if (missing.length === 0) return true;
+    const sentences = jobs.flatMap((job) => job.sentences);
     try {
-      const found = await this.#options.lookup(missing);
-      for (const word of missing) this.#known.set(word, Object.hasOwn(found, word) ? found[word]! : null);
-      this.#failures = 0;
+      const asked = await Promise.all(this.#options.languages.map(async (language) => {
+        const known = this.#known.get(language) ?? new Map<string, string[] | null>();
+        this.#known.set(language, known);
+        const words = new Set(sentences.flatMap((s) => (s.language === language ? s.words.map((w) => w.key) : [])));
+        const missing = [...words].filter((word) => !known.has(word));
+        if (missing.length === 0) return false;
+        const found = await this.#options.lookup(language, missing);
+        for (const word of missing) known.set(word, Object.hasOwn(found, word) ? found[word]! : null);
+        return true;
+      }));
+      if (asked.includes(true)) this.#failures = 0;
       return true;
     } catch (error) {
       if (!this.#stopped) console.warn('Cyrillic English: dictionary lookup failed', error);
       return false;
     }
+  }
+
+  #read(block: Block): Job {
+    const parts = [...segmenter.segment(block.text)];
+    const judged = judgeBlock(parts.map((p) => p.segment), this.#options.languages, declaredLanguage(block.element));
+    const sentences = parts.flatMap(({ segment, index }, i) => {
+      const language = judged[i];
+      return language ? [{ language, text: segment, words: findWords(segment, RULES[language].letters), offset: index }] : [];
+    });
+    return { block, sentences };
   }
 
   setTints(tints: Tints): void {
@@ -459,13 +482,13 @@ export class Respeller {
     const all = sentences.flatMap((sentence) => this.#replace(sentence, block.text));
     if (all.length > 0) this.#remember(block.text);
     let next = 0;
-    for (const { node, text, start, kept } of block.pieces) {
+    for (const { node, text, start, kept, lang } of block.pieces) {
       const end = start + text.length;
       const own: Replacement[] = [];
       while (next < all.length && all[next]!.start < end) {
-        const r = all[next]!;
+        const { language, ...r } = all[next]!;
         // A word that is split over two nodes ("<b>w</b>ord") fits in neither and stays as is.
-        if (r.start >= start && r.end <= end && !kept) own.push({ ...r, start: r.start - start, end: r.end - start });
+        if (r.start >= start && r.end <= end && !kept && (lang === null || lang === language)) own.push({ ...r, start: r.start - start, end: r.end - start });
         next++;
       }
       // A node that still waits may be growing, even if its neighbours are due.
@@ -485,18 +508,20 @@ export class Respeller {
     if (this.#shown.size > REMEMBERED) this.#shown.delete(this.#shown.values().next().value!);
   }
 
-  #replace({ text: sentence, words, offset }: Sentence, whole: string): Replacement[] {
-    return words.flatMap((word, at): Replacement[] => {
-      const variants = this.#known.get(word.key);
-      if (!variants || isAcronym(word.text, sentence)) return [];
+  #replace({ language, text: sentence, words, offset }: Sentence, whole: string): Found[] {
+    const { isShortened, pickPronunciation } = RULES[language];
+    const known = this.#known.get(language);
+    return words.flatMap((word, at): Found[] => {
+      const variants = known?.get(word.key);
+      if (!variants || isAcronym(word.text, sentence, words)) return [];
       // Beyond the sentence, as a period can look like its end.
       const [from, to] = [offset + word.start, offset + word.end];
       if (isShortened(word, whole.slice(Math.max(0, from - 4), from), whole.slice(to, to + 4))) return [];
       const ipa = pickPronunciation(word.key, variants, { sentence, words, at });
-      const result = ipa && this.#options.spell(ipa);
+      const result = ipa && this.#options.spell(language, ipa);
       if (!result) return [];
       const { start, end, text } = word;
-      return [{ start: offset + start, end: offset + end, text: matchCase(text, result.text), ipa, script: result.script }];
+      return [{ start: offset + start, end: offset + end, text: matchCase(text, result.text), ipa, script: result.script, language }];
     });
   }
 }
@@ -544,13 +569,4 @@ function* batches(blocks: readonly Block[]): Generator<Block[]> {
     size = 0;
   }
   if (batch.length > 0) yield batch;
-}
-
-function readBlock(block: Block): Job {
-  const parts = [...segmenter.segment(block.text)];
-  const english = judgeBlock(parts.map((p) => p.segment), declaresEnglish(block.element));
-  const sentences = parts
-    .filter((_, i) => english[i])
-    .map((p) => ({ text: p.segment, words: findWords(p.segment), offset: p.index }));
-  return { block, sentences };
 }

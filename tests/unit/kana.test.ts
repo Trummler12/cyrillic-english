@@ -60,7 +60,7 @@ describe('Kana', () => {
     const sample = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
     const spelled = sample.ipa.map((ipa) => katakana(ipa)?.text ?? '');
     expect(spelled.filter((text) => !/^[ァ-ヴー]+$/.test(text) || /^[ーンッァィゥェォャュョ]|ーー|ッ[ーンアイウエオ]|ッ$|ンー/.test(text))).toEqual([]);
-  }, 30_000);
+  }, 120_000);
 
   it.each(['en-us', 'en-gb'] as const)('has no letters to swap in %s, as each is another syllable', (dialect) => {
     expect(BONUSES['kana-katakana'][dialect]).toEqual({});

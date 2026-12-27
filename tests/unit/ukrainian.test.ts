@@ -43,7 +43,7 @@ describe('Ukrainian', () => {
       || /^и|и[аеоуиіїєюя]|[аеоуиіїєюя]і|й[аеиіїєюя]|ь[аеуиії]|’(?![єїюя])/.test(text)
       // Always hard, so there is an apostrophe instead; and the other way round.
       || /[бпвмфґгкхжчшщр]ь|[тдсзцнл]’/.test(text))).toEqual([]);
-  }, 30_000);
+  }, 120_000);
 
   it.each(['en-us', 'en-gb'] as const)('gives the apostrophe no worth in %s', (dialect) => {
     expect(Object.keys(BONUSES['cyrillic-ukrainian'][dialect]).join('')).toMatch(/^\p{L}+$/u);

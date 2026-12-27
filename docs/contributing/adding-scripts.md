@@ -13,12 +13,11 @@ The type check and `tests/unit/catalog-complete.test.ts` name whatever is missin
 
 ## A dialect or language
 
-1. **Catalog:** add it to `Dialect` and `LANGUAGES`.
-2. **Data:** let `scripts/build-dict.ts` write `public/dict/<dialect>.tsv` and `public/sample/<dialect>.tsv`; see [Pronunciation data](pronunciation-data.md). Check the licences.
-3. **Sounds:** add sounds that no language had before to `src/engine/phonemes.ts` and `phonetics.ts`.
-4. **Names, rare letters and tests** as above, and words for `src/lang/examples.ts`.
-
-A language other than English takes more than that: detecting sentences, finding words and choosing between readings only know English so far.
+1. **Catalog:** add it to `languages`.
+2. **Data:** let `scripts/dict/<language>.ts` provide the words, their pronunciations and how often they occur, and list it in `scripts/build-dict.ts`. `npm run build:dict -- <language>` writes `public/dict/<dialect>.tsv` and `public/sample/<dialect>.tsv`; see [Pronunciation data](pronunciation-data.md). Check the licences.
+3. **Rules:** describe the letters, abbreviations and readings in `src/lang/<language>/` and list them in `src/lang/rules.ts`. `src/lang/detect.ts` needs its function words and, if it makes do with few letters, those too.
+4. **Sounds:** add sounds that no language had before to `src/engine/phonemes.ts` and `phonetics.ts`.
+5. **Names, rare letters and tests** as above, and words for `src/lang/examples.ts`.
 
 ## Merging branches that add different ones
 

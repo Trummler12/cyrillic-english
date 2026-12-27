@@ -1,5 +1,5 @@
-import { isVowel } from '../src/engine/phonemes.ts';
-import { matches, soundsOf } from '../src/lang/homographs.ts';
+import { isVowel } from '../../src/engine/phonemes.ts';
+import { matches, soundsOf } from '../../src/lang/en/homographs.ts';
 
 const ARPABET: Record<string, string> = {
   AA: 'ɑː', AE: 'æ', AH: 'ʌ', AO: 'ɔː', AW: 'aʊ', AY: 'aɪ', EH: 'ɛ', EY: 'eɪ', IH: 'ɪ', IY: 'iː',

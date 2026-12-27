@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { parseDictionary, lookUp } from '../src/lang/dictionary.ts';
-import { isHomograph, pickPronunciation } from '../src/lang/homographs.ts';
+import { isHomograph, pickPronunciation } from '../src/lang/en/homographs.ts';
+import { RULES } from '../src/lang/rules.ts';
 import { findWords } from '../src/lang/words.ts';
 
 const DATA = 'https://codeload.github.com/google-research-datasets/WikipediaHomographData/tar.gz/8f008f021e88f8b71118a27ae655f1f3121162bc';
@@ -64,7 +65,7 @@ for (const part of ['train', 'eval']) {
       const variants = lookUp(dict, word);
       const count = { word, wrong: 0, left: 0, of: rows.length };
       for (const [, label, sentence, start] of rows) {
-        const words = findWords(sentence!);
+        const words = findWords(sentence!, RULES.en.letters);
         // The data counts in bytes.
         const from = Buffer.from(sentence!).toString('utf8', 0, Number(start)).length;
         const at = words.findIndex((other) => other.start === from && other.key === word);

@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
 import { judgeBlock, judgeSentence } from '../../src/lang/detect.ts';
-import { homographWords, isResolvable, pickPronunciation } from '../../src/lang/homographs.ts';
-import { findWords, isAcronym, isShortened } from '../../src/lang/words.ts';
+import { homographWords, isResolvable, pickPronunciation } from '../../src/lang/en/homographs.ts';
+import { isShortened } from '../../src/lang/en/index.ts';
+import { RULES } from '../../src/lang/rules.ts';
+import { findWords, isAcronym } from '../../src/lang/words.ts';
 
 const load = (id: string) => parseDictionary(readFileSync(new URL(`../../public/dict/${id}.tsv`, import.meta.url), 'utf8'));
 const us = load('en-us');
@@ -14,7 +16,7 @@ describe('judgeSentence', () => {
     'The model was trained on a large amount of text.',
     "I don't know what you are talking about.",
     'A large model is a machine learning model, typically a neural network, trained on a vast amount of text.',
-  ])('accepts %s', (s) => expect(judgeSentence(s)).toBe('english'));
+  ])('accepts %s', (s) => expect(judgeSentence(s, 'en')).toBe('yes'));
 
   it.each([
     'Das Modell wurde mit einer grossen Menge Text trainiert.',
@@ -22,25 +24,40 @@ describe('judgeSentence', () => {
     'Le modèle a été entraîné sur beaucoup de textes.',
     'Модель была обучена на большом объёме текста.',
     'Jeg vil gerne have det til i morgen.',
-  ])('rejects %s', (s) => expect(judgeSentence(s)).toBe('other'));
+  ])('rejects %s', (s) => expect(judgeSentence(s, 'en')).toBe('no'));
 
-  it('leaves names undecided', () => expect(judgeSentence('Angela Merkel, Berlin')).toBe('unsure'));
+  it('leaves names undecided', () => expect(judgeSentence('Angela Merkel, Berlin', 'en')).toBe('unsure'));
 });
 
 describe('judgeBlock', () => {
   it('lets an unsure sentence follow its neighbours', () => {
-    expect(judgeBlock(['This is what they said to us.', 'Nice weather.'], false)).toEqual([true, true]);
-    expect(judgeBlock(['Das ist nicht das, was ich meine.', 'Nice weather.'], true)).toEqual([false, false]);
+    expect(judgeBlock(['This is what they said to us.', 'Nice weather.'], ['en'], null)).toEqual(['en', 'en']);
+    expect(judgeBlock(['Das ist nicht das, was ich meine.', 'Nice weather.'], ['en'], 'en')).toEqual([null, null]);
   });
 
   it('trusts the declared language for headings only', () => {
-    expect(judgeBlock(['Large Language Model'], true)).toEqual([true]);
-    expect(judgeBlock(['Large Language Model'], false)).toEqual([false]);
+    expect(judgeBlock(['Large Language Model'], ['en'], 'en')).toEqual(['en']);
+    expect(judgeBlock(['Large Language Model'], ['en'], null)).toEqual([null]);
+    expect(judgeBlock(['Large Language Model'], ['en'], 'de')).toEqual([null]);
+  });
+
+  it('tells several languages apart, sentence by sentence', () => {
+    const block = ['Das ist nicht das, was ich meine.', 'This is what they said to us.', 'Ce n’est pas ce que je veux dire.', 'Angela Merkel, Berlin'];
+    expect(judgeBlock(block, ['en', 'de'], null)).toEqual(['de', 'en', null, null]);
+    expect(judgeBlock(block, ['de', 'en'], 'de')).toEqual(['de', 'en', null, null]);
+    expect(judgeBlock(block, ['de'], null)).toEqual(['de', null, null, null]);
+  });
+
+  it('gives an unsure sentence to the language around it, or else to the declared one', () => {
+    expect(judgeBlock(['Das ist nicht das, was ich meine.', 'Angela Merkel, Berlin'], ['en', 'de'], 'en')).toEqual(['de', 'de']);
+    expect(judgeBlock(['Angela Merkel, Berlin'], ['en', 'de'], 'de')).toEqual(['de']);
+    expect(judgeBlock(['Angela Merkel, Berlin'], ['en', 'de'], 'en')).toEqual(['en']);
+    expect(judgeBlock(['Angela Merkel, Berlin'], ['en', 'de'], null)).toEqual([null]);
   });
 });
 
 describe('findWords', () => {
-  const keys = (text: string) => findWords(text).map((w) => w.key);
+  const keys = (text: string) => findWords(text, RULES.en.letters).map((w) => w.key);
   it('normalises case and apostrophes', () => expect(keys('Don’t STOP it')).toEqual(["don't", 'stop', 'it']));
   it('ignores addresses, handles and mixed tokens', () => {
     expect(keys('see example.com or @name, mail me@site.org, b2b #tag naïve')).toEqual(['see', 'or', 'mail']);
@@ -48,19 +65,24 @@ describe('findWords', () => {
   it('leaves words with characters inside alone', () => {
     expect(keys('infor\u00ADmation zero\u200Bwidth re\u0301sume\u0301 fine')).toEqual(['fine']);
   });
+  it('takes the letters of the language', () => {
+    expect(findWords('Die Größe für café', 'A-Za-zÄÖÜäöüß').map((w) => w.key)).toEqual(['die', 'größe', 'für']);
+    expect(keys('Die Größe für café')).toEqual(['die']);
+  });
   it('keeps words at the end of a sentence', () => expect(keys('The end. Go on.')).toEqual(['the', 'end', 'go', 'on']));
 });
 
 it('isAcronym spots capitals inside normal text only', () => {
-  expect(isAcronym('US', 'The US and us')).toBe(true);
-  expect(isAcronym('US', 'TELL US MORE')).toBe(false);
-  expect(isAcronym('I', 'and I said')).toBe(false);
-  expect(isAcronym('WHO', 'WHO')).toBe(true);
+  const acronym = (word: string, sentence: string) => isAcronym(word, sentence, findWords(sentence, RULES.en.letters));
+  expect(acronym('US', 'The US and us')).toBe(true);
+  expect(acronym('US', 'TELL US MORE')).toBe(false);
+  expect(acronym('I', 'and I said')).toBe(false);
+  expect(acronym('WHO', 'WHO')).toBe(true);
 });
 
 describe('homographs', () => {
   const say = (sentence: string, word: string) => {
-    const words = findWords(sentence);
+    const words = findWords(sentence, RULES.en.letters);
     return pickPronunciation(word, lookUp(us, word) ?? [], { sentence, words, at: words.findIndex(({ key }) => key === word) });
   };
 
@@ -106,7 +128,7 @@ describe('homographs', () => {
 
   it('tells "analyses" and "diagnoses" apart in British too', () => {
     const say = (sentence: string, word: string) => {
-      const words = findWords(sentence);
+      const words = findWords(sentence, RULES.en.letters);
       return pickPronunciation(word, lookUp(gb, word)!, { sentence, words, at: words.findIndex(({ key }) => key === word) });
     };
     expect(say('Several diagnoses', 'diagnoses')).toBe('d ˌaɪ ə ɡ n ˈəʊ s iː z');
@@ -159,7 +181,7 @@ describe('abbreviations', () => {
     ['We met at 5:30 am in town', 'am', true],
     ['Here I am in town', 'am', false],
   ])('tells in "%s" whether "%s" is shortened', (text, key, expected) => {
-    const word = findWords(text).find((w) => w.key === key)!;
+    const word = findWords(text, RULES.en.letters).find((w) => w.key === key)!;
     expect(isShortened(word, text.slice(0, word.start), text.slice(word.end))).toBe(expected);
   });
 });

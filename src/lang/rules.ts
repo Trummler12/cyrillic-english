@@ -1,0 +1,24 @@
+import type { Language } from '../shared/catalog.ts';
+import { english } from './en/index.ts';
+import type { Word } from './words.ts';
+
+/** The sentence around a word; `at` is its index among the words. */
+export interface Context {
+  sentence: string;
+  words: readonly Word[];
+  at: number;
+}
+
+/** What has to be known of a language besides its dictionary and its function words. */
+export interface LanguageRules {
+  /** The letters its words are made of, as in a character class. Words with others are left alone. */
+  letters: string;
+  /** Whether a word is an abbreviation here and read as a longer one, going by the text before and after it. */
+  isShortened: (word: Word, before: string, after: string) => boolean;
+  /** Picks the pronunciation that fits the sentence, or null if that stays open. */
+  pickPronunciation: (word: string, variants: readonly string[], context: Context) => string | null;
+}
+
+export const RULES: Readonly<Record<Language, LanguageRules>> = {
+  en: english,
+};

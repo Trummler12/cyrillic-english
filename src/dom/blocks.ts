@@ -19,8 +19,10 @@ export interface Piece {
   text: string;
   /** Where the piece begins in the text of its block. */
   start: number;
-  /** Counts for the sentence but is shown as it is: declared in another language, or left out by the user. */
+  /** Counts for the sentence but is shown as it is, as the user wants. */
   kept: boolean;
+  /** The language that the page declares for a part of a sentence. Where the sentence is in another one, the part is shown as it is. */
+  lang: string | null;
 }
 
 /** Text that a reader sees as one run. */
@@ -30,10 +32,12 @@ export interface Block {
   pieces: Piece[];
 }
 
-const isEnglish = (lang: string): boolean => /^en\b/i.test(lang);
+/** "en" for "en-GB"; empty where a page says that it does not know. */
+const languageIn = (lang: string): string => lang.toLowerCase().split(/[-_]/)[0]!;
 
-export function declaresEnglish(element: Holder): boolean {
-  return isEnglish(closestAcross(element, '[lang]')?.getAttribute('lang') ?? '');
+export function declaredLanguage(element: Holder): string | null {
+  const lang = closestAcross(element, '[lang]')?.getAttribute('lang');
+  return lang ? languageIn(lang) : null;
 }
 
 function isInline(element: Element): boolean {
@@ -87,7 +91,7 @@ export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => s
     else walk(root, isInline(root) ? null : root, true);
   }
   for (const root of own) if (!isSkipped(root, scope) && !covered(root)) walk(root, root, false);
-  return blocks.filter(({ text }) => /[A-Za-z]/.test(text));
+  return blocks.filter(({ text }) => /\p{Script=Latin}/u.test(text));
 
   function enter(root: ShadowRoot): void {
     findings.shadow(root);
@@ -106,20 +110,20 @@ export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => s
       return open;
     };
 
-    const visit = (parent: Holder, block: Holder | null, foreign: boolean, kept: boolean): void => {
+    const visit = (parent: Holder, block: Holder | null, lang: string | null, kept: boolean): void => {
       for (let child = parent.firstChild; child; child = child.nextSibling) {
         if (child instanceof Text) {
           const text = textOf(child);
           if (text === '') continue;
           const start = open?.element === block ? open!.text.length : 0;
-          append(block, text)?.pieces.push({ node: child, text, start, kept: kept || foreign });
+          append(block, text)?.pieces.push({ node: child, text, start, kept, lang });
         } else if (child instanceof Element) {
-          visitElement(child, block, foreign, kept || child.matches(scope.kept));
+          visitElement(child, block, lang, kept || child.matches(scope.kept));
         }
       }
     };
 
-    const visitElement = (child: Element, block: Holder | null, foreign: boolean, kept: boolean): void => {
+    const visitElement = (child: Element, block: Holder | null, lang: string | null, kept: boolean): void => {
       if (child.matches(scope.skipped)) {
         // "_" keeps the "s" in "<code>get</code>s" from being read as a word.
         if (!child.matches(INVISIBLE)) append(block, child.matches(OPAQUE) ? '_' : ' ');
@@ -135,11 +139,11 @@ export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => s
         // What is shown here belongs to the page outside and is read there. It can be part of a word, unless it is an icon.
         append(block, child.assignedNodes({ flatten: true }).some((node) => node.textContent?.trim()) ? '_' : ' ');
       } else if (isInline(child)) {
-        const lang = child.getAttribute('lang');
-        visit(child, block, lang ? !isEnglish(lang) : foreign, kept);
+        const own = child.getAttribute('lang');
+        visit(child, block, own ? languageIn(own) : lang, kept);
       } else if (child.tagName !== 'WBR') {
         open = null;
-        if (deep) visit(child, child, false, kept);
+        if (deep) visit(child, child, null, kept);
         open = null;
       }
     };
@@ -150,7 +154,7 @@ export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => s
     };
 
     if (deep && root instanceof Element) lookInside(root);
-    visit(root, owner, false, closestAcross(root, scope.kept) !== null);
+    visit(root, owner, null, closestAcross(root, scope.kept) !== null);
     // The text of a component stands apart from that around it.
     if (deep) shadows.forEach(enter);
   }
