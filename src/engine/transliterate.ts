@@ -75,6 +75,7 @@ export function createSpeller(pack: ScriptPack): Speller {
   // is looked up by itself, as runs that are longer than needed would hardly ever come up again.
   const optionsFor = cached((_key, covered: readonly Segment[]): Option[] => cheapest(byLength.get(covered.length)!.flatMap(({ grapheme, sounds, leaves, kind }) => {
     const vowel = covered.find(({ sound }) => isVowelLike(sound) && !isGlide(sound));
+    if (grapheme.full && isGlide(covered.at(-1)!.sound)) return [];
     // A j can be the end of a stressed diphthong and still begin the next syllable, as in "fire".
     if (grapheme.unstressed && covered.some(({ stressed, sound }) => stressed && !isGlide(sound))) return [];
     if (grapheme.length && (vowel?.long ? 'long' : 'short') !== grapheme.length) return [];

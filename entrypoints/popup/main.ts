@@ -242,7 +242,7 @@ showChoices(byId('scripts'), {
   settings: match.of,
   colors: (script, save) => tintSettings(script, huesOf(scripts)[scripts.indexOf(script)]!, {
     name: scriptName(script.id),
-    example: [...new Set(PACKS[script.variant].graphemes.flatMap(({ text }) => [...text]))].slice(0, 3).join(''),
+    example: [...new Set(PACKS[script.variant].graphemes.flatMap(({ text }) => text.match(/[\p{Ll}\p{Lo}]/gu) ?? []))].slice(0, 3).join(''),
     texts: {
       hue: translate('hue'),
       strength: translate('strength'),

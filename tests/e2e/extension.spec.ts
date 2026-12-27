@@ -310,6 +310,9 @@ test('kana can be added, and its words do not break', async ({ context, extensio
   await expect(kana.locator('.default')).toHaveAttribute('title', /≥ 75 %/);
   // Each kana is another syllable, so no rare one could stand in.
   await expect(kana.locator('.rare-letters')).toHaveCount(0);
+  await popup.getByRole('button', { name: 'Colours' }).click();
+  // Letters only: ー lengthens the one before it and says nothing by itself.
+  await expect(kana.locator('.example')).toHaveText('あいう');
 
   const page = await context.newPage();
   await page.goto(PAGE);

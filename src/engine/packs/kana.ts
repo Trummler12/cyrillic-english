@@ -11,6 +11,8 @@ const LONG_CLOSE: Position = 'soft';
 const CLOSED: Position = 'consonant';
 /** After a consonant with an added vowel: another vowel would be read together with it, "スイ" like "swi". */
 const ADDED: Position = 'n';
+/** After ン: a vowel or j would be read together with it, as in ナ and ニャ. */
+const NASAL: Position = 'm';
 
 const VOWELS = ['a', 'i', 'u', 'e̞', 'o̞'];
 
@@ -23,7 +25,7 @@ const ROWS: readonly (readonly [string, string])[] = [
   ['n', 'ナ ニ ヌ ネ ノ'], ['m', 'マ ミ ム メ モ'],
   ['h', 'ハ ヒ - ヘ ホ'], ['ɸ', 'ファ フィ フ フェ フォ'],
   ['p', 'パ ピ プ ペ ポ'], ['b', 'バ ビ ブ ベ ボ'],
-  ['ɾ', 'ラ リ ル レ ロ'],
+  ['ɾ', 'ラ リ ル レ ロ'], ['ŋ', 'ンガ ンギ ング ンゲ ンゴ'],
   ['ɕ', 'シャ シ シュ シェ ショ'], ['t͡ ɕ', 'チャ チ チュ チェ チョ'],
   // Between vowels, the stop of ジ is mostly dropped.
   ['d͡ ʑ', 'ジャ ジ ジュ ジェ ジョ'], ['ʑ', 'ジャ ジ ジュ ジェ ジョ'],
@@ -37,16 +39,15 @@ const ROWS: readonly (readonly [string, string])[] = [
   ['t j', '- - テュ - -'], ['d j', '- - デュ - -'], ['ɸ j', '- - フュ - -'],
 ];
 /**
- * Written to come close to the original: ヴ is read with a b by many, and スィ and ズィ are not in the notice,
- * which leaves such sounds open. シ and ジ would be read as "she" and "gee".
+ * Written to come close to the original: ヴ is read with a b by many. スィ and ズィ are not in the notice,
+ * which leaves such sounds open, but nobody would misread them; シ and ジ would be read as "she" and "gee".
  */
-const CLOSER_ROWS: typeof ROWS = [
-  ['v', 'ヴァ ヴィ ヴ ヴェ ヴォ'], ['v j', '- - ヴュ - -'], ['s', '- スィ - - -'], ['z', '- ズィ - - -'],
-];
+const V_ROWS: typeof ROWS = [['v', 'ヴァ ヴィ ヴ ヴェ ヴォ'], ['v j', '- - ヴュ - -']];
+const SI_ROWS: typeof ROWS = [['s', '- スィ - - -'], ['z', '- ズィ - - -']];
 
 /** A short and a long syllable. */
 function syllable(text: string, sounds: string, close: boolean, penalty = 0): Grapheme[] {
-  const notAfter = 'アイウエオ'.includes(text) ? [ADDED] : undefined;
+  const notAfter = 'アイウエオ'.includes(text) ? [ADDED, NASAL] : /^[ヤユヨイ]/.test(text) ? [NASAL] : undefined;
   return [
     { text, sounds, length: 'short', notAfter, leaves: close ? SHORT_CLOSE : SHORT, penalty },
     { text: `${text}ー`, sounds, length: 'long', notAfter, leaves: close ? LONG_CLOSE : LONG, penalty },
@@ -59,6 +60,8 @@ function rows(table: typeof ROWS, penalty = 0): Grapheme[] {
     const sounds = (vowel: string): string => (onset ? `${onset} ${vowel}` : vowel);
     // e, i and u are followed by ア for an r, as in "エア" and "ギア".
     const own = syllable(text, sounds(VOWELS[i]!), i === 1 || i === 2 || i === 3, penalty);
+    // "フォーワード", not "フォールアード"; but "スイート" and "トゥエンティ" are usual.
+    if (i === 2 && !['s', 't', 'd', 'ɡ'].includes(onset)) for (const grapheme of own) grapheme.full = true;
     if (i > 0) return own;
     // Japanese has none of these; loanwords mostly use the row of a.
     return [...own, ...['æ', 'ə', 'ɜ'].flatMap((vowel) => syllable(text, sounds(vowel), false, Math.hypot(penalty, 0.15)))];
@@ -87,12 +90,16 @@ const alone = ALONE.flatMap(([sounds, text, penalty]): Grapheme[] => [
 
 const katakana: Grapheme[] = [
   ...rows(ROWS),
-  ...rows(CLOSER_ROWS, 0.15),
+  ...rows(V_ROWS, 0.15),
+  ...rows(SI_ROWS, 0.05),
   ...alone,
   // As in "ブックス" and "キッズ".
   { text: 'ックス', sounds: 'k s', after: [SHORT, SHORT_CLOSE], penalty: 0.28, atEnd: true },
   { text: 'ップス', sounds: 'p s', after: [SHORT, SHORT_CLOSE], penalty: 0.28, atEnd: true },
   { text: 'ッズ', sounds: 'd͡ z', after: [SHORT, SHORT_CLOSE], penalty: HEARD, atEnd: true },
+  { text: 'ズ', sounds: 'd z', notAfter: [SHORT, SHORT_CLOSE], leaves: ADDED, penalty: HEARD },
+  // As in "プレイヤー" and "ロイヤル".
+  ...syllable('イヤ', 'j ə', false, 0.13).map((grapheme) => ({ ...grapheme, after: [SHORT, SHORT_CLOSE] })),
   // "Who" is "フー", as h and f are one sound before u.
   ...syllable('フ', 'h u', true, 0.15),
   // Japanese has no ji and wu: "イースト" for "yeast", "ウッド" for "wood".
@@ -102,7 +109,8 @@ const katakana: Grapheme[] = [
   ...syllable('キャ', 'k æ', false, 0.13),
   ...syllable('ギャ', 'ɡ æ', false, 0.13),
 
-  { text: 'ン', sounds: 'n', leaves: CLOSED },
+  { text: 'ン', sounds: 'n', notAfter: ['start', NASAL], leaves: NASAL },
+  { text: 'ヌ', sounds: 'n w', after: ['start'], leaves: CLOSED, penalty: 0.15 },
   { text: 'ング', sounds: 'ŋ', leaves: ADDED, penalty: 0.25 },
   // The end of a diphthong.
   { text: 'イ', sounds: 'j', after: [SHORT, SHORT_CLOSE], leaves: CLOSED, penalty: 0.08 },

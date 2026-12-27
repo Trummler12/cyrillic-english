@@ -14,6 +14,8 @@ export interface Grapheme {
   after?: Position[];
   /** Rules out certain positions. */
   notAfter?: Position[];
+  /** Its vowel is a full one and cannot stand for a j or w. */
+  full?: boolean;
   /** Limits it to the end of a word. */
   atEnd?: boolean;
   /** Limits the reading to long or short vowels of the source language, where the script has a letter for each. */

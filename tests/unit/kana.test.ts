@@ -32,6 +32,16 @@ describe('Kana', () => {
     ['スィ, not スイ or シ', 's ˈiː', 'スィー'],
     ['キャ for ka in "cat"', 'k ˈæ t', 'キャット'],
     ['ア for the a of "man"', 'm ˈæ n', 'マン'],
+    ['a w that stays after a consonant', 'ˈɔː l w eɪ z', 'オールウェイズ'],
+    ['a w that stays after a consonant', 's ˈʌ m w ʌ n', 'サムワン'],
+    ['a w that stays after a dropped r', 'f ˈɔː ɹ w ə ɹ d', 'フォーワード'],
+    ['ス for s before w', 's w ˈiː t', 'スイート'],
+    ['ング before a vowel', 's ˈɪ ŋ ə ɹ', 'スィンガー'],
+    ['no ッ before ズ after a diphthong', 's ˈaɪ d z', 'サイズ'],
+    ['ズ for ds', 'f ɹ ˈɛ n d z', 'フレンズ'],
+    ['ッズ for ds after a short vowel', 'k ˈɪ d z', 'キッズ'],
+    ['イヤ after a diphthong', 'f ˈaɪ ə ɹ', 'ファイヤー'],
+    ['イヤ after a diphthong', 'p l ˈeɪ ə ɹ', 'プレイヤー'],
   ])('%s: %s', (_rule, ipa, expected) => expect(katakana(ipa)!.text).toBe(expected));
 
   it('writes the same in hiragana', () => {
