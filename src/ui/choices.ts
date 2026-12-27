@@ -1,5 +1,6 @@
 import { type Choice, known, type Lookalikes } from '../shared/catalog.ts';
 import { FOLD_ABOVE, SHOWN_WHEN_FOLDED } from '../shared/config.ts';
+import type { OwnName } from '../shared/own-names.ts';
 import { make } from './make.ts';
 import { reveal, unfold } from './unfold.ts';
 
@@ -10,6 +11,8 @@ export interface ChoicesOptions<T extends Choice> {
   create: (id: string) => T;
   save: (entries: T[]) => void;
   nameOf: (id: string) => string;
+  /** Its name in its own language and script, shown where it can be added. */
+  ownNameOf?: (id: string) => OwnName;
   variantName: (variant: string) => string;
   /** Settings of a single entry: a button for its row, and what it unfolds. */
   settings?: (entry: T) => { button: HTMLButtonElement; panel: HTMLElement; onOpen: () => Promise<void> | void };
@@ -180,7 +183,11 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
 
   function offerOf(id: string): HTMLElement {
     const present = shown().map((entry) => entry.id);
-    const offer = make('button', { type: 'button', textContent: nameOf(id), disabled: present.includes(id) });
+    const name = nameOf(id);
+    const own = options.ownNameOf?.(id);
+    const offer = make('button', { type: 'button', disabled: present.includes(id) }, make('span', { textContent: name }));
+    // Twice the same would say nothing.
+    if (own && own.text !== name) offer.append(make('span', { className: 'own', lang: own.lang, textContent: own.text }));
     offer.dataset.id = id;
     const lookalike = offer.disabled ? null : options.lookalike?.(id, present);
     if (lookalike) {
