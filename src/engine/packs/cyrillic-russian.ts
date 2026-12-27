@@ -78,6 +78,8 @@ const graphemes: Grapheme[] = [
 
   // At a word start and after a vowel these letters begin with j; after a consonant ь restores it.
   { text: 'е', sounds: 'j ɛ', after: APART },
+  // As in "Yale".
+  { text: 'ей', sounds: 'j e j', after: APART },
   { text: 'ё', sounds: 'j o', after: APART },
   { text: 'ю', sounds: 'j u', after: APART },
   { text: 'я', sounds: 'j a', after: APART },
@@ -88,7 +90,9 @@ const graphemes: Grapheme[] = [
   { text: 'ье', sounds: 'j ɛ', after: ANY_CONSONANT },
   { text: 'ьё', sounds: 'j o', after: ANY_CONSONANT },
   { text: 'ью', sounds: 'j u', after: ANY_CONSONANT },
-  { text: 'ья', sounds: 'j a', after: ANY_CONSONANT },
+  { text: 'ья', sounds: 'j a', after: ANY_CONSONANT, except: ['de'] },
+  // In German, it should not win for its rare letters where there is a whole i, as in "wir" and "passiert".
+  { text: 'ья', sounds: 'j a', after: ANY_CONSONANT, only: ['de'], penalty: 0.1 },
   { text: 'ья', sounds: 'j ə', after: ANY_CONSONANT, unstressed: true },
 ];
 
