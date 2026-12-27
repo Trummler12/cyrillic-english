@@ -79,6 +79,26 @@ export const matchOf = (matches: Matches, dialect: Dialect, variant: ScriptVaria
 export const withMatch = (matches: Matches, dialect: Dialect, variant: ScriptVariant, value: number): Matches =>
   ({ ...matches, [pair(dialect, variant)]: value });
 
+/** The script each language is written in, by its id among the scripts; "latin" is not on offer. */
+const WRITTEN_IN: Readonly<Record<Language, string>> = {
+  en: 'latin',
+  de: 'latin',
+};
+
+/**
+ * Whether a language is respelled in a script, by "language/script" and whatever the variants. Someone
+ * may want one language in fewer scripts than another. Only pairs that were changed are listed.
+ */
+export type Pairs = Record<string, boolean>;
+
+/** Respelling a language in its own script would mostly give the same words, but may be wanted for another variant. */
+export const startsPaired = (language: string, script: string, writtenIn: Readonly<Record<string, string>> = WRITTEN_IN): boolean =>
+  writtenIn[language] !== script;
+export const isPaired = (pairs: Pairs, language: string, script: string): boolean =>
+  pairs[`${language}/${script}`] ?? startsPaired(language, script);
+export const withPair = (pairs: Pairs, language: string, script: string, on: boolean): Pairs =>
+  ({ ...pairs, [`${language}/${script}`]: on });
+
 /** Scripts that are easily mistaken for each other. */
 export interface Lookalikes {
   scripts: readonly [string, string];

@@ -221,6 +221,13 @@ li:has(> .panel:not([hidden]) .on-colors) ~ li .on-colors {
   /* For the marks, also without any, so that nothing moves when one comes or goes. */
   padding-top: 0.35rem;
 }
+.row.pair {
+  justify-content: flex-start;
+  gap: 0.4rem;
+}
+.control[inert] {
+  opacity: 0.4;
+}
 /* The marks stand between the name and the slider. */
 .slider > .row:first-child {
   padding-bottom: 0.3rem;

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { defaultLanguages, known, LANGUAGES, lookalikeOf, matchOf, newScript, SCRIPTS, withMatch } from '../../src/shared/catalog.ts';
+import { defaultLanguages, isPaired, known, LANGUAGES, lookalikeOf, matchOf, newScript, SCRIPTS, startsPaired, withMatch, withPair } from '../../src/shared/catalog.ts';
 
 test.each([
   ['en-US', 'en-us'], ['en', 'en-us'], ['en-CA', 'en-us'], ['en-GB', 'en-gb'], ['en-AU', 'en-gb'],
@@ -30,4 +30,14 @@ test('a warning names the script that is mistaken most easily', () => {
   expect(lookalikeOf('a', ['b', 'c'], all)).toEqual({ id: 'c', degree: 'close' });
   expect(lookalikeOf('b', ['a', 'c'], all)).toEqual({ id: 'a', degree: 'some' });
   expect(lookalikeOf('b', ['c'], all)).toBeNull();
+});
+
+test('a language is respelled in every script but its own, unless someone says otherwise', () => {
+  expect(startsPaired('ru', 'cyrillic', { ru: 'cyrillic' })).toBe(false);
+  expect(startsPaired('ru', 'greek', { ru: 'cyrillic' })).toBe(true);
+  expect(isPaired({}, 'de', 'cyrillic')).toBe(true);
+  const pairs = withPair({}, 'de', 'cyrillic', false);
+  expect(isPaired(pairs, 'de', 'cyrillic')).toBe(false);
+  expect(isPaired(pairs, 'en', 'cyrillic')).toBe(true);
+  expect(isPaired(pairs, 'de', 'greek')).toBe(true);
 });

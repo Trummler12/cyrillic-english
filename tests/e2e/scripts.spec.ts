@@ -58,6 +58,38 @@ test('every language and dialect has its own minimum for a script', async ({ pag
   await expect(greekRow.locator('.settings')).toHaveAttribute('aria-label', 'Settings for Greek: ≥ 72–80 %');
 });
 
+test('a language can be left out of a script', async ({ page }) => {
+  const greekRow = row(page, 'Greek');
+  const settings = greekRow.locator('.settings');
+  await settings.click();
+  // With one language there is no choice to make.
+  await expect(greekRow.locator('.pair')).toBeHidden();
+  await add(page, '#languages', 'Scots');
+  const boxes = greekRow.locator('.pair input');
+  await expect(boxes).toHaveCount(2);
+  await expect(settings).toHaveAttribute('aria-label', 'Settings for Greek: ≥ 80–85 %');
+  const height = (await greekRow.boundingBox())!.height;
+
+  await page.getByRole('checkbox', { name: 'English (en-us) in Greek' }).uncheck();
+  await expect(settings).toHaveAttribute('aria-label', 'Settings for Greek: ≥ 85 %');
+  expect(await page.evaluate(() => window.state.off)).toEqual(['English/Greek']);
+  await expect(greekRow.locator('.control').first()).toHaveAttribute('inert', '');
+  // Its slider has nothing to compare, and nothing moves.
+  await expect(greekRow.locator('.control').first().locator('.mark')).toHaveCount(0);
+  expect((await greekRow.boundingBox())!.height).toBe(height);
+  await boxes.last().uncheck();
+  await expect(settings).toHaveAttribute('aria-label', 'Settings for Greek: –');
+  await boxes.first().check();
+  await expect(settings).toHaveAttribute('aria-label', 'Settings for Greek: ≥ 80 %');
+  await expect(greekRow.locator('.control').first().locator('.mark')).not.toHaveCount(0);
+
+  // A language in its own script keeps the box, even as the only one.
+  await page.locator('#languages li').first().hover();
+  await page.locator('#languages .remove').first().click();
+  await expect(boxes).toHaveCount(1);
+  await expect(boxes).toBeVisible();
+});
+
 test('the mark for the default follows the variant', async ({ page }) => {
   const cyrillic = row(page, 'Cyrillic');
   await cyrillic.locator('.settings').click();

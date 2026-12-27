@@ -296,6 +296,37 @@ test('capitals of a page leave Georgian alone, as its capitals are other letters
   await expect.poll(shownAs).toBe('georgian none');
 });
 
+test('a language that is left out of a script stays as it is', async ({ context, extensionId }) => {
+  await context.route(`${PAGE}both`, (route) => route.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><body>
+    <p id="english">The large model can speak good English, and we like a big test.</p>
+    <p id="german">Das ist ein guter Tag, und wir gehen mit der Familie in die Stadt.</p></body></html>` }));
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(() => chrome.storage.sync.set({
+    languages: [{ id: 'en', variant: 'en-us', on: true }, { id: 'de', variant: 'de-de', on: true }],
+    scripts: [{ id: 'cyrillic', variant: 'cyrillic-russian', on: true }, { id: 'greek', variant: 'greek-modern', on: true }],
+  }));
+  await popup.reload();
+  const page = await context.newPage();
+  await page.goto(`${PAGE}both`);
+  const words = (id: string, script = '') => page.locator(`#${id} cyren-w${script && `[data-script="${script}"]`}`);
+  await expect(words('german', 'cyrillic').first()).toBeAttached();
+  const leaveOut = async (script: string) => {
+    await popup.locator(`#scripts li[data-id="${script}"] .settings`).click();
+    await popup.locator(`#scripts li[data-id="${script}"] .pair input`).last().uncheck();
+  };
+  // The next script takes over.
+  await leaveOut('cyrillic');
+  await expect(words('german', 'cyrillic')).toHaveCount(0);
+  await expect(words('german', 'greek').first()).toBeAttached();
+  await leaveOut('greek');
+  await expect(words('german')).toHaveCount(0);
+  await expect(words('english', 'cyrillic').first()).toBeAttached();
+  await popup.reload();
+  await popup.locator('#scripts li[data-id="cyrillic"] .settings').click();
+  await expect(popup.getByRole('checkbox', { name: 'Respell German in Cyrillic' })).not.toBeChecked();
+});
+
 test('a slider that is still held keeps its value when the popup closes', async ({ context, extensionId }) => {
   const address = `chrome-extension://${extensionId}/popup.html`;
   const button = (popup: Page) => popup.locator('#scripts .settings');
