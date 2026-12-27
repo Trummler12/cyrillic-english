@@ -21,9 +21,9 @@ body:
     attributes:
       label: Dialect setting
       options:
-        - American
-        - British
-        - Standard German
+        - English (American)
+        - English (British)
+        - German (Standard)
     validations:
       required: true
   - type: dropdown
