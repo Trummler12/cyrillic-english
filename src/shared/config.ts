@@ -33,6 +33,10 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   // Every consonant without a vowel gets one, so even the usual spellings of loanwords are far from the English sound.
   'kana-hiragana': { en: 80, de: 80 },
   'kana-katakana': { en: 80, de: 80 },
+  // For the same reason as Telugu.
+  'kannada-standard': { en: 80 },
+  // As in Bengali, "the" and "a" are just above 80.
+  'telugu-standard': { en: 80 },
   // A Thai syllable has one consonant at its end, so even the usual spellings of words with more, such as "ไทม์", are far from the original.
   'thai-standard': { en: 80, de: 80 },
 };

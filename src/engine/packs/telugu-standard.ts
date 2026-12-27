@@ -9,13 +9,16 @@ const GLIDE: Position = '~glide';
 const NO_VOWEL = '్';
 /** Keeps two letters side by side instead of one below the other, where two parts of a word meet: "ఫుట్‌బాల్". */
 const APART_MARK = `${NO_VOWEL}\u200c`;
+/** After బ and న, which stay apart from the next letter in "వెబ్‌సైట్" and "ఆన్‌లైన్". */
+const BARE_B: Position = '~bare-b';
+const BARE_N: Position = '~bare-n';
 const join = consonant(NO_VOWEL);
 const leaves = (text: string): Position => ('టడ'.includes(text) ? BARE_T : 'బకగసషచజథదఫఖ'.includes(text) ? BARE_STOP : BARE);
-const unjoined = (text: string): Position[] => ('బహమగఫ'.includes(text) ? [BARE_STOP, BARE_T] : 'వలన'.includes(text) ? [BARE_T] : []);
+const unjoined = (text: string): Position[] => ('బహమగఫ'.includes(text) ? [BARE_STOP, BARE_T] : text === 'ల' ? [BARE_T, BARE_N] : 'వన'.includes(text) ? [BARE_T] : text === 'స' ? [BARE_B] : []);
 
 /** A consonant within a word, and with the mark for no vowel at its end. */
 const letter = (text: string, sounds: string, penalty = 0): Grapheme[] => join(text, sounds, { leaves: leaves(text), penalty }, unjoined(text))
-  .map((one) => (one.text === text && one.after?.some((position) => ANY_BARE.includes(position)) ? { ...one, text: APART_MARK + text } : one))
+  .map((one) => (one.text === text && one.after?.some((position) => [...ANY_BARE, BARE_B, BARE_N].includes(position)) ? { ...one, text: APART_MARK + text } : one))
   .flatMap((one) => [{ ...one, notAtEnd: true }, { ...one, text: one.text + NO_VOWEL, atEnd: true }]);
 const nasal = (text: string, sounds: string): Grapheme[] => [
   { text: `ం${text}`, sounds, after: [VOWEL, AFTER_I], leaves: leaves(text), notAtEnd: true },
@@ -43,7 +46,7 @@ const graphemes: Grapheme[] = [
   // Each consonant is read with this vowel by itself: "బటన్", "కప్".
   { text: '', sounds: 'ə', ...FULL, after: ANY_BARE, leaves: VOWEL, notAtEnd: true }, { text: 'అ', sounds: 'ə', ...FULL, after: ['start'], leaves: VOWEL, notAtEnd: true },
   { text: 'అ', sounds: 'ə', ...FULL, after: [VOWEL, AFTER_I], leaves: VOWEL, notAtEnd: true, penalty: 0.1 }, { text: 'అ', sounds: 'ə', after: ['start'], atEnd: true, leaves: VOWEL },
-  ...vowel('ఆ', 'ా', 'ə', { ...NOT_I, atEnd: true, penalty: 0.2 }), ...vowel('ఆ', 'ా', 'a', NOT_I),
+  ...vowel('ఆ', 'ా', 'ə', { ...NOT_I, atEnd: true, penalty: 0.19 }), ...vowel('ఆ', 'ా', 'a', NOT_I),
   // As in "ఆఫీస్" and "ఫుట్‌బాల్".
   ...vowel('ఆ', 'ా', 'ɔ', { ...NOT_I, penalty: 0.12 }),
   ...vowel('ఇ', 'ి', 'ɪ', { ...FULL, notAtEnd: true, leaves: AFTER_I }), ...vowel('ఈ', 'ీ', 'i', { ...FULL, leaves: AFTER_I }),
@@ -78,6 +81,20 @@ const graphemes: Grapheme[] = [
 
 export const teluguStandard: ScriptPack = {
   lang: 'te',
-  graphemes: graphemes.map((one) => (one.after === ANY_BARE && !one.text.startsWith(NO_VOWEL) ? { ...one, after: [...ANY_BARE, GLIDE] } : one)),
+  graphemes: graphemes.map((one) => {
+    const { text, after = [], atEnd } = one;
+    const apart = text.startsWith(APART_MARK);
+    return {
+      ...one,
+      leaves: text.endsWith('బ') ? BARE_B : text.endsWith('న') ? BARE_N : one.leaves!,
+      after: [...new Set([
+        // At the end of a word they are joined too, as in "జాబ్స్".
+        ...after.filter((position) => !(atEnd && apart && position === BARE_B)),
+        ...(after.includes(BARE_STOP) && (atEnd || !text.startsWith(`${NO_VOWEL}స`)) ? [BARE_B] : []),
+        ...(after.includes(BARE) && !text.startsWith(`${NO_VOWEL}ల`) ? [BARE_N] : []),
+        ...(after === ANY_BARE && !text.startsWith(NO_VOWEL) ? [GLIDE] : []),
+      ])],
+    };
+  }),
   distinct: true,
 };
