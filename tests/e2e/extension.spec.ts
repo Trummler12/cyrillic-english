@@ -299,6 +299,42 @@ test('Cyrillic can be switched to Ukrainian', async ({ context, extensionId }) =
   await expect(good).toHaveAttribute('data-cyren', 'ґуд');
 });
 
+test('German can be added next to English, sentence by sentence', async ({ context, extensionId }) => {
+  await context.route(`${PAGE}de`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<html lang="de">
+    <p id="de">Die Schule in der Strasse ist für alle Kinder da, und der Weg ist nicht weit.</p>
+    <p id="mixed">Er hat das nicht so gemeint. This is what they said to him about the school. <span lang="en">Weekend</span></p>
+    <p id="quote">Das ist für mich ein <i lang="en">weekend</i> und nicht mehr.</p></html>` }));
+  const page = await context.newPage();
+  await page.goto(`${PAGE}de`);
+  const word = (id: string, text: string) => page.locator(`#${id} cyren-w`).filter({ hasText: new RegExp(`^${text}$`) });
+  await expect(word('mixed', 'school')).toBeAttached();
+  await expect(page.locator('#de cyren-w')).toHaveCount(0);
+
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.getByRole('button', { name: '+ Add language' }).click();
+  await popup.locator('#languages [data-id="de"]').first().click();
+  await expect(word('de', 'Schule')).toHaveAttribute('data-cyren', 'Шуле');
+  await expect(word('de', 'Strasse')).toHaveAttribute('data-cyren', 'Штрасе');
+  await expect(word('de', 'für')).toHaveAttribute('data-cyren', 'фюа');
+  // The noun, not "weg" with its short vowel.
+  await expect(word('de', 'Weg')).toHaveAttribute('data-ipa', 'v ˈeː k');
+  await expect(word('mixed', 'nicht')).toBeAttached();
+  await expect(word('mixed', 'school')).toBeAttached();
+  // Declared to be English within a German sentence.
+  await expect(word('quote', 'nicht')).toBeAttached();
+  await expect(word('quote', 'weekend')).toHaveCount(0);
+
+  await popup.locator('#languages li[data-id="en"] input[type="checkbox"]').first().uncheck();
+  await expect(word('mixed', 'school')).toHaveCount(0);
+  await expect(word('mixed', 'nicht')).toBeAttached();
+  await popup.locator('#languages li[data-id="en"] input[type="checkbox"]').first().check();
+  await popup.locator('#languages li[data-id="de"] input[type="checkbox"]').first().uncheck();
+  await expect(word('mixed', 'school')).toBeAttached();
+  await expect(word('mixed', 'nicht')).toHaveCount(0);
+  await expect(page.locator('#de cyren-w')).toHaveCount(0);
+});
+
 test('kana can be added, and its words do not break', async ({ context, extensionId }) => {
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
@@ -347,10 +383,19 @@ test('Greek can be added and takes the words that Cyrillic leaves', async ({ con
   await expect(words.and(page.locator('[data-script="greek"]')).first()).toBeAttached();
   await expect(words.and(page.locator('[data-script="cyrillic"]'))).toHaveCount(0);
 
-  // No letter could be swapped in Greek, so there is no slider for it.
+  // No letter could be swapped for English in Greek, so there is no slider for it.
   const greek = popup.locator('#scripts li[data-id="greek"]');
   await greek.locator('.settings').click();
   await expect(greek.locator('.slider')).toHaveCount(1);
+  await expect(greek.locator('.rare-letters')).toHaveCount(0);
+  // For German there are some.
+  await popup.getByRole('button', { name: '+ Add language' }).click();
+  await popup.locator('#languages .offers [data-id="de"]').click();
+  await expect(greek.locator('.rare-letters')).toBeVisible();
+  await expect(greek.locator('.examples')).toHaveText('None of the example words changes at this setting.');
+  await greek.locator('.rare').fill('1');
+  await expect(greek.locator('.examples')).toContainText('familie');
+  await popup.locator('#languages li[data-id="de"] input[type="checkbox"]').uncheck();
   await expect(greek.locator('.rare-letters')).toHaveCount(0);
 });
 
@@ -364,9 +409,8 @@ test('languages and scripts can be switched off, removed and added again', async
   for (const [list, id] of [['#languages', 'en'], ['#scripts', 'cyrillic']] as const) {
     const root = popup.locator(list);
     const offer = root.locator(`.offers [data-id="${id}"]`);
-    // With everything on offer in the list, there is nothing to add. A single entry has no order.
-    const add = expect(root.locator('.add'));
-    await (id === 'en' ? add.toBeHidden() : add.toBeVisible());
+    // A single entry has no order.
+    await expect(root.locator('.add')).toBeVisible();
     await expect(root.getByRole('button', { name: 'Rearrange' })).toHaveCount(0);
     await root.locator('[type="checkbox"]').uncheck();
     await expect(words).toHaveCount(0);
@@ -383,9 +427,14 @@ test('languages and scripts can be switched off, removed and added again', async
     await expect(root.locator('.choices > li')).toHaveCount(0);
     await root.locator('.add').click();
     await offer.click();
-    await (id === 'en' ? add.toBeHidden() : add.toBeVisible());
+    await expect(root.locator('.add')).toBeVisible();
     await expect(words.first()).toBeAttached();
   }
+  // With everything on offer in the list, there is nothing to add.
+  const languages = popup.locator('#languages');
+  await languages.locator('.add').click();
+  await languages.locator('.offers [data-id="de"]').click();
+  await expect(languages.locator('.add')).toBeHidden();
 });
 
 test('keeps the pronunciation and match from before there were lists', async ({ context, extensionId }) => {

@@ -20,6 +20,7 @@ const FUNCTION_WORDS = new Map(Object.entries(lists).map(([language, words]) => 
 /** Letters of the languages that make do with few. Others may have any Latin letter. */
 const LETTERS: Readonly<Record<string, RegExp>> = {
   en: /^[a-z']+$/,
+  de: /^[a-zäöüß']+$/,
 };
 const LATIN = /^[\p{Script=Latin}']+$/u;
 

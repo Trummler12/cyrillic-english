@@ -4,4 +4,5 @@
  */
 export const EXAMPLE_WORDS: Readonly<Record<string, readonly string[]>> = {
   en: ['city', 'she', 'make', 'lights', 'media', 'shirt'],
+  de: ['nicht', 'jetzt', 'schiff', 'hier', 'neue', 'sehen', 'familie', 'station', 'radio'],
 };

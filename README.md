@@ -1,11 +1,11 @@
 # Cyrillic English
 
-A browser extension for learning to read other scripts, such as Cyrillic or Greek: it respells English words on web pages by their sound, so "large" shows up as "лардж" and "this" as "δις". Words that the script cannot express well stay as they are and give context to guess from.
+A browser extension for learning to read other scripts, such as Cyrillic or Greek: it respells words on web pages by their sound, so the English "large" shows up as "лардж" and "this" as "δις". Words that the script cannot express well stay as they are and give context to guess from.
 
 - Hovering over a respelled word shows the original and its IPA transcription.
-- Copying a text, and tools that read pages aloud, still get the original English.
+- Copying a text, and tools that read pages aloud, still get the original.
 - American or British pronunciation, and for each script a slider for how closely the sounds must match.
-- Letters that English sounds hardly ever call for, such as "щ" and "ц", can be favoured, so that they get practised too.
+- Letters that the sounds of a language hardly ever call for, such as "щ" and "ц", can be favoured, so that they get practised too.
 - Respelled words can take on a slight colour, relative to the colour of the page.
 - Headings, links, buttons, menus, form labels, tables and code can each be switched on or off.
 - Single pages or whole sites can be left out, with a list to manage them.

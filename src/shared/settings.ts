@@ -39,7 +39,7 @@ export async function loadSettings(): Promise<Settings> {
   ]);
   const { enabled, showIpa, dialect, minMatch } = stored;
   const languages = stored.languages ??
-    defaultLanguages(browser.i18n.getUILanguage()).map((entry) => ({ ...entry, variant: dialect ?? entry.variant }));
+    defaultLanguages(browser.i18n.getUILanguage()).map((entry) => (entry.id === 'en' && dialect ? { ...entry, variant: dialect } : entry));
   const matches = stored.matches ??
     (minMatch === null ? {} : LANGUAGES.en!.reduce<Matches>((all, d) => withMatch(all, d, 'cyrillic-russian', minMatch), {}));
   return {

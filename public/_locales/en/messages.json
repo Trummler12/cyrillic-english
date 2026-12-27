@@ -42,6 +42,9 @@
   "rareNone": {
     "message": "Every word gets the spelling that sounds closest."
   },
+  "rareUnchanged": {
+    "message": "None of the example words changes at this setting."
+  },
   "rareExample": {
     "message": "$WORD$: $TEXT$ instead of $CLOSEST$",
     "placeholders": {
@@ -213,6 +216,9 @@
   "language_en": {
     "message": "English"
   },
+  "language_de": {
+    "message": "German"
+  },
   "script_cyrillic": {
     "message": "Cyrillic"
   },
@@ -227,6 +233,9 @@
   },
   "variant_en_gb": {
     "message": "British"
+  },
+  "variant_de_de": {
+    "message": "Standard German"
   },
   "variant_cyrillic_russian": {
     "message": "Russian"

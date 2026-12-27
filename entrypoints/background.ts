@@ -1,7 +1,8 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { type Dictionary, lookUp, parseDictionary } from '../src/lang/dictionary.ts';
-import type { Dialect } from '../src/shared/catalog.ts';
+import { RULES } from '../src/lang/rules.ts';
+import { type Dialect, languageOf } from '../src/shared/catalog.ts';
 import type { AddressRequest, FrameBubble, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
 import { isActive, loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
@@ -11,7 +12,7 @@ const dictionaries = new Map<Dialect, Promise<Dictionary>>();
 function getDictionary(dialect: Dialect): Promise<Dictionary> {
   let dictionary = dictionaries.get(dialect);
   if (!dictionary) {
-    dictionary = fetch(browser.runtime.getURL(`/dict/${dialect}.tsv`))
+    dictionary = fetch(browser.runtime.getURL(`/dict/${dialect}.tsv` as '/'))
       .then((res) => res.text())
       .then(parseDictionary);
     dictionary.catch(() => dictionaries.delete(dialect));
@@ -24,7 +25,7 @@ async function answer({ dialect, words }: LookupRequest): Promise<Pronunciations
   const dictionary = await getDictionary(dialect);
   const found: Pronunciations = {};
   for (const word of words) {
-    const pronunciations = lookUp(dictionary, word);
+    const pronunciations = lookUp(dictionary, word, RULES[languageOf(dialect)]);
     if (pronunciations) found[word] = pronunciations;
   }
   return found;

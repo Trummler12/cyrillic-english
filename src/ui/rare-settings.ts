@@ -10,6 +10,8 @@ export interface RareTexts {
   help: string;
   /** Shown when no letter is favoured. */
   none: string;
+  /** Shown when no example changes. */
+  unchanged: string;
   lower: string;
   higher: string;
   /** Explains the mark at the value the slider starts with. */
@@ -47,7 +49,7 @@ export function rareSettings(
     const strength = Number(input.value);
     const found = await examples(strength, current);
     if (turn !== latest) return;
-    const lines = strength === 0 ? [texts.none] : found.slice(0, RARE_EXAMPLES).map(texts.example);
+    const lines = strength === 0 ? [texts.none] : found.length === 0 ? [texts.unchanged] : found.slice(0, RARE_EXAMPLES).map(texts.example);
     list.replaceChildren(...lines.map((textContent) => make('div', { textContent })));
   }
   input.addEventListener('input', () => void show());

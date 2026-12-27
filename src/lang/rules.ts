@@ -1,4 +1,5 @@
 import type { Language } from '../shared/catalog.ts';
+import { german } from './de/index.ts';
 import { english } from './en/index.ts';
 import type { Word } from './words.ts';
 
@@ -15,10 +16,13 @@ export interface LanguageRules {
   letters: string;
   /** Whether a word is an abbreviation here and read as a longer one, going by the text before and after it. */
   isShortened: (word: Word, before: string, after: string) => boolean;
+  /** The sound of "s" after an apostrophe, given the pronunciation before it: "cat's", "geht's". */
+  shortS: (ipa: string) => string;
   /** Picks the pronunciation that fits the sentence, or null if that stays open. */
   pickPronunciation: (word: string, variants: readonly string[], context: Context) => string | null;
 }
 
 export const RULES: Readonly<Record<Language, LanguageRules>> = {
   en: english,
+  de: german,
 };

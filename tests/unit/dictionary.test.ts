@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { americanToBritish, arpabetToIpa } from '../../scripts/dict/en-convert.ts';
 import { isPhoneme, parseIpa, stripStress } from '../../src/engine/phonemes.ts';
 import { isSound, toSegments } from '../../src/engine/phonetics.ts';
-import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
+import { lookUp as lookUpIn, parseDictionary, type Dictionary } from '../../src/lang/dictionary.ts';
+import { RULES } from '../../src/lang/rules.ts';
+
+const lookUp = (dict: Dictionary, word: string) => lookUpIn(dict, word, RULES.en);
 
 const load = (id: string) =>
   parseDictionary(readFileSync(new URL(`../../public/dict/${id}.tsv`, import.meta.url), 'utf8'));

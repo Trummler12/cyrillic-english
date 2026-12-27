@@ -23,6 +23,7 @@ body:
       options:
         - American
         - British
+        - Standard German
     validations:
       required: true
   - type: dropdown

@@ -62,7 +62,7 @@ for (const part of ['train', 'eval']) {
       if (!path.startsWith(`data/${part}/`) || !path.endsWith('.tsv')) continue;
       const rows = rowsOf(tsv);
       const word = rows[0]![0]!;
-      const variants = lookUp(dict, word);
+      const variants = lookUp(dict, word, RULES.en);
       const count = { word, wrong: 0, left: 0, of: rows.length };
       for (const [, label, sentence, start] of rows) {
         const words = findWords(sentence!, RULES.en.letters);
