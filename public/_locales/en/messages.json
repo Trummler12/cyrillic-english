@@ -222,6 +222,9 @@
   "script_cyrillic": {
     "message": "Cyrillic"
   },
+  "script_georgian": {
+    "message": "Georgian"
+  },
   "script_greek": {
     "message": "Greek"
   },
@@ -254,6 +257,9 @@
   },
   "variant_cyrillic_ukrainian": {
     "message": "Ukrainian"
+  },
+  "variant_georgian_mkhedruli": {
+    "message": "Mkhedruli"
   },
   "variant_greek_modern": {
     "message": "Modern"
