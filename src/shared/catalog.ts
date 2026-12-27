@@ -9,8 +9,11 @@ const scripts = {
   cyrillic: [
     'cyrillic-russian',
     'cyrillic-bulgarian',
+    'cyrillic-macedonian',
+    'cyrillic-serbian',
     'cyrillic-ukrainian',
   ],
+  georgian: ['georgian-mkhedruli'],
   greek: ['greek-modern'],
   hangul: ['hangul-korean'],
   kana: [
