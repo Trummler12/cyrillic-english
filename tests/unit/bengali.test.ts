@@ -33,7 +33,7 @@ describe('Bengali', () => {
     const { ipa } = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
     const spell = createTransliterator(packFor('bengali-standard', dialect));
     // Letters for vowels, or consonants with at most one sign, where ্যা counts as one, as does র with its joiner.
-    const word = /^(?:অ্যা|র\u200d্যা|ৎ|(?:[অ-ঔ]|(?:[ক-হ]়?্)*[ক-হ]়?(?:্যা|[া-ৌ])?)ং?)+$/u;
+    const word = /^(?:ৎ|(?:অ্যা|র\u200d্যা|[অ-ঔ]|(?:[ক-হ]়?্)*[ক-হ]়?(?:্যা|[া-ৌ])?)ং?)+$/u;
     const all = ipa.map((one) => (spell(one)?.text ?? '').normalize('NFC'));
     expect(all.filter((text) => !word.test(text))).toEqual([]);
     // The র would move above the next letter, and nothing can be joined to য়.
