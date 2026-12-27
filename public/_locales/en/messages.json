@@ -273,6 +273,9 @@
   "variant_cyrillic_bulgarian": {
     "message": "Bulgarian"
   },
+  "variant_cyrillic_kazakh": {
+    "message": "Kazakh"
+  },
   "variant_cyrillic_macedonian": {
     "message": "Macedonian"
   },
