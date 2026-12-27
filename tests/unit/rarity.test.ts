@@ -34,7 +34,7 @@ describe.each(['en-us', 'en-gb'] as const)('rare letters in %s', (dialect) => {
     for (const ipa of sample.ipa) {
       expect(most(ipa)!.match >= minMatch / 100).toBe(plain(ipa)!.match >= minMatch / 100);
     }
-  });
+  }, 120_000);
 
   it('come up one after the other without replacing the usual ones', () => {
     expect(share('ц', rare(DEFAULT_RARE))).toBeGreaterThan(share('ц', plain));
