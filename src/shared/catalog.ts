@@ -33,6 +33,7 @@ const scripts = {
 } as const;
 
 export type Language = keyof typeof languages;
+export type Script = keyof typeof scripts;
 export type Dialect = (typeof languages)[keyof typeof languages][number];
 export type ScriptVariant = (typeof scripts)[keyof typeof scripts][number];
 
