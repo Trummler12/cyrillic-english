@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises';
+import { compound } from '../../src/lang/de/compounds.ts';
+import { type Dictionary, parseDictionary } from '../../src/lang/dictionary.ts';
 import { wiktionaryToIpa } from './de-convert.ts';
 import { type Dict, type Dictionaries, download } from './sources.ts';
 
@@ -29,7 +32,7 @@ const UNCLEAR = new Set('modern moderne montage montagen tenor august heroin ren
 const USUAL: Readonly<Record<string, RegExp>> = {
   tun: /^t ˈuː n$/, hab: /aː/, ist: /t$/, fünf: /n f$/, wart: /aː/, bus: /ʊ/, busse: /ʊ/, kosten: /ɔ/, kostet: /ɔ/, kostete: /ɔ/, koste: /ɔ/,
   arzt: /aː/, art: /aː/, erst: /eː/, erste: /eː/, ersten: /eː/, erster: /eː/, erstes: /eː/, fast: /a s/, geburtstag: /uː/, artikel: /iː/, untertitel: /iː/,
-  tausend: /t$/, besondere: /ɘ$/, jener: /ɐ$/, jeglicher: /ɐ$/,
+  rad: /aː/, tausend: /t$/, besondere: /ɘ$/, jener: /ɐ$/, jeglicher: /ɐ$/,
   gehabt: /aː/, werdet: /eː/, vorn: /ɔ/, interesse: /n t ɘ/, handeln: /a/, hallo: /ˈoː/, papa: /^p ˈa/, rom: /oː/, ach: /x/, van: /a|ɛ/, knie: /iː$/, tee: /eː/, anna: /^ˈa/, maria: /iː a$/, harry: /ɛ/, raten: /aː/, so: /oː/, hi: /iː?$|aɪ/, dorthin: /ˈɪ/, hierher: /ˈeː ɐ$/, telefon: /ˈoː/, alkohol: /^ˈa/, code: /oʊ|oː/, song: /s/, sex: /s/, sorry: /s/, story: /ʃ t|s t/,
 };
 
@@ -50,6 +53,8 @@ function ranked(word: string, variants: readonly string[]): string[] {
     if (/^(?:da|wo|hier|hin|her|nach|vor|bis|außer|trotz)/.test(word) && main(ipa) === 0) sum += 5;
     if (/^un/.test(word) && main(ipa) !== 0) sum += 5;
     if (/^(?:über|unter|wider|hinter)/.test(word) && main(ipa) === 0) sum += 5;
+    // "Käse" and "später" as in the standard language, not as in the north.
+    if (/ä/.test(word) && !/e/.test(word.replace(/e(?=[mnrls]?$)/, '')) && /eː/.test(ipa)) sum += 1;
     // Syllables that are dropped in fast speech.
     return sum - 0.1 * ipa.split(' ').length;
   };
@@ -61,7 +66,7 @@ function ranked(word: string, variants: readonly string[]): string[] {
 /** Frequent words that the source lacks, or of which one of two readings is hardly ever meant. */
 const ADDED: Readonly<Record<string, string>> = {
   darum: 'd a ʁ ˈʊ m', euren: 'ˈɔɪ ʁ ɘ n', eurem: 'ˈɔɪ ʁ ɘ m', eurer: 'ˈɔɪ ʁ ɐ', eures: 'ˈɔɪ ʁ ɘ s', toilette: 't o a l ˈɛ t ɘ', zurecht: 'ts u ʁ ˈɛ ç t', beeilung: 'b ɘ ˈaɪ l ʊ ŋ',
-  durchaus: 'd ʊ ʁ ç ˈaʊ s', wiederholen: 'v iː d ɐ h ˈoː l ɘ n', wiederholt: 'v iː d ɐ h ˈoː l t', wiederholte: 'v iː d ɐ h ˈoː l t ɘ', wiederholten: 'v iː d ɐ h ˈoː l t ɘ n',
+  durchaus: 'd ʊ ʁ ç ˈaʊ s', wiederholen: 'v iː d ɐ h ˈoː l ɘ n', wiederholt: 'v iː d ɐ h ˈoː l t', wiederholte: 'v iː d ɐ h ˈoː l t ɘ', wiederholten: 'v iː d ɐ h ˈoː l t ɘ n', wiederaufbau: 'v iː d ɐ ˈaʊ f b aʊ',
 };
 
 /** "Umfahren" is either to drive around something or to run it over, depending on the stress. */
@@ -115,5 +120,9 @@ export async function german(): Promise<Dictionaries> {
     const swiss = word.replaceAll('ß', 'ss');
     if (!de.has(swiss)) de.set(swiss, all.get(swiss) ?? list);
   }
+  // English names and words in the same texts, such as "Marshall", which is not "mars" and "hall".
+  const spoken: Dictionary = new Map([...de].map(([word, list]) => [word, list.join('|')]));
+  const foreign = parseDictionary(await readFile(new URL('../../public/dict/en-us.tsv', import.meta.url), 'utf8'));
+  for (const [word] of counts) if (!de.has(word) && foreign.has(word) && compound(spoken, word)) de.set(word, []);
   return { dicts: { 'de-de': de }, counts };
 }

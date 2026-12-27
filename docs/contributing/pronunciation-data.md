@@ -26,11 +26,13 @@ An abbreviation that is a word itself, such as "no." and "fig.", is told on the 
 Wiktionary has 700,000 words, forms included. Those that occur at least twice in a list of words from subtitles are kept, 167,000 of them. They make up 94.8 % of the running words there; most of the rest are names and foreign words.
 
 - **Several pronunciations:** the source has them in alphabetical order, so `scripts/dict/de.ts` picks one by rules: "-ig" as in "ich", "-en" with an n, "daran" stressed on the second syllable. The most frequent words that these rules get wrong are listed there, as well as a few that the source lacks, such as "darum".
-- **Capitals:** about 350 words are pronounced differently with a capital, such as "weg" and "Weg". The second pronunciation then begins with `^`. At the beginning of a sentence, such a word stays as it is, unless hardly anyone means the one without a capital, as with "Daten".
+- **Capitals:** about 350 words are pronounced differently with a capital, such as "weg" and "Weg". The second pronunciation then begins with `^`. At the beginning of a sentence, such a word stays as it is, unless hardly anyone means the one without a capital, as with "Daten", or only the stress differs, as with "Unterschied".
 - **Two words with the same spelling,** such as "modern" and "umfahren", are left out.
 - **Swiss spellings** get the pronunciation of the word with ß: "Strasse" has a long a. "Masse" and "Busse" are words of their own.
 - **The weak e,** as at the end of "Schule", is stored as ɘ and shown as ə. It is closer to an e than the English one, and scripts write it with an e.
-- **Not covered:** compounds that the list lacks, and "er" at the end of a word as an r. It is a vowel in the standard language, so "Vater" ends in a.
+- **Compounds:** no list has them all, so `src/lang/de/compounds.ts` puts the pronunciation of an unknown word together from words that are listed, such as "Gericht", s and "Mediziner". It gives up if two ways to cut the word sound different. Of 41,000 longer words that Wiktionary has and the list lacks, about 36 % come out right and 2 % wrong. The rest, mostly inflected forms, stay as they are.
+- **Entries without a pronunciation** are English names and words that would pass for compounds, such as "Marshall" ("mars" and "hall"). They stay as they are.
+- **Not covered:** "er" at the end of a word as an r. It is a vowel in the standard language, so "Vater" ends in a.
 
 ## Sample
 

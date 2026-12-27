@@ -34,7 +34,7 @@ for (const [language, build] of Object.entries(BUILDERS)) {
     await writeFile(new URL(`../public/dict/${name}.tsv`, import.meta.url), body + '\n');
     console.log(`${name}: ${dict.size} words`);
 
-    const words = counts.filter(([word]) => dict.has(word));
+    const words = counts.filter(([word]) => dict.get(word)?.length);
     const total = words.reduce((sum, [, count]) => sum + count, 0);
     const tail = words.slice(HEAD);
     const step = tail.reduce((sum, [, count]) => sum + count, 0) / PICKS;

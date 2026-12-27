@@ -180,6 +180,6 @@ export function spellInFirst(
 export function matchCase(original: string, text: string): string {
   // Greek drops the marks for stress in capitals; for other scripts its rules change nothing.
   if (original.length > 1 && original === original.toUpperCase()) return text.toLocaleUpperCase('el');
-  if (/^[A-Z]/.test(original)) return text.charAt(0).toUpperCase() + text.slice(1);
+  if (/^\p{Lu}/u.test(original)) return text.charAt(0).toUpperCase() + text.slice(1);
   return text;
 }

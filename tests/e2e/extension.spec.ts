@@ -302,6 +302,7 @@ test('Cyrillic can be switched to Ukrainian', async ({ context, extensionId }) =
 test('German can be added next to English, sentence by sentence', async ({ context, extensionId }) => {
   await context.route(`${PAGE}de`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<html lang="de">
     <p id="de">Die Schule in der Strasse ist für alle Kinder da, und der Weg ist nicht weit.</p>
+    <p id="start">Unterschied ist das keiner. Weg ist das nicht. Der Gerichtsmediziner ist nicht da.</p>
     <p id="mixed">Er hat das nicht so gemeint. This is what they said to him about the school. <span lang="en">Weekend</span></p>
     <p id="quote">Das ist für mich ein <i lang="en">weekend</i> und nicht mehr.</p></html>` }));
   const page = await context.newPage();
@@ -321,6 +322,10 @@ test('German can be added next to English, sentence by sentence', async ({ conte
   await expect(word('de', 'Weg')).toHaveAttribute('data-ipa', 'v ˈeː k');
   await expect(word('mixed', 'nicht')).toBeAttached();
   await expect(word('mixed', 'school')).toBeAttached();
+  // At the beginning, only the stress is open for the one, but the whole word for the other.
+  await expect(word('start', 'Unterschied')).toHaveAttribute('data-ipa', 'ʊ n t ɐ ʃ iː t');
+  await expect(word('start', 'Weg')).toHaveCount(0);
+  await expect(word('start', 'Gerichtsmediziner')).toHaveAttribute('data-cyren', 'Герихцмедицина');
   // Declared to be English within a German sentence.
   await expect(word('quote', 'nicht')).toBeAttached();
   await expect(word('quote', 'weekend')).toHaveCount(0);

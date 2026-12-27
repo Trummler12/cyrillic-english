@@ -23,6 +23,12 @@ describe.each(Object.entries(dictionaries))('%s dictionary', (_id, dict) => {
     expect([...all].filter((p) => !isPhoneme(stripStress(p)) || !toSegments([p]).every((s) => isSound(s.sound)))).toEqual([]);
   });
 
+  it('takes an entry without a pronunciation as unknown', () => {
+    const own = parseDictionary('marshall\t');
+    expect(lookUp(own, 'marshall')).toBeNull();
+    expect(lookUp(own, "marshall's")).toBeNull();
+  });
+
   it('builds possessives it does not list', () => {
     const own = parseDictionary('cat\tk ˈæ t\nbus\tb ˈʌ s\ndog\td ˈɔː ɡ');
     expect(lookUp(own, "cat's")).toEqual(['k ˈæ t s']);
