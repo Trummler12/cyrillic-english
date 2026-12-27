@@ -61,6 +61,7 @@ const vowels: Grapheme[] = [
   { text: `${ONSET}อะ`, sounds: 'ə', after: ['start'], leaves: CLOSED, full: true, strict: true, length: 'short' },
   // As in "คลับ" for "club".
   ...short('ั', 'ะ', 'ʌ', 0.15),
+  ...short('ึ', 'ือ', 'ɯ'),
   ...vowel('ิ', 'ɪ'), ...vowel('ี', 'i'), ...vowel('ุ', 'ʊ'), ...vowel('ู', 'u'),
   ...short('เ็', 'เ', 'ɛ'), ...vowel('เ', 'ɛ', OPEN, { length: 'long' }), ...vowel('เ', 'e'), ...vowel('เ', 'e j', OPEN, glide),
   // As in "แฟน" and "แท็กซี่".
@@ -100,6 +101,7 @@ const lasts: Grapheme[] = [{ text: 'ร์', sounds: 'r', after: [OPEN], leaves:
 
 export const thaiStandard: ScriptPack = {
   lang: 'th',
+  doubled: 'none',
   graphemes: [...firsts, ...vowels, ...lasts],
   leading: 'เแโไ',
   distinct: true,

@@ -1,6 +1,6 @@
 import { matchCase, type Spelling } from '../engine/transliterate.ts';
 import { judgeBlock } from '../lang/detect.ts';
-import { onlyStressDiffers, withoutStress } from '../lang/dictionary.ts';
+import { allReadings, CAPITAL } from '../lang/dictionary.ts';
 import { RULES } from '../lang/rules.ts';
 import { findWords, isAcronym, type Word } from '../lang/words.ts';
 import type { Language } from '../shared/catalog.ts';
@@ -553,11 +553,11 @@ export class Respeller {
       const [from, to] = [offset + word.start, offset + word.end];
       if (isShortened(word, whole.slice(Math.max(0, from - 4), from), whole.slice(to, to + 4))) return [];
       const picked = pickPronunciation(word.key, variants, { sentence, words, at });
-      const spellings = (picked ? [picked] : onlyStressDiffers(variants) ?? []).map((ipa) => this.#options.spell(language, ipa));
+      // Where it stays open which word is meant, it does not matter as long as all are spelled the same.
+      const spellings = (picked ? [picked] : variants.map((ipa) => ipa.replace(CAPITAL, ''))).map((ipa) => this.#options.spell(language, ipa));
       const [result] = spellings;
       if (!result || spellings.some((other) => other?.text !== result.text || other.script !== result.script)) return [];
-      // Where the stress stays open, the bubble leaves it out.
-      const ipa = picked ?? withoutStress(variants[0]!);
+      const ipa = picked ?? allReadings(variants);
       const { start, end, text } = word;
       return [{ start: offset + start, end: offset + end, text: matchCase(text, result.text), ipa, script: result.script, language }];
     });

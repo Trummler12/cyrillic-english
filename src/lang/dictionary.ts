@@ -13,6 +13,10 @@ export function onlyStressDiffers(variants: readonly string[]): string[] | null 
   return new Set(plain.map(withoutStress)).size === 1 ? plain : null;
 }
 
+/** What the bubble shows where it stays open which one is meant: without the stress if that tells them apart, otherwise all. */
+export const allReadings = (variants: readonly string[]): string =>
+  (onlyStressDiffers(variants) ? withoutStress(variants[0]!) : variants.join('|')).replaceAll(CAPITAL, '');
+
 export function parseDictionary(tsv: string): Dictionary {
   const dict: Dictionary = new Map();
   for (const line of tsv.split('\n')) {
@@ -30,8 +34,9 @@ export function lookUp(dict: Dictionary, word: string, rules: Pick<LanguageRules
   const direct = dict.get(word);
   if (direct !== undefined) return direct === '' ? null : direct.split('|');
 
-  if (word.endsWith("'s")) {
-    return lookUp(dict, word.slice(0, -2), rules)?.map((ipa) => `${ipa} ${rules.shortS(ipa)}`) ?? null;
+  const { shortS } = rules;
+  if (shortS && word.endsWith("'s")) {
+    return lookUp(dict, word.slice(0, -2), rules)?.map((ipa) => `${ipa} ${shortS(ipa)}`) ?? null;
   }
   return rules.compound?.(dict, word) ?? null;
 }

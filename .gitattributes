@@ -1,1 +1,7 @@
 * text=auto eol=lf
+
+# Written by scripts, so diffs on GitHub leave them folded.
+public/dict/*.tsv linguist-generated
+public/sample/*.tsv linguist-generated
+src/engine/packs/rarity/*.json linguist-generated
+docs/contributing/coverage.md linguist-generated

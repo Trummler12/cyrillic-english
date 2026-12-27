@@ -6,6 +6,9 @@ const AFTER_J: Position = 'soft';
 const CONSONANT: Position[] = ['consonant'];
 
 const graphemes: Grapheme[] = [
+  // е softens a consonant without any sign, and ь stands before о.
+  ...['ʲ ɛ', 'ʲ e'].map((sounds): Grapheme => ({ text: 'е', sounds, after: CONSONANT })),
+  ...['ʲ ɔ', 'ʲ o'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: CONSONANT })),
   { text: 'п', sounds: 'p' },
   { text: 'б', sounds: 'b' },
   { text: 'т', sounds: 't' },
@@ -42,6 +45,8 @@ const graphemes: Grapheme[] = [
   // A full vowel, which also stands for the one of "club" and "surf": "клуб", but "пъб" and "сърф".
   // Names keep it after a vowel and й too: "Тауър", "Уърлд", "Райън".
   { text: 'ъ', sounds: 'ɤ', notAtEnd: true },
+  { text: 'ъ', sounds: 'ɯ' },
+  { text: 'и', sounds: 'ɨ' },
   // As in "уан" for "one".
   { text: 'уа', sounds: 'w ʌ', penalty: 0.1 },
   // No loanword ends in ъ: "сода".
@@ -80,5 +85,6 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicBulgarian: ScriptPack = {
   lang: 'bg-Cyrl',
+  doubled: 'none',
   graphemes,
 };

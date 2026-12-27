@@ -36,6 +36,8 @@ const graphemes: Grapheme[] = [
   { text: 'н', sounds: 'n' },
   { text: 'л', sounds: 'l' },
   { text: 'р', sounds: 'r', leaves: 'hard' },
+  // Soft consonants before no vowel, as in the Spanish "Севилья" or the Hungarian "Надь".
+  ...Object.entries({ нь: 'ɲ', ль: 'ʎ', ть: 'c', дь: 'ɟ' }).map(([text, sounds]): Grapheme => ({ text, sounds, leaves: 'hard' })),
   // As in "банк" and "ґанґ"; there is no ŋ by itself.
   { text: 'нк', sounds: 'ŋ k', leaves: 'hard', penalty: 0.1 },
   { text: 'нґ', sounds: 'ŋ ɡ', leaves: 'hard', penalty: 0.1 },
@@ -54,6 +56,8 @@ const graphemes: Grapheme[] = [
   { text: 'у', sounds: 'u', notAfter: NO_VOWEL },
   { text: 'у', sounds: 'ʊ', unstressed: true, notAfter: NO_VOWEL },
   { text: 'и', sounds: 'ɪ', after: [...PAIRED, ...HARD], leaves: OPEN },
+  ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'и', sounds, after: [...PAIRED, ...HARD], leaves: OPEN })),
+  ...['ʲ ɔ', 'ʲ o'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: PAIRED })),
   { text: 'і', sounds: 'i', after: ['start', ...HARD] },
   { text: 'і', sounds: 'i', after: PAIRED, softens: true },
   // After a vowel, a foreign i is written ї, as in "круїз", though it begins with j.

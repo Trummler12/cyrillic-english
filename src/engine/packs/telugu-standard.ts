@@ -43,6 +43,8 @@ const graphemes: Grapheme[] = [
   // A round sign stands for a nasal before a consonant made in the same place: "లండన్", "కింగ్", but "సైన్స్".
   ...Object.entries({ ట: 't', డ: 'd', చ: 't͡ ʃ', జ: 'd͡ ʒ' }).flatMap(([text, sounds]) => nasal(text, `n ${sounds}`)),
   ...Object.entries({ ప: 'p', బ: 'b' }).flatMap(([text, sounds]) => nasal(text, `m ${sounds}`)),
+  // The same sign stands for the end of a vowel through the nose.
+  { text: 'ం', sounds: 'ɴ', after: [VOWEL, AFTER_I, AFTER_W], leaves: VOWEL },
   ...nasal('క', 'ŋ k'), ...nasal('గ', 'ŋ ɡ'), ...nasal('గ', 'ŋ').map((one) => ({ ...one, penalty: 0.2 })),
 
   // Each consonant is read with this vowel by itself: "బటన్", "కప్".
@@ -90,6 +92,7 @@ const afterVowel = (one: Grapheme): Grapheme[] => (WITH_Y[one.text] && one.after
 
 export const teluguStandard: ScriptPack = {
   lang: 'te',
+  doubled: 'single',
   graphemes: graphemes.flatMap(afterVowel).map((one) => {
     const { text, after = [], atEnd } = one;
     const apart = text.startsWith(APART_MARK);

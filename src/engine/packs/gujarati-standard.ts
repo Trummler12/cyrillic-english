@@ -13,8 +13,8 @@ const own = new Map(Object.entries(OWN).map(([hindi, gujarati]) => [hindi.normal
 const toGujarati = (text: string): string => (text.normalize('NFC').match(/.़|./gu) ?? [])
   .map((letter) => own.get(letter) ?? String.fromCodePoint(letter.codePointAt(0)! + DISTANCE)).join('');
 
-/** Only before k and g is a nasal a dot: "બૅંક" and "કિંગ", but "ઇન્ડિયા", "સેન્ટર" and "કમ્પ્યુટર". */
-const isDot = ({ text, sounds }: Grapheme): boolean => !text.startsWith('ં') || sounds.startsWith('ŋ');
+/** Only before k and g, or as a part of the vowel, is a nasal a dot: "બૅંક" and "કિંગ", but "ઇન્ડિયા", "સેન્ટર" and "કમ્પ્યુટર". */
+const isDot = ({ text, sounds }: Grapheme): boolean => !text.startsWith('ં') || /^[ŋɴ]/.test(sounds);
 /** The u after a y is short inside a word, as in "મ્યુઝિક" and "યુનિવર્સિટી", but not at the end: "ન્યૂ". */
 const SHORT = ['j u', 'j ʊ'].flatMap((sounds): Grapheme[] => [
   { text: 'યુ', sounds, after: ['start', VOWEL, AFTER_I, AFTER_W], leaves: VOWEL, full: true, notAtEnd: true },
@@ -23,6 +23,7 @@ const SHORT = ['j u', 'j ʊ'].flatMap((sounds): Grapheme[] => [
 
 export const gujaratiStandard: ScriptPack = {
   lang: 'gu',
+  doubled: 'single',
   graphemes: [...SHORT, ...devanagariHindi.graphemes.map((grapheme) => ({ ...grapheme, text: toGujarati(grapheme.text) })).filter(isDot)],
   distinct: true,
 };

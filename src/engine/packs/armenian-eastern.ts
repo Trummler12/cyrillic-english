@@ -40,6 +40,8 @@ const graphemes: Grapheme[] = [
   { text: 'ի', sounds: 'i', leaves: BEFORE_E },
   // A letter for the schwa.
   { text: 'ը', sounds: 'ə' },
+  { text: 'ը', sounds: 'ɯ' },
+  { text: 'ի', sounds: 'ɨ', penalty: 0.1 },
   { text: 'է', sounds: 'ɛ', after: APART },
   { text: 'ե', sounds: 'ɛ', notAfter: APART },
   { text: 'օ', sounds: 'ɔ', after: ['start'], leaves: BEFORE_E },

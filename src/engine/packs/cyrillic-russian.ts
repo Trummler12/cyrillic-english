@@ -29,6 +29,8 @@ const graphemes: Grapheme[] = [
   { text: 'н', sounds: 'n' },
   { text: 'л', sounds: 'l' },
   { text: 'р', sounds: 'r' },
+  // Soft consonants before no vowel, as in the Spanish "Севилья" or the Hungarian "Надь".
+  ...Object.entries({ нь: 'ɲ', ль: 'ʎ', ть: 'c', дь: 'ɟ' }).map(([text, sounds]): Grapheme => ({ text, sounds, leaves: 'soft' })),
   { text: 'й', sounds: 'j', after: APART, leaves: AFTER_J },
   // Russian has no ŋ, but readers know these spellings from loanwords such as "банк" and "митинг".
   { text: 'нк', sounds: 'ŋ k', penalty: 0.1 },
@@ -63,6 +65,10 @@ const graphemes: Grapheme[] = [
   // The weak e of German endings, as in "Мерседес" and "Порше".
   { text: 'е', sounds: 'ɘ', after: [...PAIRED, 'soft', 'hard'], unstressed: true, penalty: 0.15 },
   { text: 'э', sounds: 'ɘ', after: APART, unstressed: true, penalty: 0.15 },
+  // After a consonant that is soft in the source as well, no other letter would do.
+  ...Object.entries({ 'ʲ ɛ': 'е', 'ʲ o': 'ё', 'ʲ ɔ': 'ё' }).map(([sounds, text]): Grapheme => ({ text, sounds, after: PAIRED })),
+  // As in the Turkish "Йылмаз".
+  { text: 'ы', sounds: 'ɯ', after: [...APART, ...PAIRED] },
   // ч and щ are always soft, so nothing changes there.
   { text: 'е', sounds: 'e', after: ['soft'] },
   { text: 'е', sounds: 'ɛ', after: ['soft'] },

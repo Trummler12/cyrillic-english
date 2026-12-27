@@ -28,6 +28,8 @@ const graphemes: Grapheme[] = [
   { text: 'უ', sounds: 'w', notAfter: [AFTER_U], leaves: AFTER_U },
   // As in "ჰოლივუდი".
   { text: 'ვუ', sounds: 'w u', leaves: AFTER_U, penalty: 0.1 },
+  // As in "ილმაზი" for "Yılmaz".
+  ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'ი', sounds, penalty: 0.15 })),
   // No letter for j either: "იორკი", "მაიამი", "მუსიკა".
   { text: 'ი', sounds: 'j' },
   { text: 'ი', sounds: 'j i', penalty: 0.08 },
@@ -46,5 +48,6 @@ const graphemes: Grapheme[] = [
 
 export const georgianMkhedruli: ScriptPack = {
   lang: 'ka',
+  doubled: 'none',
   graphemes,
 };

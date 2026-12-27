@@ -1,0 +1,156 @@
+import { withoutStress } from '../../src/lang/dictionary.ts';
+import { type Changes, toPhonemes, withStress } from './convert.ts';
+import { type Dict, type Dictionaries, wordCounts } from './sources.ts';
+import { carryOver, marked } from './spelling.ts';
+import { type Entry, wiktionary } from './wiktionary.ts';
+
+/** How a language is built from Wiktionary and a list of word counts. */
+export interface Recipe {
+  /** Its name in Wiktionary and its code in the word counts. */
+  language: string;
+  code: string;
+  /** The words that count, in small letters. Others are names and foreign words. */
+  letters: RegExp;
+  /**
+   * How well a pronunciation suits a dialect, by the tags of its accent or style: the lowest number wins, and null
+   * rules it out. 0.5 is for those without a tag, which are for all.
+   */
+  dialects: Readonly<Record<string, (tags: readonly string[], ipa: string) => number | null>>;
+  changes: Changes;
+  /** Last touches that need the spelling or the whole word. Null leaves the word out. */
+  finish?: (phonemes: string, word: string, dialect: string) => string | null;
+  /** Reads a word by the rules of spelling, where they are regular enough. Gets forms with marks for the stress, if there are any. */
+  read?: (form: string, dialect: string) => string | null;
+  /** The letters for vowels, where the rules need a mark for the stress that inflected forms can take over from their word. */
+  marks?: RegExp;
+  /** Forms with a mark for a word that no entry has, given those of other words. */
+  derive?: (word: string, formsOf: (word: string) => string[]) => string[];
+  /** Prefers the rules to Wiktionary, which then only tells which words there are. */
+  rulesFirst?: boolean;
+  /** Words with several readings, of which nearly always one is meant, and those that Wiktionary lacks. */
+  usual?: Readonly<Record<string, string>>;
+  /** Words that are left out, such as abbreviations. */
+  without?: readonly string[];
+}
+
+/** Rarer words are left out. They make up less than 1 % of running text. */
+const MOST = 200_000;
+/** Parts of words, letters and signs, whose names are no pronunciation of a word. */
+const NO_WORDS = new Set(['character', 'letter', 'symbol', 'abbrev', 'prefix', 'suffix', 'infix', 'interfix', 'circumfix', 'punct', 'romanization', 'combining_form', 'phrase', 'proverb']);
+
+/** Differences that hardly anyone hears or that speakers are not agreed about, so that either reading will do. */
+const rough = (ipa: string): string => ipa.replaceAll(/[ ˌ]/g, '').replaceAll('j', 'i').replaceAll('w', 'u').replaceAll('ɛ', 'e').replaceAll('ɔ', 'o').replaceAll('z', 's').replaceAll('ː', '');
+
+export async function fromWiktionary(recipe: Recipe): Promise<Dictionaries> {
+  const counts = (await wordCounts(recipe.code)).slice(0, MOST);
+  const entries = await wiktionary(recipe.language, new Set(counts.map(([word]) => word)));
+  const names = Object.keys(recipe.dialects);
+  const dicts = Object.fromEntries(names.map((dialect) => [dialect, dictionary(recipe, dialect, entries, counts)]));
+  return { dicts, counts };
+}
+
+function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], counts: Dictionaries['counts']): Dict {
+  const { letters, changes, finish, read, usual = {}, without = [] } = recipe;
+  const rank = recipe.dialects[dialect]!;
+  const complete = (phonemes: string | null, word: string): string | null => {
+    const result = phonemes && (finish ? finish(phonemes, word, dialect) : phonemes);
+    return result && withStress(result);
+  };
+  /** The pronunciations of each word: of words in small letters, and of names, which only count without the former. */
+  const found = { small: new Map<string, string[]>(), capital: new Map<string, string[]>() };
+  const forms = new Map<string, Set<string>>();
+  for (const { word, pos, ipa, forms: inflected } of entries) {
+    if (NO_WORDS.has(pos)) continue;
+    const key = word.toLowerCase();
+    if (word === key || pos !== 'name') for (const form of [word, ...inflected]) add(forms, plain(form, letters), form.toLowerCase());
+    if (!letters.test(key)) continue;
+    const best = ipa.flatMap(({ text, tags }) => {
+      const cost = rank(tags, text);
+      // What is written between slashes has fewer details that would get lost.
+      return cost === null ? [] : [{ text, cost: cost + (text.startsWith('/') ? 0 : 0.1) }];
+    }).sort((a, b) => a.cost - b.cost);
+    for (const { text } of best) {
+      const phonemes = complete(toPhonemes(text, changes), key);
+      if (!phonemes) continue;
+      const all = word === key ? found.small : found.capital;
+      const known = all.get(key) ?? [];
+      if (!known.includes(phonemes)) all.set(key, [...known, phonemes]);
+      break;
+    }
+  }
+
+  if (recipe.marks && read) {
+    const { marks } = recipe;
+    for (const [word, all] of [...found.small, ...found.capital]) {
+      for (const own of all) {
+        const like = (alter: (ipa: string) => string) => (text: string): boolean => alter(complete(read(text, dialect), word) ?? '') === alter(own);
+        const text = marked(word, marks, like((ipa) => ipa.replaceAll('z', 's'))) ?? marked(word, marks, like(rough));
+        if (text) add(forms, word, text);
+      }
+    }
+    for (const { word, pos, forms: inflected } of entries) {
+      if (NO_WORDS.has(pos)) continue;
+      for (const text of [...forms.get(word.toLowerCase()) ?? []]) {
+        for (const form of inflected) {
+          const moved = isMarked(form) ? null : carryOver(text, form);
+          if (moved) add(forms, form.toLowerCase(), moved);
+        }
+      }
+    }
+  }
+
+  const dict: Dict = new Map();
+  const report = { total: 0, known: 0, read: 0, open: 0, agree: 0, compared: 0, unclear: [] as string[], missing: [] as string[], differ: [] as string[] };
+  for (const [word, count] of counts) {
+    report.total += count;
+    if (without.includes(word) || !letters.test(word)) continue;
+    // A name has no say where the same letters are a word.
+    const own = found.small.get(word) ?? (read && forms.has(word) ? [] : found.capital.get(word)) ?? [];
+    const spelled = read ? [...new Set([...forms.get(word) ?? []].flatMap((form) => complete(read(form, dialect), word) ?? []))] : [];
+    if (own.length > 0 && spelled.length > 0) {
+      report.compared += count;
+      if (own.some((one) => spelled.some((two) => withoutStress(rough(one)) === withoutStress(rough(two))))) report.agree += count;
+      else report.differ.push(`${word} ${own[0]!.replaceAll(' ', '')} ${spelled[0]!.replaceAll(' ', '')}`);
+    }
+    if (own.length === 0 && spelled.length === 0) spelled.push(...(recipe.derive?.(word, (one) => [...forms.get(one) ?? []]) ?? []).flatMap((form) => complete(read!(form, dialect), word) ?? []));
+    const [first, second] = recipe.rulesFirst ? [spelled, own] : [own, spelled];
+    const chosen = Object.hasOwn(usual, word) ? usual[word]! : null;
+    const all = chosen !== null ? [chosen] : first.length > 0 ? first : second;
+    if (all.length === 0) {
+      report.missing.push(word);
+      continue;
+    }
+    // Short words are listed with and without a stress, as they rarely have one in a sentence.
+    const full = all.filter((one) => one.includes('ˈ') || !all.some((other) => other !== one && withoutStress(other) === one));
+    const readings = full.filter((one, i) => full.findIndex((other) => rough(other) === rough(one)) === i);
+    dict.set(word, readings);
+    if (readings.length > 1) {
+      report.unclear.push(`${word} ${readings.map((one) => one.replaceAll(' ', '')).join(' ')}`);
+      report.open += count;
+    }
+    if (first.length === 0 && chosen === null) report.read += count;
+    report.known += count;
+  }
+  const percent = (part: number, whole = report.total): string => `${((100 * part) / whole).toFixed(1)} %`;
+  console.log(`${dialect}: ${dict.size} words, ${percent(report.known)} of running text, ${percent(report.read)} by the second source, ${percent(report.open)} with several readings`);
+  if (report.compared) console.log(`  rules agree for ${percent(report.agree, report.compared)}; not for ${report.differ.slice(0, SHOWN).join(' | ')}`);
+  console.log(`  unclear: ${report.unclear.slice(0, SHOWN).join(' | ')}\n  missing: ${report.missing.slice(0, SHOWN).join(' ')}`);
+  return dict;
+}
+
+/** How many examples the build shows of what may need a look. */
+const SHOWN = Number(process.env.SHOW ?? 12);
+
+const isMarked = (text: string): boolean => /[\u0300\u0301]/.test(text.normalize('NFD'));
+
+/** The spelling that texts have, for a form that dictionaries give with marks for the stress. */
+function plain(form: string, letters: RegExp): string {
+  const small = form.toLowerCase();
+  return letters.test(small) ? small : small.normalize('NFD').replaceAll(/[\u0300\u0301]/g, '').normalize('NFC');
+}
+
+function add(all: Map<string, Set<string>>, key: string, value: string): void {
+  const list = all.get(key);
+  if (list) list.add(value);
+  else all.set(key, new Set([value]));
+}
