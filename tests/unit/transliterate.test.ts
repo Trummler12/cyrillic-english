@@ -88,5 +88,6 @@ describe('matchCase', () => {
     ['LARGE', 'лардж', 'ЛАРДЖ'],
     ['large', 'лардж', 'лардж'],
     ['I', 'ай', 'Ай'],
+    ['Überblick', 'юбаблик', 'Юбаблик'],
   ])('%s', (original, text, expected) => expect(matchCase(original, text)).toBe(expected));
 });

@@ -94,6 +94,9 @@ describe('compounds that the dictionary lacks', () => {
   it.each([
     ['gerichtsmediziner', 'ɡɘʁˈɪçtsmeditsˌiːnɐ'], ['sicherheitssystem', 'zˈɪçɐhaɪtszʏstˌeːm'], ['polizeiarbeit', 'pˌolitsˈaɪˌaʁbaɪt'],
     ['radverkehr', 'ʁˈaːtfɛɐkˌeːɐ'], ['kraftfeld', 'kʁˈaftfˌɛlt'], ['todesspritze', 'tˈoːdɘsʃpʁˌɪtsɘ'], ['reinkommen', 'ʁˈaɪnkˌɔmɘn'],
+    ['bevölkerungsfortschreibung', 'bɘfˈœlkɘʁʊŋsfˌɔʁtʃʁaɪbʊŋ'],
+    // "Zu" is short in verbs, but not in "Zug" and "Zukunft".
+    ['rauszukommen', 'ʁˈaʊstsukˌɔmɘn'], ['abzusenken', 'ˈaptsuzˌɛŋkɘn'], ['lebenszukunft', 'lˈeːbɘnstsˌuːkʊnft'], ['nachtzuges', 'nˈaxttsˌuːɡɘs'],
   ])('reads "%s" as its parts', (word, expected) => {
     expect(dictionary.has(word)).toBe(false);
     expect(sound(word)).toBe(expected);
@@ -102,6 +105,7 @@ describe('compounds that the dictionary lacks', () => {
   it.each([
     ['marshall', 'a name'], ['breakfast', 'English'], ['sandwich', 'English'], ['umgehen', 'two verbs'],
     ['deponierender', 'an ending that is a word'], ['eigenverbrauches', 'no "verb"'], ['richterlicheren', 'an ending'], ['xyzhaus', 'an unknown part'],
+    ['wiederholst', 'not "wied"'], ['überstrecken', 'not "übers"'], ['herbestellt', 'not "herbe"'], ['habsburgische', 'an ending'], ['leistender', 'an ending'],
   ])('leaves out "%s": %s', (word) => expect(sound(word)).toBe('-'));
 
   it('are left out if they can be cut in two ways that sound different', () => {

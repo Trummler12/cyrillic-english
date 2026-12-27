@@ -66,7 +66,7 @@ function ranked(word: string, variants: readonly string[]): string[] {
 /** Frequent words that the source lacks, or of which one of two readings is hardly ever meant. */
 const ADDED: Readonly<Record<string, string>> = {
   darum: 'd a ʁ ˈʊ m', euren: 'ˈɔɪ ʁ ɘ n', eurem: 'ˈɔɪ ʁ ɘ m', eurer: 'ˈɔɪ ʁ ɐ', eures: 'ˈɔɪ ʁ ɘ s', toilette: 't o a l ˈɛ t ɘ', zurecht: 'ts u ʁ ˈɛ ç t', beeilung: 'b ɘ ˈaɪ l ʊ ŋ',
-  durchaus: 'd ʊ ʁ ç ˈaʊ s', wiederholen: 'v iː d ɐ h ˈoː l ɘ n', wiederholt: 'v iː d ɐ h ˈoː l t', wiederholte: 'v iː d ɐ h ˈoː l t ɘ', wiederholten: 'v iː d ɐ h ˈoː l t ɘ n',
+  durchaus: 'd ʊ ʁ ç ˈaʊ s', wiederholen: 'v iː d ɐ h ˈoː l ɘ n', wiederholt: 'v iː d ɐ h ˈoː l t', wiederholte: 'v iː d ɐ h ˈoː l t ɘ', wiederholten: 'v iː d ɐ h ˈoː l t ɘ n', wiederaufbau: 'v iː d ɐ ˈaʊ f b aʊ',
 };
 
 /** "Umfahren" is either to drive around something or to run it over, depending on the stress. */
