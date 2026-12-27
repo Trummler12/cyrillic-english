@@ -188,6 +188,39 @@ test('the slider stays below the write limit of the browser and saves its last v
   await expect(popup.locator('#scripts .settings')).toHaveAttribute('aria-label', /≥ 90 %/);
 });
 
+test('a change that the browser does not save is told, and goes along with the next one', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(() => {
+    const { sync } = chrome.storage;
+    const set = sync.set.bind(sync);
+    let failures = 1;
+    sync.set = (items) => (failures-- > 0 ? Promise.reject(new Error('Full')) : set(items));
+  });
+  const message = popup.locator('#unsaved');
+  await expect(message).toBeHidden();
+  // Also in a popup that is longer than its window.
+  await popup.setViewportSize({ width: 360, height: 480 });
+  await popup.locator('#scripts .settings').click();
+  await popup.locator('#showIpa').uncheck();
+  await expect(message).toBeInViewport({ ratio: 1 });
+  await popup.mouse.wheel(0, -2000);
+  await expect(message).toBeInViewport({ ratio: 1 });
+  await popup.locator('#enabled').click();
+  await expect(message).toBeHidden();
+  expect(await popup.evaluate(() => chrome.storage.sync.get())).toMatchObject({ showIpa: false, enabled: false });
+});
+
+test('a site that the browser does not save is told in the list', async ({ context, extensionId }) => {
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  await options.evaluate(() => { chrome.storage.local.set = () => Promise.reject(new Error('Full')); });
+  await options.locator('#add').click();
+  await options.locator('#address').fill('example.com');
+  await options.keyboard.press('Enter');
+  await expect(options.locator('#status')).toHaveText('The browser did not save the change.');
+});
+
 test('a slider that is still held keeps its value when the popup closes', async ({ context, extensionId }) => {
   const address = `chrome-extension://${extensionId}/popup.html`;
   const button = (popup: Page) => popup.locator('#scripts .settings');

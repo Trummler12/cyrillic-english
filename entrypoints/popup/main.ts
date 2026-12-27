@@ -24,6 +24,29 @@ import { reveal, unfold } from '../../src/ui/unfold.ts';
 localize();
 const [settings, chosenHints] = await Promise.all([loadSettings(), loadHints()]);
 
+/** Shows whether the last change was stored. Without that, the popup would look as if it had been. */
+async function report<T>(saving: Promise<T>, message = translate('unsavedList')): Promise<T | undefined> {
+  try {
+    const result = await saving;
+    // Another change may still wait to be stored.
+    if (Object.keys(unsaved).length === 0) byId('unsaved').textContent = '';
+    return result;
+  } catch (error) {
+    console.warn('Cyrillic English: saving failed', error);
+    byId('unsaved').textContent = message;
+    return undefined;
+  }
+}
+
+let unsaved: Parameters<typeof saveSettings>[0] = {};
+/** What could not be stored goes along with the next change. */
+function save(changes: typeof unsaved): void {
+  const all = (unsaved = { ...unsaved, ...changes });
+  void report(saveSettings(all).then(() => {
+    if (unsaved === all) unsaved = {};
+  }), translate('unsaved'));
+}
+
 const enabled = byId('enabled');
 const showEnabled = (): void => {
   enabled.setAttribute('aria-checked', String(settings.enabled));
@@ -34,7 +57,7 @@ showEnabled();
 enabled.addEventListener('click', () => {
   settings.enabled = !settings.enabled;
   showEnabled();
-  void saveSettings({ enabled: settings.enabled });
+  save({ enabled: settings.enabled });
 });
 
 const hintsButton = byId('hints');
@@ -49,12 +72,12 @@ showHints(chosenHints ?? !matchMedia('(hover: hover)').matches);
 hintsButton.addEventListener('click', () => {
   const on = !document.body.classList.contains('hints');
   showHints(on);
-  void saveHints(on);
+  void report(saveHints(on));
 });
 
 const showIpa = byId<HTMLInputElement>('showIpa');
 showIpa.checked = settings.showIpa;
-showIpa.addEventListener('change', () => void saveSettings({ showIpa: showIpa.checked }));
+showIpa.addEventListener('change', () => save({ showIpa: showIpa.checked }));
 
 const parts = { ...settings.parts };
 for (const part of PART_NAMES) {
@@ -62,7 +85,7 @@ for (const part of PART_NAMES) {
   const box = make('input', { type: 'checkbox', id: `part-${part}`, checked: parts[part], ariaLabel: name });
   box.addEventListener('change', () => {
     parts[part] = box.checked;
-    void saveSettings({ parts });
+    save({ parts });
     showPartCount();
   });
   byId('parts').append(make('div', { className: 'choice' }, box, make('span', { textContent: name })));
@@ -146,7 +169,7 @@ function exampleWordsOf({ id, variant: dialect }: LanguageChoice): Promise<{ wor
 // An arrow key held down on a slider saves many times in a row.
 let changes: Partial<Pick<Settings, 'scripts' | 'matches'>> = {};
 const saveChanges = limited(() => {
-  void saveSettings(changes);
+  save(changes);
   changes = {};
 });
 
@@ -218,7 +241,7 @@ showChoices(byId('languages'), {
   create: (id) => newLanguage(id, browser.i18n.getUILanguage()),
   save: (entries) => {
     languages = entries;
-    void saveSettings({ languages });
+    save({ languages });
     match.update();
   },
   nameOf: languageName,
@@ -329,7 +352,8 @@ if (address) {
   byId('site').title = siteOf(address);
   byId('filter').hidden = false;
   here.addEventListener('change', async () => {
-    showExcluded(await changeExcluded((entries) => withExclusion(entries, address, (here.value || null) as Reach | null)), address);
+    const entries = await report(changeExcluded((entries) => withExclusion(entries, address, (here.value || null) as Reach | null)));
+    showExcluded(entries ?? (await loadSettings()).excluded, address);
   });
 } else {
   byId('not-here').hidden = false;

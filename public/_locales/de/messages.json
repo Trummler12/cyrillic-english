@@ -388,5 +388,11 @@
   },
   "helpIpa": {
     "message": "Die Sprechblase bei einem umgeschriebenen Wort zeigt das Original. Die Lautschrift ist die aus Wörterbüchern (IPA)."
+  },
+  "unsaved": {
+    "message": "Der Browser hat die letzte Änderung nicht gespeichert. Mit der nächsten wird es erneut versucht."
+  },
+  "unsavedList": {
+    "message": "Der Browser hat die Änderung nicht gespeichert."
   }
 }
