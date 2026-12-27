@@ -153,8 +153,12 @@ const saveScripts = (): void => {
   saveChanges();
 };
 
-const hasRare = (variant: ScriptVariant): boolean =>
-  Object.values(BONUSES[variant]).some((bonuses) => Object.keys(bonuses).length > 0);
+/** The first language in use that has letters to favour in a script. */
+function rareLanguage(variant: ScriptVariant): LanguageChoice | undefined {
+  const all = known(languages, LANGUAGES);
+  const on = all.filter((language) => language.on);
+  return (on.length > 0 ? on : all).find((language) => Object.keys(BONUSES[variant][language.variant]).length > 0);
+}
 
 const match = matchSettings({
   languages: () => known(languages, LANGUAGES),
@@ -165,8 +169,8 @@ const match = matchSettings({
     saveChanges();
   },
   estimate,
-  // Without a letter to swap in any dialect, the slider would do nothing.
-  more: (script) => (hasRare(script.variant) ? rareSettings(script, {
+  // Without a letter to swap in a language in use, the slider would do nothing.
+  more: (script) => (rareLanguage(script.variant) ? rareSettings(script, {
     name: scriptName(script.id),
     texts: {
       title: translate('rareLetters'),
@@ -179,8 +183,7 @@ const match = matchSettings({
       example: ({ word, text, closest }) => translate('rareExample', [word, text, closest]),
     },
     examples: async (strength, matches) => {
-      const shown = known(languages, LANGUAGES);
-      const language = shown.find(({ on }) => on) ?? shown[0];
+      const language = rareLanguage(script.variant);
       if (!language) return [];
       return rareExamples(await exampleWordsOf(language), spellerOf(script.variant), {
         bonuses: BONUSES[script.variant][language.variant],
