@@ -8,6 +8,8 @@ const languages = {
 const scripts = {
   cyrillic: [
     'cyrillic-russian',
+    'cyrillic-macedonian',
+    'cyrillic-serbian',
     'cyrillic-ukrainian',
   ],
   greek: ['greek-modern'],

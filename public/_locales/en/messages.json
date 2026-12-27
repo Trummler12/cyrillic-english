@@ -240,8 +240,14 @@
   "variant_de_de": {
     "message": "Standard"
   },
+  "variant_cyrillic_macedonian": {
+    "message": "Macedonian"
+  },
   "variant_cyrillic_russian": {
     "message": "Russian"
+  },
+  "variant_cyrillic_serbian": {
+    "message": "Serbian"
   },
   "variant_cyrillic_ukrainian": {
     "message": "Ukrainian"

@@ -7,6 +7,12 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-russian | en-us | 88 % (85 %) | 100 % | 95 % | 90 % | 88 % | 63 % | 31 % |
 | cyrillic-russian | en-gb | 77 % (85 %) | 100 % | 94 % | 86 % | 77 % | 54 % | 30 % |
 | cyrillic-russian | de-de | 100 % (83 %) | 100 % | 100 % | 100 % | 99 % | 70 % | 33 % |
+| cyrillic-macedonian | en-us | 87 % (83 %) | 97 % | 95 % | 88 % | 87 % | 56 % | 25 % |
+| cyrillic-macedonian | en-gb | 87 % (83 %) | 97 % | 94 % | 88 % | 84 % | 47 % | 26 % |
+| cyrillic-macedonian | de-de | 100 % (83 %) | 100 % | 100 % | 100 % | 100 % | 74 % | 40 % |
+| cyrillic-serbian | en-us | 87 % (83 %) | 97 % | 95 % | 88 % | 87 % | 56 % | 25 % |
+| cyrillic-serbian | en-gb | 87 % (83 %) | 97 % | 94 % | 88 % | 84 % | 47 % | 26 % |
+| cyrillic-serbian | de-de | 100 % (83 %) | 100 % | 100 % | 100 % | 99 % | 74 % | 40 % |
 | cyrillic-ukrainian | en-us | 87 % (85 %) | 97 % | 96 % | 90 % | 87 % | 66 % | 30 % |
 | cyrillic-ukrainian | en-gb | 85 % (85 %) | 97 % | 95 % | 90 % | 85 % | 57 % | 32 % |
 | cyrillic-ukrainian | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 82 % | 49 % |

@@ -31,7 +31,9 @@ body:
     attributes:
       label: Script
       options:
+        - Cyrillic (Macedonian)
         - Cyrillic (Russian)
+        - Cyrillic (Serbian)
         - Cyrillic (Ukrainian)
         - Greek (Modern)
         - Hangul (Korean)
