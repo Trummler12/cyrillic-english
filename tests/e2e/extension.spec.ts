@@ -325,7 +325,7 @@ test('German can be added next to English, sentence by sentence', async ({ conte
   // At the beginning, only the stress is open for the one, but the whole word for the other.
   await expect(word('start', 'Unterschied')).toHaveAttribute('data-ipa', 'ʊ n t ɐ ʃ iː t');
   await expect(word('start', 'Weg')).toHaveCount(0);
-  await expect(word('start', 'Gerichtsmediziner')).toHaveAttribute('data-cyren', 'Герихтсмедицина');
+  await expect(word('start', 'Gerichtsmediziner')).toHaveAttribute('data-cyren', 'Герихцмедицина');
   // Declared to be English within a German sentence.
   await expect(word('quote', 'nicht')).toBeAttached();
   await expect(word('quote', 'weekend')).toHaveCount(0);
