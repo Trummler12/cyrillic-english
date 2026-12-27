@@ -222,6 +222,9 @@
   "script_cyrillic": {
     "message": "Kyrillisch"
   },
+  "script_devanagari": {
+    "message": "Devanagari"
+  },
   "script_greek": {
     "message": "Griechisch"
   },
@@ -245,6 +248,9 @@
   },
   "variant_cyrillic_ukrainian": {
     "message": "Ukrainisch"
+  },
+  "variant_devanagari_hindi": {
+    "message": "Hindi"
   },
   "variant_greek_modern": {
     "message": "Modern"

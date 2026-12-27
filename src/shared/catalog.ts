@@ -10,6 +10,7 @@ const scripts = {
     'cyrillic-russian',
     'cyrillic-ukrainian',
   ],
+  devanagari: ['devanagari-hindi'],
   greek: ['greek-modern'],
   hangul: ['hangul-korean'],
   kana: [

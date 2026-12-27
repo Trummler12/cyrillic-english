@@ -5,6 +5,8 @@ import { cyrillicRussian } from './cyrillic-russian.ts';
 import cyrillicRussianRarity from './rarity/cyrillic-russian.json' with { type: 'json' };
 import { cyrillicUkrainian } from './cyrillic-ukrainian.ts';
 import cyrillicUkrainianRarity from './rarity/cyrillic-ukrainian.json' with { type: 'json' };
+import { devanagariHindi } from './devanagari-hindi.ts';
+import devanagariHindiRarity from './rarity/devanagari-hindi.json' with { type: 'json' };
 import { greekModern } from './greek-modern.ts';
 import greekModernRarity from './rarity/greek-modern.json' with { type: 'json' };
 import { hangulKorean } from './hangul.ts';
@@ -16,6 +18,7 @@ import kanaKatakanaRarity from './rarity/kana-katakana.json' with { type: 'json'
 export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'cyrillic-russian': cyrillicRussian,
   'cyrillic-ukrainian': cyrillicUkrainian,
+  'devanagari-hindi': devanagariHindi,
   'greek-modern': greekModern,
   'hangul-korean': hangulKorean,
   'kana-hiragana': kanaHiragana,
@@ -41,6 +44,7 @@ const values = ({ description: _, inputs: __, ...bonuses }: Bonuses & { descript
 export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'cyrillic-russian': values(cyrillicRussianRarity),
   'cyrillic-ukrainian': values(cyrillicUkrainianRarity),
+  'devanagari-hindi': values(devanagariHindiRarity),
   'greek-modern': values(greekModernRarity),
   'hangul-korean': values(hangulKoreanRarity),
   'kana-hiragana': values(kanaHiraganaRarity),

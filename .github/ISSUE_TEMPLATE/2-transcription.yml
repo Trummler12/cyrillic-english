@@ -33,6 +33,7 @@ body:
       options:
         - Cyrillic (Russian)
         - Cyrillic (Ukrainian)
+        - Devanagari (Hindi)
         - Greek (Modern)
         - Hangul (Korean)
         - Kana (Hiragana)
