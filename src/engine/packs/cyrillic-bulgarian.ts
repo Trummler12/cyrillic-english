@@ -40,7 +40,10 @@ const graphemes: Grapheme[] = [
   { text: 'о', sounds: 'ɔ' },
   { text: 'у', sounds: 'u', notAfter: [AFTER_J] },
   // A full vowel, which also stands for the one of "club" and "surf": "клуб", but "пъб" and "сърф".
-  { text: 'ъ', sounds: 'ɤ', notAfter: ['vowel', AFTER_J], notAtEnd: true },
+  // Names keep it after a vowel and й too: "Тауър", "Уърлд", "Райън".
+  { text: 'ъ', sounds: 'ɤ', notAtEnd: true },
+  // As in "уан" for "one".
+  { text: 'уа', sounds: 'w ʌ', penalty: 0.1 },
   // No loanword ends in ъ: "сода".
   { text: 'а', sounds: 'ə', notAfter: [AFTER_J], atEnd: true, penalty: 0.15 },
 
@@ -51,10 +54,16 @@ const graphemes: Grapheme[] = [
   { text: 'й', sounds: 'j', after: ['vowel'], leaves: AFTER_J },
   { text: 'ю', sounds: 'j u' },
   { text: 'я', sounds: 'j a' },
-  { text: 'я', sounds: 'j ə', penalty: 0.15 },
+  // As in "Уилямс". Two vowels stay two: "сириъс".
+  { text: 'я', sounds: 'j ə', after: CONSONANT, strict: true, penalty: 0.15 },
+  { text: 'я', sounds: 'j ə', atEnd: true, strict: true, penalty: 0.15 },
+  // As in "Йънг" for "Young".
+  { text: 'йъ', sounds: 'j ɤ', after: APART, notAtEnd: true, strict: true },
   { text: 'йо', sounds: 'j ɔ', after: APART },
   // ь is only written before о.
-  { text: 'ьо', sounds: 'j ɔ', after: CONSONANT },
+  { text: 'ьо', sounds: 'j ɔ', after: CONSONANT, only: ['en'] },
+  // As in "нация" and "милион".
+  { text: 'ио', sounds: 'j ɔ', after: CONSONANT, except: ['en'], penalty: 0.05 },
   { text: 'йе', sounds: 'j ɛ', after: APART },
   { text: 'ие', sounds: 'j ɛ', after: CONSONANT, penalty: 0.05 },
   { text: 'йи', sounds: 'j i', after: APART },

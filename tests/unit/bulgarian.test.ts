@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseSample } from '../../src/engine/coverage.ts';
-import { cyrillicBulgarian } from '../../src/engine/packs/cyrillic-bulgarian.ts';
+import { packFor } from '../../src/engine/packs/index.ts';
 import { createTransliterator } from '../../src/engine/transliterate.ts';
 
-const spell = createTransliterator(cyrillicBulgarian);
+const spellFor = (dialect: 'en-us' | 'en-gb' | 'de-de') => createTransliterator(packFor('cyrillic-bulgarian', dialect));
 
 describe('Bulgarian', () => {
   it.each([
@@ -19,12 +19,27 @@ describe('Bulgarian', () => {
     ['ьо', 'k ˈœ l n', 'кьолн'],
     ['ю for ü', 'm ˈʏ n ç ɘ n', 'мюнхен'],
     ['щ for sh and t', 'ʃ t ʁ ˈaː s ɘ', 'щрасе'],
-    ['no я after й', 'f ˈaɪ ə ɹ', 'фаяр'],
+    ['ъ after й', 'f ˈaɪ ə ɹ', 'файър'],
+    ['ъ after a vowel', 'p ˈaʊ ə ɹ', 'пауър'],
+    ['ъ after у', 'w ˈɜː ɹ l d', 'уърлд'],
+    ['йъ', 'j ˈʌ ŋ', 'йънг'],
+    ['no я for two vowels', 's ˈɪ ɹ i ə s', 'сириъс'],
+    ['уа for the sounds of "one"', 'w ˈʌ n', 'уан'],
+    ['ьо in English', 'f j ˈɔː ɹ d', 'фьорд'],
     ['оу in British', 'n ˈəʊ', 'ноу'],
-  ])('%s: %s', (_rule, ipa, expected) => expect(spell(ipa)!.text).toBe(expected));
+  ])('%s: %s', (_rule, ipa, expected) => {
+    const dialect = /[ɘœʁ]/.test(ipa) ? 'de-de' : ipa.includes('əʊ') ? 'en-gb' : 'en-us';
+    expect(spellFor(dialect)(ipa)!.text).toBe(expected);
+  });
 
-  it.each(['en-us', 'en-gb', 'de-de'])('follows the rules of spelling in the words of %s', (dialect) => {
+  it.each([
+    ['Nation', 'n a ts j ˈoː n', 'национ'],
+    ['Radio', 'ʁ ˈaː d j o', 'радио'],
+  ])('writes ио in German: %s', (_word, ipa, expected) => expect(spellFor('de-de')(ipa)!.text).toBe(expected));
+
+  it.each(['en-us', 'en-gb', 'de-de'] as const)('follows the rules of spelling in the words of %s', (dialect) => {
+    const spell = spellFor(dialect);
     const { ipa } = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
-    expect(ipa.map((one) => spell(one)?.text ?? '').filter((text) => !/^[а-ъьюя]+$/.test(text) || /ъ$|^ь|ь[^о]|й[аъ]/.test(text))).toEqual([]);
+    expect(ipa.map((one) => spell(one)?.text ?? '').filter((text) => !/^[а-ъьюя]+$/.test(text) || /ъ$|^ь|ь[^о]|йа/.test(text))).toEqual([]);
   });
 });
