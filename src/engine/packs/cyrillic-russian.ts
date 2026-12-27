@@ -1,6 +1,8 @@
 import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
 
-const APART: Position[] = ['start', 'vowel'];
+/** After й, where an э would only spell out what е says by itself. */
+const AFTER_J: Position = '~after-j';
+const APART: Position[] = ['start', 'vowel', AFTER_J];
 // Consonants that are hard or soft depending on the next letter.
 const PAIRED: Position[] = ['consonant'];
 const ANY_CONSONANT: Position[] = [...PAIRED, 'hard', 'soft'];
@@ -27,7 +29,7 @@ const graphemes: Grapheme[] = [
   { text: 'н', sounds: 'n' },
   { text: 'л', sounds: 'l' },
   { text: 'р', sounds: 'r' },
-  { text: 'й', sounds: 'j', after: APART },
+  { text: 'й', sounds: 'j', after: APART, leaves: AFTER_J },
   // Russian has no ŋ, but readers know these spellings from loanwords such as "банк" and "митинг".
   { text: 'нк', sounds: 'ŋ k', penalty: 0.1 },
   { text: 'нг', sounds: 'ŋ ɡ', penalty: 0.1 },
@@ -80,6 +82,9 @@ const graphemes: Grapheme[] = [
   { text: 'ю', sounds: 'j u', after: APART },
   { text: 'я', sounds: 'j a', after: APART },
   { text: 'я', sounds: 'j ə', after: APART, unstressed: true },
+  // As in the German "neue" and "jünger".
+  { text: 'е', sounds: 'j ɘ', after: APART, unstressed: true, penalty: 0.1 },
+  { text: 'ю', sounds: 'j y', after: APART, penalty: 0.15 },
   { text: 'ье', sounds: 'j ɛ', after: ANY_CONSONANT },
   { text: 'ьё', sounds: 'j o', after: ANY_CONSONANT },
   { text: 'ью', sounds: 'j u', after: ANY_CONSONANT },
@@ -89,5 +94,7 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicRussian: ScriptPack = {
   lang: 'ru-Cyrl',
-  graphemes,
+  graphemes: graphemes.flatMap((one) => (one.text.startsWith('э') && one.after?.includes(AFTER_J)
+    ? [{ ...one, notAfter: [AFTER_J] }, { ...one, after: [AFTER_J], penalty: (one.penalty ?? 0) + 0.2 }]
+    : [one])),
 };
