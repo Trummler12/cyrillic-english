@@ -12,6 +12,8 @@ export const DEFAULT_MATCH = 85;
  * depends on both. A new language starts with the usual value until it gets its own here.
  */
 export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Partial<Record<Language, number>>>>>> = {
+  // Words with ng, such as "кинг" and "динг", are just below 85.
+  'cyrillic-bulgarian': { en: 83, de: 83 },
   // The usual spellings of ö, ü and ng are just below 85, such as "юба" for "über" and "динг" for "Ding".
   'cyrillic-russian': { de: 83 },
   // Words with ng or th, such as "კინგ" and "თინკ", are just below 85.
