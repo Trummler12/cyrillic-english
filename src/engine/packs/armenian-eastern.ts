@@ -43,8 +43,14 @@ const graphemes: Grapheme[] = [
   { text: 'ու', sounds: 'w', notAfter: [AFTER_U], leaves: AFTER_U },
   { text: 'վու', sounds: 'w u', leaves: AFTER_U, penalty: 0.1 },
 
-  { text: 'յ', sounds: 'j', leaves: BEFORE_E },
+  { text: 'յ', sounds: 'j', notAfter: ['consonant'], leaves: BEFORE_E },
+  { text: 'յ', sounds: 'j', after: ['consonant'], only: ['en'], leaves: BEFORE_E },
+  { text: 'յ', sounds: 'j', after: ['consonant'], except: ['en'], leaves: BEFORE_E, penalty: 0.1 },
   { text: 'ե', sounds: 'j ɛ', after: ['start'] },
+
+  // Languages other than English have an i there: "միլիոն", "ռադիո", "Յուլիա".
+  ...([['իո', 'j ɔ'], ['իա', 'j a'], ['իե', 'j ɛ'], ['իե', 'j ɘ']] as const).map(([text, sounds]): Grapheme => (
+    { text, sounds, after: ['consonant'], except: ['en'], strict: true, penalty: 0.03, leaves: text === 'իո' ? BEFORE_E : 'vowel' })),
 
   // For ü and ö, as in "Մյունխեն" and "Քյոլն".
   { text: 'յու', sounds: 'y', leaves: AFTER_U, penalty: 0.2 },

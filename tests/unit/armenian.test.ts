@@ -19,9 +19,12 @@ describe('Armenian', () => {
     ['վ for w before ու', 'w ˈʊ d', 'վուդ'],
     ['չ', 'tʃ ˈɪ p s', 'չիպս'],
     ['յու for ü', 'm ˈʏ n ç ɘ n', 'մյունխեն'],
+    ['իո in German', 'm ɪ l j ˈoː n', 'միլիոն', 'de-de'],
+    ['իա in German', 'j ˈuː l j a', 'յուլիա', 'de-de'],
+    ['յ in English', 'f j ˈɔː ɹ d', 'ֆյորդ'],
     ['յո for ö', 'k ˈœ l n', 'կյոլն'],
-  ])('%s: %s', (_rule, ipa, expected) => {
-    const dialect = /[ɘœ]/.test(ipa) ? 'de-de' : 'en-us';
+  ] as [string, string, string, 'de-de'?][])('%s: %s', (_rule, ipa, expected, language) => {
+    const dialect = language ?? (/[ɘœ]/.test(ipa) ? 'de-de' : 'en-us');
     expect(createTransliterator(packFor('armenian-eastern', dialect))(ipa)!.text).toBe(expected);
   });
 
