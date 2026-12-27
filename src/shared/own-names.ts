@@ -1,0 +1,29 @@
+import type { Language, Script } from './catalog.ts';
+
+export interface OwnName {
+  text: string;
+  /** The language it is written in, by which browsers pick a font and screen readers a voice. */
+  lang: string;
+}
+
+// The names come from the Unicode locale data (CLDR), and stand for those who know a script by its looks only.
+export const OWN_LANGUAGE_NAMES: Record<Language, OwnName> = {
+  en: { text: 'English', lang: 'en' },
+  de: { text: 'Deutsch', lang: 'de' },
+};
+
+export const OWN_SCRIPT_NAMES: Record<Script, OwnName> = {
+  armenian: { text: 'Հայկական', lang: 'hy' },
+  bengali: { text: 'বাংলা', lang: 'bn' },
+  cyrillic: { text: 'Кириллица', lang: 'ru' },
+  devanagari: { text: 'देवनागरी', lang: 'hi' },
+  georgian: { text: 'ქართული', lang: 'ka' },
+  greek: { text: 'Ελληνικά', lang: 'el' },
+  gujarati: { text: 'ગુજરાતી', lang: 'gu' },
+  hangul: { text: '한글', lang: 'ko' },
+  // The usual name, 仮名, is not written in kana. This one shows both kinds.
+  kana: { text: 'かな・カナ', lang: 'ja' },
+  kannada: { text: 'ಕನ್ನಡ', lang: 'kn' },
+  telugu: { text: 'తెలుగు', lang: 'te' },
+  thai: { text: 'ไทย', lang: 'th' },
+};

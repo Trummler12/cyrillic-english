@@ -142,6 +142,10 @@ button:disabled {
   list-style: none;
 }
 .offers button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
   width: 100%;
   padding: 0.25rem 0.5rem;
   border: 0;
@@ -149,6 +153,10 @@ button:disabled {
 }
 .offers button:enabled:hover {
   background: var(--control);
+}
+/* So that all rows are equally high, as fonts of other scripts are taller. */
+.offers .own {
+  line-height: 1.4rem;
 }
 /* The sign says the same as the colour. */
 .offers .some,
@@ -158,7 +166,7 @@ button:disabled {
 .offers .close {
   color: var(--danger);
 }
-.offers :is(.some, .close)::after {
+.offers :is(.some, .close) > :first-child::after {
   content: ' ⚠';
 }
 /* Points at the control at the end of the row above. */
