@@ -43,6 +43,7 @@ body:
         - Hangul (Korean)
         - Kana (Hiragana)
         - Kana (Katakana)
+        - Thai (Standard)
     validations:
       required: true
   - type: input

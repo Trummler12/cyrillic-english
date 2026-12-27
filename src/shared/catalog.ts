@@ -22,6 +22,7 @@ const scripts = {
     'kana-hiragana',
     'kana-katakana',
   ],
+  thai: ['thai-standard'],
 } as const;
 
 export type Language = keyof typeof languages;

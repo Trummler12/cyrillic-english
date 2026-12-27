@@ -12,7 +12,7 @@ export const DEFAULT_MATCH = 85;
  * depends on both. A new language starts with the usual value until it gets its own here.
  */
 export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Partial<Record<Language, number>>>>>> = {
-  // Words with ng or th, such as "քինգ" and "թինք", are just below 85.
+  // Words with ng or th, such as "կինգ" and "թինկ", are just below 85.
   'armenian-eastern': { en: 83, de: 83 },
   // Words with ng, such as "кинг" and "динг", are just below 85.
   'cyrillic-bulgarian': { en: 83, de: 83 },
@@ -31,6 +31,8 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   // Every consonant without a vowel gets one, so even the usual spellings of loanwords are far from the English sound.
   'kana-hiragana': { en: 80, de: 80 },
   'kana-katakana': { en: 80, de: 80 },
+  // A Thai syllable has one consonant at its end, so even the usual spellings of words with more, such as "ไทม์", are far from the original.
+  'thai-standard': { en: 80, de: 80 },
 };
 /** No pair starts below this, however little is respelled then: too much would be of no use to read. */
 export const LOWEST_DEFAULT = 80;
