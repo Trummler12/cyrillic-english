@@ -1,4 +1,4 @@
-/** The pronunciations of each word. */
+/** The pronunciations of each word; none for a foreign word that must not be taken for a compound. */
 export type Dict = Map<string, string[]>;
 
 export interface Dictionaries {

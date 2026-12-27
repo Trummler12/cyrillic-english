@@ -6,7 +6,7 @@ import { isSound, toSegments } from '../../src/engine/phonetics.ts';
 import { PACKS } from '../../src/engine/packs/index.ts';
 import { createTransliterator } from '../../src/engine/transliterate.ts';
 import { judgeSentence } from '../../src/lang/detect.ts';
-import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
+import { lookUp, onlyStressDiffers, parseDictionary } from '../../src/lang/dictionary.ts';
 import { RULES } from '../../src/lang/rules.ts';
 import { findWords } from '../../src/lang/words.ts';
 import type { ScriptVariant } from '../../src/shared/catalog.ts';
@@ -32,6 +32,7 @@ describe('the German dictionary', () => {
     const all = new Set<string>();
     const flat: string[] = [];
     for (const [word, entry] of dictionary) {
+      if (entry === '') continue;
       for (const ipa of entry.split('|')) {
         for (const p of parseIpa(ipa.replace('^', ''))) all.add(p);
         if (!ipa.includes('ˈ')) flat.push(word);
@@ -88,6 +89,39 @@ describe('words with and without a capital', () => {
     expect(say('Eis ist kalt.', 'Eis')).toBe('ˈaɪs');
   });
 });
+
+describe('compounds that the dictionary lacks', () => {
+  it.each([
+    ['gerichtsmediziner', 'ɡɘʁˈɪçtsmeditsˌiːnɐ'], ['sicherheitssystem', 'zˈɪçɐhaɪtszʏstˌeːm'], ['polizeiarbeit', 'pˌolitsˈaɪˌaʁbaɪt'],
+    ['radverkehr', 'ʁˈaːtfɛɐkˌeːɐ'], ['kraftfeld', 'kʁˈaftfˌɛlt'], ['todesspritze', 'tˈoːdɘsʃpʁˌɪtsɘ'], ['reinkommen', 'ʁˈaɪnkˌɔmɘn'],
+  ])('reads "%s" as its parts', (word, expected) => {
+    expect(dictionary.has(word)).toBe(false);
+    expect(sound(word)).toBe(expected);
+  });
+
+  it.each([
+    ['marshall', 'a name'], ['breakfast', 'English'], ['sandwich', 'English'], ['umgehen', 'two verbs'],
+    ['deponierender', 'an ending that is a word'], ['eigenverbrauches', 'no "verb"'], ['richterlicheren', 'an ending'], ['xyzhaus', 'an unknown part'],
+  ])('leaves out "%s": %s', (word) => expect(sound(word)).toBe('-'));
+
+  it('are left out if they can be cut in two ways that sound different', () => {
+    const own = parseDictionary('stau\tʃ t ˈaʊ\nstaub\tʃ t ˈaʊ p\nbecken\tb ˈɛ k ɘ n\necken\tˈɛ k ɘ n\ncover\tk ˈa v ɐ');
+    expect(lookUp(own, 'staubecken', RULES.de)).toBeNull();
+    expect(lookUp(own, 'staubcover', RULES.de)).toEqual(['ʃ t ˈaʊ p k ˌa v ɐ']);
+  });
+
+  it('keep both readings of a part', () => {
+    const own = parseDictionary('weg\tv ˈɛ k|^v ˈeː k\nrand\tʁ ˈa n t\nwischen\tv ˈɪ ʃ ɘ n');
+    expect(lookUp(own, 'wegwischen', RULES.de)).toEqual(['v ˈɛ k v ˌɪ ʃ ɘ n', '^v ˈeː k v ˌɪ ʃ ɘ n']);
+  });
+});
+
+it('tells words that differ only in their stress from others', () => {
+  expect(onlyStressDiffers(lookUp(dictionary, 'unterschied', RULES.de)!)).toHaveLength(2);
+  expect(onlyStressDiffers(lookUp(dictionary, 'weg', RULES.de)!)).toBeNull();
+});
+
+it.each(['käse', 'mädchen', 'später', 'waschbär'])('gives "%s" the long ä of the standard language', (word) => expect(sound(word)).toMatch(/ɛː/));
 
 it('tells abbreviations by what follows', () => {
   const [word] = findWords('Nr. 5', letters);

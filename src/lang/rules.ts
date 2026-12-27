@@ -1,5 +1,6 @@
 import type { Language } from '../shared/catalog.ts';
 import { german } from './de/index.ts';
+import type { Dictionary } from './dictionary.ts';
 import { english } from './en/index.ts';
 import type { Word } from './words.ts';
 
@@ -18,6 +19,8 @@ export interface LanguageRules {
   isShortened: (word: Word, before: string, after: string) => boolean;
   /** The sound of "s" after an apostrophe, given the pronunciation before it: "cat's", "geht's". */
   shortS: (ipa: string) => string;
+  /** The pronunciations of a word that the dictionary lacks, from those of the words it is made of. */
+  compound?: (dict: Dictionary, word: string) => string[] | null;
   /** Picks the pronunciation that fits the sentence, or null if that stays open. */
   pickPronunciation: (word: string, variants: readonly string[], context: Context) => string | null;
 }
