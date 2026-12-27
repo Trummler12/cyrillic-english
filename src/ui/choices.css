@@ -218,7 +218,11 @@ li:has(> .panel:not([hidden]) .on-colors) ~ li .on-colors {
 .slider {
   position: relative;
   /* For the marks, also without any, so that nothing moves when one comes or goes. */
-  padding-top: 0.5rem;
+  padding-top: 0.35rem;
+}
+/* The marks stand between the name and the slider. */
+.slider > .row:first-child {
+  padding-bottom: 0.3rem;
 }
 .panel .row {
   padding: 0.2rem 0 0;
