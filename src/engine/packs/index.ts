@@ -26,6 +26,8 @@ import hangulKoreanRarity from './rarity/hangul-korean.json' with { type: 'json'
 import { kanaHiragana, kanaKatakana } from './kana.ts';
 import kanaHiraganaRarity from './rarity/kana-hiragana.json' with { type: 'json' };
 import kanaKatakanaRarity from './rarity/kana-katakana.json' with { type: 'json' };
+import { thaiStandard } from './thai-standard.ts';
+import thaiStandardRarity from './rarity/thai-standard.json' with { type: 'json' };
 
 export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'armenian-eastern': armenianEastern,
@@ -41,6 +43,7 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'hangul-korean': hangulKorean,
   'kana-hiragana': kanaHiragana,
   'kana-katakana': kanaKatakana,
+  'thai-standard': thaiStandard,
 };
 
 const used = new Map<string, ScriptPack>();
@@ -73,4 +76,5 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'hangul-korean': values(hangulKoreanRarity),
   'kana-hiragana': values(kanaHiraganaRarity),
   'kana-katakana': values(kanaKatakanaRarity),
+  'thai-standard': values(thaiStandardRarity),
 };

@@ -46,6 +46,9 @@ export interface Grapheme {
   penalty?: number;
 }
 
+/** Marks the first consonant of a syllable in a script with `leading` vowels. It is never shown. */
+export const ONSET = '|';
+
 /**
  * Describes a script by itself. It knows nothing about English: which letters
  * suit an English sound follows from the phonetic distance.
@@ -63,6 +66,11 @@ export interface ScriptPack {
   example?: string;
   /** Letters that look different at the end of a word. */
   finals?: Readonly<Record<string, string>>;
+  /**
+   * Vowels that are written before the consonants they follow in speech. Such consonants begin with
+   * `ONSET`, which tells where the vowel goes: "|ก" and "เ" become "เก".
+   */
+  leading?: string;
   /** Whether words with several vowels carry a mark on the stressed one. */
   accented?: boolean;
 }

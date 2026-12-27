@@ -22,6 +22,11 @@ html:not([data-cyren-native]) cyren-w:is([data-script='kana'], [data-script='han
   word-break: keep-all;
 }
 
+/* Thai has no spaces, so that browsers look for words in it, and would break a word they do not know. */
+html:not([data-cyren-native]) cyren-w[data-script='thai']::before {
+  white-space: nowrap;
+}
+
 /*
  * Mixed into the page's own colour, so that links and dark pages keep their look. Turning
  * the hue alone would not show on black, grey and white text.
