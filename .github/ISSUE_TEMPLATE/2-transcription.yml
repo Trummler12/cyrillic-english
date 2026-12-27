@@ -31,6 +31,7 @@ body:
     attributes:
       label: Script
       options:
+        - Armenian (Eastern)
         - Cyrillic (Russian)
         - Cyrillic (Ukrainian)
         - Greek (Modern)

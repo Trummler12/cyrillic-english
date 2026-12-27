@@ -1,0 +1,37 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parseSample } from '../../src/engine/coverage.ts';
+import { packFor } from '../../src/engine/packs/index.ts';
+import { createTransliterator, matchCase } from '../../src/engine/transliterate.ts';
+
+describe('Armenian', () => {
+  it.each([
+    ['ը for a schwa', 'k ə m p j ˈuː t ə ɹ', 'կըմպյուտըր'],
+    ['է at the start', 'ˈɛ n d', 'էնդ'],
+    ['ե after a consonant', 't ˈɛ n', 'տեն'],
+    ['ե for "ye" at the start', 'j ˈɛ s', 'ես'],
+    ['ե after ու', 'w ˈɛ s t', 'ուեստ'],
+    ['է after another vowel', 'k ə ˈɛ n', 'կըէն'],
+    ['օ at the start', 'ˈɔ f ɪ s', 'օֆիս'],
+    ['ո after յ', 'j ˈɔː ɹ k', 'յորկ'],
+    ['ռ at the start, ր elsewhere', 'ɹ ˈɛ ɹ', 'ռեր'],
+    ['ու for w', 'w ˈiː k ˌɛ n d', 'ուիկենդ'],
+    ['վ for w before ու', 'w ˈʊ d', 'վուդ'],
+    ['չ', 'tʃ ˈɪ p s', 'չիպս'],
+    ['յու for ü', 'm ˈʏ n ç ɘ n', 'մյունխեն'],
+    ['յո for ö', 'k ˈœ l n', 'կյոլն'],
+  ])('%s: %s', (_rule, ipa, expected) => {
+    const dialect = /[ɘœ]/.test(ipa) ? 'de-de' : 'en-us';
+    expect(createTransliterator(packFor('armenian-eastern', dialect))(ipa)!.text).toBe(expected);
+  });
+
+  it('has capitals, of which ու gets one', () => {
+    expect(matchCase('Weekend', 'ուիկենդ')).toBe('Ուիկենդ');
+  });
+
+  it.each(['en-us', 'en-gb', 'de-de'] as const)('follows the rules of spelling in the words of %s', (dialect) => {
+    const { ipa } = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
+    const spell = createTransliterator(packFor('armenian-eastern', dialect));
+    expect(ipa.map((one) => spell(one)?.text ?? '').filter((text) => !/^[ա-ֆ]+$/.test(text) || /^ո(?!ւ)|^ր|.օ|ուու|յյ|[աեըէ]ե|(?<!ո)ւ/.test(text))).toEqual([]);
+  });
+});
