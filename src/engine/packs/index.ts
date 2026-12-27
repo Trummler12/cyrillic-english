@@ -19,6 +19,8 @@ import { georgianMkhedruli } from './georgian-mkhedruli.ts';
 import georgianMkhedruliRarity from './rarity/georgian-mkhedruli.json' with { type: 'json' };
 import { greekModern } from './greek-modern.ts';
 import greekModernRarity from './rarity/greek-modern.json' with { type: 'json' };
+import { gujaratiStandard } from './gujarati-standard.ts';
+import gujaratiStandardRarity from './rarity/gujarati-standard.json' with { type: 'json' };
 import { hangulKorean } from './hangul.ts';
 import hangulKoreanRarity from './rarity/hangul-korean.json' with { type: 'json' };
 import { kanaHiragana, kanaKatakana } from './kana.ts';
@@ -35,6 +37,7 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'devanagari-hindi': devanagariHindi,
   'georgian-mkhedruli': georgianMkhedruli,
   'greek-modern': greekModern,
+  'gujarati-standard': gujaratiStandard,
   'hangul-korean': hangulKorean,
   'kana-hiragana': kanaHiragana,
   'kana-katakana': kanaKatakana,
@@ -66,6 +69,7 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'devanagari-hindi': values(devanagariHindiRarity),
   'georgian-mkhedruli': values(georgianMkhedruliRarity),
   'greek-modern': values(greekModernRarity),
+  'gujarati-standard': values(gujaratiStandardRarity),
   'hangul-korean': values(hangulKoreanRarity),
   'kana-hiragana': values(kanaHiraganaRarity),
   'kana-katakana': values(kanaKatakanaRarity),

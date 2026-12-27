@@ -17,6 +17,7 @@ const scripts = {
   devanagari: ['devanagari-hindi'],
   georgian: ['georgian-mkhedruli'],
   greek: ['greek-modern'],
+  gujarati: ['gujarati-standard'],
   hangul: ['hangul-korean'],
   kana: [
     'kana-hiragana',
@@ -80,6 +81,7 @@ export interface Lookalikes {
 
 export const LOOKALIKES: readonly Lookalikes[] = [
   { scripts: ['cyrillic', 'greek'], degree: 'some' },
+  { scripts: ['devanagari', 'gujarati'], degree: 'some' },
 ];
 
 /** The entry in a list that a script is most easily mistaken for. */
