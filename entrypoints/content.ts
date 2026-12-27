@@ -4,7 +4,7 @@ import '../src/dom/page.css';
 import styles from '../src/dom/page.css?inline';
 import { closestAcross } from '../src/dom/trees.ts';
 import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
-import { Respeller } from '../src/dom/respeller.ts';
+import { noteLanguage, Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
 import { BONUSES, packFor } from '../src/engine/packs/index.ts';
 import { createRareTransliterator } from '../src/engine/rarity.ts';
@@ -95,6 +95,7 @@ export default defineContentScript({
   matchOriginAsFallback: true,
   runAt: 'document_idle',
   async main(ctx) {
+    noteLanguage(document);
     // Kept, because each one remembers how sounds compare, whatever the sliders say.
     const spellers = new Map<ScriptPack, Speller>();
     let respeller: Respeller | null = null;

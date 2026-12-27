@@ -123,7 +123,8 @@ export class Renderer {
     return this.#anchors.get(node)?.original ?? node.data;
   }
 
-  render(node: Text, replacements: readonly Replacement[]): void {
+  /** `translated` keeps the browser from translating a text again, because it was changed. */
+  render(node: Text, replacements: readonly Replacement[], translated = false): void {
     const old = this.#anchors.get(node);
     if (old && sameReplacements(old.replacements, replacements)) return;
     this.restore(node);
@@ -131,6 +132,7 @@ export class Renderer {
 
     const original = node.data;
     const container = this.#doc.createElement('cyren-t');
+    if (translated) container.translate = false;
     let at = 0;
     for (const { start, end, text, ipa, script } of replacements) {
       if (start > at) container.append(original.slice(at, start));
