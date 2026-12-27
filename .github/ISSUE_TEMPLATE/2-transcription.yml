@@ -31,12 +31,26 @@ body:
     attributes:
       label: Script
       options:
+        - Armenian (Eastern)
+        - Bengali (Standard)
+        - Cyrillic (Bulgarian)
+        - Cyrillic (Kazakh)
+        - Cyrillic (Kyrgyz)
+        - Cyrillic (Macedonian)
+        - Cyrillic (Mongolian)
         - Cyrillic (Russian)
+        - Cyrillic (Serbian)
         - Cyrillic (Ukrainian)
+        - Devanagari (Hindi)
+        - Georgian (Mkhedruli)
         - Greek (Modern)
+        - Gujarati (Standard)
         - Hangul (Korean)
         - Kana (Hiragana)
         - Kana (Katakana)
+        - Kannada (Standard)
+        - Telugu (Standard)
+        - Thai (Standard)
     validations:
       required: true
   - type: input

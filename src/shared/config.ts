@@ -12,15 +12,39 @@ export const DEFAULT_MATCH = 85;
  * depends on both. A new language starts with the usual value until it gets its own here.
  */
 export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Partial<Record<Language, number>>>>>> = {
+  // Words with ng or th, such as "քինգ" and "թինք", are just below 85.
+  'armenian-eastern': { en: 83, de: 83 },
+  // There is no letter for a schwa, so that "the" and "a" are just above 80.
+  'bengali-standard': { en: 80 },
+  // Words with ng, such as "кинг" and "динг", are just below 85.
+  'cyrillic-bulgarian': { en: 83, de: 83 },
+  // For the same reason as Serbian.
+  'cyrillic-macedonian': { en: 83, de: 83 },
+  // "за" for "the" and other words with th are just above 82.
+  'cyrillic-mongolian': { en: 82 },
   // The usual spellings of ö, ü and ng are just below 85, such as "юба" for "über" and "динг" for "Ding".
   'cyrillic-russian': { de: 83 },
+  // Words with ng, such as "кинг" and "динг", are just below 85.
+  'cyrillic-serbian': { en: 83, de: 83 },
+  // As in Bengali, "the" and "a" are just above 80.
+  'devanagari-hindi': { en: 80 },
+  // Words with ng or th, such as "კინგ" and "თინკ", are just below 85.
+  'georgian-mkhedruli': { en: 83, de: 83 },
   // Many good spellings are just below 85, such as "δε" for "the".
   'greek-modern': { en: 83 },
+  // As in Hindi, "the" and "a" are just above 80.
+  'gujarati-standard': { en: 80 },
   // Korean has no f, v, z or th, so even the usual spellings of such words are far from the original.
   'hangul-korean': { en: 80, de: 80 },
   // Every consonant without a vowel gets one, so even the usual spellings of loanwords are far from the English sound.
   'kana-hiragana': { en: 80, de: 80 },
   'kana-katakana': { en: 80, de: 80 },
+  // For the same reason as Telugu.
+  'kannada-standard': { en: 80 },
+  // As in Bengali, "the" and "a" are just above 80.
+  'telugu-standard': { en: 80 },
+  // A Thai syllable has one consonant at its end, so even the usual spellings of words with more, such as "ไทม์", are far from the original.
+  'thai-standard': { en: 80, de: 80 },
 };
 /** No pair starts below this, however little is respelled then: too much would be of no use to read. */
 export const LOWEST_DEFAULT = 80;

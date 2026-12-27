@@ -6,16 +6,30 @@ const languages = {
   de: ['de-de'],
 } as const;
 const scripts = {
+  armenian: ['armenian-eastern'],
+  bengali: ['bengali-standard'],
   cyrillic: [
     'cyrillic-russian',
+    'cyrillic-bulgarian',
+    'cyrillic-kazakh',
+    'cyrillic-kyrgyz',
+    'cyrillic-macedonian',
+    'cyrillic-mongolian',
+    'cyrillic-serbian',
     'cyrillic-ukrainian',
   ],
+  devanagari: ['devanagari-hindi'],
+  georgian: ['georgian-mkhedruli'],
   greek: ['greek-modern'],
+  gujarati: ['gujarati-standard'],
   hangul: ['hangul-korean'],
   kana: [
     'kana-hiragana',
     'kana-katakana',
   ],
+  kannada: ['kannada-standard'],
+  telugu: ['telugu-standard'],
+  thai: ['thai-standard'],
 } as const;
 
 export type Language = keyof typeof languages;
@@ -74,6 +88,9 @@ export interface Lookalikes {
 
 export const LOOKALIKES: readonly Lookalikes[] = [
   { scripts: ['cyrillic', 'greek'], degree: 'some' },
+  { scripts: ['kannada', 'telugu'], degree: 'close' },
+  { scripts: ['bengali', 'devanagari'], degree: 'some' },
+  { scripts: ['devanagari', 'gujarati'], degree: 'some' },
 ];
 
 /** The entry in a list that a script is most easily mistaken for. */

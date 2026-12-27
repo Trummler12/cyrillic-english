@@ -219,17 +219,41 @@
   "language_de": {
     "message": "Deutsch"
   },
+  "script_armenian": {
+    "message": "Armenisch"
+  },
+  "script_bengali": {
+    "message": "Bengalisch"
+  },
   "script_cyrillic": {
     "message": "Kyrillisch"
   },
+  "script_devanagari": {
+    "message": "Devanagari"
+  },
+  "script_georgian": {
+    "message": "Georgisch"
+  },
   "script_greek": {
     "message": "Griechisch"
+  },
+  "script_gujarati": {
+    "message": "Gujarati"
   },
   "script_hangul": {
     "message": "Hangul"
   },
   "script_kana": {
     "message": "Kana"
+  },
+  "script_kannada": {
+    "message": "Kannada"
+  },
+  "script_telugu": {
+    "message": "Telugu"
+  },
+  "script_thai": {
+    "message": "Thailändisch"
   },
   "variant_en_us": {
     "message": "Amerikanisch"
@@ -240,14 +264,47 @@
   "variant_de_de": {
     "message": "Standard"
   },
+  "variant_armenian_eastern": {
+    "message": "Ostarmenisch"
+  },
+  "variant_bengali_standard": {
+    "message": "Standard"
+  },
+  "variant_cyrillic_bulgarian": {
+    "message": "Bulgarisch"
+  },
+  "variant_cyrillic_kazakh": {
+    "message": "Kasachisch"
+  },
+  "variant_cyrillic_kyrgyz": {
+    "message": "Kirgisisch"
+  },
+  "variant_cyrillic_macedonian": {
+    "message": "Mazedonisch"
+  },
+  "variant_cyrillic_mongolian": {
+    "message": "Mongolisch"
+  },
   "variant_cyrillic_russian": {
     "message": "Russisch"
+  },
+  "variant_cyrillic_serbian": {
+    "message": "Serbisch"
   },
   "variant_cyrillic_ukrainian": {
     "message": "Ukrainisch"
   },
+  "variant_devanagari_hindi": {
+    "message": "Hindi"
+  },
+  "variant_georgian_mkhedruli": {
+    "message": "Mchedruli"
+  },
   "variant_greek_modern": {
     "message": "Modern"
+  },
+  "variant_gujarati_standard": {
+    "message": "Standard"
   },
   "variant_hangul_korean": {
     "message": "Koreanisch"
@@ -257,6 +314,15 @@
   },
   "variant_kana_katakana": {
     "message": "Katakana"
+  },
+  "variant_kannada_standard": {
+    "message": "Standard"
+  },
+  "variant_telugu_standard": {
+    "message": "Standard"
+  },
+  "variant_thai_standard": {
+    "message": "Standard"
   },
   "showMore": {
     "message": "mehr anzeigen"

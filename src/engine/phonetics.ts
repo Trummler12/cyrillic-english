@@ -52,6 +52,8 @@ const SOUNDS: Record<string, Vowel | Consonant> = {
   y: vowel(1, 0, true), ʏ: vowel(0.83, 0.2, true), ø: vowel(0.6, 0, true), œ: vowel(0.33, 0, true),
   // Close and rounded between front and back, like the u of many languages after a soft consonant.
   ʉ: vowel(1, 0.4, true),
+  // Back without rounding, like the ъ of Bulgarian and the ы of Kazakh.
+  ɤ: vowel(0.45, 0.7), ɯ: vowel(1, 0.8),
   j: vowel(1, 0, false, true), w: vowel(1, 1, true, true),
 
   p: consonant('lips', 0, 'stop', false), b: consonant('lips', 0, 'stop', true),

@@ -1,6 +1,6 @@
 import { parseIpa } from './phonemes.ts';
 import { distance, isGlide, isVowelLike, type Segment, softening, toSegments } from './phonetics.ts';
-import type { Grapheme, Position, ScriptPack } from './script-pack.ts';
+import { ONSET, type Grapheme, type Position, type ScriptPack } from './script-pack.ts';
 
 export interface Transliteration {
   text: string;
@@ -101,9 +101,12 @@ export function createSpeller(pack: ScriptPack): Speller {
     return [...best.values()];
   }
 
+  const leading = pack.leading ?? '';
+  const moved = leading && new RegExp(`\\${ONSET}([^${ONSET}${leading}]*)([${leading}]?)`, 'g');
+
   /** The spelling as it is written: with the mark for stress only where there is a choice, the letters for the end of a word, and those of a Korean syllable as one. */
   function finish(text: string, vowels: number): string {
-    let result = text.normalize('NFC');
+    let result = (moved ? text.replace(moved, '$2$1') : text).normalize('NFC');
     if (pack.accented) {
       result = vowels < 2 ? text.replaceAll(ACUTE, '')
         // A mark on the first of two vowels tells already that they are read apart.
@@ -181,6 +184,8 @@ export function spellInFirst(
 
 /** Carries "Word" and "WORD" over to the new spelling. */
 export function matchCase(original: string, text: string): string {
+  // Georgian has capitals in Unicode, but never at the beginning of a word or sentence.
+  if (/^\p{Script=Georgian}/u.test(text)) return text;
   // Greek drops the marks for stress in capitals; for other scripts its rules change nothing.
   if (original.length > 1 && original === original.toUpperCase()) return text.toLocaleUpperCase('el');
   if (/^\p{Lu}/u.test(original)) return text.charAt(0).toUpperCase() + text.slice(1);

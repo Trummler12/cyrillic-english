@@ -4,7 +4,7 @@
 
 1. `src/dom/blocks.ts` collects text nodes and groups them by block, so that a sentence with links or bold words stays one sentence. Code, inputs, editable areas, and anything marked `translate="no"` are left out. Elements the user switched off (`src/dom/parts.ts`) and inline elements declared in another language stay as they are, but still count when their sentence is judged.
 2. `src/lang/detect.ts` decides per sentence which of the languages that are on it is in, if any, by counting function words of twelve languages. Undecided sentences, such as headings, follow their neighbours or the declared page language.
-3. The background script looks the words up. It holds one dictionary for all tabs.
+3. The background script looks the words up. It holds one dictionary for all tabs. It also holds all scripts, of which a page only gets those that are switched on.
 4. For English, `src/lang/en/homographs.ts` picks between pronunciations such as "lead" and "lead" by the neighbouring words, as long as no punctuation stands between, and tells "Polish" from "polish" by the capital. For German, the capital decides alone, see `src/lang/de/index.ts`. If that does not settle it, a word gets its usual reading, provided that this is right in about nine of ten such sentences. Otherwise the word stays in Latin letters: skipping a word is better than teaching a wrong sound. This covers the words listed there; any other word gets the first pronunciation in the dictionary.
 5. `src/engine/transliterate.ts` finds the letters of the script whose own sounds come closest to the word's IPA, and rates the match. Below the user's minimum the word stays as it is.
 6. `src/dom/renderer.ts` shows the result, and `src/dom/respeller.ts` keeps up with changes to the page.
@@ -67,6 +67,10 @@ The match of a word is 1 minus the root mean square of its distances. Squaring m
 
 **Syllable blocks:** Hangul has letters for single sounds, but writes them as one block per syllable. `hangul.ts` lists the letters by themselves, as first consonant, vowel and last consonant, and the engine puts them together with Unicode normalisation: "ᄏ", "ᅢ" and "ᆺ" to "캣". Which letter can follow which is told by positions of its own, with a "~" in front, and `notAtEnd` keeps a first consonant from ending a word. The spelling follows the [rules of 1986 on loanwords](https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0003): a stop closes the syllable after a short vowel, as in "북" for "book", and gets a vowel elsewhere, as in "케이크" for "cake". f, v, z and th have no close sound in Korean, only a usual letter, so words with them match less well. Some letters sound the same, such as "ㅐ" and "ㅔ", but which one is right is a matter of spelling, so the pack is `distinct` as well.
 
+**Vowels as signs:** in most scripts of India, a consonant is read with a vowel of its own, and other vowels are signs on it. A mark takes the vowel away, and joins the consonant to the next one. `abugida.ts` has what these scripts share, and each pack says which letters are joined, as habits differ: "website" is joined nowhere, "school" everywhere. Gujarati is worked out from Hindi, and Kannada from Telugu, as their letters come in the same order in Unicode.
+
+**Vowels before their consonant:** Thai writes some vowels before the consonants they follow in speech: "เก" is read "ke". The pack lists them in the order of speech and names them in `leading`, and the engine moves them.
+
 **Habits by language:** a script can treat languages differently: Korean writes "Stadt" as 슈타트, but "cat" as 캣. `only` and `except` limit a letter to languages or dialects, and `packFor` gives the letters for a dialect. The usual habit is the one without a limit or with `except`, so that a new language works before anyone has looked at it. `strict` keeps ㅊ, which stands for ts, from being used for a t and an s of two syllables, as in "outside".
 
 **Letters that change each other:** in Greek, two letters often stand for one sound: "ντ" is read as d, "ου" as u, "αι" as e. The pack therefore says after which letters another one may not follow, or is read differently (`after`, `notAfter`, `leaves`). "Want" ends in "ντ" for lack of another way to write it, and is rated as if it ended in d. After α, ε and ο, an ι that is read by itself gets two dots (ϊ).
@@ -80,6 +84,7 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 ## Known limits
 
 - Text that a page hides by giving it the colour of its background shines through faintly once a script has a colour.
+- In lines as low as the font size, on elements that cut off what sticks out, signs above and below the letters of Devanagari, Bengali, Telugu or Thai can be cut off.
 - Closed shadow roots are not respelled, nor are those that an element without a hyphen in its name gets after it was read.
 - A frame that is running already does not notice when the element around it is marked `translate="no"` later. A frame without an address is respelled if only the page that made it is excluded and not its site, or if it is sandboxed.
 - Text that a component shows through a slot does not follow what the component puts around the slot, such as a button or `translate="no"`.

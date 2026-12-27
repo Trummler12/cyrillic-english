@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseSample, type Sample } from '../../src/engine/coverage.ts';
 import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
-import { BONUSES } from '../../src/engine/packs/index.ts';
+import { BONUSES, packFor } from '../../src/engine/packs/index.ts';
 import { createRareTransliterator, rareExamples } from '../../src/engine/rarity.ts';
 import { createSpeller, createTransliterator } from '../../src/engine/transliterate.ts';
 import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
@@ -11,6 +11,12 @@ import { DEFAULT_MATCH, DEFAULT_RARE, HIGHEST_MATCH, LOWEST_MATCH, MOST_RARE } f
 const plain = createTransliterator(cyrillicRussian);
 const speller = createSpeller(cyrillicRussian);
 const STEPS = Array.from({ length: 11 }, (_, i) => (i / 10) * MOST_RARE);
+
+it('works out a single spelling where no letter is favoured', () => {
+  let made = 0;
+  createRareTransliterator((worth) => { made++; return speller(worth); }, { bonuses: {}, strength: DEFAULT_RARE, minMatch: DEFAULT_MATCH });
+  expect(made).toBe(1);
+});
 
 describe.each(['en-us', 'en-gb'] as const)('rare letters in %s', (dialect) => {
   const sample: Sample = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
@@ -93,5 +99,29 @@ describe.each(['en-us', 'en-gb'] as const)('rare letters in %s', (dialect) => {
   it('leave short words alone that would turn into other Russian ones at the default', () => {
     const spell = rare(DEFAULT_RARE);
     expect(['she', 'ship', 'show'].map((word) => spell(dictionary.get(word)!)!.text)).toEqual(['ши', 'шип', 'шоу']);
+  });
+});
+
+describe('a j and an e are one letter in Russian', () => {
+  it.each([
+    ['jetzt', 'j ˈɛ ts t', 'ецт'], ['neue', 'n ˈɔɪ ɘ', 'ное'], ['jünger', 'j ˈʏ ŋ ɐ', 'юнга'],
+  ])('%s', (_word, ipa, expected) => {
+    expect(createTransliterator(packFor('cyrillic-russian', 'de-de'))(ipa)!.text).toBe(expected);
+  });
+
+  it.each([['Yale', 'j ˈeɪ l', 'ейл'], ['hiatus', 'h aɪ ˈeɪ t ə s', 'хаейтас']])('also before "ey": %s', (_word, ipa, expected) => {
+    expect(createTransliterator(packFor('cyrillic-russian', 'en-us'))(ipa)!.text).toBe(expected);
+  });
+
+  it.each([['wir', 'виа'], ['mir', 'миа'], ['passiert', 'пасиат'], ['familie', 'фамилья']])('but a whole i stays one with rare letters: %s', (word, expected) => {
+    const ipa = readFileSync('public/dict/de-de.tsv', 'utf8').match(new RegExp(`^${word}\\t([^|\\n]+)`, 'm'))![1]!;
+    const spell = createRareTransliterator(createSpeller(packFor('cyrillic-russian', 'de-de')), { bonuses: BONUSES['cyrillic-russian']['de-de'], strength: DEFAULT_RARE, minMatch: 83 });
+    expect(spell(ipa)!.text).toBe(expected);
+  });
+
+  it.each((['en-us', 'en-gb', 'de-de'] as const).flatMap((dialect) => [[dialect, 0], [dialect, DEFAULT_RARE]] as const))('in all words of %s, with rare letters at %d', (dialect, strength) => {
+    const { ipa } = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
+    const spell = createRareTransliterator(createSpeller(packFor('cyrillic-russian', dialect)), { bonuses: BONUSES['cyrillic-russian'][dialect], strength, minMatch: DEFAULT_MATCH });
+    expect(ipa.map((one) => spell(one)?.text ?? '').filter((text) => /й[эю]/u.test(text))).toEqual([]);
   });
 });

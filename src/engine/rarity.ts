@@ -51,7 +51,8 @@ function firstAbove(steps: readonly Transliterator[], minMatch: number, ipa: str
 }
 
 export function createRareTransliterator(speller: Speller, { bonuses, strength, minMatch }: Rarity): Transliterator {
-  const steps = stepsDown(strength).map((step) => speller(worthOf(bonuses, step)));
+  // Without anything to favour, all steps would give the same spelling.
+  const steps = (Object.keys(bonuses).length > 0 ? stepsDown(strength) : [0]).map((step) => speller(worthOf(bonuses, step)));
   return cached((ipa) => firstAbove(steps, minMatch, ipa));
 }
 

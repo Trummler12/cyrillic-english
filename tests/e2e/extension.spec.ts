@@ -188,6 +188,37 @@ test('the slider stays below the write limit of the browser and saves its last v
   await expect(popup.locator('#scripts .settings')).toHaveAttribute('aria-label', /≥ 90 %/);
 });
 
+test('a script that loads late or not at first', async ({ context, extensionId }) => {
+  const { page, inWorld } = await openWithWorld(context, extensionId);
+  // Any word, as not every one is close enough in each script.
+  const word = page.locator('#en cyren-w').first();
+  await expect(word).toHaveAttribute('data-script', 'cyrillic');
+  const choose = (id: string, variant: string) => context.serviceWorkers()[0]!.evaluate(
+    (script) => chrome.storage.sync.set({ scripts: [script] }), { id, variant, on: true });
+  await inWorld(`{
+    const send = chrome.runtime.sendMessage.bind(chrome.runtime);
+    let failures = 1;
+    chrome.runtime.sendMessage = async (message) => {
+      if (message.variant === 'greek-modern' && failures-- > 0) return null;
+      if (message.variant === 'kana-katakana') await new Promise((resolve) => setTimeout(resolve, 1500));
+      return send(message);
+    };
+  }`);
+  // Asked for again by itself. Until then, the page keeps what it shows.
+  await choose('greek', 'greek-modern');
+  await page.waitForTimeout(500);
+  await expect(word).toHaveAttribute('data-script', 'cyrillic');
+  await expect(word).toHaveAttribute('data-script', 'greek');
+
+  // The later choice wins, although the earlier one is answered after it.
+  await choose('kana', 'kana-katakana');
+  await page.waitForTimeout(500);
+  await choose('cyrillic', 'cyrillic-bulgarian');
+  await expect(word).toHaveAttribute('data-script', 'cyrillic');
+  await page.waitForTimeout(2000);
+  await expect(word).toHaveAttribute('data-script', 'cyrillic');
+});
+
 test('a change that the browser does not save is told, and goes along with the next one', async ({ context, extensionId }) => {
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
@@ -250,6 +281,19 @@ test('a failure that is told only after the next change was saved does not matte
   await popup.waitForTimeout(1200);
   await expect(popup.locator('#unsaved')).toBeHidden();
   expect(await popup.evaluate(() => chrome.storage.sync.get())).toMatchObject({ showIpa: false, enabled: false });
+});
+
+test('capitals of a page leave Georgian alone, as its capitals are other letters', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  await page.addStyleTag({ content: '#en { text-transform: uppercase }' });
+  const word = page.locator('#en cyren-w').first();
+  const shownAs = () => word.evaluate((e) => `${(e as HTMLElement).dataset.script} ${getComputedStyle(e, '::before').textTransform}`);
+  await expect.poll(shownAs).toBe('cyrillic uppercase');
+  await popup.evaluate(() => chrome.storage.sync.set({ scripts: [{ id: 'georgian', variant: 'georgian-mkhedruli', on: true }] }));
+  await expect.poll(shownAs).toBe('georgian none');
 });
 
 test('a slider that is still held keeps its value when the popup closes', async ({ context, extensionId }) => {

@@ -1,9 +1,11 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
+import type { Letters } from '../src/engine/letters.ts';
+import { BONUSES, packFor } from '../src/engine/packs/index.ts';
 import { type Dictionary, lookUp, parseDictionary } from '../src/lang/dictionary.ts';
 import { RULES } from '../src/lang/rules.ts';
 import { type Dialect, languageOf } from '../src/shared/catalog.ts';
-import type { AddressRequest, FrameBubble, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
+import type { AddressRequest, FrameBubble, LettersRequest, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
 import { isActive, loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 // One copy here serves all tabs; in the content script every tab would parse its own.
@@ -48,7 +50,7 @@ export default defineBackground(() => {
   onSettingsChanged(() => void showState());
   void showState();
 
-  browser.runtime.onMessage.addListener((message: LookupRequest | PageAddressRequest | PageChange | FrameBubble, sender, sendResponse) => {
+  browser.runtime.onMessage.addListener((message: LettersRequest | LookupRequest | PageAddressRequest | PageChange | FrameBubble, sender, sendResponse) => {
     const tab = sender.tab?.id;
     if (message?.type === 'page-changed' && tab !== undefined) {
       void browser.tabs.sendMessage(tab, message).catch(() => {});
@@ -62,6 +64,11 @@ export default defineBackground(() => {
       browser.tabs.sendMessage(tab, { type: 'address' } satisfies AddressRequest, { frameId: 0 })
         .then(sendResponse, () => sendResponse(null));
       return true;
+    }
+    if (message?.type === 'letters') {
+      const { variant, dialect } = message;
+      sendResponse({ pack: packFor(variant, dialect), bonuses: BONUSES[variant][dialect] } satisfies Letters);
+      return;
     }
     if (message?.type !== 'lookup') return;
     answer(message).then(sendResponse, (error) => {
