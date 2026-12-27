@@ -11,13 +11,20 @@ describe('Gujarati', () => {
     ['a sign made for the a of "bank"', 'b ˈæ ŋ k', 'બૅંક'],
     ['the letter for it', 'ˈæ p ə l', 'ઍપલ'],
     ['ઑ', 'ˈɔ f ɪ s', 'ઑફિસ'],
-    ['ઝ for z, without a dot', 'm j ˈuː z ɪ k', 'મ્યૂઝિક'],
+    ['ઝ for z, without a dot', 'm j ˈuː z ɪ k', 'મ્યુઝિક'],
     ['જ for the j of "jazz"', 'dʒ ˈæ z', 'જૅઝ'],
     ['ખ for ch in German', 'b ˈa x', 'બાખ', 'de-de'],
-    ['ઇયા', 'ˈɪ n d i ə', 'ઇંડિયા'],
+    ['ઇયા', 'ˈɪ n d i ə', 'ઇન્ડિયા'],
+    ['ઇયો, also after the short i of British English', 'ɹ ˈeɪ d ɪ əʊ', 'રેડિયો', 'en-gb'],
+    ['a letter for n and m, but a dot before k and g', 's ˈɛ n t ə ɹ', 'સેન્ટર'],
+    ['the same after a diphthong', 'f ˈaɪ n d', 'ફાઇન્ડ'],
+    ['a short u after y', 'j ˌuː n ɪ v ˈɜː ɹ s ɪ t i', 'યુનિવર્સિટી'],
+    ['a long one at the end', 'f j ˈuː', 'ફ્યૂ'],
+    ['bs side by side', 'w ˈɛ b s ˌaɪ t', 'વેબસાઇટ'],
+    ['nl side by side', 'ˈoʊ n l i', 'ઓનલી'],
     ['ઇયો in German', 'm ɪ l j ˈoː n', 'મિલિયોન', 'de-de'],
     ['ઈ at the end', 'm ˈaɪ', 'માઈ'],
-  ] as [string, string, string, 'de-de'?][])('%s: %s', (_rule, ipa, expected, dialect) => {
+  ] as [string, string, string, ('en-gb' | 'de-de')?][])('%s: %s', (_rule, ipa, expected, dialect) => {
     expect(createTransliterator(packFor('gujarati-standard', dialect ?? 'en-us'))(ipa)!.text).toBe(expected);
   });
 
