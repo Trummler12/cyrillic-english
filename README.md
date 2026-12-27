@@ -2,6 +2,8 @@
 
 A browser extension for learning to read other scripts, such as Cyrillic or Greek: it respells words on web pages by their sound, so the English "large" shows up as "лардж" and "this" as "δις". Words that the script cannot express well stay as they are and give context to guess from.
 
+Twelve scripts so far: Armenian, Bengali, Cyrillic (as in Russian, Ukrainian, Bulgarian, Serbian, Macedonian, Kazakh, Kyrgyz or Mongolian), Devanagari (Hindi), Georgian, Greek, Gujarati, Hangul (Korean), Kana (Japanese), Kannada, Telugu and Thai.
+
 - Hovering over a respelled word shows the original and its IPA transcription.
 - Copying a text, and tools that read pages aloud, still get the original.
 - American or British pronunciation, and for each script a slider for how closely the sounds must match.
