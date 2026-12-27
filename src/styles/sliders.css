@@ -1,0 +1,155 @@
+.slider {
+  position: relative;
+  /* For the marks, also without any, so that nothing moves when one comes or goes. */
+  padding-top: 0.35rem;
+}
+.row.pair {
+  justify-content: flex-start;
+  gap: 0.4rem;
+}
+.panel [inert] {
+  opacity: 0.4;
+}
+/* The marks stand between the name and the slider. */
+.slider > .row:first-child {
+  padding-bottom: 0.3rem;
+}
+.panel .row {
+  padding: 0.2rem 0 0;
+}
+/* Clear of the line for the default, which can stand above the text. */
+.panel .ends {
+  margin: 0;
+  padding: 0.15rem 0 0;
+}
+.marks {
+  position: relative;
+  height: 0;
+}
+/* Where the slider was before anyone moved it. */
+.default {
+  position: absolute;
+  top: 0;
+  left: calc(0.55rem + (100% - 1.1rem) * var(--at));
+  width: 1.4rem;
+  height: 0.9rem;
+  margin-left: -0.7rem;
+  padding: 0;
+  border: 0;
+  color: var(--quiet);
+}
+/* The line itself; the button around it is wider, so that it can be hit. */
+.default::before {
+  content: '';
+  position: absolute;
+  top: 0.05rem;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 0.4rem;
+  border-radius: 1px;
+  background: currentColor;
+}
+.default:hover {
+  color: var(--accent);
+}
+/* The chosen value, above the thumb. */
+.value {
+  position: absolute;
+  z-index: 2;
+  /* Clear of a mark at the same place. */
+  bottom: 0.4rem;
+  left: calc(0.55rem + (100% - 1.1rem) * var(--at));
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.3rem;
+  translate: -50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.slider:not(:has([type='range']:is(:hover, :active, :focus-visible))) .value {
+  display: none;
+}
+/* The thumb does not reach the ends of the track with its centre. */
+.mark {
+  position: absolute;
+  z-index: 1;
+  top: -0.35rem;
+  left: calc(0.55rem + (100% - 1.1rem) * var(--at));
+  width: 0.8rem;
+  height: 0.55rem;
+  margin-left: -0.4rem;
+  padding: 0;
+  border: 0;
+  /* Like text that has no colour of its own. */
+  background: currentColor;
+  clip-path: polygon(15% 0, 85% 0, 50% 100%);
+}
+.mark.tinted {
+  background: oklch(0.62 0.2 var(--hue));
+}
+.mark:hover {
+  background: var(--accent);
+}
+.tint {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+}
+/* The colour of a single script is one of its settings, so it opens and closes with them. */
+.panel[hidden] + .inside {
+  display: none;
+}
+.tint .hue {
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  appearance: none;
+  background: linear-gradient(to right in oklch longer hue, oklch(0.62 0.2 0), oklch(0.62 0.2 360));
+}
+.tint .hue::-webkit-slider-thumb {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  appearance: none;
+  background: oklch(0.62 0.2 var(--hue));
+}
+.tint .hue::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: oklch(0.62 0.2 var(--hue));
+}
+.tint .hint {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+/* The same mix as in page.css. */
+.example {
+  grid-area: 1 / 3 / span 2;
+  font-size: 1.3em;
+  color: color-mix(in oklab, currentColor, oklch(0.62 0.2 var(--hue)) var(--strength));
+}
+@supports (color: oklch(from currentColor clamp(0.55, l, 0.85) calc(0.2 + max(0, 0.6 - l)) 30 / alpha)) {
+  .example {
+    color: color-mix(in oklab, currentColor, oklch(from currentColor clamp(0.55 + 0.15 * var(--boost) * (1 - l), l, 0.85) calc(0.2 + 0.25 * var(--boost) * max(0, 0.6 - l)) var(--hue) / alpha) var(--strength));
+  }
+}
+
+/* Apart from the minimum match above it, which it has nothing to do with. */
+.rare-letters {
+  margin-top: 0.6em;
+}
+/* Keeps its height while the slider moves. */
+.examples {
+  min-height: calc(var(--lines) * 1lh);
+}
+/* Keeps the focus ring off the text above. */
+.rare-letters [type='range'] {
+  margin-top: 0.4rem;
+}

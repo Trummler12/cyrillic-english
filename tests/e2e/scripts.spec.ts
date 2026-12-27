@@ -18,8 +18,8 @@ test.beforeAll(async () => {
 });
 test.beforeEach(async ({ page }) => {
   await page.setContent('<!doctype html><body></body>');
-  for (const file of ['src/ui/base.css', 'src/ui/choices.css', 'entrypoints/popup/style.css']) {
-    await page.addStyleTag({ content: read(file) });
+  for (const file of ['base', 'lists', 'sliders', 'popup']) {
+    await page.addStyleTag({ content: read(`src/styles/${file}.css`) });
   }
   await page.addScriptTag({ content: script });
   await page.evaluate(

@@ -21,7 +21,7 @@ The type check and `tests/unit/catalog-complete.test.ts` name whatever is missin
 
 ## Merging branches that add different ones
 
-Both sides of a conflict in a list are kept. In `messages.json`, Git counts the `},` that both entries end with only once, so it has to be added between them.
+Both sides of a conflict in a list are kept. `messages.json` has one text per line; if both sides added one at the end, a comma is missing between them.
 
 Branches that add different languages also clash in every file of `src/engine/packs/rarity/`. Merge `src/shared/catalog.ts` by hand, then take either side of the rest and work out what it lacks: `git checkout --ours src/engine/packs/rarity && npm run build:rarity`.
 

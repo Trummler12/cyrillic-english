@@ -1,478 +1,123 @@
 {
-  "extDescription": {
-    "message": "Schreibt Wörter auf Webseiten nach ihrem Klang in anderen Schriften, etwa Kyrillisch, zum Üben dieser Schriften."
-  },
-  "notHere": {
-    "message": "In diesem Tab nicht aktiv. War er schon vor der Installation offen, hilft Neuladen."
-  },
-  "showIpa": {
-    "message": "Lautschrift in der Sprechblase zeigen"
-  },
-  "minMatch": {
-    "message": "Lautliche Übereinstimmung mindestens"
-  },
-  "moreWords": {
-    "message": "mehr Wörter"
-  },
-  "closerSounds": {
-    "message": "genauerer Klang"
-  },
-  "default": {
-    "message": "Auf Vorgabe zurücksetzen"
-  },
-  "lowestValue": {
-    "message": "Minimum: $VALUE$",
-    "placeholders": {
-      "value": {
-        "content": "$1"
-      }
-    }
-  },
-  "highestValue": {
-    "message": "Maximum: $VALUE$",
-    "placeholders": {
-      "value": {
-        "content": "$1"
-      }
-    }
-  },
-  "rareLetters": {
-    "message": "Seltene Buchstaben bevorzugen"
-  },
-  "rareNone": {
-    "message": "Jedes Wort wird so geschrieben, wie es am ähnlichsten klingt."
-  },
-  "rareUnchanged": {
-    "message": "Bei dieser Einstellung ändert sich keines der Beispielwörter."
-  },
-  "rareExample": {
-    "message": "$WORD$: $TEXT$ statt $CLOSEST$",
-    "placeholders": {
-      "word": {
-        "content": "$1"
-      },
-      "text": {
-        "content": "$2"
-      },
-      "closest": {
-        "content": "$3"
-      }
-    }
-  },
-  "never": {
-    "message": "nie"
-  },
-  "often": {
-    "message": "oft"
-  },
-  "parts": {
-    "message": "Umschreiben in"
-  },
-  "neverFields": {
-    "message": "Eingabefelder bleiben immer unverändert."
-  },
-  "part_headings": {
-    "message": "Überschriften"
-  },
-  "part_links": {
-    "message": "Links"
-  },
-  "part_buttons": {
-    "message": "Schaltflächen"
-  },
-  "part_menus": {
-    "message": "Menüs und Navigation"
-  },
-  "part_labels": {
-    "message": "Formularbeschriftungen"
-  },
-  "part_tables": {
-    "message": "Tabellen"
-  },
-  "part_code": {
-    "message": "Code"
-  },
-  "active": {
-    "message": "aktiv"
-  },
-  "inactive": {
-    "message": "inaktiv"
-  },
-  "noFilter": {
-    "message": "Kein Filter"
-  },
-  "skipPage": {
-    "message": "Seite auslassen"
-  },
-  "skipSite": {
-    "message": "Website auslassen"
-  },
-  "skippedBy": {
-    "message": "Ausgelassen durch den Eintrag „$ENTRY$“.",
-    "placeholders": {
-      "entry": {
-        "content": "$1"
-      }
-    }
-  },
-  "display": {
-    "message": "Anzeige"
-  },
-  "excludedTitle": {
-    "message": "Seiten- & Website-Filter"
-  },
-  "excludedHint": {
-    "message": "Auf den Websites und Seiten in dieser Liste bleibt der Text, wie er ist. Die Liste bleibt nur auf diesem Gerät."
-  },
-  "excludedEmpty": {
-    "message": "Nichts ist ausgeschlossen."
-  },
-  "addAddress": {
-    "message": "Website oder Seite hinzufügen"
-  },
-  "address": {
-    "message": "Adresse einer Website oder Seite"
-  },
-  "leaveOut": {
-    "message": "Auslassen"
-  },
-  "onlyPage": {
-    "message": "Nur diese Seite:"
-  },
-  "wholeSite": {
-    "message": "Ganze Website:"
-  },
-  "cancel": {
-    "message": "Abbrechen"
-  },
-  "addEntry": {
-    "message": "Hinzufügen"
-  },
-  "site": {
-    "message": "Website"
-  },
-  "page": {
-    "message": "Seite"
-  },
-  "removeEntry": {
-    "message": "$ENTRY$ entfernen",
-    "placeholders": {
-      "entry": {
-        "content": "$1"
-      }
-    }
-  },
-  "removed": {
-    "message": "$ENTRY$ entfernt",
-    "placeholders": {
-      "entry": {
-        "content": "$1"
-      }
-    }
-  },
-  "added": {
-    "message": "$ENTRY$ hinzugefügt",
-    "placeholders": {
-      "entry": {
-        "content": "$1"
-      }
-    }
-  },
-  "badAddress": {
-    "message": "Das ist keine Webadresse. Beispiel: example.com"
-  },
-  "knownAddress": {
-    "message": "$ENTRY$ steht schon in der Liste.",
-    "placeholders": {
-      "entry": {
-        "content": "$1"
-      }
-    }
-  },
-  "filters": {
-    "message": "Seiten & Websites filtern"
-  },
-  "manageFilters": {
-    "message": "Seiten- & Website-Filter verwalten"
-  },
-  "languages": {
-    "message": "Sprachen"
-  },
-  "scripts": {
-    "message": "Schriften"
-  },
-  "addLanguage": {
-    "message": "+ Sprache hinzufügen"
-  },
-  "addScript": {
-    "message": "+ Schrift hinzufügen"
-  },
-  "noLanguage": {
-    "message": "Ohne Sprache wird nichts umgeschrieben."
-  },
-  "noScript": {
-    "message": "Ohne Schrift wird nichts umgeschrieben."
-  },
-  "language_en": {
-    "message": "Englisch"
-  },
-  "language_de": {
-    "message": "Deutsch"
-  },
-  "script_armenian": {
-    "message": "Armenisch"
-  },
-  "script_bengali": {
-    "message": "Bengalisch"
-  },
-  "script_cyrillic": {
-    "message": "Kyrillisch"
-  },
-  "script_devanagari": {
-    "message": "Devanagari"
-  },
-  "script_georgian": {
-    "message": "Georgisch"
-  },
-  "script_greek": {
-    "message": "Griechisch"
-  },
-  "script_gujarati": {
-    "message": "Gujarati"
-  },
-  "script_hangul": {
-    "message": "Hangul"
-  },
-  "script_kana": {
-    "message": "Kana"
-  },
-  "script_kannada": {
-    "message": "Kannada"
-  },
-  "script_telugu": {
-    "message": "Telugu"
-  },
-  "script_thai": {
-    "message": "Thailändisch"
-  },
-  "variant_en_us": {
-    "message": "Amerikanisch"
-  },
-  "variant_en_gb": {
-    "message": "Britisch"
-  },
-  "variant_de_de": {
-    "message": "Standard"
-  },
-  "variant_armenian_eastern": {
-    "message": "Ostarmenisch"
-  },
-  "variant_bengali_standard": {
-    "message": "Standard"
-  },
-  "variant_cyrillic_bulgarian": {
-    "message": "Bulgarisch"
-  },
-  "variant_cyrillic_kazakh": {
-    "message": "Kasachisch"
-  },
-  "variant_cyrillic_kyrgyz": {
-    "message": "Kirgisisch"
-  },
-  "variant_cyrillic_macedonian": {
-    "message": "Mazedonisch"
-  },
-  "variant_cyrillic_mongolian": {
-    "message": "Mongolisch"
-  },
-  "variant_cyrillic_russian": {
-    "message": "Russisch"
-  },
-  "variant_cyrillic_serbian": {
-    "message": "Serbisch"
-  },
-  "variant_cyrillic_ukrainian": {
-    "message": "Ukrainisch"
-  },
-  "variant_devanagari_hindi": {
-    "message": "Hindi"
-  },
-  "variant_georgian_mkhedruli": {
-    "message": "Mchedruli"
-  },
-  "variant_greek_modern": {
-    "message": "Modern"
-  },
-  "variant_gujarati_standard": {
-    "message": "Standard"
-  },
-  "variant_hangul_korean": {
-    "message": "Koreanisch"
-  },
-  "variant_kana_hiragana": {
-    "message": "Hiragana"
-  },
-  "variant_kana_katakana": {
-    "message": "Katakana"
-  },
-  "variant_kannada_standard": {
-    "message": "Standard"
-  },
-  "variant_telugu_standard": {
-    "message": "Standard"
-  },
-  "variant_thai_standard": {
-    "message": "Standard"
-  },
-  "showMore": {
-    "message": "mehr anzeigen"
-  },
-  "showLess": {
-    "message": "weniger anzeigen"
-  },
-  "variantOf": {
-    "message": "Variante von $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "removeChoice": {
-    "message": "$NAME$ entfernen",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "minMatchOf": {
-    "message": "Lautliche Übereinstimmung für $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "scriptSettings": {
-    "message": "Einstellungen für $NAME$: lautliche Übereinstimmung $VALUE$, seltene Buchstaben",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      },
-      "value": {
-        "content": "$2"
-      }
-    }
-  },
-  "colors": {
-    "message": "Farben"
-  },
-  "arrange": {
-    "message": "Anordnen"
-  },
-  "arrangeHint": {
-    "message": "Passt ein Wort zu mehreren Schriften, gilt die oberste."
-  },
-  "hue": {
-    "message": "Farbton"
-  },
-  "strength": {
-    "message": "Stärke"
-  },
-  "evenWith": {
-    "message": "etwa gleich viele Wörter wie $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "moveUp": {
-    "message": "$NAME$ nach oben",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "moveDown": {
-    "message": "$NAME$ nach unten",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "looksLike": {
-    "message": "Diese Schrift sieht sehr ähnlich aus wie: $NAME$\nBeide gleichzeitig zu aktivieren ist nur empfohlen, wenn sie sich farblich unterscheiden.",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "settingOf": {
-    "message": "$NAME$ für $OTHER$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      },
-      "other": {
-        "content": "$2"
-      }
-    }
-  },
-  "partCount": {
-    "message": "$NAME$ von $OTHER$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      },
-      "other": {
-        "content": "$2"
-      }
-    }
-  },
-  "hints": {
-    "message": "Einstellungen erklären"
-  },
-  "helpLanguages": {
-    "message": "Der Dialekt beeinflusst die Aussprache"
-  },
-  "helpScripts": {
-    "message": "Öffnet die Einstellungen der Schrift"
-  },
-  "helpMarks": {
-    "message": "▾ zeigt, wo eine andere Schrift oder Sprache etwa gleich viele Wörter bekommt (Schätzung). Ein Druck darauf stellt den Regler dorthin."
-  },
-  "helpRare": {
-    "message": "Verwendet Buchstaben, die sonst kaum vorkommen, wo sie fast gleich klingen. Die Beispiele zeigen, was sich ändert."
-  },
-  "helpColors": {
-    "message": "Umgeschriebene Wörter erhalten auf Webseiten diese Farbe, damit sich Schriften unterscheiden lassen. Bei Stärke 0 ohne Farbe."
-  },
-  "helpIpa": {
-    "message": "Die Sprechblase bei einem umgeschriebenen Wort zeigt das Original. Die Lautschrift ist die aus Wörterbüchern (IPA)."
-  },
-  "unsaved": {
-    "message": "Der Browser hat die letzte Änderung nicht gespeichert. Mit der nächsten wird es erneut versucht."
-  },
-  "unsavedList": {
-    "message": "Der Browser hat die Änderung nicht gespeichert."
-  },
-  "pairOf": {
-    "message": "$LANGUAGE$ umschreiben in $SCRIPT$",
-    "placeholders": {
-      "language": {
-        "content": "$1"
-      },
-      "script": {
-        "content": "$2"
-      }
-    }
-  },
-  "noPair": {
-    "message": "Zurzeit wird keine Sprache in diesen Schriften umgeschrieben. Auswählen lassen sich die Sprachen in den Einstellungen jeder Schrift."
-  }
+  "extDescription": { "message": "Schreibt Wörter auf Webseiten nach ihrem Klang in anderen Schriften, etwa Kyrillisch, zum Üben dieser Schriften." },
+  "notHere": { "message": "In diesem Tab nicht aktiv. War er schon vor der Installation offen, hilft Neuladen." },
+  "showIpa": { "message": "Lautschrift in der Sprechblase zeigen" },
+  "minMatch": { "message": "Lautliche Übereinstimmung mindestens" },
+  "moreWords": { "message": "mehr Wörter" },
+  "closerSounds": { "message": "genauerer Klang" },
+  "default": { "message": "Auf Vorgabe zurücksetzen" },
+  "lowestValue": { "message": "Minimum: $1" },
+  "highestValue": { "message": "Maximum: $1" },
+  "rareLetters": { "message": "Seltene Buchstaben bevorzugen" },
+  "rareNone": { "message": "Jedes Wort wird so geschrieben, wie es am ähnlichsten klingt." },
+  "rareUnchanged": { "message": "Bei dieser Einstellung ändert sich keines der Beispielwörter." },
+  "rareExample": { "message": "$1: $2 statt $3" },
+  "never": { "message": "nie" },
+  "often": { "message": "oft" },
+  "parts": { "message": "Umschreiben in" },
+  "neverFields": { "message": "Eingabefelder bleiben immer unverändert." },
+  "part_headings": { "message": "Überschriften" },
+  "part_links": { "message": "Links" },
+  "part_buttons": { "message": "Schaltflächen" },
+  "part_menus": { "message": "Menüs und Navigation" },
+  "part_labels": { "message": "Formularbeschriftungen" },
+  "part_tables": { "message": "Tabellen" },
+  "part_code": { "message": "Code" },
+  "active": { "message": "aktiv" },
+  "inactive": { "message": "inaktiv" },
+  "noFilter": { "message": "Kein Filter" },
+  "skipPage": { "message": "Seite auslassen" },
+  "skipSite": { "message": "Website auslassen" },
+  "skippedBy": { "message": "Ausgelassen durch den Eintrag „$1“." },
+  "display": { "message": "Anzeige" },
+  "excludedTitle": { "message": "Seiten- & Website-Filter" },
+  "excludedHint": { "message": "Auf den Websites und Seiten in dieser Liste bleibt der Text, wie er ist. Die Liste bleibt nur auf diesem Gerät." },
+  "excludedEmpty": { "message": "Nichts ist ausgeschlossen." },
+  "addAddress": { "message": "Website oder Seite hinzufügen" },
+  "address": { "message": "Adresse einer Website oder Seite" },
+  "leaveOut": { "message": "Auslassen" },
+  "onlyPage": { "message": "Nur diese Seite:" },
+  "wholeSite": { "message": "Ganze Website:" },
+  "cancel": { "message": "Abbrechen" },
+  "addEntry": { "message": "Hinzufügen" },
+  "site": { "message": "Website" },
+  "page": { "message": "Seite" },
+  "removeEntry": { "message": "$1 entfernen" },
+  "removed": { "message": "$1 entfernt" },
+  "added": { "message": "$1 hinzugefügt" },
+  "badAddress": { "message": "Das ist keine Webadresse. Beispiel: example.com" },
+  "knownAddress": { "message": "$1 steht schon in der Liste." },
+  "filters": { "message": "Seiten & Websites filtern" },
+  "manageFilters": { "message": "Seiten- & Website-Filter verwalten" },
+  "languages": { "message": "Sprachen" },
+  "scripts": { "message": "Schriften" },
+  "addLanguage": { "message": "+ Sprache hinzufügen" },
+  "addScript": { "message": "+ Schrift hinzufügen" },
+  "noLanguage": { "message": "Ohne Sprache wird nichts umgeschrieben." },
+  "noScript": { "message": "Ohne Schrift wird nichts umgeschrieben." },
+  "language_en": { "message": "Englisch" },
+  "language_de": { "message": "Deutsch" },
+  "script_armenian": { "message": "Armenisch" },
+  "script_bengali": { "message": "Bengalisch" },
+  "script_cyrillic": { "message": "Kyrillisch" },
+  "script_devanagari": { "message": "Devanagari" },
+  "script_georgian": { "message": "Georgisch" },
+  "script_greek": { "message": "Griechisch" },
+  "script_gujarati": { "message": "Gujarati" },
+  "script_hangul": { "message": "Hangul" },
+  "script_kana": { "message": "Kana" },
+  "script_kannada": { "message": "Kannada" },
+  "script_telugu": { "message": "Telugu" },
+  "script_thai": { "message": "Thailändisch" },
+  "variant_en_us": { "message": "Amerikanisch" },
+  "variant_en_gb": { "message": "Britisch" },
+  "variant_de_de": { "message": "Standard" },
+  "variant_armenian_eastern": { "message": "Ostarmenisch" },
+  "variant_bengali_standard": { "message": "Standard" },
+  "variant_cyrillic_bulgarian": { "message": "Bulgarisch" },
+  "variant_cyrillic_kazakh": { "message": "Kasachisch" },
+  "variant_cyrillic_kyrgyz": { "message": "Kirgisisch" },
+  "variant_cyrillic_macedonian": { "message": "Mazedonisch" },
+  "variant_cyrillic_mongolian": { "message": "Mongolisch" },
+  "variant_cyrillic_russian": { "message": "Russisch" },
+  "variant_cyrillic_serbian": { "message": "Serbisch" },
+  "variant_cyrillic_ukrainian": { "message": "Ukrainisch" },
+  "variant_devanagari_hindi": { "message": "Hindi" },
+  "variant_georgian_mkhedruli": { "message": "Mchedruli" },
+  "variant_greek_modern": { "message": "Modern" },
+  "variant_gujarati_standard": { "message": "Standard" },
+  "variant_hangul_korean": { "message": "Koreanisch" },
+  "variant_kana_hiragana": { "message": "Hiragana" },
+  "variant_kana_katakana": { "message": "Katakana" },
+  "variant_kannada_standard": { "message": "Standard" },
+  "variant_telugu_standard": { "message": "Standard" },
+  "variant_thai_standard": { "message": "Standard" },
+  "showMore": { "message": "mehr anzeigen" },
+  "showLess": { "message": "weniger anzeigen" },
+  "variantOf": { "message": "Variante von $1" },
+  "removeChoice": { "message": "$1 entfernen" },
+  "minMatchOf": { "message": "Lautliche Übereinstimmung für $1" },
+  "scriptSettings": { "message": "Einstellungen für $1: lautliche Übereinstimmung $2, seltene Buchstaben" },
+  "colors": { "message": "Farben" },
+  "arrange": { "message": "Anordnen" },
+  "arrangeHint": { "message": "Passt ein Wort zu mehreren Schriften, gilt die oberste." },
+  "hue": { "message": "Farbton" },
+  "strength": { "message": "Stärke" },
+  "evenWith": { "message": "etwa gleich viele Wörter wie $1" },
+  "moveUp": { "message": "$1 nach oben" },
+  "moveDown": { "message": "$1 nach unten" },
+  "looksLike": { "message": "Diese Schrift sieht sehr ähnlich aus wie: $1\nBeide gleichzeitig zu aktivieren ist nur empfohlen, wenn sie sich farblich unterscheiden." },
+  "settingOf": { "message": "$1 für $2" },
+  "partCount": { "message": "$1 von $2" },
+  "hints": { "message": "Einstellungen erklären" },
+  "helpLanguages": { "message": "Der Dialekt beeinflusst die Aussprache" },
+  "helpScripts": { "message": "Öffnet die Einstellungen der Schrift" },
+  "helpMarks": { "message": "▾ zeigt, wo eine andere Schrift oder Sprache etwa gleich viele Wörter bekommt (Schätzung). Ein Druck darauf stellt den Regler dorthin." },
+  "helpRare": { "message": "Verwendet Buchstaben, die sonst kaum vorkommen, wo sie fast gleich klingen. Die Beispiele zeigen, was sich ändert." },
+  "helpColors": { "message": "Umgeschriebene Wörter erhalten auf Webseiten diese Farbe, damit sich Schriften unterscheiden lassen. Bei Stärke 0 ohne Farbe." },
+  "helpIpa": { "message": "Die Sprechblase bei einem umgeschriebenen Wort zeigt das Original. Die Lautschrift ist die aus Wörterbüchern (IPA)." },
+  "unsaved": { "message": "Der Browser hat die letzte Änderung nicht gespeichert. Mit der nächsten wird es erneut versucht." },
+  "unsavedList": { "message": "Der Browser hat die Änderung nicht gespeichert." },
+  "pairOf": { "message": "$1 umschreiben in $2" },
+  "noPair": { "message": "Zurzeit wird keine Sprache in diesen Schriften umgeschrieben. Auswählen lassen sich die Sprachen in den Einstellungen jeder Schrift." }
 }

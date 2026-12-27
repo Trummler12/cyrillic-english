@@ -11,8 +11,8 @@ test.beforeAll(async () => {
 });
 test.beforeEach(async ({ page }) => {
   await page.setContent('<!doctype html><body></body>');
-  for (const file of ['base', 'choices']) {
-    await page.addStyleTag({ content: readFileSync(`src/ui/${file}.css`, 'utf8') });
+  for (const file of ['base', 'lists', 'sliders']) {
+    await page.addStyleTag({ content: readFileSync(`src/styles/${file}.css`, 'utf8') });
   }
   await page.addScriptTag({ content: script });
 });

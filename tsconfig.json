@@ -4,6 +4,7 @@
   "exclude": ["_untracked", ".output", "node_modules"],
   "compilerOptions": {
     "strict": true,
+    "noUnusedLocals": true,
     "noUncheckedIndexedAccess": true,
     "allowImportingTsExtensions": true,
     "noEmit": true
