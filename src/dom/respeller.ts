@@ -107,6 +107,8 @@ export class Respeller {
   readonly #arrived = new Set<Text>();
   /** Changed nodes and the time from which they can be handled. */
   readonly #queue = new Map<Node, number>();
+  /** One time for all changes that come together. Otherwise a part may be due alone, and too short to be worth measuring how far away it is. */
+  #changedAt: number | undefined;
   /** Texts of blocks that were shown respelled. */
   readonly #shown = new Set<string>();
   /** Whether respelled text left the page in the changes handled last. */
@@ -273,6 +275,7 @@ export class Respeller {
 
   #onMutations(records: MutationRecord[]): void {
     this.#removed = false;
+    this.#changedAt = performance.now();
     // Text first: a node the page wrote to must not get its old text back when it was also moved.
     for (const record of records) if (record.type === 'characterData') this.#onText(record);
     for (const node of this.#renderer.undoNormalize(records.flatMap((r) => [...r.removedNodes]))) this.#enqueue(node);
@@ -282,6 +285,7 @@ export class Respeller {
     }
     if (records.length > 0 && this.#renderer.leaveDetached()) this.#removed = true;
     this.#observer.takeRecords();
+    this.#changedAt = undefined;
     this.#schedule();
   }
 
@@ -332,7 +336,7 @@ export class Respeller {
   }
 
   #enqueue(node: Node, delay = QUIET): void {
-    this.#queue.set(node, Math.max(this.#queue.get(node) ?? 0, performance.now() + delay));
+    this.#queue.set(node, Math.max(this.#queue.get(node) ?? 0, (this.#changedAt ?? performance.now()) + delay));
   }
 
   #schedule(): void {

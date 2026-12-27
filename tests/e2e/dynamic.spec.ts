@@ -686,6 +686,21 @@ test('text far from the view waits until the reader comes closer', async ({ page
   expect(await wordsIn(page, '#part1 p:nth-child(50)')).toBe(0);
 });
 
+test('text far from the view waits even if it is noticed a moment before the rest', async ({ page }) => {
+  await page.evaluate(() => {
+    const now = performance.now.bind(performance);
+    let passed = 0;
+    // Time goes by while changes are noted. Timers come a little early, seen from the last of them.
+    performance.now = () => {
+      if (passed === 0) setTimeout(() => { passed = 0; });
+      return now() + (passed += 20);
+    };
+  });
+  await fillParts(page);
+  await settled(page);
+  expect(await wordsIn(page, '#part0')).toBe(0);
+});
+
 test('far text without a box of its own is respelled on arrival', async ({ page }) => {
   await page.addStyleTag({ content: '#part0 p { display: contents }' });
   await fillParts(page);
