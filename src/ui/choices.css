@@ -133,7 +133,8 @@ button:disabled {
   cursor: default;
 }
 .offers {
-  max-height: 14rem;
+  /* Cuts through an entry, so that it shows that more follow where scroll bars are hidden. */
+  max-height: 13.3rem;
   margin: 0 0 0.4rem;
   padding: 0.25rem;
   overflow-y: auto;

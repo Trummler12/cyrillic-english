@@ -283,6 +283,19 @@ test('a failure that is told only after the next change was saved does not matte
   expect(await popup.evaluate(() => chrome.storage.sync.get())).toMatchObject({ showIpa: false, enabled: false });
 });
 
+test('capitals of a page leave Georgian alone, as its capitals are other letters', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  await page.addStyleTag({ content: '#en { text-transform: uppercase }' });
+  const word = page.locator('#en cyren-w').first();
+  const shownAs = () => word.evaluate((e) => `${(e as HTMLElement).dataset.script} ${getComputedStyle(e, '::before').textTransform}`);
+  await expect.poll(shownAs).toBe('cyrillic uppercase');
+  await popup.evaluate(() => chrome.storage.sync.set({ scripts: [{ id: 'georgian', variant: 'georgian-mkhedruli', on: true }] }));
+  await expect.poll(shownAs).toBe('georgian none');
+});
+
 test('a slider that is still held keeps its value when the popup closes', async ({ context, extensionId }) => {
   const address = `chrome-extension://${extensionId}/popup.html`;
   const button = (popup: Page) => popup.locator('#scripts .settings');

@@ -27,6 +27,11 @@ html:not([data-cyren-native]) cyren-w[data-script='thai']::before {
   white-space: nowrap;
 }
 
+/* Its capitals are letters of another shape that hardly any text uses, and many fonts lack them. */
+html:not([data-cyren-native]) cyren-w[data-script='georgian']::before {
+  text-transform: none;
+}
+
 /*
  * Mixed into the page's own colour, so that links and dark pages keep their look. Turning
  * the hue alone would not show on black, grey and white text.
