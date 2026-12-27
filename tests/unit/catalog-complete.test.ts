@@ -55,7 +55,7 @@ it('the form for wrong respellings offers every script and dialect', () => {
   const texts = messages('en');
   const name = (kind: string, id: string): string => texts[key(kind, id)]!.message;
   const expected = [
-    ...dialects.map((id) => name('variant', id)),
+    ...Object.entries(LANGUAGES).flatMap(([id, all]) => all.map((dialect) => `${name('language', id)} (${name('variant', dialect)})`)),
     ...Object.entries(SCRIPTS).flatMap(([id, all]) => all.map((variant) => `${name('script', id)} (${name('variant', variant)})`)),
   ];
   const offered = [...form.matchAll(/^ +- (?!type:)(.+)$/gm)].map(([, option]) => option);
