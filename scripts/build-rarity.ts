@@ -31,7 +31,10 @@ const DESCRIPTION = 'What each letter is worth for being rare, by dialect; highe
 const dialects = Object.values(LANGUAGES).flat();
 const nameWidth = Math.max(...dialects.map((dialect) => dialect.length));
 const wanted = process.argv.slice(2);
-const variants = Object.values(SCRIPTS).flat().filter((variant) => wanted.length === 0 || wanted.includes(variant));
+const all = Object.values(SCRIPTS).flat();
+const unknown = wanted.filter((name) => !(all as string[]).includes(name));
+if (unknown.length > 0) throw new Error(`Not in the catalog: ${unknown.join(', ')}`);
+const variants = all.filter((variant) => wanted.length === 0 || wanted.includes(variant));
 const values = await letterValues(variants.flatMap((variant) => dialects.map((dialect) => ({ dialect, variant }))));
 await Promise.all(variants.map((variant, at) => {
   const rows = dialects.map((dialect, i) => ({ dialect, bonuses: values[at * dialects.length + i]! }));
