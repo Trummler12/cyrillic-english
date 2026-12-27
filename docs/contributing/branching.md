@@ -17,6 +17,8 @@ A third stage would only repeat a check that exists already. The stores review e
 
 Scripts and languages come in series. Each has a branch and a PR of its own, whose base is a `collect/` branch. A PR that is reviewed goes there, and the others are brought up to date with it; how to solve the conflicts is told in [Adding a script or language](adding-scripts.md#merging-branches-that-add-different-ones). Once a series is complete, the PR of the collecting branch is reviewed as a whole, verified by hand and merged into `main`. Changes that all of them build on go to `main` first.
 
+Before that review, `npm run build:rarity -- <each script>` and `npm run rate:coverage` work out everything anew. If Git shows a change afterwards, a conflict was solved wrongly: the tests only notice values that are out of date, not those changed by hand.
+
 ## Releasing
 
 1. Raise the version in `package.json` on `main`. Stores refuse a version number they have already seen.

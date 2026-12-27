@@ -32,6 +32,7 @@ body:
       label: Script
       options:
         - Armenian (Eastern)
+        - Cyrillic (Bulgarian)
         - Cyrillic (Russian)
         - Cyrillic (Ukrainian)
         - Greek (Modern)

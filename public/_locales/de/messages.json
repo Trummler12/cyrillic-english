@@ -246,6 +246,9 @@
   "variant_armenian_eastern": {
     "message": "Ostarmenisch"
   },
+  "variant_cyrillic_bulgarian": {
+    "message": "Bulgarisch"
+  },
   "variant_cyrillic_russian": {
     "message": "Russisch"
   },
