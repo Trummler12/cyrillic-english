@@ -1,8 +1,9 @@
 // Builds src/engine/packs/rarity/: what each letter of a script is worth for being rare in a dialect.
 // To be run after a change to a script pack, to the sound distances or to the word sample; a unit test notices if it is due.
-// Only the scripts whose values are out of date are worked out. Names of variants after "--" do so for those in any case.
+// Only the pairs whose values are out of date are worked out, so that a new dialect leaves the others alone.
+// Names of variants after "--" do so for all dialects of those in any case.
 import { readFile, writeFile } from 'node:fs/promises';
-import { LANGUAGES, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
+import { type Dialect, LANGUAGES, SCRIPTS } from '../src/shared/catalog.ts';
 import { letterValues } from './letter-values.ts';
 import { rarityInputs } from './rarity-inputs.ts';
 
@@ -36,14 +37,25 @@ const all = Object.values(SCRIPTS).flat();
 const unknown = wanted.filter((name) => !(all as string[]).includes(name));
 if (unknown.length > 0) throw new Error(`Not in the catalog: ${unknown.join(', ')}`);
 const file = (variant: string): URL => new URL(`../src/engine/packs/rarity/${variant}.json`, import.meta.url);
-const inputs = new Map(await Promise.all(all.map(async (variant) => [variant, await rarityInputs(variant)] as const)));
-const isStale = async (variant: ScriptVariant): Promise<boolean> => JSON.parse(await readFile(file(variant), 'utf8')).inputs !== inputs.get(variant);
-const stale = await Promise.all(all.map(isStale));
-const variants = all.filter((variant, i) => (wanted.length === 0 ? stale[i] : wanted.includes(variant)));
-console.log(variants.length > 0 ? `Working out ${variants.join(', ')}` : 'Everything is up to date.');
-const values = await letterValues(variants.flatMap((variant) => dialects.map((dialect) => ({ dialect, variant }))));
-await Promise.all(variants.map((variant, at) => {
-  const rows = dialects.map((dialect, i) => ({ dialect, bonuses: values[at * dialects.length + i]! }));
+interface Stored {
+  inputs: Partial<Record<Dialect, string>>;
+}
+type Row = { dialect: Dialect; inputs: string; bonuses: Record<string, number>; stale: boolean };
+const rows = new Map(await Promise.all(all.map(async (variant) => {
+  const stored = JSON.parse(await readFile(file(variant), 'utf8')) as Stored & Partial<Record<Dialect, Record<string, number>>>;
+  return [variant, await Promise.all(dialects.map(async (dialect): Promise<Row> => {
+    const inputs = await rarityInputs(variant, dialect);
+    const stale = wanted.length === 0 ? stored.inputs?.[dialect] !== inputs : wanted.includes(variant);
+    return { dialect, inputs, bonuses: stored[dialect] ?? {}, stale };
+  }))] as const;
+})));
+const pairs = [...rows].flatMap(([variant, all]) => all.filter(({ stale }) => stale).map((row) => ({ variant, row })));
+console.log(pairs.length > 0 ? `Working out ${pairs.map(({ variant, row }) => `${variant} for ${row.dialect}`).join(', ')}` : 'Everything is up to date.');
+const values = await letterValues(pairs.map(({ variant, row: { dialect } }) => ({ dialect, variant })));
+pairs.forEach(({ row }, i) => { row.bonuses = values[i]!; });
+await Promise.all([...new Set(pairs.map(({ variant }) => variant))].map((variant) => {
+  const all = rows.get(variant)!;
+  const inputs = all.map((row) => `    "${row.dialect}": "${row.inputs}"`).join(',\n');
   return writeFile(file(variant),
-    `{\n  "description": ${JSON.stringify(DESCRIPTION)},\n  "inputs": "${inputs.get(variant)}",\n${table(rows, nameWidth)}\n}\n`);
+    `{\n  "description": ${JSON.stringify(DESCRIPTION)},\n  "inputs": {\n${inputs}\n  },\n${table(all, nameWidth)}\n}\n`);
 }));
