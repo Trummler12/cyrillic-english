@@ -1,7 +1,7 @@
 import { browser } from 'wxt/browser';
 import { DEFAULT_PARTS, type Parts } from '../dom/parts.ts';
 import {
-  defaultLanguages, type Dialect, known, type LanguageChoice, LANGUAGES, type Matches, newScript, type ScriptChoice, SCRIPTS, withMatch,
+  defaultLanguages, type Dialect, isPaired, known, type LanguageChoice, LANGUAGES, type Matches, newScript, type Pairs, type ScriptChoice, SCRIPTS, withMatch,
 } from './catalog.ts';
 import { type Exclusion, siteOf } from './exclusions.ts';
 
@@ -12,6 +12,7 @@ export interface Settings {
   /** Scripts they are respelled in, with the same reservation. A word goes to the first one that suits it. */
   scripts: ScriptChoice[];
   matches: Matches;
+  pairs: Pairs;
   showIpa: boolean;
   /** Kinds of page elements that are respelled. */
   parts: Parts;
@@ -25,6 +26,7 @@ const SYNCED = {
   languages: null as LanguageChoice[] | null,
   scripts: null as ScriptChoice[] | null,
   matches: null as Matches | null,
+  pairs: {} as Pairs,
   showIpa: true,
   parts: DEFAULT_PARTS,
   // From before there were lists of languages and scripts.
@@ -37,7 +39,7 @@ export async function loadSettings(): Promise<Settings> {
     browser.storage.sync.get(SYNCED) as unknown as Promise<typeof SYNCED>,
     loadExcluded(),
   ]);
-  const { enabled, showIpa, dialect, minMatch } = stored;
+  const { enabled, showIpa, pairs, dialect, minMatch } = stored;
   const languages = stored.languages ??
     defaultLanguages(browser.i18n.getUILanguage()).map((entry) => (entry.id === 'en' && dialect ? { ...entry, variant: dialect } : entry));
   const matches = stored.matches ??
@@ -49,14 +51,17 @@ export async function loadSettings(): Promise<Settings> {
     languages,
     scripts: stored.scripts ?? [newScript('cyrillic')],
     matches,
+    pairs,
     // A stored choice lacks the kinds that a later version added.
     parts: { ...DEFAULT_PARTS, ...stored.parts },
   };
 }
 
 /** Whether anything is respelled at all, apart from excluded pages. */
-export const isActive = ({ enabled, languages, scripts }: Settings): boolean =>
-  enabled && known(languages, LANGUAGES).some(({ on }) => on) && known(scripts, SCRIPTS).some(({ on }) => on);
+export const isActive = ({ enabled, languages, scripts, pairs }: Settings): boolean => {
+  const used = known(scripts, SCRIPTS).filter(({ on }) => on);
+  return enabled && known(languages, LANGUAGES).some(({ id, on }) => on && used.some((script) => isPaired(pairs, id, script.id)));
+};
 
 export const saveSettings = (changes: Partial<Omit<Settings, 'excluded'>>): Promise<void> => browser.storage.sync.set(changes);
 

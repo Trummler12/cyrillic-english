@@ -14,7 +14,7 @@ declare global {
   interface Window {
     /** Samples by dialect. */
     showSettings: (samples: Record<string, string>, matches: Matches) => void;
-    state: { languages: LanguageChoice[]; scripts: ScriptChoice[]; matches: Matches };
+    state: { languages: LanguageChoice[]; scripts: ScriptChoice[]; matches: Matches; off: string[] };
   }
 }
 
@@ -32,6 +32,7 @@ window.showSettings = (samples, matches) => {
     languages: [entry('English', 'en-us')],
     scripts: [entry('Cyrillic', 'russian'), entry('Greek', 'modern'), entry('Kana', 'hiragana')],
     matches,
+    off: [],
   };
   const { state } = window;
   const estimates = new Map<string, Promise<Estimate>>();
@@ -40,6 +41,15 @@ window.showSettings = (samples, matches) => {
     scripts: () => known(state.scripts, SCRIPTS),
     matches,
     save: (next) => (state.matches = next),
+    pairs: {
+      isOn: (language, script) => !state.off.includes(`${language.id}/${script.id}`),
+      // Scots stands for a language that is written in Greek letters.
+      startsOn: (language, script) => `${language.id}/${script.id}` !== 'Scots/Greek',
+      save: (language, script, on) => {
+        const id = `${language.id}/${script.id}`;
+        state.off = on ? state.off.filter((other) => other !== id) : [...state.off, id];
+      },
+    },
     estimate: ({ variant: dialect }, { variant }) => {
       const key = `${dialect}/${variant}`;
       if (!estimates.has(key)) {
@@ -55,7 +65,7 @@ window.showSettings = (samples, matches) => {
       button: (name, value) => `Settings for ${name}: ${value}`,
       title: 'Phonetic match at least', helpMarks: 'The triangle', lower: 'more words', higher: 'closer sounds',
       lowest: (value) => `Minimum: ${value}`, highest: (value) => `Maximum: ${value}`, default: (value) => `Default: ${value}`,
-      label: (name) => `Match for ${name}`, evenWith: (name) => `as many as ${name}`,
+      label: (name) => `Match for ${name}`, evenWith: (name) => `as many as ${name}`, pair: (language, script) => `${language} in ${script}`,
     },
   });
   const texts = {

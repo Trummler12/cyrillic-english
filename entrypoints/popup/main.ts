@@ -7,7 +7,8 @@ import type { ScriptPack } from '../../src/engine/script-pack.ts';
 import { cached, createSpeller, createTransliterator, type Speller, type Worth } from '../../src/engine/transliterate.ts';
 import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
 import {
-  type Dialect, known, type Language, type LanguageChoice, LANGUAGES, lookalikeOf, matchOf, newLanguage, newScript, type Script, type ScriptChoice, SCRIPTS, type ScriptVariant,
+  type Dialect, isPaired, known, type Language, type LanguageChoice, LANGUAGES, lookalikeOf, matchOf, newLanguage, newScript, type Script, type ScriptChoice, SCRIPTS, type ScriptVariant,
+  startsPaired, withPair,
 } from '../../src/shared/catalog.ts';
 import { exclusionOf, isSame, pageOf, type Reach, reachOf, siteOf, withExclusion } from '../../src/shared/exclusions.ts';
 import type { AddressRequest, LookupRequest, Pronunciations } from '../../src/shared/messages.ts';
@@ -114,7 +115,16 @@ const texts = {
 
 const languageName = (id: string): string => translate(`language_${id}`);
 const scriptName = (id: string): string => translate(`script_${id}`);
-let { languages, scripts } = settings;
+let { languages, scripts, pairs } = settings;
+
+/** Tells when languages and scripts are switched on, but every language is left out of all these scripts. */
+function showNoPair(): void {
+  const wanted = known(languages, LANGUAGES).filter(({ on }) => on);
+  const used = known(scripts, SCRIPTS).filter(({ on }) => on);
+  const isMissing = wanted.length > 0 && used.length > 0 && !wanted.some(({ id }) => used.some((script) => isPaired(pairs, id, script.id)));
+  byId('no-pair').textContent = isMissing ? translate('noPair') : '';
+}
+showNoPair();
 
 const samples = new Map<Dialect, Promise<Sample>>();
 const estimates = new Map<string, Promise<Estimate>>();
@@ -171,7 +181,7 @@ function exampleWordsOf({ id, variant: dialect }: LanguageChoice): Promise<{ wor
 }
 
 // An arrow key held down on a slider saves many times in a row.
-let changes: Partial<Pick<Settings, 'scripts' | 'matches'>> = {};
+let changes: Partial<Pick<Settings, 'scripts' | 'matches' | 'pairs'>> = {};
 const saveChanges = limited(() => {
   save(changes);
   changes = {};
@@ -182,9 +192,9 @@ const saveScripts = (): void => {
   saveChanges();
 };
 
-/** The first language in use that has letters to favour in a script. */
-function rareLanguage(variant: ScriptVariant): LanguageChoice | undefined {
-  const all = known(languages, LANGUAGES);
+/** The first language in use that has letters to favour in a script, among those that `isWanted` lets through. */
+function rareLanguage({ variant }: ScriptChoice, isWanted: (language: LanguageChoice) => boolean = () => true): LanguageChoice | undefined {
+  const all = known(languages, LANGUAGES).filter(isWanted);
   const on = all.filter((language) => language.on);
   return (on.length > 0 ? on : all).find((language) => Object.keys(BONUSES[variant][language.variant]).length > 0);
 }
@@ -198,8 +208,19 @@ const match = matchSettings({
     saveChanges();
   },
   estimate,
-  // Without a letter to swap in a language in use, the slider would do nothing.
-  more: (script) => (rareLanguage(script.variant) ? rareSettings(script, {
+  pairs: {
+    isOn: (language, script) => isPaired(pairs, language.id, script.id),
+    startsOn: (language, script) => startsPaired(language.id, script.id),
+    save: (language, script, on) => {
+      pairs = withPair(pairs, language.id, script.id, on);
+      changes.pairs = pairs;
+      saveChanges();
+      showNoPair();
+    },
+  },
+  // Without a letter to swap in a language in use, the slider would do nothing. It stays for one that is
+  // left out of the script, but rests, so that it is there again when the language comes back.
+  more: (script) => (rareLanguage(script) ? rareSettings(script, {
     name: scriptName(script.id),
     texts: {
       title: translate('rareLetters'),
@@ -213,8 +234,8 @@ const match = matchSettings({
       example: ({ word, text, closest }) => translate('rareExample', [word, text, closest]),
     },
     examples: async (strength, matches) => {
-      const language = rareLanguage(script.variant);
-      if (!language) return [];
+      const language = rareLanguage(script, ({ id }) => isPaired(pairs, id, script.id));
+      if (!language) return null;
       return rareExamples(await exampleWordsOf(language), spellerOf(script.variant, language.variant), {
         bonuses: BONUSES[script.variant][language.variant],
         strength,
@@ -235,6 +256,7 @@ const match = matchSettings({
     highest: (value) => translate('highestValue', value),
     default: (value) => `${translate('default')}: ${value}`,
     label: (name) => translate('minMatchOf', name),
+    pair: (language, script) => translate('pairOf', [language, script]),
     evenWith: (name) => translate('evenWith', name),
   },
 });
@@ -247,6 +269,7 @@ showChoices(byId('languages'), {
     languages = entries;
     save({ languages });
     match.update();
+    showNoPair();
   },
   nameOf: languageName,
   ownNameOf: (id) => OWN_LANGUAGE_NAMES[id as Language],
@@ -270,6 +293,7 @@ showChoices(byId('scripts'), {
     scripts = entries;
     saveScripts();
     match.update();
+    showNoPair();
   },
   nameOf: scriptName,
   ownNameOf: (id) => OWN_SCRIPT_NAMES[id as Script],
