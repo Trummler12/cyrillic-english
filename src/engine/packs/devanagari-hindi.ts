@@ -16,7 +16,8 @@ const graphemes: Grapheme[] = [
   }).flatMap(([text, sounds]) => letter(text, sounds)),
   // One letter stands for v and w, which is read as either: "वीकेंड".
   ...letter('व', 'w', { notAtEnd: true }),
-  ...letter('य', 'j', { notAtEnd: true }),
+  ...letter('य', 'j', { notAtEnd: true, only: ['en'] }),
+  ...letter('य', 'j', { notAtEnd: true, except: ['en'] }).map((grapheme) => (grapheme.after?.includes(BARE) ? { ...grapheme, penalty: 0.1 } : grapheme)),
   // The t with a breath and the d of the teeth: "थैंक" and "मदर".
   ...letter('थ', 'θ', { penalty: 0.2 }),
   ...letter('द', 'ð', { penalty: 0.2 }),
@@ -52,6 +53,10 @@ const graphemes: Grapheme[] = [
   ...vowel('इया', 'िया', 'i a', { full: true }),
   ...vowel('इयो', 'ियो', 'i o', { full: true }),
   ...vowel('इयो', 'ियो', 'i o w'),
+
+  // Languages other than English have an i there, as in "मिलियन".
+  ...([['ियो', 'j o'], ['िया', 'j a']] as const).map(([text, sounds]): Grapheme => (
+    { text, sounds, after: [BARE], leaves: VOWEL, except: ['en'], strict: true, full: true, penalty: 0.03 })),
 
   ...vowel('ऑय', 'ॉय', 'ɔ j', { atEnd: true }),
   // The end of a diphthong, as in "टाइम" and "हाउस".

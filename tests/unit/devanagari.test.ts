@@ -26,9 +26,11 @@ describe('Hindi', () => {
     ['इया at the end', 'ˈɪ n d i ə', 'इंडिया'],
     ['इयो', 'ɹ ˈeɪ d i oʊ', 'रेडियो'],
     ['a vowel letter of its own for "office"', 'ˈɔ f ɪ s', 'ऑफ़िस'],
+    ['इयो in German', 'm ɪ l j ˈoː n', 'मिलियोन', 'de-de'],
+    ['इया in German', 'j ˈuː l j a', 'यूलिया', 'de-de'],
     ['यू for ü', 'm ˈʏ n ç ɘ n', 'म्यून्ख़ेन'],
-  ])('%s: %s', (_rule, ipa, expected) => {
-    const dialect = /[ɘœ]/.test(ipa) ? 'de-de' : 'en-us';
+  ] as [string, string, string, 'de-de'?][])('%s: %s', (_rule, ipa, expected, language) => {
+    const dialect = language ?? (/[ɘœ]/.test(ipa) ? 'de-de' : 'en-us');
     expect(createTransliterator(packFor('devanagari-hindi', dialect))(ipa)!.text).toBe(plain(expected));
   });
 
