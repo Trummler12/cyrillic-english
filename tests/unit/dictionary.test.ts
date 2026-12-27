@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { americanToBritish, arpabetToIpa } from '../../scripts/dict-convert.ts';
+import { americanToBritish, arpabetToIpa } from '../../scripts/dict/en-convert.ts';
 import { isPhoneme, parseIpa, stripStress } from '../../src/engine/phonemes.ts';
 import { isSound, toSegments } from '../../src/engine/phonetics.ts';
 import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';

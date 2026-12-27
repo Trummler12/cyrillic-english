@@ -6,7 +6,7 @@
 | `public/dict/en-gb.tsv` | [Britfone](https://github.com/JoseLlarena/Britfone); words it lacks are derived from CMUdict | MIT, BSD 2-Clause |
 | `public/sample/*.tsv` | Word counts of [FrequencyWords](https://github.com/hermitdave/FrequencyWords) with the pronunciations from above | CC BY-SA 4.0 |
 
-All files are generated: change `scripts/build-dict.ts` or `scripts/dict-convert.ts` and run `npm run build:dict`. Notices are in `public/dict/LICENSES.txt`.
+All files are generated: change the files of the language in `scripts/dict/` and run `npm run build:dict` (`-- en` limits it to one language). Notices are in `public/dict/LICENSES.txt`.
 
 Each line holds a word, a tab, and its pronunciations separated by `|`. Phonemes are separated by spaces and the stress mark sits on the vowel. Full forms come before weak ones, so "you" is "yoo" and not "yə"; only "a", "an" and "the" keep the weak form first.
 
@@ -18,7 +18,7 @@ The build changes a few things that the sources handle differently from a reader
 - **Abbreviations that stand for a longer word**, such as "st", "nov" and "id", are left out if the source has the short sound or the wrong word. "Dr" is read as "doctor".
 - **The endings "-ed" and "-es"** get the same vowel in all words where they make a syllable. CMUdict has two ways to write it.
 
-An abbreviation that is a word itself, such as "no." and "fig.", is told on the page by its period if the text goes on after it. `src/lang/words.ts` lists these, as the same can be the end of a sentence where people write without capitals. "Am" is left out after a number.
+An abbreviation that is a word itself, such as "no." and "fig.", is told on the page by its period if the text goes on after it. `src/lang/en/index.ts` lists these, as the same can be the end of a sentence where people write without capitals. "Am" is left out after a number.
 
 ## Sample
 
@@ -45,7 +45,7 @@ Share of running words respelled, by minimum match, as printed by `npm run rate:
 
 ## Words with two readings
 
-The rules in `src/lang/homographs.ts` were tuned on the training part of [WikipediaHomographData](https://github.com/google-research-datasets/WikipediaHomographData) (Apache-2.0), which labels about 100 sentences for each of 162 words. The data is not part of this repository. `npm run rate:homographs` downloads it and rates both parts; with words after `--`, it lists their training sentences that come out wrong. On the other part, with 1615 sentences that the rules were not tuned on:
+The rules in `src/lang/en/homographs.ts` were tuned on the training part of [WikipediaHomographData](https://github.com/google-research-datasets/WikipediaHomographData) (Apache-2.0), which labels about 100 sentences for each of 162 words. The data is not part of this repository. `npm run rate:homographs` downloads it and rates both parts; with words after `--`, it lists their training sentences that come out wrong. On the other part, with 1615 sentences that the rules were not tuned on:
 
 | | Right | Wrong | Left in Latin letters |
 |---|---|---|---|
