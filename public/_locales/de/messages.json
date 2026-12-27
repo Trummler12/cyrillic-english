@@ -460,5 +460,19 @@
   },
   "unsavedList": {
     "message": "Der Browser hat die Änderung nicht gespeichert."
+  },
+  "pairOf": {
+    "message": "$LANGUAGE$ umschreiben in $SCRIPT$",
+    "placeholders": {
+      "language": {
+        "content": "$1"
+      },
+      "script": {
+        "content": "$2"
+      }
+    }
+  },
+  "noPair": {
+    "message": "Zurzeit wird keine Sprache in diesen Schriften umgeschrieben. Auswählen lassen sich die Sprachen in den Einstellungen jeder Schrift."
   }
 }

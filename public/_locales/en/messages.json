@@ -460,5 +460,19 @@
   },
   "unsavedList": {
     "message": "The browser did not save the change."
+  },
+  "pairOf": {
+    "message": "Respell $LANGUAGE$ in $SCRIPT$",
+    "placeholders": {
+      "language": {
+        "content": "$1"
+      },
+      "script": {
+        "content": "$2"
+      }
+    }
+  },
+  "noPair": {
+    "message": "No language is respelled in these scripts at the moment. Languages can be chosen in the settings of each script."
   }
 }

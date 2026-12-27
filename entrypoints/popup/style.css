@@ -62,6 +62,12 @@ header {
 .inactive main {
   opacity: 0.9;
 }
+#no-pair {
+  margin: 0.25rem 0.7rem 0;
+}
+#no-pair:empty {
+  display: none;
+}
 h2 {
   margin: 0.8rem 0.7rem 0.25rem;
   font-size: var(--small);

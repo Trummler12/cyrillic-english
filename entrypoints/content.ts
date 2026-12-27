@@ -9,7 +9,7 @@ import { Tooltip } from '../src/dom/tooltip.ts';
 import { createLetterStore } from '../src/engine/letters.ts';
 import { createRareTransliterator } from '../src/engine/rarity.ts';
 import { type Spelling, spellInFirst } from '../src/engine/transliterate.ts';
-import { type Dialect, known, type Language, LANGUAGES, matchOf, SCRIPTS } from '../src/shared/catalog.ts';
+import { type Dialect, isPaired, known, type Language, LANGUAGES, matchOf, SCRIPTS } from '../src/shared/catalog.ts';
 import { DEFAULT_RARE } from '../src/shared/config.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
 import type { AddressRequest, FrameBubble, LettersRequest, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
@@ -126,7 +126,7 @@ export default defineContentScript({
       // After an update, this script is cut off from the settings.
       if (ctx.isInvalid) return;
       const turn = ++latest;
-      const { enabled, languages, scripts, matches, showIpa, parts, excluded } = await loadSettings();
+      const { enabled, languages, scripts, matches, pairs, showIpa, parts, excluded } = await loadSettings();
       const excludedHere = (await addresses()).some((address) => exclusionOf(excluded, new URL(address)));
       if (turn !== latest) return;
       if (!IN_FRAME && excludedHere !== wasExcluded) {
@@ -138,11 +138,12 @@ export default defineContentScript({
       // Most changes, such as leaving out another site, leave this page as it is.
       const dialects = new Map(known(languages, LANGUAGES).filter(({ on }) => on).map(({ id, variant }) => [id as Language, variant]));
       const wantedScripts = known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant, rare = DEFAULT_RARE }) => (
-        { id, variant, rare, minMatches: [...dialects.values()].map((dialect) => matchOf(matches, dialect, variant)) }));
+        { id, variant, rare, // None where the language is not respelled in this script.
+          minMatches: [...dialects].map(([language, dialect]) => (isPaired(pairs, language, id) ? matchOf(matches, dialect, variant) : null)) }));
       const scope = scopeOf(parts);
       const leftOut = framesAround().some((frame) => frame.matches('[translate="no"], .notranslate')
         || closestAcross(frame.parentNode!, `${scope.skipped}, ${scope.kept}`) !== null);
-      const active = enabled && !leftOut && dialects.size > 0 && wantedScripts.length > 0 && !excludedHere;
+      const active = enabled && !leftOut && wantedScripts.some(({ minMatches }) => minMatches.some((min) => min !== null)) && !excludedHere;
       const wantedBase = active ? JSON.stringify([[...dialects], PART_NAMES.filter((part) => parts[part])]) : '';
       const wanted = active ? wantedBase + JSON.stringify(wantedScripts) : '';
       const tints = new Map(scripts.flatMap(({ id, tint }) => (tint ? [[id, tint]] : [])));
@@ -151,11 +152,12 @@ export default defineContentScript({
         return;
       }
       const loaded = active && await Promise.all([...dialects].map(async ([language, dialect], i) => [language, spellInFirst(
-        await Promise.all(wantedScripts.map(async ({ id, variant, rare, minMatches }) => {
+        (await Promise.all(wantedScripts.map(async ({ id, variant, rare, minMatches }) => {
+          const minMatch = minMatches[i];
+          if (minMatch == null) return [];
           const { speller, bonuses } = await lettersOf(variant, dialect);
-          const minMatch = minMatches[i]!;
-          return { id, minMatch, transliterate: createRareTransliterator(speller, { bonuses, strength: rare, minMatch }) };
-        })),
+          return [{ id, minMatch, transliterate: createRareTransliterator(speller, { bonuses, strength: rare, minMatch }) }];
+        }))).flat(),
       )] as const)).catch((error: unknown) => {
         if (!ctx.isInvalid) console.warn('Cyrillic English: a script did not load', error);
         return null;
