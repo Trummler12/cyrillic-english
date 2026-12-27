@@ -44,11 +44,14 @@ const consonant = (articulator: Articulator, place: number, manner: Manner, voic
 
 const SOUNDS: Record<string, Vowel | Consonant> = {
   i: vowel(1, 0), ɪ: vowel(0.83, 0.2), ɨ: vowel(1, 0.5), e: vowel(0.6, 0), ɛ: vowel(0.33, 0), æ: vowel(0.17, 0),
-  a: vowel(0, 0.5), ɑ: vowel(0, 0.8), ɐ: vowel(0.17, 0.5), ʌ: vowel(0.25, 0.6), ə: vowel(0.5, 0.5),
+  a: vowel(0, 0.5), ɑ: vowel(0, 0.8), ɐ: vowel(0.17, 0.5), ʌ: vowel(0.25, 0.6), ə: vowel(0.5, 0.5), ɘ: vowel(0.5, 0.15),
   ɜ: vowel(0.45, 0.5, true), ɞ: vowel(0.45, 0.7, true), ɵ: vowel(0.6, 0.5, true), ɒ: vowel(0, 1, true), ɔ: vowel(0.33, 1, true),
   // Halfway between e and ɛ, and between o and ɔ.
   'e̞': vowel(0.47, 0), 'o̞': vowel(0.45, 1, true),
   o: vowel(0.55, 1, true), ʊ: vowel(0.83, 0.8, true), u: vowel(1, 1, true),
+  y: vowel(1, 0, true), ʏ: vowel(0.83, 0.2, true), ø: vowel(0.6, 0, true), œ: vowel(0.33, 0, true),
+  // Close and rounded between front and back, like the u of many languages after a soft consonant.
+  ʉ: vowel(1, 0.4, true),
   j: vowel(1, 0, false, true), w: vowel(1, 1, true, true),
 
   p: consonant('lips', 0, 'stop', false), b: consonant('lips', 0, 'stop', true),
@@ -66,13 +69,15 @@ const SOUNDS: Record<string, Vowel | Consonant> = {
   ɹ: consonant('tip', 0.45, 'approximant', true), r: consonant('tip', 0.35, 'trill', true),
   ɾ: consonant('tip', 0.4, 'tap', true),
   k: consonant('body', 0.8, 'stop', false), ɡ: consonant('body', 0.8, 'stop', true),
-  x: consonant('body', 0.8, 'fricative', false), ŋ: consonant('body', 0.8, 'nasal', true),
+  // At the uvula, but heard as an r by speakers of most languages.
+  ʁ: consonant('body', 0.9, 'trill', true),
+  ç: consonant('body', 0.65, 'fricative', false), x: consonant('body', 0.8, 'fricative', false), ŋ: consonant('body', 0.8, 'nasal', true),
   h: consonant('throat', 1, 'fricative', false),
 };
 
 const SPLIT: Record<string, string> = {
   eɪ: 'e j', aɪ: 'a j', ɔɪ: 'ɔ j', aʊ: 'a w', oʊ: 'o w', əʊ: 'ɞ w', ɪə: 'ɪ ə', ɛə: 'ɛ ə', ʊə: 'ʊ ə',
-  tʃ: 't͡ ʃ', dʒ: 'd͡ ʒ',
+  tʃ: 't͡ ʃ', dʒ: 'd͡ ʒ', ts: 't͡ s', pf: 'p f',
 };
 
 /** Turns dictionary phonemes into segments. */
@@ -100,6 +105,7 @@ const NEAR_MANNERS: Record<string, number> = {
   'approximant lateral': 0.35,
   // Heard as either l or r by those who tell them apart.
   'approximant tap': 0.15,
+  'tap trill': 0.1,
   'lateral tap': 0.15,
 };
 
@@ -108,7 +114,8 @@ function compute(a: Vowel | Consonant, b: Vowel | Consonant): number {
     return (
       0.6 * Math.abs(a.height - b.height) +
       0.45 * Math.abs(a.back - b.back) +
-      (a.rounded === b.rounded ? 0 : 0.1) +
+      // Rounding a front vowel makes it another one, as in "Tier" and "Tür". Back vowels are hardly ever told apart by it.
+      (a.rounded === b.rounded ? 0 : Math.max(a.back, b.back) < 0.3 ? 0.3 : 0.1) +
       (a.glide === b.glide ? 0 : 0.1)
     );
   }
@@ -116,7 +123,9 @@ function compute(a: Vowel | Consonant, b: Vowel | Consonant): number {
 
   // h is close to x, which is made right in front of it, but not to sounds of the lips or the tip of the tongue.
   const next = [a, b].every(({ articulator }) => articulator === 'throat' || articulator === 'body');
-  const moved = a.articulator === b.articulator ? 0 : next ? 0.1 : 0.35;
+  // An r is taken for an r wherever it is made.
+  const rolled = [a, b].every(({ manner }) => manner === 'trill' || manner === 'tap');
+  const moved = a.articulator === b.articulator || rolled ? 0 : next ? 0.1 : 0.35;
   const manner = a.manner === b.manner ? 0 : (NEAR_MANNERS[[a.manner, b.manner].sort().join(' ')] ?? MANNER_GAP);
   return Math.min(
     1,

@@ -66,6 +66,11 @@ const graphemes: Grapheme[] = [
   { text: 'α', sounds: 'æ', leaves: OPEN, penalty: 0.15 },
   // Nor has it ɜ; loanwords such as "σερφ" and "μπέργκερ" use ε.
   { text: 'ε', sounds: 'ɜ', leaves: OPEN, penalty: 0.2 },
+  // Nor ö, as in "Γκέτε" for "Goethe".
+  { text: 'ε', sounds: 'ø', leaves: OPEN, penalty: 0.2 },
+
+  // υ was an ü in ancient Greek and still stands for a foreign one, as in "Μύλλερ".
+  { text: 'υ', sounds: 'y', notAfter: [OPEN], penalty: 0.15 },
 
   { text: 'ϊ', sounds: 'j', after: [OPEN] },
   { text: 'ι', sounds: 'j', after: [...CONSONANTS, 'vowel'], joins: true },

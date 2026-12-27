@@ -45,6 +45,12 @@ const ROWS: readonly (readonly [string, string])[] = [
 const V_ROWS: typeof ROWS = [['v', 'ヴァ ヴィ ヴ ヴェ ヴォ'], ['v j', '- - ヴュ - -']];
 const SI_ROWS: typeof ROWS = [['s', '- スィ - - -'], ['z', '- ズィ - - -']];
 
+/** A foreign ü is spelled like yu, as in "ミュンヘン" for "München". */
+const Y_SYLLABLES = {
+  '': 'ユ', k: 'キュ', ɡ: 'ギュ', s: 'スュ', z: 'ズュ', t: 'テュ', d: 'デュ', n: 'ニュ', m: 'ミュ', h: 'ヒュ', ɸ: 'フュ', v: 'ヴュ',
+  p: 'ピュ', b: 'ビュ', ɾ: 'リュ', ɕ: 'シュ', 't͡ ɕ': 'チュ', 'd͡ ʑ': 'ジュ', ʑ: 'ジュ', 't͡ s': 'ツュ', j: 'ユ',
+};
+
 /** A short and a long syllable. */
 function syllable(text: string, sounds: string, close: boolean, penalty = 0): Grapheme[] {
   const notAfter = 'アイウエオ'.includes(text) ? [ADDED, NASAL] : /^[ヤユヨイ]/.test(text) ? [NASAL] : undefined;
@@ -65,6 +71,8 @@ function rows(table: typeof ROWS, penalty = 0): Grapheme[] {
       const merged: Grapheme[] = ['s', 't', 'd', 'z'].includes(onset) ? own.map((grapheme) => ({ ...grapheme, after: ['start'] })) : [];
       return [...own.map((grapheme) => ({ ...grapheme, full: true })), ...merged];
     }
+    // A foreign ö is spelled like e, as in "ケルン" for "Köln".
+    if (i === 3) own.push(...['ø', 'œ'].flatMap((vowel) => syllable(text, sounds(vowel), true, Math.hypot(penalty, 0.15))));
     if (i > 0) return own;
     // Japanese has none of these; loanwords mostly use the row of a.
     return [...own, ...['æ', 'ə', 'ɜ'].flatMap((vowel) => syllable(text, sounds(vowel), false, Math.hypot(penalty, 0.15)))];
@@ -95,6 +103,7 @@ const katakana: Grapheme[] = [
   ...rows(ROWS),
   ...rows(V_ROWS, 0.15),
   ...rows(SI_ROWS, 0.05),
+  ...Object.entries(Y_SYLLABLES).flatMap(([onset, text]) => syllable(text, `${onset} y`.trim(), true, 0.15)),
   ...alone,
   // As in "ブックス" and "キッズ".
   { text: 'ックス', sounds: 'k s', after: [SHORT, SHORT_CLOSE], penalty: 0.28, atEnd: true },
@@ -111,6 +120,13 @@ const katakana: Grapheme[] = [
   // As in "キャット" and "ギャラリー".
   ...syllable('キャ', 'k æ', false, 0.13),
   ...syllable('ギャ', 'ɡ æ', false, 0.13),
+
+  // The "ch" of German takes on the vowel before it: "バッハ" for "Bach", "ブーフ" for "Buch"; the one of "ich" is ヒ.
+  { text: 'ハ', sounds: 'x', after: [LONG], leaves: ADDED, penalty: WHISPERED },
+  { text: 'ッハ', sounds: 'x', after: [SHORT], leaves: ADDED, penalty: WHISPERED },
+  { text: 'フ', sounds: 'x', after: [LONG_CLOSE, CLOSED], leaves: ADDED, penalty: WHISPERED },
+  { text: 'ッフ', sounds: 'x', after: [SHORT_CLOSE], leaves: ADDED, penalty: WHISPERED },
+  { text: 'ヒ', sounds: 'ç', leaves: ADDED, penalty: WHISPERED },
 
   { text: 'ン', sounds: 'n', notAfter: ['start', NASAL], leaves: NASAL },
   { text: 'ヌ', sounds: 'n w', after: ['start'], leaves: CLOSED, penalty: 0.15 },

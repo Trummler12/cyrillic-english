@@ -62,11 +62,17 @@ const graphemes: Grapheme[] = [
   { text: 'ї', sounds: 'ɪ', after: ['vowel'], penalty: 0.2 },
   // Ukrainian has no ɜ; loanwords such as "серфінг" use е (§ 135).
   { text: 'е', sounds: 'ɜ', notAfter: NO_VOWEL, penalty: 0.2 },
+  // Nor ö, as in "Кельн".
+  { text: 'е', sounds: 'ø', notAfter: NO_VOWEL, penalty: 0.2 },
 
   // These soften the consonant before them.
   { text: 'є', sounds: 'ɛ', after: PAIRED, softens: true },
   { text: 'ю', sounds: 'u', after: PAIRED, softens: true },
   { text: 'я', sounds: 'a', after: PAIRED, softens: true },
+  // For ü, as in "Цюрих", and in "Мюнхен" without an apostrophe, which would tell of a j.
+  { text: 'ю', sounds: 'ʉ', after: PAIRED, softens: true },
+  { text: 'ю', sounds: 'y', after: HARD, penalty: 0.15 },
+  { text: 'ю', sounds: 'y', after: APART, penalty: 0.25 },
 
   // The same letters begin with j everywhere else. After a consonant, ь or an apostrophe tells so.
   { text: 'й', sounds: 'j', after: [...APART, OPEN, AFTER_J], leaves: AFTER_J },

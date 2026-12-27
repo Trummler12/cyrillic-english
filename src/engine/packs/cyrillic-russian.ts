@@ -52,6 +52,15 @@ const graphemes: Grapheme[] = [
   { text: 'ё', sounds: 'ɵ', after: PAIRED, softens: true },
   { text: 'ю', sounds: 'u', after: PAIRED, softens: true },
   { text: 'я', sounds: 'a', after: PAIRED, softens: true },
+  // Next to a soft consonant, у comes closer to ü, for which ю stands in "Мюллер", "Цюрих" and "юберменш".
+  { text: 'ю', sounds: 'ʉ', after: PAIRED, softens: true },
+  { text: 'ю', sounds: 'y', after: ['soft', 'hard'], penalty: 0.15 },
+  { text: 'ю', sounds: 'y', after: APART, penalty: 0.25 },
+  // A foreign ö without a consonant before it, as in "Эрстед" for "Ørsted".
+  { text: 'э', sounds: 'ø', after: APART, penalty: 0.2 },
+  // The weak e of German endings, as in "Мерседес" and "Порше".
+  { text: 'е', sounds: 'ɘ', after: [...PAIRED, 'soft', 'hard'], unstressed: true, penalty: 0.15 },
+  { text: 'э', sounds: 'ɘ', after: APART, unstressed: true, penalty: 0.15 },
   // ч and щ are always soft, so nothing changes there.
   { text: 'е', sounds: 'e', after: ['soft'] },
   { text: 'е', sounds: 'ɛ', after: ['soft'] },
