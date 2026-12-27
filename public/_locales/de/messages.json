@@ -471,5 +471,8 @@
         "content": "$2"
       }
     }
+  },
+  "noPair": {
+    "message": "Zurzeit wird keine Sprache in diesen Schriften umgeschrieben. Auswählen lassen sich die Sprachen in den Einstellungen jeder Schrift."
   }
 }

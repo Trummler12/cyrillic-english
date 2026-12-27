@@ -471,5 +471,8 @@
         "content": "$2"
       }
     }
+  },
+  "noPair": {
+    "message": "No language is respelled in these scripts at the moment. Languages can be chosen in the settings of each script."
   }
 }

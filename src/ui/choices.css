@@ -233,7 +233,7 @@ li:has(> .panel:not([hidden]) .on-colors) ~ li .on-colors {
   justify-content: flex-start;
   gap: 0.4rem;
 }
-.control[inert] {
+.panel [inert] {
   opacity: 0.4;
 }
 /* The marks stand between the name and the slider. */

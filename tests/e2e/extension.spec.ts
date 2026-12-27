@@ -344,6 +344,59 @@ test('a language that is left out of a script stays as it is', async ({ context,
   await expect(popup.getByRole('checkbox', { name: 'Respell German in Cyrillic' })).not.toBeChecked();
 });
 
+test('the popup tells when no language is left for any script', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(() => chrome.storage.sync.set({
+    languages: [{ id: 'en', variant: 'en-us', on: true }, { id: 'de', variant: 'de-de', on: true }],
+    scripts: [{ id: 'cyrillic', variant: 'cyrillic-russian', on: true }],
+    pairs: { 'de/cyrillic': false },
+  }));
+  await popup.reload();
+  const note = popup.locator('#no-pair');
+  await expect(popup.locator('#languages li[data-id="de"] input')).toBeChecked();
+  await expect(note).toBeHidden();
+  // The other language goes, and with it the last pair.
+  await popup.locator('#languages li[data-id="en"] input').uncheck();
+  await expect(note).toBeVisible();
+  await popup.reload();
+  await expect(note).toBeVisible();
+  await popup.locator('#scripts .settings').click();
+  await popup.locator('#scripts .pair input').last().check();
+  await expect(note).toBeHidden();
+  // The list of languages has a note of its own.
+  await popup.locator('#languages li[data-id="de"] input').uncheck();
+  await expect(note).toBeHidden();
+});
+
+test('the slider for rare letters rests while every language with such letters is left out', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(() => chrome.storage.sync.set({
+    languages: [{ id: 'en', variant: 'en-us', on: true }, { id: 'de', variant: 'de-de', on: true }],
+    scripts: [{ id: 'greek', variant: 'greek-modern', on: true }],
+  }));
+  await popup.reload();
+  // Only German has rare letters to favour in Greek.
+  const greek = popup.locator('#scripts li[data-id="greek"]');
+  const rare = greek.locator('.rare-letters');
+  const german = greek.locator('.pair input').last();
+  await greek.locator('.settings').click();
+  await greek.locator('.rare').fill('1');
+  await expect(rare.locator('.examples')).toContainText('familie');
+  await german.uncheck();
+  await expect(rare).toHaveAttribute('inert', '');
+  await expect(rare.locator('.examples')).toHaveText('');
+  await expect.poll(() => popup.evaluate(() => chrome.storage.sync.get())).toMatchObject({ pairs: { 'de/greek': false }, scripts: [{ rare: 1 }] });
+  // Also when the popup opens only now.
+  await popup.reload();
+  await greek.locator('.settings').click();
+  await expect(rare).toHaveAttribute('inert', '');
+  await german.check();
+  await expect(rare).not.toHaveAttribute('inert', '');
+  await expect(rare.locator('.examples')).toContainText('familie');
+});
+
 test('a slider that is still held keeps its value when the popup closes', async ({ context, extensionId }) => {
   const address = `chrome-extension://${extensionId}/popup.html`;
   const button = (popup: Page) => popup.locator('#scripts .settings');
