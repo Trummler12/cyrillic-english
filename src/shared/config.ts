@@ -20,6 +20,8 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   'cyrillic-bulgarian': { en: 83, de: 83 },
   // For the same reason as Serbian.
   'cyrillic-macedonian': { en: 83, de: 83 },
+  // "за" for "the" and other words with th are just above 82.
+  'cyrillic-mongolian': { en: 82 },
   // The usual spellings of ö, ü and ng are just below 85, such as "юба" for "über" and "динг" for "Ding".
   'cyrillic-russian': { de: 83 },
   // Words with ng, such as "кинг" and "динг", are just below 85.
