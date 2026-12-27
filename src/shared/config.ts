@@ -16,6 +16,8 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   'cyrillic-bulgarian': { en: 83, de: 83 },
   // The usual spellings of ö, ü and ng are just below 85, such as "юба" for "über" and "динг" for "Ding".
   'cyrillic-russian': { de: 83 },
+  // Words with ng or th, such as "კინგ" and "თინკ", are just below 85.
+  'georgian-mkhedruli': { en: 83, de: 83 },
   // Many good spellings are just below 85, such as "δε" for "the".
   'greek-modern': { en: 83 },
   // Korean has no f, v, z or th, so even the usual spellings of such words are far from the original.

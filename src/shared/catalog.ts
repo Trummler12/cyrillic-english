@@ -11,6 +11,7 @@ const scripts = {
     'cyrillic-bulgarian',
     'cyrillic-ukrainian',
   ],
+  georgian: ['georgian-mkhedruli'],
   greek: ['greek-modern'],
   hangul: ['hangul-korean'],
   kana: [
