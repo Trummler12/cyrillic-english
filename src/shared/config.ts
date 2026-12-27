@@ -12,7 +12,7 @@ export const DEFAULT_MATCH = 85;
  * depends on both. A new language starts with the usual value until it gets its own here.
  */
 export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Partial<Record<Language, number>>>>>> = {
-  // Words with ng or th, such as "կինգ" and "թինկ", are just below 85.
+  // Words with ng or th, such as "քինգ" and "թինք", are just below 85.
   'armenian-eastern': { en: 83, de: 83 },
   // There is no letter for a schwa, so that "the" and "a" are just above 80.
   'bengali-standard': { en: 80 },
@@ -37,6 +37,10 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   // Every consonant without a vowel gets one, so even the usual spellings of loanwords are far from the English sound.
   'kana-hiragana': { en: 80, de: 80 },
   'kana-katakana': { en: 80, de: 80 },
+  // For the same reason as Telugu.
+  'kannada-standard': { en: 80 },
+  // As in Bengali, "the" and "a" are just above 80.
+  'telugu-standard': { en: 80 },
   // A Thai syllable has one consonant at its end, so even the usual spellings of words with more, such as "ไทม์", are far from the original.
   'thai-standard': { en: 80, de: 80 },
 };
