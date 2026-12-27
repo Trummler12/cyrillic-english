@@ -21,6 +21,8 @@ describe('Kyrgyz Cyrillic', () => {
     ['ия at the end', 'ˈɪ n d i ə', 'индия'],
     ['ю for the short u too', 's ɪ k j ˈʊ ɹ ɪ t i', 'сикюрити'],
     ['е with a j at the start of a word', 'j ˈɛ s', 'ес'],
+    ['ё before a diphthong', 'j ˈoʊ', 'ёу'],
+    ['ия in German', 'v ˈiː ɐ', 'вия', 'de-de'],
     ['ү for ü', 'm ˈʏ n ç ɘ n', 'мүнхен', 'de-de'],
     ['өө for a long ö', 'ʃ ˈøː n', 'шөөн', 'de-de'],
     ['е for the j in "neue" too', 'n ˈɔɪ ɘ', 'ное', 'de-de'],
@@ -31,6 +33,6 @@ describe('Kyrgyz Cyrillic', () => {
   it.each((['en-us', 'en-gb', 'de-de'] as const).flatMap((dialect) => [[dialect, 0], [dialect, DEFAULT_RARE]] as const))('never writes a letter three times, begins with ң, or splits е, ю or я in the words of %s, with rare letters at %d', (dialect, strength) => {
     const { ipa } = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
     const spell = createRareTransliterator(createSpeller(packFor('cyrillic-kyrgyz', dialect)), { bonuses: BONUSES['cyrillic-kyrgyz'][dialect], strength, minMatch: DEFAULT_MATCH });
-    expect(ipa.map((one) => spell(one)?.text ?? '').filter((text) => /(.)\1\1|^ң|й[эеаю]|иэ/u.test(text))).toEqual([]);
+    expect(ipa.map((one) => spell(one)?.text ?? '').filter((text) => /(.)\1\1|^ң|й[эеаю]|иэ/u.test(text) || (dialect === 'de-de' && text.includes('йы')))).toEqual([]);
   });
 });
