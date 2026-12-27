@@ -49,6 +49,12 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | kana-katakana | en-us | 73 % (80 %) | 95 % | 87 % | 73 % | 43 % | 27 % | 15 % |
 | kana-katakana | en-gb | 72 % (80 %) | 95 % | 87 % | 72 % | 45 % | 29 % | 16 % |
 | kana-katakana | de-de | 87 % (80 %) | 100 % | 99 % | 87 % | 63 % | 38 % | 19 % |
+| kannada-standard | en-us | 100 % (80 %) | 100 % | 100 % | 100 % | 96 % | 75 % | 55 % |
+| kannada-standard | en-gb | 100 % (80 %) | 100 % | 100 % | 100 % | 91 % | 67 % | 49 % |
+| kannada-standard | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 89 % | 56 % |
+| telugu-standard | en-us | 100 % (80 %) | 100 % | 100 % | 100 % | 96 % | 75 % | 55 % |
+| telugu-standard | en-gb | 100 % (80 %) | 100 % | 100 % | 100 % | 91 % | 67 % | 49 % |
+| telugu-standard | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 89 % | 56 % |
 | thai-standard | en-us | 93 % (80 %) | 100 % | 100 % | 93 % | 74 % | 54 % | 37 % |
 | thai-standard | en-gb | 92 % (80 %) | 100 % | 99 % | 92 % | 74 % | 54 % | 35 % |
 | thai-standard | de-de | 92 % (80 %) | 100 % | 100 % | 92 % | 70 % | 44 % | 17 % |

@@ -30,6 +30,10 @@ import hangulKoreanRarity from './rarity/hangul-korean.json' with { type: 'json'
 import { kanaHiragana, kanaKatakana } from './kana.ts';
 import kanaHiraganaRarity from './rarity/kana-hiragana.json' with { type: 'json' };
 import kanaKatakanaRarity from './rarity/kana-katakana.json' with { type: 'json' };
+import { kannadaStandard } from './kannada-standard.ts';
+import kannadaStandardRarity from './rarity/kannada-standard.json' with { type: 'json' };
+import { teluguStandard } from './telugu-standard.ts';
+import teluguStandardRarity from './rarity/telugu-standard.json' with { type: 'json' };
 import { thaiStandard } from './thai-standard.ts';
 import thaiStandardRarity from './rarity/thai-standard.json' with { type: 'json' };
 
@@ -49,6 +53,8 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'hangul-korean': hangulKorean,
   'kana-hiragana': kanaHiragana,
   'kana-katakana': kanaKatakana,
+  'kannada-standard': kannadaStandard,
+  'telugu-standard': teluguStandard,
   'thai-standard': thaiStandard,
 };
 
@@ -84,5 +90,7 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'hangul-korean': values(hangulKoreanRarity),
   'kana-hiragana': values(kanaHiraganaRarity),
   'kana-katakana': values(kanaKatakanaRarity),
+  'kannada-standard': values(kannadaStandardRarity),
+  'telugu-standard': values(teluguStandardRarity),
   'thai-standard': values(thaiStandardRarity),
 };
