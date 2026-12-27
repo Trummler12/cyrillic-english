@@ -1,4 +1,4 @@
-import type { Dialect } from './catalog.ts';
+import type { Dialect, ScriptVariant } from './catalog.ts';
 
 /** Pronunciations per word; words the dictionary lacks are left out. */
 export type Pronunciations = Record<string, string[]>;
@@ -8,6 +8,13 @@ export interface LookupRequest {
   type: 'lookup';
   dialect: Dialect;
   words: string[];
+}
+
+/** Asks for the letters of a script, as only the background knows all scripts. */
+export interface LettersRequest {
+  type: 'letters';
+  variant: ScriptVariant;
+  dialect: Dialect;
 }
 
 /** Asks a tab for its address, which avoids the "tabs" permission. Only its topmost document answers. */

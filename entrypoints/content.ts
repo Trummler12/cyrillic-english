@@ -6,20 +6,21 @@ import { closestAcross } from '../src/dom/trees.ts';
 import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
-import { BONUSES, packFor } from '../src/engine/packs/index.ts';
+import { createLetterStore } from '../src/engine/letters.ts';
 import { createRareTransliterator } from '../src/engine/rarity.ts';
-import type { ScriptPack } from '../src/engine/script-pack.ts';
-import { createSpeller, type Speller, type Spelling, spellInFirst } from '../src/engine/transliterate.ts';
-import { type Dialect, known, type Language, LANGUAGES, matchOf, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
+import { type Spelling, spellInFirst } from '../src/engine/transliterate.ts';
+import { type Dialect, known, type Language, LANGUAGES, matchOf, SCRIPTS } from '../src/shared/catalog.ts';
 import { DEFAULT_RARE } from '../src/shared/config.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
-import type { AddressRequest, FrameBubble, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
+import type { AddressRequest, FrameBubble, LettersRequest, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 /** Longest wait, in milliseconds, for a page that never finishes loading. */
 const LOAD_LIMIT = 2000;
 /** Moving the slider by keyboard changes the setting many times in a row. */
 const SETTINGS_QUIET = 100;
+/** Until the scripts are asked for again, in milliseconds, if the background did not answer. */
+const RETRY_AFTER = 2000;
 /** Width and height, in CSS pixels, below which a frame holds nothing to read. */
 const SMALLEST_FRAME = 10;
 
@@ -95,8 +96,7 @@ export default defineContentScript({
   matchOriginAsFallback: true,
   runAt: 'document_idle',
   async main(ctx) {
-    // Kept, because each one remembers how sounds compare, whatever the sliders say.
-    const spellers = new Map<ScriptPack, Speller>();
+    const lettersOf = createLetterStore((variant, dialect) => browser.runtime.sendMessage({ type: 'letters', variant, dialect } satisfies LettersRequest));
     let respeller: Respeller | null = null;
     let tooltip: Tooltip | null = null;
     let shown = '';
@@ -104,13 +104,6 @@ export default defineContentScript({
     let base = '';
     let latest = 0;
     let wasExcluded = false;
-
-    function spellerFor(variant: ScriptVariant, dialect: Dialect): Speller {
-      const pack = packFor(variant, dialect);
-      let speller = spellers.get(pack);
-      if (!speller) spellers.set(pack, (speller = createSpeller(pack)));
-      return speller;
-    }
 
     function clear(): ReadonlyMap<Node, number> | undefined {
       const waiting = respeller?.stop();
@@ -156,18 +149,26 @@ export default defineContentScript({
         respeller?.setTints(tints);
         return;
       }
+      const loaded = active && await Promise.all([...dialects].map(async ([language, dialect], i) => [language, spellInFirst(
+        await Promise.all(wantedScripts.map(async ({ id, variant, rare, minMatches }) => {
+          const { speller, bonuses } = await lettersOf(variant, dialect);
+          const minMatch = minMatches[i]!;
+          return { id, minMatch, transliterate: createRareTransliterator(speller, { bonuses, strength: rare, minMatch }) };
+        })),
+      )] as const)).catch((error: unknown) => {
+        if (!ctx.isInvalid) console.warn('Cyrillic English: a script did not load', error);
+        return null;
+      });
+      // Noted down only now, as another change may have come in and taken over.
+      if (turn !== latest) return;
+      if (loaded === null) {
+        if (!ctx.isInvalid) refreshSoon(RETRY_AFTER);
+        return;
+      }
       shown = wanted;
       const sameBase = wantedBase === base;
       base = wantedBase;
-      const spellIn = active && new Map([...dialects].map(([language, dialect], i) => [language, spellInFirst(
-        wantedScripts.map(({ id, variant, rare, minMatches }) => ({
-          id,
-          minMatch: minMatches[i]!,
-          transliterate: createRareTransliterator(spellerFor(variant, dialect), {
-            bonuses: BONUSES[variant][dialect], strength: rare, minMatch: minMatches[i]!,
-          }),
-        })),
-      )]));
+      const spellIn = loaded && new Map(loaded);
       const spell = spellIn && ((language: Language, ipa: string): Spelling | null => spellIn.get(language)!(ipa));
       // Sliders change the spelling several times in a row, and the page should not jump back to its own spelling each time.
       if (spell && respeller && sameBase) {
@@ -205,9 +206,9 @@ export default defineContentScript({
 
     let started = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const refreshSoon = (): void => {
+    const refreshSoon = (wait = SETTINGS_QUIET): void => {
       clearTimeout(timer);
-      timer = setTimeout(() => void refresh(), SETTINGS_QUIET);
+      timer = setTimeout(() => void refresh(), wait);
     };
 
     browser.runtime.onMessage.addListener((message: AddressRequest | PageChange | FrameBubble, _sender, sendResponse) => {
@@ -240,8 +241,8 @@ export default defineContentScript({
     });
     onSettingsChanged(onVisible);
     // Many sites change the address without loading a new page.
-    if ('navigation' in window) window.navigation.addEventListener('currententrychange', refreshSoon, { signal: ctx.signal });
-    else ctx.addEventListener(window, 'wxt:locationchange', refreshSoon);
+    if ('navigation' in window) window.navigation.addEventListener('currententrychange', () => refreshSoon(), { signal: ctx.signal });
+    else ctx.addEventListener(window, 'wxt:locationchange', () => refreshSoon());
     await refresh();
   },
 });
