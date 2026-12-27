@@ -20,10 +20,18 @@ describe('Thai', () => {
     ['a short vowel with a consonant after it', 'n ˈɛ t', 'เน็ต'],
     ['ควี', 'k w ˈiː n', 'ควีน'],
     ['บอย', 'b ˈɔɪ', 'บอย'],
+    ['no ัว, which is "ua", in "about"', 'ə b ˈaʊ t', 'อะเบาต์'],
+    ['but in "tour"', 't ˈʊ ɹ', 'ทัวร์'],
+    ['the l of "child"', 'tʃ ˈaɪ l d', 'ไชล์ด์'],
+    ['"ear"', 'ˈɪ ɹ', 'เอียร์'],
+    ['อะ at the start', 'ə ɡ ˈɛ n', 'อะเก็น'],
+    ['but a long vowel in "early"', 'ˈɜː ɹ l i', 'เออร์ลี'],
+    ['an r that is heard', 'w ˈɜː ɹ i', 'เวอร์รี'],
+    ['เ-า in German', 'f ɛ ɐ k ˈaʊ f ɘ n', 'เฟอะเคาเฟน', 'de-de'],
     ['เ-ิ for ö', 'k ˈœ l n', 'เคิลน์'],
     ['the zw of German', 'ts v ˈaɪ', 'ไซว'],
-  ])('%s: %s', (_rule, ipa, expected) => {
-    const dialect = /œ|ts v/.test(ipa) ? 'de-de' : 'en-us';
+  ] as [string, string, string, 'de-de'?][])('%s: %s', (_rule, ipa, expected, language) => {
+    const dialect = language ?? (/œ|ts v/.test(ipa) ? 'de-de' : 'en-us');
     expect(createTransliterator(packFor('thai-standard', dialect))(ipa)!.text).toBe(expected);
   });
 

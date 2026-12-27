@@ -101,11 +101,12 @@ export function createSpeller(pack: ScriptPack): Speller {
     return [...best.values()];
   }
 
-  const moved = new RegExp(`\\${ONSET}([^${ONSET}${pack.leading}]*)([${pack.leading}]?)`, 'g');
+  const leading = pack.leading ?? '';
+  const moved = leading && new RegExp(`\\${ONSET}([^${ONSET}${leading}]*)([${leading}]?)`, 'g');
 
   /** The spelling as it is written: with the mark for stress only where there is a choice, the letters for the end of a word, and those of a Korean syllable as one. */
   function finish(text: string, vowels: number): string {
-    let result = (pack.leading ? text.replace(moved, '$2$1') : text).normalize('NFC');
+    let result = (moved ? text.replace(moved, '$2$1') : text).normalize('NFC');
     if (pack.accented) {
       result = vowels < 2 ? text.replaceAll(ACUTE, '')
         // A mark on the first of two vowels tells already that they are read apart.

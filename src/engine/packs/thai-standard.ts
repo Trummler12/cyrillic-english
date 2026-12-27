@@ -7,6 +7,8 @@ import { type Grapheme, ONSET, type Position, type ScriptPack } from '../script-
 const FIRST: Position = '~first';
 /** A short vowel in a form that needs a consonant after it. */
 const NEEDS: Position = '~needs';
+/** The same after ั, where a ว would make another vowel: ัว is "ua". */
+const NEEDS_A: Position = '~needs-a';
 /** A vowel that can end the syllable or have a consonant after it. */
 const OPEN: Position = '~open';
 /** After a consonant, or a vowel that takes none, such as ไ. */
@@ -46,7 +48,7 @@ const vowel = (text: string, sounds: string, leaves: Position = OPEN, limits: Pa
 ];
 /** Forms with and without a consonant after them. */
 const short = (closed: string, open: string, sounds: string, penalty = 0): Grapheme[] => [
-  ...vowel(closed, sounds, NEEDS, { length: 'short', notAtEnd: true, penalty }), ...vowel(open, sounds, CLOSED, { length: 'short', penalty }),
+  ...vowel(closed, sounds, closed === 'ั' ? NEEDS_A : NEEDS, { length: 'short', notAtEnd: true, penalty }), ...vowel(open, sounds, CLOSED, { length: 'short', penalty }),
 ];
 const glide: Partial<Grapheme> = { full: false };
 
@@ -55,6 +57,8 @@ const WITH_R: Partial<Grapheme> = { penalty: 0.2, except: ['en-gb'] };
 
 const vowels: Grapheme[] = [
   ...short('ั', 'ะ', 'a'), ...vowel('าร์', 'a r', OPEN, { except: ['en'], penalty: 0.2 }), ...vowel('อร์', 'ɔ r', OPEN, { except: ['en'], penalty: 0.2 }), ...vowel('า', 'a', OPEN, { length: 'long' }),
+  // A word that begins with a schwa: "อะเบาต์".
+  { text: `${ONSET}อะ`, sounds: 'ə', after: ['start'], leaves: CLOSED, full: true, strict: true, length: 'short' },
   // As in "คลับ" for "club".
   ...short('ั', 'ะ', 'ʌ', 0.15),
   ...vowel('ิ', 'ɪ'), ...vowel('ี', 'i'), ...vowel('ุ', 'ʊ'), ...vowel('ู', 'u'),
@@ -74,7 +78,11 @@ const vowels: Grapheme[] = [
   // The r is written but silent: "การ์ด", "ฟอร์ม", "เบียร์", "ชัวร์", "แคร์".
   ...vowel('าร์', 'ɑ ɹ', OPEN, WITH_R), ...vowel('อร์', 'ɔ ɹ', OPEN, WITH_R),
   ...vowel('เิร์', 'ɜ ɹ', NEEDS, { ...WITH_R, notAtEnd: true }), ...vowel('เอร์', 'ɜ ɹ', CLOSED, WITH_R), ...vowel('เอร์', 'ə ɹ', CLOSED, WITH_R),
-  ...['i ɹ', 'ɪ ɹ'].flatMap((sounds) => vowel('เียร์', sounds, OPEN, WITH_R)), ...['u ɹ', 'ʊ ɹ'].flatMap((sounds) => vowel('ัวร์', sounds, CLOSED, WITH_R)), ...vowel('แร์', 'ɛ ɹ', OPEN, WITH_R),
+  ...['i ɹ', 'ɪ ɹ'].flatMap((sounds) => vowel('เียร์', sounds, OPEN, WITH_R)).map((one) => (one.after!.includes(FIRST) ? one : { ...one, after: ['start'] as Position[] })), ...['u ɹ', 'ʊ ɹ'].flatMap((sounds) => vowel('ัวร์', sounds, CLOSED, WITH_R)), ...vowel('แร์', 'ɛ ɹ', OPEN, WITH_R),
+  // As in "แวมไพร์" for "vampire".
+  ...vowel('ไร์', 'a j ɹ', CLOSED, { ...WITH_R, ...glide }),
+  // It is heard before another vowel, as in "เวอร์รี" for "worry".
+  { text: `เอร์${ONSET}ร`, sounds: 'ɜ ɹ', after: [FIRST], leaves: FIRST, full: true, strict: true, notAtEnd: true, ...WITH_R },
   // German has one in other places, as in "ฮัมบวร์ค" for "Hamburg".
 ];
 
@@ -85,9 +93,9 @@ const LASTS: readonly (readonly [string, string, number])[] = [
   ['ช', 't͡ ʃ', 0.25], ['ช', 'ʃ', 0.25], ['จ', 'd͡ ʒ', 0.25], ['ช', 'ʒ', 0.3], ['ล', 'l', 0.2], ['ค', 'x', 0.25], ['ซ', 't͡ s', 0.25],
 ];
 const lasts: Grapheme[] = [{ text: 'ร์', sounds: 'r', after: [OPEN], leaves: CLOSED, except: ['en-gb'], penalty: 0.25 }, ...LASTS.flatMap(([text, sounds, penalty]): Grapheme[] => [
-  { text, sounds, after: [NEEDS, OPEN], leaves: CLOSED, strict: true, penalty },
+  { text, sounds, after: text === 'ว' ? [NEEDS, OPEN] : [NEEDS, NEEDS_A, OPEN], leaves: CLOSED, strict: true, penalty },
   // "ไทม์", "แบงก์". Those who know the word may still say them.
-  { text: `${text}์`, sounds, after: [CLOSED], leaves: CLOSED, strict: true, penalty: 0.35 },
+  { text: `${text}์`, sounds, after: [CLOSED], leaves: CLOSED, strict: true, penalty: 0.34 },
 ])];
 
 export const thaiStandard: ScriptPack = {
