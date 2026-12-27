@@ -55,9 +55,9 @@ Share of running words respelled, by minimum match, as printed by `npm run rate:
 | greek-modern | en-us | 93 % (83 %) | 100 % | 99 % | 95 % | 86 % | 51 % | 31 % |
 | greek-modern | en-gb | 88 % (83 %) | 100 % | 99 % | 95 % | 78 % | 45 % | 27 % |
 | greek-modern | de-de | 93 % (85 %) | 100 % | 100 % | 99 % | 93 % | 72 % | 40 % |
-| hangul-korean | en-us | 85 % (75 %) | 93 % | 85 % | 78 % | 63 % | 37 % | 22 % |
+| hangul-korean | en-us | 85 % (75 %) | 93 % | 85 % | 79 % | 63 % | 37 % | 22 % |
 | hangul-korean | en-gb | 84 % (75 %) | 93 % | 84 % | 78 % | 65 % | 39 % | 22 % |
-| hangul-korean | de-de | 92 % (75 %) | 99 % | 92 % | 84 % | 59 % | 34 % | 17 % |
+| hangul-korean | de-de | 92 % (75 %) | 99 % | 92 % | 84 % | 58 % | 33 % | 17 % |
 | kana-hiragana | en-us | 87 % (75 %) | 95 % | 87 % | 73 % | 43 % | 27 % | 15 % |
 | kana-hiragana | en-gb | 87 % (75 %) | 95 % | 87 % | 72 % | 45 % | 29 % | 16 % |
 | kana-hiragana | de-de | 87 % (80 %) | 100 % | 99 % | 87 % | 63 % | 38 % | 19 % |

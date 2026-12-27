@@ -2,10 +2,13 @@ import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
 
 // How loanwords are written follows the rules of 1986 on the spelling of loanwords (외래어 표기법).
 // Letters that sound the same, such as ㅐ and ㅔ, are not up for choice there, so the pack is `distinct`.
+// The rules differ by language. Those for English are its own; the others, given for German, are what most languages have.
 // The letters of a syllable are found one by one; the engine puts them together to a block: ᄏ, ᅢ and ᆺ to 캣.
 
 /** A first consonant, which needs a vowel. The others differ in how that vowel is written or read. */
 const FIRST: Position = '~first';
+/** n, m and r, after which the "-al" of "signal" is "널", not "늘" as in "애플". */
+const FIRST_VOICED: Position = '~first-voiced';
 const FIRST_S: Position = '~first-s';
 const FIRST_SH: Position = '~first-sh';
 /** k, g and h, which form one syllable with a w: "쿼터", but "스위트". */
@@ -23,7 +26,7 @@ const STOPPED: Position = '~stopped';
 const CLOSED: Position = '~closed';
 const NG: Position = '~ng';
 
-const PLAIN = [FIRST, FIRST_BACK, FIRST_J];
+const PLAIN = [FIRST, FIRST_VOICED, FIRST_BACK, FIRST_J];
 const FIRSTS = [...PLAIN, FIRST_S, FIRST_SH];
 const OPEN = [SHORT, LONG];
 /** Where the next syllable can begin. */
@@ -34,7 +37,7 @@ const NOT_STOPPED = DONE.filter((position) => position !== STOPPED);
 const NONE = 'ᄋ';
 
 const first = (text: string, sounds: string, penalty = 0, leaves = FIRST, after = DONE): Grapheme =>
-  ({ text, sounds, after, leaves, penalty, notAtEnd: true });
+  ({ text, sounds, after, leaves, penalty, notAtEnd: true, strict: true });
 
 /** f, v and th: Korean has no sound that is close, but there is a usual letter. */
 const FAR = 0.45;
@@ -47,11 +50,11 @@ const firsts: Grapheme[] = [
   // There is no z, and ㅅ would have no voice. The others are just as far from what Korean has.
   first('ᄌ', 'z', 0.24, FIRST_J), first('ᄑ', 'f', FAR), first('ᄇ', 'v', FAR), first('ᄃ', 'ð', FAR), first('ᄉ', 'θ', 0.42),
   // The z and pf of German: "차이트" for "Zeit".
-  first('ᄎ', 't͡ s', 0.09, FIRST_J), first('ᄑ', 'p f', 0.25),
-  first('ᄂ', 'n', 0, FIRST, NOT_STOPPED), first('ᄆ', 'm', 0, FIRST, NOT_STOPPED),
-  first('ᄅ', 'ɾ', 0, FIRST, NOT_STOPPED),
+  first('ᄎ', 't͡ s', 0.09, FIRST_J), { ...first('ᄎ', 't͡ s', 0.09, FIRST_J, ['start']), strict: false }, first('ᄑ', 'p f', 0.25),
+  first('ᄂ', 'n', 0, FIRST_VOICED, NOT_STOPPED), first('ᄆ', 'm', 0, FIRST_VOICED, NOT_STOPPED),
+  first('ᄅ', 'ɾ', 0, FIRST_VOICED, NOT_STOPPED),
   // An l is written twice between vowels, or it would be read as an r: "멜로디".
-  first('ᆯᄅ', 'l', 0, FIRST, [...OPEN, ADDED, ROLLED]),
+  first('ᆯᄅ', 'l', 0, FIRST_VOICED, [...OPEN, ADDED, ROLLED]),
 ];
 
 /** How far the usual letter for a vowel is from it, where Korean has none that is close. */
@@ -73,33 +76,39 @@ const W_VOWELS: typeof VOWELS = [
   ['ᅫ', 'w æ', USUAL], ['ᅯ', 'w ə', USUAL], ['ᅯ', 'w ɜ', USUAL], ['ᅯ', 'w o̞', USUAL],
 ];
 
-/** A short and a long vowel. The one of "hot" counts as short, as it is only marked as long in American: "핫". */
+/** A short and a long vowel. In American, the one of "hot" is marked as long, but counts as short: "핫". */
 function vowel(text: string, sounds: string, penalty: number, after: Position[]): Grapheme[] {
-  const either = { text, sounds, penalty, after, full: true };
+  const either = { text, sounds, penalty, after, full: true, strict: true };
+  const long: Grapheme = { ...either, length: 'long', leaves: LONG };
   return [
     { ...either, length: 'short', leaves: SHORT },
-    // The penalty keeps the long a of "Rad" from being taken for it.
-    { ...either, length: 'long', ...(sounds.endsWith('ɑ') ? { leaves: SHORT, penalty: 0.17 } : { leaves: LONG }) },
+    ...(sounds.endsWith('ɑ') ? [{ ...long, leaves: SHORT, only: ['en-us'] as const }, { ...long, except: ['en-us'] as const }] : [long]),
   ];
 }
 /** After a first consonant and without one. An r after a close vowel is read as another vowel: "이어" for "ear". */
 const both = (text: string, sounds: string, penalty: number, before: Position[], alone: Position[]): Grapheme[] => [
   ...vowel(text, sounds, penalty, before), ...vowel(NONE + text, sounds, penalty, alone),
   ...(/[iu]$|e̞$/.test(sounds) ? [[text, before], [NONE + text, alone]] as const : []).map(([letters, after]): Grapheme => (
-    { text: `${letters}어`, sounds: `${sounds} ɹ`, after: [...after], leaves: LONG, penalty: Math.hypot(penalty, 0.2) })),
+    { text: `${letters}어`, sounds: `${sounds} ɹ`, after: [...after], leaves: LONG, penalty: Math.hypot(penalty, 0.2), strict: true })),
 ];
 
 const BEFORE_VOWEL: Position[] = ['start', SHORT, LONG, NG];
 const BEFORE_J = [...BEFORE_VOWEL, ADDED, ROLLED];
-/** As in "올웨이즈" and "백워드". */
-const BEFORE_W = [...BEFORE_J, CLOSED, STOPPED];
+/** As in "올웨이즈". A stop gets a vowel there: "네트워크". */
+const BEFORE_W = [...BEFORE_J, CLOSED];
 
 const vowels: Grapheme[] = [
   ...VOWELS.concat([['ᅡ', 'ɑ', 0.13]]).flatMap(([text, sounds, penalty]) => both(text, sounds, penalty,
     // ㅅ before ㅣ is the one of "she".
     sounds === 'i' || sounds === 'y' ? PLAIN : [...PLAIN, FIRST_S], BEFORE_VOWEL)),
   ...vowel('ᅵ', 'i', 0.2, [FIRST_S]), ...vowel('ᅱ', 'y', 0.2, [FIRST_S]),
-  ...J_VOWELS.flatMap(([text, sounds, penalty]) => both(text, sounds, penalty, [FIRST, FIRST_S, FIRST_BACK], BEFORE_J)),
+  ...J_VOWELS.flatMap(([text, sounds, penalty]) => [
+    ...both(text, sounds, penalty, [FIRST, FIRST_VOICED, FIRST_S, FIRST_BACK], []).map((grapheme) => (sounds === 'j u' ? grapheme : { ...grapheme, only: ['en'] as const })),
+    ...both(text, sounds, penalty, [], BEFORE_J),
+  ]),
+  // Other languages have an i there, except before u: "이디오트" for "Idiot", but "콤퓨터".
+  ...([['ᅵ아', 'a'], ['ᅵ오', 'o̞'], ['ᅵ에', 'e̞']] as const).flatMap(([text, sound]) => (
+    vowel(text, `j ${sound}`, 0.03, [FIRST, FIRST_VOICED, FIRST_S, FIRST_BACK]).map((grapheme) => ({ ...grapheme, except: ['en'] as const })))),
   ...([['ᅵ아', 'a'], ['ᅵ어', 'ʌ'], ['ᅵ오', 'o̞'], ['ᅮ', 'u'], ['ᅵ에', 'e̞']] as const).flatMap(([text, sound]) => vowel(text, `j ${sound}`, 0.03, [FIRST_J])),
   ...W_VOWELS.flatMap(([text, sounds, penalty]) => both(text, sounds, penalty, [FIRST_BACK], BEFORE_W)),
   // The sound of "she" is ㅅ with the vowels that otherwise follow a j: "쇼핑".
@@ -110,6 +119,9 @@ const vowels: Grapheme[] = [
   ...both('ᅵ', 'j i', 0.08, FIRSTS, BEFORE_J), ...both('ᅮ', 'w u', 0.08, FIRSTS, BEFORE_W),
   // As in "플레이어", "파이어" and "밀리언".
   ...vowel('이어', 'j ə', 0.13, OPEN), ...vowel('ᅵ어', 'j ə', 0.13, FIRSTS), ...vowel('여', 'j ə', USUAL, ['start', NG, ADDED, ROLLED]),
+  { text: '즐', sounds: 'z ə l', after: DONE, leaves: CLOSED, penalty: 0.27 },
+  // As in "레귤러" and "앰뷸런스".
+  { text: 'ᅲᆯᄅ', sounds: 'j ə l', after: [FIRST, FIRST_BACK], leaves: FIRST_VOICED, penalty: 0.13, notAtEnd: true, strict: true },
   // The same in German: "파밀리에" for "Familie", "프라우엔" for "Frauen".
   ...vowel('ᅵ에', 'j ɘ', 0.06, FIRSTS), ...vowel('이에', 'j ɘ', 0.06, OPEN), ...vowel('우에', 'w ɘ', 0.06, OPEN),
   // The one of "boat" is a plain ㅗ: "보트".
@@ -124,7 +136,7 @@ const vowels: Grapheme[] = [
   { text: '이', sounds: 'j', after: [SHORT], leaves: LONG, penalty: 0.08 },
   { text: '우', sounds: 'w', after: [SHORT], leaves: LONG, penalty: 0.08 },
   // "애플" and "테이블": hardly a vowel at all.
-  { text: 'ᅳᆯ', sounds: 'ə l', after: FIRSTS, leaves: CLOSED, penalty: 0.12 },
+  { text: 'ᅳᆯ', sounds: 'ə l', after: [FIRST, FIRST_BACK, FIRST_S], leaves: CLOSED, penalty: 0.12 },
 ];
 
 const lasts: Grapheme[] = [
@@ -134,10 +146,11 @@ const lasts: Grapheme[] = [
   ...([['ᆫ', 'n'], ['ᆷ', 'm'], ['ᆯ', 'l']] as const).map(([text, sounds]): Grapheme => ({ text, sounds, after: [ADDED], leaves: CLOSED, penalty: 0.15 })),
   { text: 'ᆼ', sounds: 'ŋ', after: OPEN, leaves: NG },
   { text: 'ᆯ', sounds: 'l', after: [...OPEN, ROLLED], leaves: CLOSED },
-  { text: 'ᆨ', sounds: 'k', after: [SHORT], leaves: STOPPED },
-  // ㅅ is read as a t at the end of a syllable.
-  { text: 'ᆺ', sounds: 't', after: [SHORT], leaves: STOPPED },
-  { text: 'ᆸ', sounds: 'p', after: [SHORT], leaves: STOPPED },
+  // ㅅ is read as a t at the end of a syllable. Only English has it at the end of a word: "슈타트".
+  ...([['ᆨ', 'k'], ['ᆺ', 't'], ['ᆸ', 'p']] as const).flatMap(([text, sounds]): Grapheme[] => [
+    { text, sounds, after: [SHORT], leaves: STOPPED, only: ['en'] },
+    { text, sounds, after: [SHORT], leaves: STOPPED, except: ['en'], notAtEnd: true },
+  ]),
   // As in "필름".
   { text: 'ᆯ름', sounds: 'l m', after: OPEN, leaves: CLOSED, penalty: 0.2 },
   { text: 'ᆯ른', sounds: 'l n', after: OPEN, leaves: CLOSED, penalty: 0.2 },
@@ -153,22 +166,23 @@ const alone: Grapheme[] = ([
   ['즈', 'z', 0.31], ['프', 'f', FAR], ['브', 'v', FAR], ['드', 'ð', FAR], ['스', 'θ', 0.42], ['프', 'p f', 0.3], ['츠', 't͡ s', WHISPERED],
   // As in "캐츠" and "키즈".
   ['츠', 't s', 0.18], ['즈', 'd z', HEARD],
-] as const).map(([text, sounds, penalty]) => ({ text, sounds, after: DONE, leaves: ADDED, penalty }));
+] as const).map(([text, sounds, penalty]) => ({ text, sounds, after: DONE, leaves: ADDED, penalty, strict: true }));
 
 export const hangulKorean: ScriptPack = {
   lang: 'ko',
   distinct: true,
   example: '가나다',
-  graphemes: [
+  graphemes: ([
     ...firsts, ...vowels, ...lasts, ...alone,
-    // "플래시", but "슈러브".
-    { text: '시', sounds: 'ɕ', after: DONE, leaves: ADDED, penalty: WHISPERED, atEnd: true },
-    { text: '슈', sounds: 'ɕ', after: DONE, leaves: ADDED, penalty: WHISPERED, notAtEnd: true },
+    // "플래시", but "슈러브"; in German always "슈": "멘슈".
+    { text: '시', sounds: 'ɕ', after: DONE, leaves: ADDED, penalty: WHISPERED, atEnd: true, only: ['en'] },
+    { text: '슈', sounds: 'ɕ', after: DONE, leaves: ADDED, penalty: WHISPERED, notAtEnd: true, only: ['en'] },
+    { text: '슈', sounds: 'ɕ', after: DONE, leaves: ADDED, penalty: WHISPERED, except: ['en'] },
     { text: '므', sounds: 'm', after: NOT_STOPPED, leaves: ADDED, penalty: 0.4 },
     { text: '느', sounds: 'n', after: NOT_STOPPED, leaves: ADDED, penalty: 0.4 },
     // The r of German before a consonant: "카를" for "Karl".
     { text: '르', sounds: 'ʁ', after: NOT_STOPPED, leaves: ROLLED, penalty: HEARD },
     // The one of English is dropped there, as in "파트", or read as a vowel, as in "이어".
     { text: '', sounds: 'ɹ', after: OPEN, leaves: LONG, penalty: 0.25 },
-  ].map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })),
+  ] satisfies Grapheme[] as Grapheme[]).map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })),
 };

@@ -1,8 +1,9 @@
 import { browser } from 'wxt/browser';
 import { PART_NAMES } from '../../src/dom/parts.ts';
 import { matchesOf, parseSample, type Sample } from '../../src/engine/coverage.ts';
-import { BONUSES, PACKS } from '../../src/engine/packs/index.ts';
+import { BONUSES, packFor, PACKS } from '../../src/engine/packs/index.ts';
 import { rareExamples } from '../../src/engine/rarity.ts';
+import type { ScriptPack } from '../../src/engine/script-pack.ts';
 import { cached, createSpeller, createTransliterator, type Speller, type Worth } from '../../src/engine/transliterate.ts';
 import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
 import {
@@ -102,7 +103,7 @@ function estimate({ variant: dialect }: LanguageChoice, { variant }: ScriptChoic
   let result = estimates.get(key);
   if (!result) {
     result = sampleOf(dialect).then(async ({ weights, ipa }) => {
-      const transliterate = createTransliterator(PACKS[variant]);
+      const transliterate = createTransliterator(packFor(variant, dialect));
       const matches: number[] = [];
       while (matches.length < ipa.length) {
         matches.push(...matchesOf({ ipa: ipa.slice(matches.length, matches.length + ESTIMATE_STEP) }, transliterate));
@@ -116,15 +117,16 @@ function estimate({ variant: dialect }: LanguageChoice, { variant }: ScriptChoic
   return result;
 }
 
-const spellers = new Map<ScriptVariant, Speller>();
-function spellerOf(variant: ScriptVariant): Speller {
-  let speller = spellers.get(variant);
+const spellers = new Map<ScriptPack, Speller>();
+function spellerOf(variant: ScriptVariant, dialect: Dialect): Speller {
+  const pack = packFor(variant, dialect);
+  let speller = spellers.get(pack);
   if (!speller) {
-    const create = createSpeller(PACKS[variant]);
+    const create = createSpeller(pack);
     // The examples need the same few spellings again whenever a slider moves.
     const kept = cached((_key, worth: Worth) => cached(create(worth)));
     speller = (worth = {}) => kept(JSON.stringify(worth), worth);
-    spellers.set(variant, speller);
+    spellers.set(pack, speller);
   }
   return speller;
 }
@@ -186,7 +188,7 @@ const match = matchSettings({
     examples: async (strength, matches) => {
       const language = rareLanguage(script.variant);
       if (!language) return [];
-      return rareExamples(await exampleWordsOf(language), spellerOf(script.variant), {
+      return rareExamples(await exampleWordsOf(language), spellerOf(script.variant, language.variant), {
         bonuses: BONUSES[script.variant][language.variant],
         strength,
         minMatch: matchOf(matches, language.variant, script.variant),

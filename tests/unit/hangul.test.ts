@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseSample } from '../../src/engine/coverage.ts';
-import { hangulKorean } from '../../src/engine/packs/hangul.ts';
+import { packFor } from '../../src/engine/packs/index.ts';
 import { createTransliterator } from '../../src/engine/transliterate.ts';
 
-const spell = createTransliterator(hangulKorean);
+const [american, british, german] = (['en-us', 'en-gb', 'de-de'] as const).map((dialect) => createTransliterator(packFor('hangul-korean', dialect)));
 
 describe('Hangul', () => {
   it.each([
@@ -43,6 +43,21 @@ describe('Hangul', () => {
     ['어 for an r after a close vowel', 'n ˈɪ ɹ', '니어'],
     ['리언', 'm ˈɪ l j ə n', '밀리언'],
     ['ㅛ and others after j', 'j ˈɛ l oʊ', '옐로'],
+    ['널, but 플 and 들', 's ˈɪ ɡ n ə l', '시그널'],
+    ['셜', 's p ˈɛ ʃ ə l', '스페셜'],
+    ['즐', 'p ˈʌ z ə l', '퍼즐'],
+    ['no ㅊ for t and s of two syllables', 'aʊ t s ˈaɪ d', '아우트사이드'],
+    ['two vowels', 's ˈiː ɪ ŋ', '시잉'],
+    ['퓰', 'p ˈɑː p j ə l ə ɹ', '파퓰러'],
+    ['ㅡ before w', 'n ˈɛ t w ɜː ɹ k', '네트워크'],
+  ])('%s: %s', (_rule, ipa, expected) => expect(american!(ipa)!.text).toBe(expected));
+
+  it('keeps "part" and "hot" apart in British, where only one is long', () => {
+    expect(british!('p ˈɑː t')!.text).toBe('파트');
+    expect(british!('h ˈɒ t')!.text).toBe('홋');
+  });
+
+  it.each([
     ['ㅚ for ö', 'k ˈœ l n', '쾰른'],
     ['르 for the r of German', 'ˈa ʁ m', '아름'],
     ['ㅊ for the z of German', 'ts ˈaɪ t', '차이트'],
@@ -50,11 +65,16 @@ describe('Hangul', () => {
     ['no ㅛ after ㅊ', 'n a ts j ˈoː n', '나치온'],
     ['ㅡ after a long a', 'ʁ ˈaː t', '라트'],
     ['흐 for ch', 'b ˈa x', '바흐'],
+    ['ㅡ at the end', 'ʃ t ˈa t', '슈타트'],
+    ['ㅡ at the end', 'ɡ ɘ h ˈøː ɐ t', '게회어트'],
+    ['슈 at the end', 'm ˈɛ n ʃ', '멘슈'],
+    ['ㅣ before a vowel', 'i d j ˈoː t', '이디오트'],
     ['우에', 'f ʁ ˈaʊ ɘ n', '프라우엔'],
-  ])('%s: %s', (_rule, ipa, expected) => expect(spell(ipa)!.text).toBe(expected));
+  ])('%s: %s', (_rule, ipa, expected) => expect(german!(ipa)!.text).toBe(expected));
 
-  it.each(['en-us', 'en-gb', 'de-de'])('puts the letters of all words of %s together to syllables that can follow each other', (dialect) => {
+  it.each(['en-us', 'en-gb', 'de-de'] as const)('puts the letters of all words of %s together to syllables that can follow each other', (dialect) => {
     const sample = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
+    const spell = createTransliterator(packFor('hangul-korean', dialect));
     const spelled = sample.ipa.map((ipa) => spell(ipa)?.text ?? '');
     expect(spelled.filter((text) => !/^[가-힣]+$/.test(text))).toEqual([]);
     // After ㅈ and ㅊ, loanwords have neither ㅑ nor its like.

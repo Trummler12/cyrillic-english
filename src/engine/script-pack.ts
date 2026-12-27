@@ -1,3 +1,5 @@
+import type { Dialect, Language } from '../shared/catalog.ts';
+
 /**
  * What a grapheme follows: the word start, a consonant or a vowel (j and w count as vowels).
  * "hard" and "soft" are consonants that stay so whatever letter comes next. The others are for letters
@@ -27,6 +29,15 @@ export interface Grapheme {
   joins?: boolean;
   /** Limits the reading to unstressed syllables. */
   unstressed?: boolean;
+  /** Keeps an affricate or a glide in its sounds from standing for two sounds or a full vowel: "outside" has no ts. */
+  strict?: boolean;
+  /**
+   * Limits it to words of these languages or dialects, or rules them out, where the script has a habit of
+   * its own for one. The usual reading should be the one without a limit or with `except`, so that a new
+   * language has it from the start.
+   */
+  only?: readonly (Language | Dialect)[];
+  except?: readonly (Language | Dialect)[];
   /** What it leaves behind for the next one, where its last sound does not tell. */
   leaves?: Position;
   /** A vowel that softens the consonant before it. */
