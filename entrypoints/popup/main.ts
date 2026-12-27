@@ -7,10 +7,11 @@ import type { ScriptPack } from '../../src/engine/script-pack.ts';
 import { cached, createSpeller, createTransliterator, type Speller, type Worth } from '../../src/engine/transliterate.ts';
 import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
 import {
-  type Dialect, known, type LanguageChoice, LANGUAGES, lookalikeOf, matchOf, newLanguage, newScript, type ScriptChoice, SCRIPTS, type ScriptVariant,
+  type Dialect, known, type Language, type LanguageChoice, LANGUAGES, lookalikeOf, matchOf, newLanguage, newScript, type Script, type ScriptChoice, SCRIPTS, type ScriptVariant,
 } from '../../src/shared/catalog.ts';
 import { exclusionOf, isSame, pageOf, type Reach, reachOf, siteOf, withExclusion } from '../../src/shared/exclusions.ts';
 import type { AddressRequest, LookupRequest, Pronunciations } from '../../src/shared/messages.ts';
+import { OWN_LANGUAGE_NAMES, OWN_SCRIPT_NAMES } from '../../src/shared/own-names.ts';
 import { changeExcluded, loadHints, loadSettings, saveHints, saveSettings, type Settings } from '../../src/shared/settings.ts';
 import { showChoices } from '../../src/ui/choices.ts';
 import { byId, localize, translate } from '../../src/ui/dom.ts';
@@ -248,6 +249,7 @@ showChoices(byId('languages'), {
     match.update();
   },
   nameOf: languageName,
+  ownNameOf: (id) => OWN_LANGUAGE_NAMES[id as Language],
   variantName,
   texts: { ...texts, add: translate('addLanguage'), none: translate('noLanguage'), help: translate('helpLanguages') },
 });
@@ -270,6 +272,7 @@ showChoices(byId('scripts'), {
     match.update();
   },
   nameOf: scriptName,
+  ownNameOf: (id) => OWN_SCRIPT_NAMES[id as Script],
   variantName,
   settings: match.of,
   colors: (script, save) => tintSettings(script, huesOf(scripts)[scripts.indexOf(script)]!, {

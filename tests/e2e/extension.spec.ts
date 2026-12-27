@@ -283,6 +283,23 @@ test('a failure that is told only after the next change was saved does not matte
   expect(await popup.evaluate(() => chrome.storage.sync.get())).toMatchObject({ showIpa: false, enabled: false });
 });
 
+test('languages and scripts on offer show their own names', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.locator('#scripts .add').click();
+  const offer = (list: string, id: string) => popup.locator(`${list} .offers [data-id="${id}"]`);
+  await expect(offer('#scripts', 'georgian').locator('span')).toHaveText(['Georgian', 'ქართული']);
+  await expect(offer('#scripts', 'georgian').locator('.own')).toHaveAttribute('lang', 'ka');
+  // In one column at the right, and no name is cut off.
+  const rights = await popup.locator('#scripts .own').evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().right)));
+  expect(new Set(rights).size).toBe(1);
+  expect(await popup.locator('#scripts .offers').evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+  await popup.locator('#languages .add').click();
+  await expect(offer('#languages', 'de').locator('span')).toHaveText(['German', 'Deutsch']);
+  // The same name twice would say nothing.
+  await expect(offer('#languages', 'en').locator('span')).toHaveText(['English']);
+});
+
 test('capitals of a page leave Georgian alone, as its capitals are other letters', async ({ context, extensionId }) => {
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
