@@ -4,6 +4,9 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 
 | Script | Dialect | At its default | 70 % | 75 % | 80 % | 85 % | 90 % | 95 % |
 |---|---|---|---|---|---|---|---|---|
+| armenian-eastern | en-us | 91 % (83 %) | 100 % | 97 % | 92 % | 90 % | 71 % | 35 % |
+| armenian-eastern | en-gb | 91 % (83 %) | 100 % | 97 % | 92 % | 89 % | 62 % | 37 % |
+| armenian-eastern | de-de | 100 % (83 %) | 100 % | 100 % | 100 % | 100 % | 75 % | 43 % |
 | bengali-standard | en-us | 94 % (85 %) | 100 % | 100 % | 95 % | 94 % | 76 % | 49 % |
 | bengali-standard | en-gb | 92 % (85 %) | 100 % | 100 % | 94 % | 92 % | 69 % | 47 % |
 | bengali-standard | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 89 % | 61 % |
