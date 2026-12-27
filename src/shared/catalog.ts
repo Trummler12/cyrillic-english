@@ -14,6 +14,7 @@ const scripts = {
     'cyrillic-serbian',
     'cyrillic-ukrainian',
   ],
+  devanagari: ['devanagari-hindi'],
   georgian: ['georgian-mkhedruli'],
   greek: ['greek-modern'],
   hangul: ['hangul-korean'],
