@@ -43,8 +43,8 @@ const graphemes: Grapheme[] = [
   { text: 'и', sounds: 'ɪ', leaves: AFTER_I }, { text: 'у', sounds: 'ʊ' },
   // The weak vowel of "кыз", also at the end of a word, as in "жакшы".
   { text: 'ы', sounds: 'ə', notAfter: [AFTER_J], notAtEnd: true, penalty: 0.05 }, { text: 'ы', sounds: 'ə', notAfter: [AFTER_J, AFTER_I, after('и')], atEnd: true, penalty: 0.05 },
-  // As in "Австралия".
-  ...['i', 'ɪ'].map((i): Grapheme => ({ text: 'ия', sounds: `${i} ə`, atEnd: true, unstressed: true, penalty: 0.12 })), ...['i', 'ɪ'].map((i): Grapheme => ({ text: 'иы', sounds: `${i} ə`, atEnd: true, penalty: 0.13 })), { text: 'ия', sounds: 'i a' },
+  // As in "Австралия". A stressed ɪə is a diphthong, as in "here".
+  { text: 'ия', sounds: 'i ə', atEnd: true, penalty: 0.12 }, { text: 'ия', sounds: 'ɪ ə', atEnd: true, unstressed: true, penalty: 0.12 }, { text: 'иы', sounds: 'ɪ ə', atEnd: true, penalty: 0.13 }, { text: 'ия', sounds: 'i a' },
   same('а', 'a'), same('а', 'ə'), same('и', 'ɪ'), same('и', 'i'), same('е', 'ɘ'), same('э', 'ɘ'), same('у', 'ʊ'),
 
   // As in "уикенд" and "хаус". Before another у it is в, as in "Голливуд".
@@ -52,10 +52,10 @@ const graphemes: Grapheme[] = [
   { text: 'й', sounds: 'j', after: AFTER_VOWEL, leaves: AFTER_J }, { text: 'эй', sounds: 'e j', after: APART, notAfter: [AFTER_J, AFTER_I, after('и')], leaves: AFTER_J }, { text: 'ей', sounds: 'e j', after: [...CONSONANT, AFTER_I, after('и')], leaves: AFTER_J },
   { text: 'оу', sounds: 'o w', leaves: AFTER_W },
 
-  { text: 'ю', sounds: 'j u' }, { text: 'ю', sounds: 'j ʊ', only: ['en'] }, { text: 'ю', sounds: 'j ʊ', after: APART, except: ['en'] }, { text: 'я', sounds: 'j a' }, { text: 'ё', sounds: 'j ɔ', after: APART }, { text: 'ё', sounds: 'j o', after: APART, penalty: 0.1 },
+  { text: 'ю', sounds: 'j u' }, { text: 'ю', sounds: 'j ʊ', only: ['en'] }, { text: 'ю', sounds: 'j ʊ', after: APART, except: ['en'] }, { text: 'я', sounds: 'j a' }, { text: 'ё', sounds: 'j ɔ', after: APART }, { text: 'ё', sounds: 'j o', after: APART, penalty: 0.05 },
   { text: 'е', sounds: 'j ɛ', after: APART }, { text: 'е', sounds: 'j e', after: APART }, { text: 'е', sounds: 'j ɘ', after: APART, penalty: 0.1 },
   { text: 'йы', sounds: 'j ə', after: APART, only: ['en'] }, { text: 'йи', sounds: 'j ɪ', after: APART }, { text: 'йи', sounds: 'j i', after: APART },
-  ...['j y', 'j ʏ'].map((sounds): Grapheme => ({ text: 'ю', sounds, after: APART, penalty: 0.12 })),
+  ...['j y', 'j ʏ'].map((sounds): Grapheme => ({ text: 'ю', sounds, after: APART, penalty: 0.05 })),
   // After a consonant, и leads to the next vowel, as in "миллион".
   { text: 'и', sounds: 'j', after: CONSONANT, leaves: AFTER_I, notAtEnd: true, penalty: 0.05 },
   { text: 'э', sounds: 'ɛ', after: [AFTER_J], penalty: 0.2 },

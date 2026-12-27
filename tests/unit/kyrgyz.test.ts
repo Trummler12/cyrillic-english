@@ -21,12 +21,15 @@ describe('Kyrgyz Cyrillic', () => {
     ['ия at the end', 'ˈɪ n d i ə', 'индия'],
     ['ю for the short u too', 's ɪ k j ˈʊ ɹ ɪ t i', 'сикюрити'],
     ['е with a j at the start of a word', 'j ˈɛ s', 'ес'],
+    ['the same where the i is stressed', 'aɪ d ˈiː ə', 'айдия'],
+    ['but not in a diphthong', 'h ˈɪ ə', 'хиы', 'en-gb'],
     ['ё before a diphthong', 'j ˈoʊ', 'ёу'],
     ['ия in German', 'v ˈiː ɐ', 'вия', 'de-de'],
+    ['ю for a j before ü', 'j ˈʏ ŋ ɐ', 'юңа', 'de-de'],
     ['ү for ü', 'm ˈʏ n ç ɘ n', 'мүнхен', 'de-de'],
     ['өө for a long ö', 'ʃ ˈøː n', 'шөөн', 'de-de'],
     ['е for the j in "neue" too', 'n ˈɔɪ ɘ', 'ное', 'de-de'],
-  ] as [string, string, string, 'de-de'?][])('%s: %s', (_rule, ipa, expected, dialect) => {
+  ] as [string, string, string, ('en-gb' | 'de-de')?][])('%s: %s', (_rule, ipa, expected, dialect) => {
     expect(createTransliterator(packFor('cyrillic-kyrgyz', dialect ?? 'en-us'))(ipa)!.text).toBe(expected);
   });
 
