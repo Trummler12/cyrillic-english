@@ -71,6 +71,11 @@ const WATCHED: MutationObserverInit = {
   attributeOldValue: true,
 };
 
+/** The language each page declared at first. Kept beyond a respeller, as new settings start another one. */
+const declaredAtFirst = new WeakMap<Document, string>();
+/** Without the region: "en" for "en-GB". */
+const rootLanguage = (doc: Document): string => (doc.documentElement?.lang ?? '').toLowerCase().split('-')[0]!;
+
 const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
 const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -118,6 +123,7 @@ export class Respeller {
   constructor(doc: Document, options: RespellerOptions) {
     this.#doc = doc;
     this.#options = options;
+    if (!declaredAtFirst.has(doc)) declaredAtFirst.set(doc, rootLanguage(doc));
     this.#renderer = new Renderer(doc, options.styles, (change) => this.#quietly(change));
     this.#observer = new MutationObserver((records) => {
       this.#onMutations(records);
@@ -176,6 +182,16 @@ export class Respeller {
   /** Pages can be edited as a whole, which editors in frames make use of. */
   #editable(): boolean {
     return this.#doc.designMode === 'on';
+  }
+
+  /**
+   * The only language to respell, if any. A browser that translates a page declares the new language first.
+   * It would take each respelled word for a text of its own, or lose the text around it. So all text is
+   * given back then, and what is still in another language is left to the translator.
+   */
+  #onlyLanguage(): string | null {
+    const now = rootLanguage(this.#doc);
+    return now === declaredAtFirst.get(this.#doc) ? null : now;
   }
 
   #collect(nodes: Iterable<Node>): Block[] {
@@ -271,6 +287,9 @@ export class Respeller {
     if (attributeName === 'class') {
       const before = /(?:^|\s)notranslate(?:\s|$)/.test(oldValue ?? '');
       if (before === element.classList.contains('notranslate')) return;
+    }
+    if (attributeName === 'lang' && element === this.#doc.documentElement && (oldValue ?? '').toLowerCase().split('-')[0] !== rootLanguage(this.#doc)) {
+      this.#renderer.restoreAcross(element);
     }
     if (isSkipped(element, this.#options.scope)) this.#renderer.restoreAcross(element);
     else this.#enqueue(element);
@@ -480,7 +499,8 @@ export class Respeller {
     );
     if (!current) return this.#requeue(block);
 
-    const all = sentences.flatMap((sentence) => this.#replace(sentence, block.text));
+    const only = this.#onlyLanguage();
+    const all = sentences.filter(({ language }) => only === null || language === only).flatMap((sentence) => this.#replace(sentence, block.text));
     if (all.length > 0) this.#remember(block.text);
     let next = 0;
     for (const { node, text, start, kept, lang } of block.pieces) {
@@ -493,7 +513,7 @@ export class Respeller {
         next++;
       }
       // A node that still waits may be growing, even if its neighbours are due.
-      if (atOnce || !this.#waits(node)) this.#renderer.render(node, own);
+      if (atOnce || !this.#waits(node)) this.#renderer.render(node, own, only !== null);
     }
   }
 
