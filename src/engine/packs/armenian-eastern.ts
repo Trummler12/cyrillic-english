@@ -6,6 +6,7 @@ const AFTER_U: Position = '~u';
 const BEFORE_E: Position = '~before-e';
 /** Where ե would be read as "ye". Only at the start of a word is ո read as "vo". */
 const APART: Position[] = ['start', 'vowel'];
+const CONSONANT: Position[] = ['consonant'];
 
 /** Letters by their sounds. */
 const letters = (pairs: Readonly<Record<string, string>>): Grapheme[] =>
@@ -15,17 +16,23 @@ const graphemes: Grapheme[] = [
   ...letters({
     բ: 'b', գ: 'ɡ', դ: 'd', վ: 'v', զ: 'z', ժ: 'ʒ', լ: 'l', խ: 'x', հ: 'h', մ: 'm', ն: 'n', շ: 'ʃ', ս: 's', ֆ: 'f',
     ձ: 'd͡ z', ջ: 'd͡ ʒ',
-    // Armenian tells p, t, k, ts and ch with a breath from those without. Loanwords take p, t and k
-    // without one, as in "պարկ" and "տաքսի", and the others with one, as in "պիցցա" and "չիփս".
-    պ: 'p', տ: 't', կ: 'k', ց: 't͡ s', չ: 't͡ ʃ',
+    // With a breath, as in "պիցցա" and "չիփս".
+    ց: 't͡ s', չ: 't͡ ʃ',
   }),
+  // Armenian tells p, t and k with a breath from those without. English names take the former, as in
+  // "Բրեդ Փիթ" and "Մայքլ", and German ones the latter, as in "Կոբլենց" and "Շտուտգարտ".
+  ...letters({ փ: 'p', թ: 't', ք: 'k' }).map((one): Grapheme => ({ ...one, only: ['en'] })),
+  ...letters({ պ: 'p', տ: 't', կ: 'k' }).map((one): Grapheme => ({ ...one, except: ['en'] })),
   // A rolled r, which words begin with, as in "ռադիո", and a tapped one.
   { text: 'ռ', sounds: 'r', after: ['start'] },
   { text: 'ր', sounds: 'r', notAfter: ['start'] },
+  // As in "Կալիֆոռնիա" and "Բեռն".
+  { text: 'ռն', sounds: 'r n', notAfter: ['start'] },
   // There is no th; names such as "Էլիզաբեթ" have the t with a breath for it.
   { text: 'թ', sounds: 'θ', penalty: 0.25 },
   // As in "բանկ" and "Վաշինգտոն".
-  { text: 'նկ', sounds: 'ŋ k', penalty: 0.1 },
+  { text: 'նք', sounds: 'ŋ k', only: ['en'], penalty: 0.1 },
+  { text: 'նկ', sounds: 'ŋ k', except: ['en'], penalty: 0.1 },
   { text: 'նգ', sounds: 'ŋ ɡ', penalty: 0.1 },
   { text: 'նգ', sounds: 'ŋ', penalty: 0.2 },
 
@@ -43,19 +50,21 @@ const graphemes: Grapheme[] = [
   { text: 'ու', sounds: 'w', notAfter: [AFTER_U], leaves: AFTER_U },
   { text: 'վու', sounds: 'w u', leaves: AFTER_U, penalty: 0.1 },
 
-  { text: 'յ', sounds: 'j', notAfter: ['consonant'], leaves: BEFORE_E },
-  { text: 'յ', sounds: 'j', after: ['consonant'], only: ['en'], leaves: BEFORE_E },
-  { text: 'յ', sounds: 'j', after: ['consonant'], except: ['en'], leaves: BEFORE_E, penalty: 0.1 },
+  { text: 'յ', sounds: 'j', notAfter: CONSONANT, leaves: BEFORE_E },
+  { text: 'յ', sounds: 'j', after: CONSONANT, only: ['en'], leaves: BEFORE_E },
+  // Other languages have an i there: "միլիոն", "ռադիո".
+  { text: 'ի', sounds: 'j', after: CONSONANT, except: ['en'], leaves: BEFORE_E, penalty: 0.05 },
   { text: 'ե', sounds: 'j ɛ', after: ['start'] },
-
-  // Languages other than English have an i there: "միլիոն", "ռադիո", "Յուլիա".
-  ...([['իո', 'j ɔ'], ['իա', 'j a'], ['իե', 'j ɛ'], ['իե', 'j ɘ']] as const).map(([text, sounds]): Grapheme => (
-    { text, sounds, after: ['consonant'], except: ['en'], strict: true, penalty: 0.03, leaves: text === 'իո' ? BEFORE_E : 'vowel' })),
 
   // For ü and ö, as in "Մյունխեն" and "Քյոլն".
   { text: 'յու', sounds: 'y', leaves: AFTER_U, penalty: 0.2 },
   { text: 'յու', sounds: 'j y', leaves: AFTER_U, penalty: 0.2 },
   { text: 'յո', sounds: 'ø', leaves: BEFORE_E, penalty: 0.2 },
+  // k and t have a breath before them, as in "Քյոլն" and "Թյուրինգիա".
+  { text: 'քյու', sounds: 'k y', except: ['en'], leaves: AFTER_U, penalty: 0.15 },
+  { text: 'թյու', sounds: 't y', except: ['en'], leaves: AFTER_U, penalty: 0.15 },
+  { text: 'քյո', sounds: 'k ø', except: ['en'], leaves: BEFORE_E, penalty: 0.15 },
+  { text: 'թյո', sounds: 't ø', except: ['en'], leaves: BEFORE_E, penalty: 0.15 },
   // For the stressed vowel of "surf", as in "սերֆինգ".
   { text: 'ե', sounds: 'ɜ', notAfter: APART, penalty: 0.2 },
   { text: 'է', sounds: 'ɜ', after: APART, penalty: 0.2 },
