@@ -25,6 +25,7 @@ describe('Hindi', () => {
     ['य at the end of "boy"', 'b ˈɔɪ', 'बॉय'],
     ['इया at the end', 'ˈɪ n d i ə', 'इंडिया'],
     ['इयो', 'ɹ ˈeɪ d i oʊ', 'रेडियो'],
+    ['the same after a short i', 'ɹ ˈeɪ d ɪ oʊ', 'रेडियो'],
     ['a vowel letter of its own for "office"', 'ˈɔ f ɪ s', 'ऑफ़िस'],
     ['इयो in German', 'm ɪ l j ˈoː n', 'मिलियोन', 'de-de'],
     ['इया in German', 'j ˈuː l j a', 'यूलिया', 'de-de'],

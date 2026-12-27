@@ -39,7 +39,7 @@ const graphemes: Grapheme[] = [
   // Each consonant is read with this vowel by itself, but not at the end of a word.
   ...vowel('अ', '', 'ə', { full: true, notAtEnd: true }),
   { text: 'अ', sounds: 'ə', after: ['start'], atEnd: true, leaves: VOWEL },
-  ...vowel('आ', 'ा', 'ə', { full: true, atEnd: true, notAfter: [AFTER_I], penalty: 0.2 }),
+  ...vowel('आ', 'ा', 'ə', { full: true, atEnd: true, notAfter: [AFTER_I], penalty: 0.19 }),
   ...vowel('आ', 'ा', 'a', { full: true, notAfter: [AFTER_I] }),
   ...vowel('इ', 'ि', 'ɪ', { full: true, notAtEnd: true, leaves: AFTER_I }),
   ...vowel('ई', 'ी', 'i', { full: true, leaves: AFTER_I }),
@@ -59,6 +59,7 @@ const graphemes: Grapheme[] = [
   ...vowel('इया', 'िया', 'i a', { full: true }),
   ...vowel('इयो', 'ियो', 'i o', { full: true }),
   ...vowel('इयो', 'ियो', 'i o w'),
+  ...vowel('इयो', 'ियो', 'ɪ o w'),
 
   // Languages other than English have an i there, as in "मिलियन".
   ...([['ियो', 'j o'], ['िया', 'j a']] as const).map(([text, sounds]): Grapheme => (

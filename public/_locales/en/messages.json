@@ -237,6 +237,9 @@
   "script_greek": {
     "message": "Greek"
   },
+  "script_gujarati": {
+    "message": "Gujarati"
+  },
   "script_hangul": {
     "message": "Hangul"
   },
@@ -284,6 +287,9 @@
   },
   "variant_greek_modern": {
     "message": "Modern"
+  },
+  "variant_gujarati_standard": {
+    "message": "Standard"
   },
   "variant_hangul_korean": {
     "message": "Korean"
