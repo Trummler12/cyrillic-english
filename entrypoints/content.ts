@@ -155,7 +155,10 @@ export default defineContentScript({
           const minMatch = minMatches[i]!;
           return { id, minMatch, transliterate: createRareTransliterator(speller, { bonuses, strength: rare, minMatch }) };
         })),
-      )] as const)).catch(() => null);
+      )] as const)).catch((error: unknown) => {
+        if (!ctx.isInvalid) console.warn('Cyrillic English: a script did not load', error);
+        return null;
+      });
       // Noted down only now, as another change may have come in and taken over.
       if (turn !== latest) return;
       if (loaded === null) {
