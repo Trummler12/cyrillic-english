@@ -219,6 +219,9 @@
   "language_de": {
     "message": "German"
   },
+  "script_bengali": {
+    "message": "Bengali"
+  },
   "script_cyrillic": {
     "message": "Cyrillic"
   },
@@ -244,6 +247,9 @@
     "message": "British"
   },
   "variant_de_de": {
+    "message": "Standard"
+  },
+  "variant_bengali_standard": {
     "message": "Standard"
   },
   "variant_cyrillic_bulgarian": {
