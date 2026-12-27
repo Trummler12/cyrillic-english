@@ -936,3 +936,53 @@ test.describe('frames', () => {
     }
   });
 });
+
+test.describe('the declared language of a page', () => {
+  const ENGLISH = 'The large model can speak good English, and we like a big test.';
+  const GERMAN = 'Das ist ein guter Tag, und wir gehen mit der Familie in die Stadt.';
+  const TEXT = `<p id="en">${ENGLISH}</p><p id="de">${GERMAN}</p>`;
+  const open = async (context: BrowserContext, settings: object, end: string): Promise<Page> => {
+    const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
+    await worker.evaluate((all) => chrome.storage.sync.set(all), {
+      languages: [{ id: 'en', variant: 'en-us', on: true }, { id: 'de', variant: 'de-de', on: true }], ...settings,
+    });
+    await context.route(`${PAGE}slow.png`, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.fulfill({ status: 404 }).catch(() => {});
+    });
+    await context.route(`${PAGE}declared`, (route) => route.fulfill({
+      contentType: 'text/html', body: `<!doctype html><html lang="en"><body>${TEXT}${end}</body></html>` }));
+    const page = await context.newPage();
+    await page.goto(`${PAGE}declared`);
+    return page;
+  };
+  const words = (page: Page, id: string) => page.locator(`#${id} cyren-w`);
+  /** English text is still to be translated, so only the German one is respelled. */
+  const waitsForTranslator = async (page: Page) => {
+    await expect(words(page, 'de').first()).toBeAttached();
+    await expect(words(page, 'en')).toHaveCount(0);
+  };
+
+  test('changes before the page has loaded', async ({ context }) => {
+    await waitsForTranslator(await open(context, {}, `<img src="/slow.png"><script>setTimeout(() => { document.documentElement.lang = 'de'; }, 700);</script>`));
+  });
+
+  test('changes before the extension is switched on', async ({ context }) => {
+    const page = await open(context, { enabled: false }, '');
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => { document.documentElement.lang = 'de'; });
+    await context.serviceWorkers()[0]!.evaluate(() => chrome.storage.sync.set({ enabled: true }));
+    await waitsForTranslator(page);
+  });
+
+  test('is gone after the page was written anew', async ({ context }) => {
+    const page = await open(context, {}, '');
+    await expect(words(page, 'en').first()).toBeAttached();
+    await page.evaluate((text) => {
+      document.open();
+      document.write(`<html><body>${text}</body></html>`);
+      document.close();
+    }, TEXT);
+    for (const id of ['en', 'de']) await expect(words(page, id).first()).toBeAttached();
+  });
+});

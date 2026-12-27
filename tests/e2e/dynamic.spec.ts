@@ -787,3 +787,33 @@ test('text being read stays in place while text above it is respelled', async ({
   });
   expect(moved).toBeLessThan(5);
 });
+
+test('a page that the browser translates', async ({ page }) => {
+  await put(page, `<p>${LINE}</p>`);
+  const root = page.locator('html');
+  await root.evaluate((e) => e.setAttribute('lang', 'en-GB'));
+  await settle(page);
+  await expect(live(page).locator('cyren-w').first()).toBeAttached();
+
+  // Browsers declare the new language first, then collect the text.
+  expect(await live(page).evaluate(async (e) => {
+    document.documentElement.lang = 'de';
+    await Promise.resolve();
+    return e.innerHTML;
+  })).toBe(`<p>${LINE}</p>`);
+  await settle(page);
+  await expect(page.locator('cyren-w')).toHaveCount(0);
+  // New settings must not start over with text that is still to be translated.
+  await page.evaluate(() => window.chooseParts({ links: false }));
+  await settle(page);
+  await expect(page.locator('cyren-w')).toHaveCount(0);
+
+  await root.evaluate((e) => e.setAttribute('lang', 'en'));
+  await expect(live(page).locator('cyren-w').first()).toBeAttached();
+  expect(await live(page).locator('cyren-t').first().getAttribute('translate')).toBeNull();
+
+  // A translator always declares a language.
+  await root.evaluate((e) => e.removeAttribute('lang'));
+  await settle(page);
+  await expect(live(page).locator('cyren-w').first()).toBeAttached();
+});
