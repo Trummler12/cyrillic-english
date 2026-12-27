@@ -33,8 +33,11 @@ body:
       options:
         - Armenian (Eastern)
         - Cyrillic (Bulgarian)
+        - Cyrillic (Macedonian)
         - Cyrillic (Russian)
+        - Cyrillic (Serbian)
         - Cyrillic (Ukrainian)
+        - Georgian (Mkhedruli)
         - Greek (Modern)
         - Hangul (Korean)
         - Kana (Hiragana)
