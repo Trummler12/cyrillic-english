@@ -12,6 +12,12 @@ const plain = createTransliterator(cyrillicRussian);
 const speller = createSpeller(cyrillicRussian);
 const STEPS = Array.from({ length: 11 }, (_, i) => (i / 10) * MOST_RARE);
 
+it('works out a single spelling where no letter is favoured', () => {
+  let made = 0;
+  createRareTransliterator((worth) => { made++; return speller(worth); }, { bonuses: {}, strength: DEFAULT_RARE, minMatch: DEFAULT_MATCH });
+  expect(made).toBe(1);
+});
+
 describe.each(['en-us', 'en-gb'] as const)('rare letters in %s', (dialect) => {
   const sample: Sample = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
   const dictionary = new Map(readFileSync(`public/dict/${dialect}.tsv`, 'utf8').trim().split('\n').map((line) => {
