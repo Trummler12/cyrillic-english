@@ -181,6 +181,8 @@ export function spellInFirst(
 
 /** Carries "Word" and "WORD" over to the new spelling. */
 export function matchCase(original: string, text: string): string {
+  // Georgian has capitals in Unicode, but never at the beginning of a word or sentence.
+  if (/^\p{Script=Georgian}/u.test(text)) return text;
   // Greek drops the marks for stress in capitals; for other scripts its rules change nothing.
   if (original.length > 1 && original === original.toUpperCase()) return text.toLocaleUpperCase('el');
   if (/^\p{Lu}/u.test(original)) return text.charAt(0).toUpperCase() + text.slice(1);
