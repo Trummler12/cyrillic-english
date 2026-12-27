@@ -42,28 +42,7 @@ Wiktionary has 700,000 words, forms included. Those that occur at least twice in
 
 Measured on a [subtitle word list](https://github.com/hermitdave/FrequencyWords) with 50,000 entries, by share of running words: CMUdict knows 99.0 %, Britfone alone 95.7 %.
 
-Share of running words respelled, by minimum match, as printed by `npm run rate:coverage`. This follows from the sample above, so words that the dictionaries lack do not count:
-
-| Script | Dialect | At its default | 70 % | 75 % | 80 % | 85 % | 90 % | 95 % |
-|---|---|---|---|---|---|---|---|---|
-| cyrillic-russian | en-us | 88 % (85 %) | 100 % | 95 % | 90 % | 88 % | 63 % | 31 % |
-| cyrillic-russian | en-gb | 77 % (85 %) | 100 % | 94 % | 86 % | 77 % | 54 % | 30 % |
-| cyrillic-russian | de-de | 100 % (83 %) | 100 % | 100 % | 100 % | 99 % | 70 % | 33 % |
-| cyrillic-ukrainian | en-us | 87 % (85 %) | 97 % | 96 % | 90 % | 87 % | 66 % | 30 % |
-| cyrillic-ukrainian | en-gb | 85 % (85 %) | 97 % | 95 % | 90 % | 85 % | 57 % | 32 % |
-| cyrillic-ukrainian | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 82 % | 49 % |
-| greek-modern | en-us | 93 % (83 %) | 100 % | 99 % | 95 % | 86 % | 51 % | 31 % |
-| greek-modern | en-gb | 88 % (83 %) | 100 % | 99 % | 95 % | 78 % | 45 % | 27 % |
-| greek-modern | de-de | 93 % (85 %) | 100 % | 100 % | 99 % | 93 % | 72 % | 40 % |
-| hangul-korean | en-us | 79 % (80 %) | 93 % | 85 % | 79 % | 63 % | 37 % | 22 % |
-| hangul-korean | en-gb | 78 % (80 %) | 93 % | 84 % | 78 % | 65 % | 39 % | 22 % |
-| hangul-korean | de-de | 84 % (80 %) | 99 % | 92 % | 84 % | 58 % | 33 % | 17 % |
-| kana-hiragana | en-us | 73 % (80 %) | 95 % | 87 % | 73 % | 43 % | 27 % | 15 % |
-| kana-hiragana | en-gb | 72 % (80 %) | 95 % | 87 % | 72 % | 45 % | 29 % | 16 % |
-| kana-hiragana | de-de | 87 % (80 %) | 100 % | 99 % | 87 % | 63 % | 38 % | 19 % |
-| kana-katakana | en-us | 73 % (80 %) | 95 % | 87 % | 73 % | 43 % | 27 % | 15 % |
-| kana-katakana | en-gb | 72 % (80 %) | 95 % | 87 % | 72 % | 45 % | 29 % | 16 % |
-| kana-katakana | de-de | 87 % (80 %) | 100 % | 99 % | 87 % | 63 % | 38 % | 19 % |
+How many running words each script respells at which minimum match is listed in [Coverage](coverage.md).
 
 ## Words with two readings
 

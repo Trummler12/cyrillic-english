@@ -213,7 +213,8 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     fold();
     none.hidden = shown().some(({ on }) => on);
     if (order) order.hidden = isSingle();
-    offers.replaceChildren(...Object.keys(catalog).map(offerOf));
+    // By name, as the list on offer gets long.
+    offers.replaceChildren(...Object.keys(catalog).sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map(offerOf));
     colorsButton.hidden = isSingle();
     colorsButton.setAttribute('aria-pressed', String(coloring));
     // Buttons without any effect would only raise questions.

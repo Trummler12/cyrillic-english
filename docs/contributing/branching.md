@@ -5,12 +5,19 @@
 | `main` | the current development state; always builds and passes its tests | a PR from a topic branch |
 | `release` | what was submitted to the stores | a PR from `main` |
 | `<type>/<topic>` | one self-contained piece of work | commits; opened as a draft PR after the first commit |
+| `collect/<topic>` | several finished pieces of the same kind, such as new scripts, until they go to `main` together | PRs from topic branches, each reviewed by itself |
 
 Types follow [Conventional Commits](https://www.conventionalcommits.org): `feat`, `fix`, `chore`, `docs`, `refactor`, `test`.
 
 ## Why no separate deploy branch
 
 A third stage would only repeat a check that exists already. The stores review every upload before users get it, and both offer a stage in between: Chrome can publish to trusted testers, Firefox can sign a version as unlisted.
+
+## Many pieces of the same kind
+
+Scripts and languages come in series. Each has a branch and a PR of its own, whose base is a `collect/` branch. A PR that is reviewed goes there, and the others are brought up to date with it; how to solve the conflicts is told in [Adding a script or language](adding-scripts.md#merging-branches-that-add-different-ones). Once a series is complete, the PR of the collecting branch is reviewed as a whole, verified by hand and merged into `main`. Changes that all of them build on go to `main` first.
+
+Before that review, `npm run build:rarity -- <each script>` and `npm run rate:coverage` work out everything anew. If Git shows a change afterwards, a conflict was solved wrongly: the tests only notice values that are out of date, not those changed by hand.
 
 ## Releasing
 
