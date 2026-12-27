@@ -3,6 +3,8 @@ import type { Grapheme, ScriptPack } from '../script-pack.ts';
 // The imports of a script stay together, so that branches which add different ones are easy to merge.
 import { armenianEastern } from './armenian-eastern.ts';
 import armenianEasternRarity from './rarity/armenian-eastern.json' with { type: 'json' };
+import { bengaliStandard } from './bengali-standard.ts';
+import bengaliStandardRarity from './rarity/bengali-standard.json' with { type: 'json' };
 import { cyrillicBulgarian } from './cyrillic-bulgarian.ts';
 import cyrillicBulgarianRarity from './rarity/cyrillic-bulgarian.json' with { type: 'json' };
 import { cyrillicMacedonian } from './cyrillic-macedonian.ts';
@@ -31,6 +33,7 @@ import thaiStandardRarity from './rarity/thai-standard.json' with { type: 'json'
 
 export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'armenian-eastern': armenianEastern,
+  'bengali-standard': bengaliStandard,
   'cyrillic-bulgarian': cyrillicBulgarian,
   'cyrillic-macedonian': cyrillicMacedonian,
   'cyrillic-russian': cyrillicRussian,
@@ -64,6 +67,7 @@ const values = ({ description: _, inputs: __, ...bonuses }: Bonuses & { descript
 /** What the letters of a script are worth for being rare in a dialect, from scripts/build-rarity.ts. */
 export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'armenian-eastern': values(armenianEasternRarity),
+  'bengali-standard': values(bengaliStandardRarity),
   'cyrillic-bulgarian': values(cyrillicBulgarianRarity),
   'cyrillic-macedonian': values(cyrillicMacedonianRarity),
   'cyrillic-russian': values(cyrillicRussianRarity),
