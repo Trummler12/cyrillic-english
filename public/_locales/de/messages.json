@@ -222,6 +222,9 @@
   "script_armenian": {
     "message": "Armenisch"
   },
+  "script_bengali": {
+    "message": "Bengalisch"
+  },
   "script_cyrillic": {
     "message": "Kyrillisch"
   },
@@ -254,6 +257,9 @@
   },
   "variant_armenian_eastern": {
     "message": "Ostarmenisch"
+  },
+  "variant_bengali_standard": {
+    "message": "Standard"
   },
   "variant_cyrillic_bulgarian": {
     "message": "Bulgarisch"
