@@ -9,6 +9,8 @@ const scripts = {
   cyrillic: [
     'cyrillic-russian',
     'cyrillic-bulgarian',
+    'cyrillic-macedonian',
+    'cyrillic-serbian',
     'cyrillic-ukrainian',
   ],
   georgian: ['georgian-mkhedruli'],

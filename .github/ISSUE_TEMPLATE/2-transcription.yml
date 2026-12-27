@@ -32,7 +32,9 @@ body:
       label: Script
       options:
         - Cyrillic (Bulgarian)
+        - Cyrillic (Macedonian)
         - Cyrillic (Russian)
+        - Cyrillic (Serbian)
         - Cyrillic (Ukrainian)
         - Georgian (Mkhedruli)
         - Greek (Modern)
