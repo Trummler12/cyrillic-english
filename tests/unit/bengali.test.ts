@@ -23,8 +23,15 @@ describe('Bengali', () => {
     ['the same after a consonant', 'k w ˈiː n', 'কুইন'],
     ['উ for wu', 'w ˈʊ d', 'উড'],
     ['no sign in "-tion"', 's t ˈeɪ ʃ ə n', 'স্টেশন'],
+    ['few letters joined inside a word', 'm ˈaɪ k ɹ ə s ˌɔ f t', 'মাইক্রাসফট'],
+    ['nor at the end of a part', 'w ˈɛ b s ˌaɪ t', 'ওয়েবসাইট'],
+    ['ওয় after most consonants', 'n ˈɔː ɹ w eɪ', 'নরওয়ে'],
+    ['but a sign at the start', 'k w ˈaɪ t', 'কোয়াইট'],
+    ['ঞ before ch and j', 'tʃ ˈeɪ n dʒ', 'চেঞ্জ'],
+    ['but not before z', 'm ˈiː n z', 'মিনজ'],
+    ['the joiner after a letter that stands apart', 'k ˈɑː n ɹ æ d', 'কানর\u200d্যাড'],
     ['ৎস', 'ts ˈaɪ t', 'ৎসাইট', 'de-de'],
-    ['ও for ö', 'k ˈœ l n', 'কোল্ন', 'de-de'],
+    ['ও for ö', 'k ˈœ l n', 'কোলন', 'de-de'],
   ] as [string, string, string, 'de-de'?][])('%s: %s', (_rule, ipa, expected, language) => {
     expect(createTransliterator(packFor('bengali-standard', language ?? 'en-us'))(ipa)!.text).toBe(expected.normalize('NFC'));
   });

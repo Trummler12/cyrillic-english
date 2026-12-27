@@ -7,8 +7,8 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | armenian-eastern | en-us | 91 % (83 %) | 100 % | 97 % | 92 % | 90 % | 71 % | 35 % |
 | armenian-eastern | en-gb | 91 % (83 %) | 100 % | 97 % | 92 % | 89 % | 62 % | 37 % |
 | armenian-eastern | de-de | 100 % (83 %) | 100 % | 100 % | 100 % | 100 % | 75 % | 43 % |
-| bengali-standard | en-us | 94 % (85 %) | 100 % | 100 % | 95 % | 94 % | 76 % | 49 % |
-| bengali-standard | en-gb | 92 % (85 %) | 100 % | 100 % | 94 % | 92 % | 69 % | 47 % |
+| bengali-standard | en-us | 100 % (80 %) | 100 % | 100 % | 100 % | 94 % | 77 % | 50 % |
+| bengali-standard | en-gb | 100 % (80 %) | 100 % | 100 % | 100 % | 92 % | 70 % | 47 % |
 | bengali-standard | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 89 % | 61 % |
 | cyrillic-russian | en-us | 88 % (85 %) | 100 % | 95 % | 90 % | 88 % | 63 % | 31 % |
 | cyrillic-russian | en-gb | 77 % (85 %) | 100 % | 94 % | 86 % | 77 % | 54 % | 30 % |
