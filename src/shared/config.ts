@@ -24,10 +24,14 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   'cyrillic-russian': { de: 83 },
   // Words with ng, such as "кинг" and "динг", are just below 85.
   'cyrillic-serbian': { en: 83, de: 83 },
+  // As in Bengali, "the" and "a" are just above 80.
+  'devanagari-hindi': { en: 80 },
   // Words with ng or th, such as "კინგ" and "თინკ", are just below 85.
   'georgian-mkhedruli': { en: 83, de: 83 },
   // Many good spellings are just below 85, such as "δε" for "the".
   'greek-modern': { en: 83 },
+  // As in Hindi, "the" and "a" are just above 80.
+  'gujarati-standard': { en: 80 },
   // Korean has no f, v, z or th, so even the usual spellings of such words are far from the original.
   'hangul-korean': { en: 80, de: 80 },
   // Every consonant without a vowel gets one, so even the usual spellings of loanwords are far from the English sound.
