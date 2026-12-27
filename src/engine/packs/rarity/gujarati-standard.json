@@ -3,9 +3,11 @@
   "inputs": {
     "en-us": "9a0d75299de1c015",
     "en-gb": "32fd1e4dc7bcbade",
-    "de-de": "31f41462a640a793"
+    "de-de": "31f41462a640a793",
+    "it-it": "29c181cd89881f2e"
   },
   "en-us": {},
   "en-gb": {},
-  "de-de": {}
+  "de-de": {},
+  "it-it": {}
 }

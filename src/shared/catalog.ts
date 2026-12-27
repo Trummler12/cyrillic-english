@@ -4,6 +4,7 @@ import { DEFAULT_MATCH, DEFAULT_MATCHES } from './config.ts';
 const languages = {
   en: ['en-us', 'en-gb'],
   de: ['de-de'],
+  it: ['it-it'],
 } as const;
 const scripts = {
   armenian: ['armenian-eastern'],
@@ -84,6 +85,7 @@ export const withMatch = (matches: Matches, dialect: Dialect, variant: ScriptVar
 const WRITTEN_IN: Readonly<Record<Language, string>> = {
   en: 'latin',
   de: 'latin',
+  it: 'latin',
 };
 
 /**

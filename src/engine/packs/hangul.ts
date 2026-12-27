@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { DROPS_R, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
 
 // How loanwords are written follows the rules of 1986 on the spelling of loanwords (외래어 표기법).
 // Letters that sound the same, such as ㅐ and ㅔ, are not up for choice there, so the pack is `distinct`.
@@ -89,7 +89,7 @@ function vowel(text: string, sounds: string, penalty: number, after: Position[])
 const both = (text: string, sounds: string, penalty: number, before: Position[], alone: Position[]): Grapheme[] => [
   ...vowel(text, sounds, penalty, before), ...vowel(NONE + text, sounds, penalty, alone),
   ...(/[iu]$|e̞$/.test(sounds) ? [[text, before], [NONE + text, alone]] as const : []).map(([letters, after]): Grapheme => (
-    { text: `${letters}어`, sounds: `${sounds} ɹ`, after: [...after], leaves: LONG, penalty: Math.hypot(penalty, 0.2), strict: true })),
+    { text: `${letters}어`, sounds: `${sounds} ɹ`, after: [...after], leaves: LONG, penalty: Math.hypot(penalty, 0.2), strict: true, only: DROPS_R })),
 ];
 
 const BEFORE_VOWEL: Position[] = ['start', SHORT, LONG, NG];
@@ -114,7 +114,7 @@ const vowels: Grapheme[] = [
   // The sound of "she" is ㅅ with the vowels that otherwise follow a j: "쇼핑".
   ...J_VOWELS.filter(([, sounds]) => sounds !== 'j y').flatMap(([text, sounds, penalty]) => vowel(text, sounds.slice(2), penalty, [FIRST_SH])),
   ...([['ᅵ', 'i', 0], ['ᅣ', 'ɑ', 0.13], ['ᅧ', 'ə', USUAL], ['ᅱ', 'y', 0.1], ['ᅬ', 'ø', 0.1], ['ᅬ', 'œ', 0.1]] as const).flatMap(([text, sounds, penalty]) => vowel(text, sounds, penalty, [FIRST_SH])),
-  ...([['ᅵ어', 'i ɹ'], ['ᅨ어', 'e̞ ɹ'], ['ᅲ어', 'u ɹ']] as const).map(([text, sounds]): Grapheme => ({ text, sounds, after: [FIRST_SH], leaves: LONG, penalty: 0.2 })),
+  ...([['ᅵ어', 'i ɹ'], ['ᅨ어', 'e̞ ɹ'], ['ᅲ어', 'u ɹ']] as const).map(([text, sounds]): Grapheme => ({ text, sounds, after: [FIRST_SH], leaves: LONG, penalty: 0.2, only: DROPS_R })),
   // Korean has no ji and wu: "이스트" for "yeast", "우드" for "wood".
   ...both('ᅵ', 'j i', 0.08, FIRSTS, BEFORE_J), ...both('ᅮ', 'w u', 0.08, FIRSTS, BEFORE_W),
   // As in "플레이어", "파이어" and "밀리언".
@@ -184,6 +184,6 @@ export const hangulKorean: ScriptPack = {
     // The r of German before a consonant: "카를" for "Karl".
     { text: '르', sounds: 'ʁ', after: NOT_STOPPED, leaves: ROLLED, penalty: HEARD },
     // The one of English is dropped there, as in "파트", or read as a vowel, as in "이어".
-    { text: '', sounds: 'ɹ', after: OPEN, leaves: LONG, penalty: 0.25 },
+    { text: '', sounds: 'ɹ', after: OPEN, leaves: LONG, penalty: 0.25, only: DROPS_R },
   ] satisfies Grapheme[] as Grapheme[]).map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })),
 };

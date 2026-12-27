@@ -78,3 +78,6 @@ export interface ScriptPack {
   /** Whether words with several vowels carry a mark on the stressed one. */
   accented?: boolean;
 }
+
+/** Languages whose r before a consonant is a vowel or not heard at all, as in "park" and "Park". Others roll it. */
+export const DROPS_R: Grapheme['only'] = ['en', 'de'];

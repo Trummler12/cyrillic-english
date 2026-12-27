@@ -7,5 +7,5 @@ https://github.com/hermitdave/FrequencyWords
 based on subtitles from https://www.opensubtitles.org
 
 Changes: 2000 words selected per dialect, counts scaled to occurrences per
-million, pronunciations added. Those come from CMUdict, Britfone and German
-Wiktionary; their notices are in ../dict/LICENSES.txt.
+million, pronunciations added. Those come from CMUdict, Britfone, and German
+and English Wiktionary; their notices are in ../dict/LICENSES.txt.

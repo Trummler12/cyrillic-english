@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { DROPS_R, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
 
 // How loanwords are written follows the cabinet notice of 1991 on the spelling of loanwords (外来語の表記).
 // Everything is given in katakana, the usual script for them; hiragana has the same syllables.
@@ -156,9 +156,9 @@ const katakana: Grapheme[] = [
   { text: 'ウ', sounds: 'w', after: [SHORT, SHORT_CLOSE], leaves: CLOSED, penalty: 0.08 },
 
   // An r before no vowel is dropped, as in British English: "カー", "コンピューター", "ギア".
-  { text: 'ー', sounds: 'ɹ', after: [SHORT], leaves: LONG, penalty: 0.25 },
-  { text: 'ア', sounds: 'ɹ', after: [SHORT_CLOSE, LONG_CLOSE], leaves: LONG, penalty: 0.25 },
-  { text: '', sounds: 'ɹ', after: [LONG], leaves: LONG, penalty: 0.25 },
+  { text: 'ー', sounds: 'ɹ', after: [SHORT], leaves: LONG, penalty: 0.25, only: DROPS_R },
+  { text: 'ア', sounds: 'ɹ', after: [SHORT_CLOSE, LONG_CLOSE], leaves: LONG, penalty: 0.25, only: DROPS_R },
+  { text: '', sounds: 'ɹ', after: [LONG], leaves: LONG, penalty: 0.25, only: DROPS_R },
 ];
 // ン takes on the place of the consonant after it, as in "バンク" and "ランプ".
 const nasals = katakana.flatMap((grapheme): Grapheme[] => {
