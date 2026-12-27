@@ -28,13 +28,17 @@ declare global {
 window.startRespeller = async (tsv, styles) => {
   const dictionary = parseDictionary(tsv);
   new Tooltip(document, true);
-  const spellFrom = (minMatch: number) => spellInFirst([{ id: 'cyrillic', transliterate: createTransliterator(cyrillicRussian), minMatch }]);
+  const spellFrom = (minMatch: number) => {
+    const spell = spellInFirst([{ id: 'cyrillic', transliterate: createTransliterator(cyrillicRussian), minMatch }]);
+    return (_language: string, ipa: string) => spell(ipa);
+  };
   const start = (parts: Partial<Parts>, waiting?: ReadonlyMap<Node, number>) => {
     window.respeller = new Respeller(document, {
       styles,
       scope: scopeOf({ ...DEFAULT_PARTS, ...parts }),
+      languages: ['en'],
       spell: spellFrom(80),
-      lookup: async (words) => {
+      lookup: async (_language, words) => {
         window.lookupsRunning = (window.lookupsRunning ?? 0) + 1;
         if (window.lookupDelay) await new Promise((resolve) => setTimeout(resolve, window.lookupDelay));
         window.lookupsRunning--;

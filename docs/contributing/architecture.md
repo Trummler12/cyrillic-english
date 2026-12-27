@@ -3,9 +3,9 @@
 ## From page text to respelling
 
 1. `src/dom/blocks.ts` collects text nodes and groups them by block, so that a sentence with links or bold words stays one sentence. Code, inputs, editable areas, and anything marked `translate="no"` are left out. Elements the user switched off (`src/dom/parts.ts`) and inline elements declared in another language stay as they are, but still count when their sentence is judged.
-2. `src/lang/detect.ts` decides per sentence whether it is English, by counting function words of twelve languages. Undecided sentences, such as headings, follow their neighbours or the declared page language.
+2. `src/lang/detect.ts` decides per sentence which of the languages that are on it is in, if any, by counting function words of twelve languages. Undecided sentences, such as headings, follow their neighbours or the declared page language.
 3. The background script looks the words up. It holds one dictionary for all tabs.
-4. `src/lang/homographs.ts` picks between pronunciations such as "lead" and "lead" by the neighbouring words, as long as no punctuation stands between, and tells "Polish" from "polish" by the capital. If that does not settle it, a word gets its usual reading, provided that this is right in about nine of ten such sentences. Otherwise the word stays in Latin letters: skipping a word is better than teaching a wrong sound. This covers the words listed there; any other word gets the first pronunciation in the dictionary.
+4. For English, `src/lang/en/homographs.ts` picks between pronunciations such as "lead" and "lead" by the neighbouring words, as long as no punctuation stands between, and tells "Polish" from "polish" by the capital. If that does not settle it, a word gets its usual reading, provided that this is right in about nine of ten such sentences. Otherwise the word stays in Latin letters: skipping a word is better than teaching a wrong sound. This covers the words listed there; any other word gets the first pronunciation in the dictionary.
 5. `src/engine/transliterate.ts` finds the letters of the script whose own sounds come closest to the word's IPA, and rates the match. Below the user's minimum the word stays as it is.
 6. `src/dom/renderer.ts` shows the result, and `src/dom/respeller.ts` keeps up with changes to the page.
 
@@ -40,7 +40,7 @@ Some cases need extra care:
 
 `src/shared/catalog.ts` lists what the popup offers, each with its variants (dialects, or alphabets such as Russian within Cyrillic). The user's own lists are synced. Entries that only a later version knows are not shown, but stay in the list, as an older version on another device would otherwise delete them everywhere.
 
-**Several scripts:** a word goes to the first script in the list that matches it well enough. No word is ever shown in two scripts. As long as English is the only language, the first language that is on decides.
+**Several scripts:** a word goes to the first script in the list that matches it well enough. No word is ever shown in two scripts. **Several languages:** all that are on take part. Each sentence is in one of them at most, and its words are looked up in the dictionary of that language. What is specific to a language is in `src/lang/<language>/`: the letters of its words, its abbreviations, and how to choose between two readings. A part of a sentence that the page declares to be in another language stays as it is.
 
 **Minimum match:** every pair of dialect and variant has its own, because the same value means something else for each. At 85 %, 88 % of running American text is respelled in Russian Cyrillic and 86 % in Greek, but only 43 % in kana, which has to add vowels. A pair of script and language can start with a value of its own (`DEFAULT_MATCHES`): for English, kana starts at 75 % and Greek at 83 %, as many good spellings are just below 85 %, "δε" for "the" among them. Only changed values are stored, so the storage grows with what the user touches and not with the number of possible pairs.
 
@@ -50,7 +50,7 @@ Some cases need extra care:
 
 ## Matching sounds
 
-English and the script never meet directly; both are described in IPA. The dictionary gives the sounds of an English word, and a script pack in `src/engine/packs/` gives the sounds of each letter or letter group as readers of that script pronounce it. A new script or source language therefore needs no table for each pair.
+Language and script never meet directly; both are described in IPA. The dictionary gives the sounds of a word, and a script pack in `src/engine/packs/` gives the sounds of each letter or letter group as readers of that script pronounce it. A new script or source language therefore needs no table for each pair.
 
 `src/engine/phonetics.ts` measures how far two sounds are apart, from 0 to 1. Vowels are compared by height, backness and rounding, consonants by place, manner, voicing and hiss. The weights are set by hand and are the place to tune results.
 

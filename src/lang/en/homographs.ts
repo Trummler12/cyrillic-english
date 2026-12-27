@@ -1,12 +1,5 @@
-import { isVowel, parseIpa, stripStress } from '../engine/phonemes.ts';
-import type { Word } from './words.ts';
-
-/** The sentence around a homograph; `at` is its index among the words. */
-export interface Context {
-  sentence: string;
-  words: readonly Word[];
-  at: number;
-}
+import { isVowel, parseIpa, stripStress } from '../../engine/phonemes.ts';
+import type { Context } from '../rules.ts';
 
 /** Tells the pronunciations of one word apart by a sound or by stress. */
 export type Sound = string | { stress: 'first' | 'later' } | { last: string } | { lastNot: string } | { without: string } | { like: RegExp };

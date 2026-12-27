@@ -6,12 +6,24 @@ export interface Word {
   end: number;
 }
 
-// Combining accents, soft hyphens and zero-width characters sit inside words.
-const WORD =
-  /(?<![\p{L}\p{N}\p{M}\u00AD\u200B-\u200D_@#/\\]|\p{L}\.)[A-Za-z]+(?:['’][A-Za-z]+)*(?![\p{L}\p{N}\p{M}\u00AD\u200B-\u200D_@/\\]|\.\p{L})/gu;
+const patterns = new Map<string, RegExp>();
 
-export function findWords(text: string): Word[] {
-  return Array.from(text.matchAll(WORD), (m) => ({
+/** Combining accents, soft hyphens and zero-width characters sit inside words. */
+function patternFor(letters: string): RegExp {
+  let pattern = patterns.get(letters);
+  if (!pattern) {
+    const inside = String.raw`\p{L}\p{N}\p{M}\u00AD\u200B-\u200D_@/\\`;
+    pattern = new RegExp(
+      String.raw`(?<![${inside}#]|\p{L}\.)[${letters}]+(?:['’][${letters}]+)*(?![${inside}]|\.\p{L})`, 'gu',
+    );
+    patterns.set(letters, pattern);
+  }
+  return pattern;
+}
+
+/** Finds the words that are made of certain letters only, given as in a character class. */
+export function findWords(text: string, letters: string): Word[] {
+  return Array.from(text.matchAll(patternFor(letters)), (m) => ({
     text: m[0],
     key: m[0].toLowerCase().replaceAll('’', "'"),
     start: m.index,
@@ -19,22 +31,9 @@ export function findWords(text: string): Word[] {
   }));
 }
 
-/** Words that are abbreviations too, and read in full then. Abbreviations that are no words are not in the dictionaries. */
-const SHORTENED = new Set('al app art aug co corp ed eds est ext fig figs inc jan mar max min misc no nos op sat sec sun tel vol wed'.split(' '));
-/** What can follow the period of an abbreviation: "no. 5", "fig. 3", "Sat., 3 May". */
-const GOES_ON = /^\.(?:[,;:]|\s+[\da-z(])/;
-
-/** Whether a word stands for a longer one here, going by the text before and after it. */
-export function isShortened({ key }: Word, before: string, after: string): boolean {
-  // "5 am" is spelled out.
-  if (key === 'am') return /\d\s*$/.test(before);
-  // Not for any word: whoever writes without capitals has sentences end like this.
-  return SHORTENED.has(key) && GOES_ON.test(after);
-}
-
-/** "US" or "IT" is spelled out, not read as the word "us" or "it". */
-export function isAcronym(word: string, sentence: string): boolean {
+/** "US" or "IT" is spelled out, not read as the word "us" or "it". `words` are those of the sentence. */
+export function isAcronym(word: string, sentence: string, words: readonly Word[]): boolean {
   if (word.length < 2 || word !== word.toUpperCase()) return false;
   // Two capital words on their own, as in a table cell, are not a sentence in capitals yet.
-  return sentence !== sentence.toUpperCase() || findWords(sentence).length < 3;
+  return sentence !== sentence.toUpperCase() || words.length < 3;
 }

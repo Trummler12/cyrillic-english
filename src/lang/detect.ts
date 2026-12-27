@@ -15,41 +15,52 @@ const lists: Record<string, string> = {
   pl: 'i to a go by w na z się nie to do że jest o jak po co za od tak dla był ma są ale czy mnie mi ja ty on ona już tylko przez',
 };
 
-const { en: englishList, ...rivalLists } = lists;
-const ENGLISH = new Set(englishList!.split(' '));
-const RIVALS = Object.values(rivalLists).map((words) => new Set(words.split(' ')));
+const FUNCTION_WORDS = new Map(Object.entries(lists).map(([language, words]) => [language, new Set(words.split(' '))]));
 
-export type Verdict = 'english' | 'other' | 'unsure';
+/** Letters of the languages that make do with few. Others may have any Latin letter. */
+const LETTERS: Readonly<Record<string, RegExp>> = {
+  en: /^[a-z']+$/,
+};
+const LATIN = /^[\p{Script=Latin}']+$/u;
 
-/** Judges one sentence on its own. Short or name-heavy ones come out "unsure". */
-export function judgeSentence(sentence: string): Verdict {
+export type Verdict = 'yes' | 'no' | 'unsure';
+
+/** Judges whether one sentence is in a language, on its own. Short or name-heavy ones come out "unsure". */
+export function judgeSentence(sentence: string, language: string): Verdict {
   const words = sentence.toLowerCase().replaceAll('’', "'").match(/\p{L}+(?:'\p{L}+)*/gu) ?? [];
   if (words.length === 0) return 'unsure';
 
-  const foreign = words.filter((w) => /[^a-z']/.test(w)).length;
-  if (foreign / words.length > 0.3) return 'other';
+  const letters = LETTERS[language] ?? LATIN;
+  const foreign = words.filter((w) => !letters.test(w)).length;
+  if (foreign / words.length > 0.3) return 'no';
 
-  const known = words.filter((w) => ENGLISH.has(w)).length;
+  const own = FUNCTION_WORDS.get(language)!;
+  const known = words.filter((w) => own.has(w)).length;
   let clear = known >= 2 && known / words.length >= 0.2;
-  for (const rival of RIVALS) {
+  for (const [id, rival] of FUNCTION_WORDS) {
+    if (id === language) continue;
     // Words both languages have, such as "a" or "on", say nothing about which one it is.
-    const forEnglish = words.filter((w) => ENGLISH.has(w) && !rival.has(w)).length;
-    const forRival = words.filter((w) => rival.has(w) && !ENGLISH.has(w)).length;
-    if (forRival > forEnglish) return 'other';
+    const forOwn = words.filter((w) => own.has(w) && !rival.has(w)).length;
+    const forRival = words.filter((w) => rival.has(w) && !own.has(w)).length;
+    if (forRival > forOwn) return 'no';
     const needed = forRival === 0 ? 1 : Math.max(2, forRival * 1.5);
-    if (forEnglish < needed) clear = false;
+    if (forOwn < needed) clear = false;
   }
-  return clear ? 'english' : 'unsure';
+  return clear ? 'yes' : 'unsure';
 }
 
 /**
- * Judges the sentences of one block. An unsure sentence counts as English only
- * next to an English one, or when the page itself declares English.
+ * Tells for each sentence of a block which of the given languages it is in, if any. An unsure
+ * sentence only counts as one next to a sentence in it, or when the page itself declares it.
  */
-export function judgeBlock(sentences: readonly string[], declaredEnglish: boolean): boolean[] {
-  const verdicts = sentences.map(judgeSentence);
-  const english = verdicts.filter((v) => v === 'english').length;
-  const other = verdicts.filter((v) => v === 'other').length;
-  const lean = english > other || (declaredEnglish && other === 0);
-  return verdicts.map((v) => v === 'english' || (v === 'unsure' && lean));
+export function judgeBlock<L extends string>(sentences: readonly string[], languages: readonly L[], declared: string | null): (L | null)[] {
+  const judged = languages.map((language) => {
+    const verdicts = sentences.map((sentence) => judgeSentence(sentence, language));
+    const count = (wanted: Verdict): number => verdicts.filter((verdict) => verdict === wanted).length;
+    const lean = count('yes') > count('no') || (declared === language && count('no') === 0);
+    return { language, verdicts, lean };
+  });
+  // A sentence that is clearly in one language is clearly not in any other, so the order only matters where all are unsure.
+  return sentences.map((_, i) => (judged.find(({ verdicts }) => verdicts[i] === 'yes')
+    ?? judged.find(({ verdicts, lean }) => verdicts[i] === 'unsure' && lean))?.language ?? null);
 }

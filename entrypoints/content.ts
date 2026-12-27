@@ -8,8 +8,8 @@ import { Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
 import { BONUSES, PACKS } from '../src/engine/packs/index.ts';
 import { createRareTransliterator } from '../src/engine/rarity.ts';
-import { createSpeller, type Speller, spellInFirst } from '../src/engine/transliterate.ts';
-import { known, LANGUAGES, matchOf, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
+import { createSpeller, type Speller, type Spelling, spellInFirst } from '../src/engine/transliterate.ts';
+import { known, type Language, LANGUAGES, matchOf, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
 import { DEFAULT_RARE } from '../src/shared/config.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
 import type { AddressRequest, FrameBubble, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
@@ -140,17 +140,14 @@ export default defineContentScript({
       if (tooltip) tooltip.showIpa = showIpa;
 
       // Most changes, such as leaving out another site, leave this page as it is.
-      // English is the only language on offer so far, so the first one that is on decides.
-      const language = known(languages, LANGUAGES).find(({ on }) => on);
-      const wantedScripts = language
-        ? known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant, rare = DEFAULT_RARE }) => (
-            { id, variant, rare, minMatch: matchOf(matches, language.variant, variant) }))
-        : [];
+      const dialects = new Map(known(languages, LANGUAGES).filter(({ on }) => on).map(({ id, variant }) => [id as Language, variant]));
+      const wantedScripts = known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant, rare = DEFAULT_RARE }) => (
+        { id, variant, rare, minMatches: [...dialects.values()].map((dialect) => matchOf(matches, dialect, variant)) }));
       const scope = scopeOf(parts);
       const leftOut = framesAround().some((frame) => frame.matches('[translate="no"], .notranslate')
         || closestAcross(frame.parentNode!, `${scope.skipped}, ${scope.kept}`) !== null);
-      const active = enabled && !leftOut && language && wantedScripts.length > 0 && !excludedHere;
-      const wantedBase = active ? JSON.stringify([language.variant, PART_NAMES.filter((part) => parts[part])]) : '';
+      const active = enabled && !leftOut && dialects.size > 0 && wantedScripts.length > 0 && !excludedHere;
+      const wantedBase = active ? JSON.stringify([[...dialects], PART_NAMES.filter((part) => parts[part])]) : '';
       const wanted = active ? wantedBase + JSON.stringify(wantedScripts) : '';
       const tints = new Map(scripts.flatMap(({ id, tint }) => (tint ? [[id, tint]] : [])));
       if (wanted === shown) {
@@ -160,14 +157,17 @@ export default defineContentScript({
       shown = wanted;
       const sameBase = wantedBase === base;
       base = wantedBase;
-      const spell = active && spellInFirst(wantedScripts.map(({ id, variant, rare, minMatch }) => ({
-        id,
-        minMatch,
-        transliterate: createRareTransliterator(spellerFor(variant), {
-          bonuses: BONUSES[variant][language.variant], strength: rare, minMatch,
-        }),
-      })));
-      // Sliders change the spelling several times in a row, and the page should not jump back to English each time.
+      const spellIn = active && new Map([...dialects].map(([language, dialect], i) => [language, spellInFirst(
+        wantedScripts.map(({ id, variant, rare, minMatches }) => ({
+          id,
+          minMatch: minMatches[i]!,
+          transliterate: createRareTransliterator(spellerFor(variant), {
+            bonuses: BONUSES[variant][dialect], strength: rare, minMatch: minMatches[i]!,
+          }),
+        })),
+      )]));
+      const spell = spellIn && ((language: Language, ipa: string): Spelling | null => spellIn.get(language)!(ipa));
+      // Sliders change the spelling several times in a row, and the page should not jump back to its own spelling each time.
       if (spell && respeller && sameBase) {
         respeller.setTints(tints);
         await respeller.setSpell(spell);
@@ -180,17 +180,18 @@ export default defineContentScript({
         if (IN_FRAME) void browser.runtime.sendMessage({ type: 'frame-bubble' } satisfies FrameBubble).catch(() => {});
       });
       respeller = new Respeller(document, {
+        languages: [...dialects.keys()],
         spell,
         scope,
         styles,
-        lookup: async (words) => {
+        lookup: async (language, words) => {
           // After an update this script is cut off, and the new one only runs in reloaded tabs.
           if (ctx.isInvalid) {
             clear();
             throw new Error('The extension was updated');
           }
           const found: Pronunciations | null = await browser.runtime.sendMessage({
-            type: 'lookup', dialect: language.variant, words,
+            type: 'lookup', dialect: dialects.get(language)!, words,
           } satisfies LookupRequest);
           if (!found) throw new Error('The dictionary did not load');
           return found;
