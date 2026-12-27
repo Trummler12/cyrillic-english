@@ -349,7 +349,7 @@ test('kana can be added, and its words do not break', async ({ context, extensio
   await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
   const kana = popup.locator('#scripts li[data-id="kana"]');
   await kana.locator('.settings').click();
-  await expect(kana.locator('.default')).toHaveAttribute('title', /≥ 75 %/);
+  await expect(kana.locator('.default')).toHaveAttribute('title', /≥ 80 %/);
   // Each kana is another syllable, so no rare one could stand in.
   await expect(kana.locator('.rare-letters')).toHaveCount(0);
   await popup.getByRole('button', { name: 'Colours' }).click();
@@ -377,7 +377,7 @@ test('Korean can be added, and its words do not break', async ({ context, extens
   await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
   const hangul = popup.locator('#scripts li[data-id="hangul"]');
   await hangul.locator('.settings').click();
-  await expect(hangul.locator('.default')).toHaveAttribute('title', /≥ 75 %/);
+  await expect(hangul.locator('.default')).toHaveAttribute('title', /≥ 80 %/);
   await expect(hangul.locator('.rare-letters')).toHaveCount(0);
   await popup.getByRole('button', { name: 'Colours' }).click();
   await expect(hangul.locator('.example')).toHaveText('가나다');

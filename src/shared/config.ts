@@ -17,12 +17,13 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   // Many good spellings are just below 85, such as "δε" for "the".
   'greek-modern': { en: 83 },
   // Korean has no f, v, z or th, so even the usual spellings of such words are far from the original.
-  'hangul-korean': { en: 75, de: 75 },
+  'hangul-korean': { en: 80, de: 80 },
   // Every consonant without a vowel gets one, so even the usual spellings of loanwords are far from the English sound.
-  // German suits kana better, as most of its syllables end in a vowel or n.
-  'kana-hiragana': { en: 75, de: 80 },
-  'kana-katakana': { en: 75, de: 80 },
+  'kana-hiragana': { en: 80, de: 80 },
+  'kana-katakana': { en: 80, de: 80 },
 };
+/** No pair starts below this, however little is respelled then: too much would be of no use to read. */
+export const LOWEST_DEFAULT = 80;
 export const LOWEST_MATCH = 70;
 export const HIGHEST_MATCH = 95;
 
