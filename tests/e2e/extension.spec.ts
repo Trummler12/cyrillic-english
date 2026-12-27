@@ -219,6 +219,70 @@ test('a script that loads late or not at first', async ({ context, extensionId }
   await expect(word).toHaveAttribute('data-script', 'cyrillic');
 });
 
+test('a change that the browser does not save is told, and goes along with the next one', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(() => {
+    const { sync } = chrome.storage;
+    const set = sync.set.bind(sync);
+    let failures = 1;
+    sync.set = (items) => (failures-- > 0 ? Promise.reject(new Error('Full')) : set(items));
+  });
+  const message = popup.locator('#unsaved');
+  await expect(message).toBeHidden();
+  // Also in a popup that is longer than its window.
+  await popup.setViewportSize({ width: 360, height: 480 });
+  await popup.locator('#scripts .settings').click();
+  await popup.locator('#showIpa').uncheck();
+  await expect(message).toBeInViewport({ ratio: 1 });
+  await popup.mouse.wheel(0, -2000);
+  await expect(message).toBeInViewport({ ratio: 1 });
+  await popup.locator('#enabled').click();
+  await expect(message).toBeHidden();
+  expect(await popup.evaluate(() => chrome.storage.sync.get())).toMatchObject({ showIpa: false, enabled: false });
+});
+
+test('a site that the browser does not save is told in the list', async ({ context, extensionId }) => {
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  await options.evaluate(() => {
+    const { local } = chrome.storage;
+    const set = local.set.bind(local);
+    let failures = 1;
+    local.set = (items) => (failures-- > 0 ? Promise.reject(new Error('Full')) : set(items));
+  });
+  await options.locator('#add').click();
+  await options.locator('#address').fill('example.com');
+  await options.keyboard.press('Enter');
+  const status = options.locator('#status');
+  await expect(status).toHaveText('The browser did not save the change.');
+  // Text meant only for screen readers is one pixel in size, but counts as visible.
+  await expect(status).toBeInViewport({ ratio: 1 });
+  expect((await status.boundingBox())!.height).toBeGreaterThan(10);
+
+  // The address is still there to try again. Afterwards, the list itself shows what happened.
+  await expect(options.locator('#address')).toHaveValue('example.com');
+  await options.keyboard.press('Enter');
+  await expect(options.locator('#entries')).toContainText('example.com');
+  await expect(status).not.toHaveClass(/failed/);
+});
+
+test('a failure that is told only after the next change was saved does not matter', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(() => {
+    const { sync } = chrome.storage;
+    const set = sync.set.bind(sync);
+    let failures = 1;
+    sync.set = (items) => (failures-- > 0 ? new Promise((_, fail) => setTimeout(() => fail(new Error('Full')), 700)) : set(items));
+  });
+  await popup.locator('#showIpa').uncheck();
+  await popup.locator('#enabled').click();
+  await popup.waitForTimeout(1200);
+  await expect(popup.locator('#unsaved')).toBeHidden();
+  expect(await popup.evaluate(() => chrome.storage.sync.get())).toMatchObject({ showIpa: false, enabled: false });
+});
+
 test('a slider that is still held keeps its value when the popup closes', async ({ context, extensionId }) => {
   const address = `chrome-extension://${extensionId}/popup.html`;
   const button = (popup: Page) => popup.locator('#scripts .settings');
@@ -932,5 +996,55 @@ test.describe('frames', () => {
       await expect(page.frameLocator(`#${id}`).locator('cyren-tip')).toBeAttached();
       await expect(page.locator('cyren-tip')).toHaveCount(0);
     }
+  });
+});
+
+test.describe('the declared language of a page', () => {
+  const ENGLISH = 'The large model can speak good English, and we like a big test.';
+  const GERMAN = 'Das ist ein guter Tag, und wir gehen mit der Familie in die Stadt.';
+  const TEXT = `<p id="en">${ENGLISH}</p><p id="de">${GERMAN}</p>`;
+  const open = async (context: BrowserContext, settings: object, end: string): Promise<Page> => {
+    const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
+    await worker.evaluate((all) => chrome.storage.sync.set(all), {
+      languages: [{ id: 'en', variant: 'en-us', on: true }, { id: 'de', variant: 'de-de', on: true }], ...settings,
+    });
+    await context.route(`${PAGE}slow.png`, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.fulfill({ status: 404 }).catch(() => {});
+    });
+    await context.route(`${PAGE}declared`, (route) => route.fulfill({
+      contentType: 'text/html', body: `<!doctype html><html lang="en"><body>${TEXT}${end}</body></html>` }));
+    const page = await context.newPage();
+    await page.goto(`${PAGE}declared`);
+    return page;
+  };
+  const words = (page: Page, id: string) => page.locator(`#${id} cyren-w`);
+  /** English text is still to be translated, so only the German one is respelled. */
+  const waitsForTranslator = async (page: Page) => {
+    await expect(words(page, 'de').first()).toBeAttached();
+    await expect(words(page, 'en')).toHaveCount(0);
+  };
+
+  test('changes before the page has loaded', async ({ context }) => {
+    await waitsForTranslator(await open(context, {}, `<img src="/slow.png"><script>setTimeout(() => { document.documentElement.lang = 'de'; }, 700);</script>`));
+  });
+
+  test('changes before the extension is switched on', async ({ context }) => {
+    const page = await open(context, { enabled: false }, '');
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => { document.documentElement.lang = 'de'; });
+    await context.serviceWorkers()[0]!.evaluate(() => chrome.storage.sync.set({ enabled: true }));
+    await waitsForTranslator(page);
+  });
+
+  test('is gone after the page was written anew', async ({ context }) => {
+    const page = await open(context, {}, '');
+    await expect(words(page, 'en').first()).toBeAttached();
+    await page.evaluate((text) => {
+      document.open();
+      document.write(`<html><body>${text}</body></html>`);
+      document.close();
+    }, TEXT);
+    for (const id of ['en', 'de']) await expect(words(page, id).first()).toBeAttached();
   });
 });

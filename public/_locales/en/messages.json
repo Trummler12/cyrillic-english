@@ -454,5 +454,11 @@
   },
   "helpIpa": {
     "message": "The bubble at a respelled word shows the original. IPA is the phonetic alphabet of dictionaries."
+  },
+  "unsaved": {
+    "message": "The browser did not save the last change. It will be tried again with the next one."
+  },
+  "unsavedList": {
+    "message": "The browser did not save the change."
   }
 }

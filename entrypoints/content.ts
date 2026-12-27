@@ -4,7 +4,7 @@ import '../src/dom/page.css';
 import styles from '../src/dom/page.css?inline';
 import { closestAcross } from '../src/dom/trees.ts';
 import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
-import { Respeller } from '../src/dom/respeller.ts';
+import { noteLanguage, Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
 import { createLetterStore } from '../src/engine/letters.ts';
 import { createRareTransliterator } from '../src/engine/rarity.ts';
@@ -96,6 +96,7 @@ export default defineContentScript({
   matchOriginAsFallback: true,
   runAt: 'document_idle',
   async main(ctx) {
+    noteLanguage(document);
     const lettersOf = createLetterStore((variant, dialect) => browser.runtime.sendMessage({ type: 'letters', variant, dialect } satisfies LettersRequest));
     let respeller: Respeller | null = null;
     let tooltip: Tooltip | null = null;
