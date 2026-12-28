@@ -70,13 +70,27 @@ function softBeforeE({ graphemes }: ScriptPack): Grapheme[] {
   return graphemes.flatMap((one) => (/^(?:[^aeiouɛɔ ]+ )?[eɛ]\u031e?(?: |$)/.test(one.sounds) ? [{ ...one, sounds: one.sounds.replace(/(?=[eɛ])/, 'ʲ ') }] : []));
 }
 
+/**
+ * The two th sounds as Greek names have them, in scripts without a letter for them: "Димитрис", and "Афины" but "Атина".
+ * For the few of English, the closest letters are chosen by their sound.
+ */
+const GREEK_NAMES: Partial<Record<ScriptVariant, Readonly<Record<string, string>>>> = {
+  ...Object.fromEntries((['cyrillic-kazakh', 'cyrillic-kyrgyz', 'cyrillic-mongolian', 'cyrillic-russian', 'cyrillic-ukrainian'] as const).map((variant) => [variant, { ð: 'd', θ: 'f' }])),
+  ...Object.fromEntries((['cyrillic-bulgarian', 'cyrillic-macedonian', 'cyrillic-serbian', 'kana-hiragana', 'kana-katakana'] as const).map((variant) => [variant, { ð: 'd', θ: 't' }])),
+  'armenian-eastern': { ð: 'd' }, 'georgian-mkhedruli': { ð: 'd' }, 'hangul-korean': { θ: 't' },
+};
+
+const asInNames = (variant: ScriptVariant): Grapheme[] => Object.entries(GREEK_NAMES[variant] ?? {}).flatMap(([sound, like]) => PACKS[variant].graphemes
+  .filter(({ sounds }) => sounds.split(' ').includes(like))
+  .map((one) => ({ ...one, sounds: one.sounds.split(' ').map((part) => (part === like ? sound : part)).join(' '), penalty: Math.max(one.penalty ?? 0, 0.13) })));
+
 const used = new Map<string, ScriptPack>();
 /** The script as it is used for a dialect. Always the same object for the same letters, so that results can be kept by it. */
 export function packFor(variant: ScriptVariant, dialect: Dialect): ScriptPack {
   const pack = PACKS[variant];
   const covers = (list: Grapheme['only']): boolean => list!.includes(dialect) || list!.includes(languageOf(dialect));
   const wanted = pack.graphemes.map(({ only, except }) => (!only || covers(only)) && !(except && covers(except)));
-  const added = [...(pack.additions?.[languageOf(dialect)] ?? []), ...(pack.additions?.[dialect] ?? []), ...(languageOf(dialect) === 'ru' ? softBeforeE(pack) : [])];
+  const added = [...(pack.additions?.[languageOf(dialect)] ?? []), ...(pack.additions?.[dialect] ?? []), ...(languageOf(dialect) === 'ru' ? softBeforeE(pack) : []), ...(languageOf(dialect) === 'el' ? asInNames(variant) : [])];
   if (!wanted.includes(false) && !added.length) return pack;
   const key = `${variant} ${wanted.map(Number).join('')} ${added.map(({ text, sounds }) => text + sounds).join()}`;
   let result = used.get(key);
