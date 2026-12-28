@@ -150,7 +150,7 @@
   "hints": { "message": "Explicar los ajustes" },
   "helpLanguages": { "message": "El dialecto influye en la pronunciación" },
   "helpScripts": { "message": "Abre los ajustes de la escritura" },
-  "helpMarks": { "message": "▾ marca dónde otra escritura u otro idioma recibe más o menos las mismas palabras (estimación). Púlsalo para mover allí el control." },
+  "helpMarks": { "message": "▾ marca dónde otra escritura u otro idioma recibe más o menos el mismo número de palabras (estimación). Púlsalo para mover allí el control." },
   "helpRare": { "message": "Usa letras que casi no aparecen de otro modo, donde suenan casi igual. Los ejemplos muestran qué cambia." },
   "helpColors": { "message": "Las palabras reescritas toman este color en las páginas web para distinguir las escrituras. Sin color con intensidad 0." },
   "helpIpa": { "message": "El globo de una palabra reescrita muestra el original. El AFI es el alfabeto fonético de los diccionarios." },

@@ -141,7 +141,7 @@
   "arrangeHint": { "message": "Jika sebuah kata cocok untuk beberapa aksara, yang teratas dipakai." },
   "hue": { "message": "Rona" },
   "strength": { "message": "Kekuatan" },
-  "evenWith": { "message": "kira-kira sebanyak kata $1" },
+  "evenWith": { "message": "jumlah kata kira-kira sama dengan $1" },
   "moveUp": { "message": "Naikkan $1" },
   "moveDown": { "message": "Turunkan $1" },
   "looksLike": { "message": "Aksara ini sangat mirip dengan: $1\nTidak disarankan mengaktifkan keduanya sekaligus tanpa membedakannya dengan warna." },

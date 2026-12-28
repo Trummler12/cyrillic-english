@@ -9,7 +9,7 @@
   "lowestValue": { "message": "Minimum: $1" },
   "highestValue": { "message": "Maximum: $1" },
   "rareLetters": { "message": "Upřednostnit vzácná písmena" },
-  "rareNone": { "message": "Každé slovo se zapíše tak, jak zní nejpodobněji." },
+  "rareNone": { "message": "Každé slovo dostane zápis, který zní nejpodobněji." },
   "rareUnchanged": { "message": "Při tomto nastavení se nezmění žádné z ukázkových slov." },
   "rareExample": { "message": "$1: $2 místo $3" },
   "never": { "message": "nikdy" },
