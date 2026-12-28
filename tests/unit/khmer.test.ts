@@ -27,6 +27,10 @@ describe('Khmer', () => {
     ['a silent last consonant', 't ˈaɪ m', 'តៃម៍'],
     ['ៅ', 'n ˈaʊ', 'ណៅ'],
     ['យ at the end', 'b ˈɔɪ', 'បយ'],
+    ['ា for the last a', 'd ˈeɪ t ə', 'ដេតា'],
+    ['but not in British, where it can be "-er"', 'd ˈeɪ t ə', 'ដេទើ', 'en-gb'],
+    ['the l of "child"', 'tʃ ˈaɪ l d', 'ឆៃល៍ដ៍'],
+    ['a silent r after another consonant', 'ˈɔ ʁ d ʁ', 'អដរ៍', 'fr-fr'],
   ] as [string, string, string, Dialect?][])('%s: %s', (_rule, ipa, expected, dialect) => {
     expect(createTransliterator(packFor('khmer-standard', dialect ?? 'en-us'))(ipa)!.text).toBe(expected);
   });

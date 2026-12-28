@@ -38,6 +38,8 @@ const vowels: Grapheme[] = [
   ...pair('ັ', 'ະ', 'a', { length: 'short' }), ...same('າ', 'a', { length: 'long' }), ...pair('ັ', 'ະ', 'ʌ', { length: 'short', penalty: 0.15 }),
   // A word that begins with a schwa.
   { text: `${ONSET}ອະ`, sounds: 'ə', after: ['start'], leaves: CLOSED, full: true, strict: true, length: 'short' },
+  // As in "ຟລໍຣິດາ". British has the same sound for "-er".
+  ...same('າ', 'ə', { only: ['en-us'], atEnd: true, penalty: 0.08 }).slice(0, 1),
   ...same('ິ', 'ɪ'), ...same('ີ', 'i'), ...same('ຸ', 'ʊ'), ...same('ູ', 'u'), ...same('ຶ', 'ɯ'),
   // As in "ອິນເຕີເນັດ".
   ...pair('ເັ', 'ເ', 'ɛ', { length: 'short' }), ...same('ເ', 'ɛ', { length: 'long' }), ...same('ເ', 'e'), ...same('ເ', 'e j', GLIDE), ...same('ແ', 'æ'),
@@ -54,7 +56,8 @@ const vowels: Grapheme[] = [
   ...['ɑ ɹ', 'a r'].flatMap((sounds) => same('າ', sounds, sounds === 'a r' ? { except: ['en'], penalty: 0.25 } : SILENT)),
   ...['ɔ ɹ', 'ɔ r'].flatMap((sounds) => pair('ອ', 'ໍ', sounds, sounds === 'ɔ r' ? { except: ['en'], penalty: 0.25 } : SILENT)),
   ...['ɜ ɹ', 'ə ɹ'].flatMap((sounds) => same('ເີ', sounds, SILENT)), ...same('ແ', 'ɛ ɹ', SILENT),
-  ...['i ɹ', 'ɪ ɹ'].flatMap((sounds) => pair('ຽ', 'ເຍ', sounds, SILENT)), ...['u ɹ', 'ʊ ɹ'].flatMap((sounds) => pair('ວ', 'ົວ', sounds, SILENT)),
+  // Not after another vowel, where it would swallow the l of "child".
+  ...['i ɹ', 'ɪ ɹ'].flatMap((sounds) => pair('ຽ', 'ເຍ', sounds, SILENT)).map((one): Grapheme => (one.after!.includes(FIRST) ? one : { ...one, after: ['start'] })), ...['u ɹ', 'ʊ ɹ'].flatMap((sounds) => pair('ວ', 'ົວ', sounds, SILENT)),
   ...same('ໄ', 'a j ɹ', { ...SILENT, ...GLIDE }, CLOSED),
   // The usual form of "-ter", as in "ຄອມພິວເຕີ".
   { text: `${ONSET}ຕເີ`, sounds: 't ə ɹ', after: DONE, leaves: OPEN, full: true, strict: true, ...SILENT },
@@ -62,10 +65,13 @@ const vowels: Grapheme[] = [
   { text: `ເີ${ONSET}ຣ`, sounds: 'ɜ ɹ', after: [FIRST], leaves: FIRST, full: true, strict: true, notAtEnd: true, ...SILENT },
 ];
 
+/** The r of German and French is left out after any vowel, as in "wird" and "pour". It is not a rolled one, which an l would come close to. */
+const SILENT_R = ([[OPEN, 0.25], [CLOSED, 0.34]] as const).map(([after, penalty]): Grapheme => ({ text: '', sounds: 'ʁ', after: [after], leaves: after, except: ['en'], penalty }));
+
 export const laoStandard: ScriptPack = {
   lang: 'lo',
   doubled: 'none',
-  graphemes: [...firsts.flatMap(lao), ...vowels, ...lasts.filter(({ text }) => !text.startsWith('ร')).map(last)],
+  graphemes: [...firsts.flatMap(lao), ...vowels, ...lasts.filter(({ text }) => !text.startsWith('ร')).map(last), ...SILENT_R],
   leading: 'ເແໂໄ',
   distinct: true,
 };
