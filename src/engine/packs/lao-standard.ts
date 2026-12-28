@@ -54,7 +54,7 @@ const vowels: Grapheme[] = [
 
   // The r is not written: "ກາກບອນ", "ເບີລິນ".
   ...['ɑ ɹ', 'a r'].flatMap((sounds) => same('າ', sounds, sounds === 'a r' ? { except: ['en'], penalty: 0.25 } : SILENT)),
-  ...['ɔ ɹ', 'ɔ r'].flatMap((sounds) => pair('ອ', 'ໍ', sounds, sounds === 'ɔ r' ? { except: ['en'], penalty: 0.25 } : SILENT)),
+  ...['ɔ ɹ', 'ɔ r', 'ɔ ʁ'].flatMap((sounds) => pair('ອ', 'ໍ', sounds, sounds === 'ɔ ɹ' ? SILENT : { except: ['en'], penalty: 0.25 })),
   ...['ɜ ɹ', 'ə ɹ'].flatMap((sounds) => same('ເີ', sounds, SILENT)), ...same('ແ', 'ɛ ɹ', SILENT),
   // Not after another vowel, where it would swallow the l of "child".
   ...['i ɹ', 'ɪ ɹ'].flatMap((sounds) => pair('ຽ', 'ເຍ', sounds, SILENT)).map((one): Grapheme => (one.after!.includes(FIRST) ? one : { ...one, after: ['start'] })), ...['u ɹ', 'ʊ ɹ'].flatMap((sounds) => pair('ວ', 'ົວ', sounds, SILENT)),

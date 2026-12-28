@@ -31,6 +31,7 @@ describe('Lao', () => {
     ['but not in British, where it can be "-er"', 'd ˈeɪ t ə', 'ເດເທິ', 'en-gb'],
     ['no r after other vowels in German', 'v ˈɪ ʁ t', 'ວິດ', 'de-de'],
     ['but the l of "child"', 'tʃ ˈaɪ l d', 'ໄຊລ໌ດ໌'],
+    ['an open o before it', 'd ˈɔ ʁ t', 'ດອດ', 'de-de'],
     ['nor at the end in French', 'p ˈu ʁ', 'ພູ', 'fr-fr'],
   ] as [string, string, string, Dialect?][])('%s: %s', (_rule, ipa, expected, dialect) => {
     expect(createTransliterator(packFor('lao-standard', dialect ?? 'en-us'))(ipa)!.text).toBe(expected);
