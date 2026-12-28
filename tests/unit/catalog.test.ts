@@ -4,7 +4,7 @@ import { defaultLanguages, isPaired, known, LANGUAGES, lookalikeOf, matchOf, new
 test.each([
   ['en-US', 'en-us'], ['en', 'en-us'], ['en-CA', 'en-us'], ['en-GB', 'en-gb'], ['en-AU', 'en-gb'],
   // Not on offer yet, or never.
-  ['fr-CH', 'en-us'], ['constructor', 'en-us'],
+  ['da-DK', 'en-us'], ['constructor', 'en-us'],
 ])('a system in %s starts with %s', (system, variant) => {
   expect(defaultLanguages(system)).toEqual([{ id: 'en', on: true, variant }]);
 });
