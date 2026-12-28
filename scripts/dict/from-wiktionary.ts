@@ -103,16 +103,20 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     }
   }
 
+  const { alike } = recipe;
+  // A name with a pronunciation of its own is no simpler spelling of another word: "Киев" is not "киёв", a form of "кий".
+  const own = new Set(found.capital.keys());
+  const spreadAlike = (all: Map<string, unknown>): void => {
+    if (alike) for (const [word, value] of [...all]) if (!all.has(alike(word)) && !own.has(alike(word))) all.set(alike(word), value);
+  };
+  spreadAlike(found.capital);
+
   // What Wiktionary says of a name comes first, as with the stress of "İstanbul".
   const unread = names.filter(([key]) => !forms.has(key) && !found.capital.has(key));
   for (const [key, form] of unread) add(forms, key, form);
 
-  const { alike } = recipe;
-  if (alike) {
-    for (const all of [found.small, found.capital, forms] as Map<string, unknown>[]) {
-      for (const [word, value] of [...all]) if (!all.has(alike(word))) all.set(alike(word), value);
-    }
-  }
+  spreadAlike(found.small);
+  spreadAlike(forms);
 
   if (recipe.marks && read) {
     const { marks } = recipe;
