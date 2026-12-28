@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { defineConfig } from 'wxt';
@@ -6,6 +6,8 @@ import { defineConfig } from 'wxt';
 /** Compressed, the dictionaries take a fifth of the space, which counts once the extension is installed. */
 function compressed(source: string, name: string): string {
   const target = resolve('node_modules/.cache/cyrillic-english/dict', name);
+  // In development this runs again on every change of the code, and packing all of them takes seconds.
+  if ((statSync(target, { throwIfNoEntry: false })?.mtimeMs ?? 0) > statSync(source).mtimeMs) return target;
   mkdirSync(resolve(target, '..'), { recursive: true });
   writeFileSync(target, gzipSync(readFileSync(source), { level: 9 }));
   return target;
