@@ -14,7 +14,7 @@
 | `public/` | Copied into the extension as it is: dictionaries, word samples, icons, texts |
 | `scripts/` | Build the dictionaries and letter values, and measure |
 
-The place and the format of `public/_locales/<language>/messages.json` are set by the browsers: an object with `message` for each text, and `$1` to `$9` for what is filled in.
+The place and the format of `public/_locales/<language>/messages.json` are set by the browsers: an object with `message` for each text, and `$1` to `$9` for what is filled in. The browser picks the language of the interface; it is English where there is none for it. Languages that inflect names have wordings such as "Remove: $1", so that a name always fits in as it is. To add an interface language, translate every text of `en`; the tests check that none is missing, that the same values are filled in, and that everything fits into the popup.
 
 ## From page text to respelling
 
