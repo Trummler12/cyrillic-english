@@ -32,7 +32,7 @@ function table(rows: readonly { dialect: string; bonuses: Record<string, number>
 // JSON has no comments.
 const DESCRIPTION = 'What each letter is worth for being rare, by dialect; higher is rarer. '
   + 'A gap means that the letter is common enough there to be worth nothing. '
-  + 'No letters at all mean that no word would change. Built by `npm run build:rarity`.';
+  + 'No letters at all mean that hardly any word would change. Built by `npm run build:rarity`.';
 
 const dialects = Object.values(LANGUAGES).flat();
 const nameWidth = Math.max(...dialects.map((dialect) => dialect.length));

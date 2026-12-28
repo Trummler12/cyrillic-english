@@ -7,8 +7,10 @@ import { cached, createSpeller, EXACT, type Speller, type Transliteration, type 
 
 /** Shares settle long before this. */
 const ROUNDS = 60;
-/** By then they are within a hundredth, which is enough to see whether any word would change at all. */
+/** By then they are within a hundredth, which is enough to see whether enough words would change at all. */
 const ROUNDS_TO_JUDGE = 20;
+/** The share of words that has to change at full strength. With fewer, a slider that does nothing on most pages would only confuse. */
+const WORTH_A_SLIDER = 0.001;
 /** Where a swap comes in just at the balance, it comes and goes. The mean of this many rounds does not depend on which one is the last. */
 const ROUNDS_TO_AVERAGE = 20;
 /** How far the shares move towards the latest count, so that they do not swing back and forth. */
@@ -99,7 +101,7 @@ const bare = (letter: string): string => letter.normalize('NFD')[0]!.toUpperCase
  * Works out a bonus for each letter of a script for being rare in a language. A letter with the
  * average share or more gets none. Swapping makes rare letters more frequent, so shares and
  * bonuses are adjusted to each other until they settle: otherwise nearly every ш would become щ,
- * and ш would be the rare one. Gives nothing for a script in which no word would change: where rare
+ * and ш would be the rare one. Gives nothing for a script in which hardly any word would change: where rare
  * letters have a sound of their own, there is nothing to swap.
  */
 export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): Record<string, number> {
@@ -119,7 +121,8 @@ export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): 
   for (let round = 0; round < ROUNDS; round++) {
     if (round === ROUNDS_TO_JUDGE) {
       const most = createRareTransliterator(speller, { bonuses, strength: 1, minMatch });
-      if (words.every(({ ipa }) => most(ipa)!.text === closest(ipa)!.text)) return {};
+      const sum = (some: typeof words): number => some.reduce((total, { weight }) => total + weight, 0);
+      if (sum(words.filter(({ ipa }) => most(ipa)!.text !== closest(ipa)!.text)) < WORTH_A_SLIDER * sum(words)) return {};
     }
     const counts = new Map(letters.map((letter) => [letter, 0]));
     let total = 0;
