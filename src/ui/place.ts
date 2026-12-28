@@ -19,7 +19,8 @@ export interface PlaceOptions {
 
 /**
  * The script that a new one should go above, or null for the end of the list, where new ones usually go. A script that
- * suits few words, such as kana, would hardly get any below another one, while it leaves that one plenty.
+ * suits few words, such as kana, would hardly get any below another one. Above it, both get some, though the other one
+ * may well be left with the smaller share.
  */
 export async function placeAbove(added: ScriptChoice, { languages, scripts, estimate, minOf, isPaired }: PlaceOptions): Promise<ScriptChoice | null> {
   const on = languages.filter((language) => language.on);
