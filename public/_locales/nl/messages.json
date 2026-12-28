@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "nl" },
   "extDescription": { "message": "Schrijft woorden op webpagina's naar hun klank in andere schriften, zoals het cyrillische, om ze te leren lezen." },
   "notHere": { "message": "Niet actief op dit tabblad. Was het al open voor de installatie, laad het dan opnieuw." },
   "showIpa": { "message": "IPA in het tekstballonnetje tonen" },

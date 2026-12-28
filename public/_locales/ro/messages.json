@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "ro" },
   "extDescription": { "message": "Rescrie cuvintele din paginile web după sunet în alte scrieri, cum ar fi cea chirilică, pentru a exersa citirea lor." },
   "notHere": { "message": "Nu este activă în această filă. Dacă era deschisă înainte de instalare, reîncărcați-o." },
   "showIpa": { "message": "Afișează AFI în balon" },

@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "de" },
   "extDescription": { "message": "Schreibt Wörter auf Webseiten nach ihrem Klang in anderen Schriften, etwa Kyrillisch, zum Üben dieser Schriften." },
   "notHere": { "message": "In diesem Tab nicht aktiv. War er schon vor der Installation offen, hilft Neuladen." },
   "showIpa": { "message": "Lautschrift in der Sprechblase zeigen" },

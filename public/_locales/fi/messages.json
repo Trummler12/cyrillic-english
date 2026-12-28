@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "fi" },
   "extDescription": { "message": "Kirjoittaa verkkosivujen sanoja ääntämisen mukaan muilla kirjaimistoilla, kuten kyrillisillä, lukemisen harjoitteluun." },
   "notHere": { "message": "Ei käytössä tällä välilehdellä. Jos se oli auki jo ennen asennusta, lataa se uudelleen." },
   "showIpa": { "message": "Näytä IPA kuplassa" },
