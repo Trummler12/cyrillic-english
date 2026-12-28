@@ -51,7 +51,9 @@ const graphemes: Grapheme[] = [
   ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'ы', sounds, notAfter: [AFTER_J, AFTER_I, after('и')] })),
   { text: 'ы', sounds: 'ə', notAfter: [AFTER_J], notAtEnd: true, penalty: 0.05 }, { text: 'ы', sounds: 'ə', notAfter: [AFTER_J, AFTER_I, after('и')], atEnd: true, penalty: 0.05 },
   // As in "Австралия". A stressed ɪə is a diphthong, as in "here".
-  { text: 'ия', sounds: 'i ə', atEnd: true, penalty: 0.12 }, { text: 'ия', sounds: 'ɪ ə', atEnd: true, unstressed: true, penalty: 0.12 }, { text: 'иы', sounds: 'ɪ ə', atEnd: true, penalty: 0.13 }, { text: 'ия', sounds: 'i a' },
+  { text: 'ия', sounds: 'i ə', atEnd: true, penalty: 0.12 }, { text: 'ия', sounds: 'ɪ ə', atEnd: true, unstressed: true, penalty: 0.12 }, { text: 'иы', sounds: 'ɪ ə', atEnd: true, penalty: 0.13 }, 
+  // "Мария", but "инициатива".
+  { text: 'ия', sounds: 'i a', atEnd: true },
   same('а', 'a'), same('а', 'ə'), same('и', 'ɪ'), same('и', 'i'), same('е', 'ɘ'), same('э', 'ɘ'), same('у', 'ʊ'),
 
   // As in "уикенд" and "хаус". Before another у it is в, as in "Голливуд".
