@@ -1,4 +1,4 @@
-import { STRESS_MARK } from './words.ts';
+import { lower, STRESS_MARK } from './words.ts';
 
 // Function words make up about half of running text and differ sharply between
 // languages, so short lists of them tell sentences apart without a model.
@@ -19,7 +19,7 @@ const lists: Record<string, string> = {
   sk: 'a je v na sa že to s z do o k aj vo za by ale ako po sú bol bola bolo si jeho alebo pre od ktoré ktorý ktorá pri tak som nie byť má čo len už až tiež podľa',
   hu: 'a az és hogy nem is egy van volt meg ez de ha csak már mint el még ki vagy én te ő mi azt ezt akkor lehet kell után között által pedig sem ne mit most be le ma na más se este ja hat há',
   fi: 'ja on ei se että hän oli ovat mutta kuin niin tai jos myös sen joka mitä minä sinä me te he en ole olla kun vain nyt mukaan sekä jotka hänen et ne jo no oma alla koska eikä minulla sinulla hänellä tämä todella',
-  tr: 've bir bu da de için ile ne o ama çok gibi daha var ben sen biz mi mı değil olarak olan en ya kadar sonra her ki tarafından ise',
+  tr: 've bir bu da de için ile ne o ama çok gibi daha var ben sen biz mi mı değil olarak olan en ya kadar sonra her ki tarafından ise evet hayır şimdi burada şey neden nasıl benim senin bana sana onu ona onun bunu şu yok hiç çünkü diye kim nerede bunun beni seni zaman iyi böyle bütün hem az su bin hasta',
   ro: 'și în de a la cu nu este o un din pe că ce mai care pentru sunt să se au fost sau ca dar eu tu el ea al ale lui prin după fi',
   hr: 'je i u na se da su za od s a kao iz ne to o koji koja koje ili bio bila sam si što ali po do nije bi će te sa',
   sl: 'je in na se da so za v od s z kot iz ne to o ki ali bil bila sem si kaj pa po do ni bi tudi lahko pri ter',
@@ -63,6 +63,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   ru: new Set('те той яна'.split(' ')),
   uk: new Set('мне но его от к те'.split(' ')),
   fi: new Set('n o a sua'.split(' ')),
+  tr: new Set('son iki a in et e para al an un ha kes on at ses ek kan el la den u be le ta dans te der bil er van'.split(' ')),
 };
 
 /** The short word in front of an apostrophe: "l'" in "l'amico". */
@@ -75,7 +76,7 @@ export type Verdict = 'yes' | 'no' | 'unsure';
 
 /** Judges whether one sentence is in a language, on its own. Short or name-heavy ones come out "unsure". */
 export function judgeSentence(sentence: string, language: string): Verdict {
-  const words = sentence.normalize('NFC').replaceAll(STRESS_MARK, '').toLowerCase().replaceAll(/[’ʼ]/g, "'").match(/\p{L}+(?:'\p{L}+)*/gu) ?? [];
+  const words = lower(sentence.normalize('NFC').replaceAll(STRESS_MARK, '')).replaceAll(/[’ʼ]/g, "'").match(/\p{L}+(?:'\p{L}+)*/gu) ?? [];
   if (words.length === 0) return 'unsure';
 
   const foreignTo = (id: string): number => words.filter((w) => !LETTERS.get(id)!.test(w)).length;

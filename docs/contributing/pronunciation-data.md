@@ -61,6 +61,7 @@ How much of the running words in the list each language covers, and what is spec
 - **Ukrainian:** 66 %, because a third of the word list is Russian. All words are read by rules of spelling from the marks for stress that Wiktionary gives them. The word list cuts words with an apostrophe in two, so those are taken from Wiktionary directly (`also` in the recipe)
 - **Greek:** 92 %. The spelling shows the stress and nearly every sound, so the rules fill what Wiktionary has no pronunciation for. An i that is no syllable of its own ("σπίτια") is a glide. Other scripts write the two th sounds as they do in Greek names (`GREEK_NAMES` in `src/engine/packs/index.ts`)
 - **Finnish:** 95 %. Every letter has one sound and the stress is on the first syllable, so all words are read by rules. Joined words that are missing are put together from their parts on the page
+- **Turkish:** 91 %. Every letter has one sound, so all words are read by rules, also those with one more ending than Wiktionary lists. "I" and "İ" are different letters, which `lower` in `src/lang/words.ts` takes care of
 
 ## Sample
 

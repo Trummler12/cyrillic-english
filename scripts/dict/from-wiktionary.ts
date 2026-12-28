@@ -1,3 +1,4 @@
+import { lower } from '../../src/lang/words.ts';
 import { withoutStress } from '../../src/lang/dictionary.ts';
 import { type Changes, toPhonemes, withStress } from './convert.ts';
 import { type Dict, type Dictionaries, wordCounts } from './sources.ts';
@@ -60,6 +61,7 @@ export async function fromWiktionary(recipe: Recipe): Promise<Dictionaries> {
 function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], counts: Dictionaries['counts']): Dict {
   const { letters, changes, finish, read, usual = {}, without = [] } = recipe;
   const rank = recipe.dialects[dialect]!;
+  const small = (text: string): string => lower(text, letters.source);
   const complete = (phonemes: string | null, word: string): string | null => {
     const result = phonemes && (finish ? finish(phonemes, word, dialect) : phonemes);
     return result && withStress(result);
@@ -69,8 +71,8 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
   const forms = new Map<string, Set<string>>();
   for (const { word, pos, ipa, forms: inflected } of entries) {
     if (NO_WORDS.has(pos)) continue;
-    const key = word.toLowerCase();
-    if (word === key || pos !== 'name') for (const form of [word, ...inflected]) add(forms, plain(form, letters), form.toLowerCase());
+    const key = small(word);
+    if (word === key || pos !== 'name') for (const form of [word, ...inflected]) add(forms, plain(form, letters), small(form));
     if (!letters.test(key)) continue;
     const best = ipa.flatMap(({ text, tags }) => {
       const cost = rank(tags, text);
@@ -105,10 +107,10 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     }
     for (const { word, pos, forms: inflected } of entries) {
       if (NO_WORDS.has(pos)) continue;
-      for (const text of [...forms.get(word.toLowerCase()) ?? []]) {
+      for (const text of [...forms.get(small(word)) ?? []]) {
         for (const form of inflected) {
           const moved = isMarked(form) ? null : carryOver(text, form);
-          if (moved) add(forms, form.toLowerCase(), moved);
+          if (moved) add(forms, small(form), moved);
         }
       }
     }
@@ -162,7 +164,7 @@ const isMarked = (text: string): boolean => /[\u0300\u0301]/.test(text.normalize
 
 /** The spelling that texts have, for a form that dictionaries give with marks for the stress. */
 function plain(form: string, letters: RegExp): string {
-  const small = form.toLowerCase();
+  const small = lower(form, letters.source);
   return letters.test(small) ? small : small.normalize('NFD').replaceAll(/[\u0300\u0301]/g, '').normalize('NFC');
 }
 

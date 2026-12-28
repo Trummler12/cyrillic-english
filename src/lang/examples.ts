@@ -17,4 +17,5 @@ export const EXAMPLE_WORDS: Readonly<Record<string, readonly string[]>> = {
   uk: ['подивися', 'моя', 'має', 'цього', 'днів', 'місто'],
   el: ['φεύγεις', 'έτσι', 'πόδια', 'πήγε', 'χέρια', 'παιδί'],
   fi: ['etsin', 'tietoja', 'hei', 'katso', 'kissa', 'sauna'],
+  tr: ['oluyor', 'ışık', 'oyun', 'diye', 'doğru', 'güzel'],
 };
