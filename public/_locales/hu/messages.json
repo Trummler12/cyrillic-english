@@ -167,5 +167,16 @@
   "unsaved": { "message": "A böngésző nem mentette az utolsó módosítást. A következőnél újra megpróbálja." },
   "unsavedList": { "message": "A böngésző nem mentette a módosítást." },
   "pairOf": { "message": "Átírás: $1 – $2" },
-  "noPair": { "message": "Jelenleg egyetlen nyelv sem íródik át ezekkel az írásokkal. A nyelvek az egyes írások beállításaiban választhatók ki." }
+  "noPair": { "message": "Jelenleg egyetlen nyelv sem íródik át ezekkel az írásokkal. A nyelvek az egyes írások beállításaiban választhatók ki." },
+  "backupTitle": { "message": "Mentés és visszaállítás" },
+  "backupHint": { "message": "A bővítmény eltávolításával a beállításai is törlődnek. Egy fájl megőrzi őket, a fenti szűrőlistával együtt." },
+  "backupSave": { "message": "Mentés fájlba" },
+  "backupLoad": { "message": "Betöltés fájlból" },
+  "resetAll": { "message": "Minden visszaállítása" },
+  "undo": { "message": "Visszavonás" },
+  "backupLoaded": { "message": "A beállítások betöltve." },
+  "backupBad": { "message": "Ez a fájl nem tartalmazza ennek a bővítménynek a beállításait." },
+  "resetDone": { "message": "Minden beállítás ismét a kezdőértékén áll, és a szűrőlista üres." },
+  "undone": { "message": "Az előző beállítások ismét érvényesek." },
+  "manageBackup": { "message": "Beállítások mentése és visszaállítása" }
 }

@@ -167,5 +167,16 @@
   "unsaved": { "message": "El navegador no guardó el último cambio. Se intentará de nuevo con el próximo." },
   "unsavedList": { "message": "El navegador no guardó el cambio." },
   "pairOf": { "message": "Reescribir: $1 – $2" },
-  "noPair": { "message": "Ahora mismo ningún idioma se reescribe en estas escrituras. Los idiomas se eligen en los ajustes de cada escritura." }
+  "noPair": { "message": "Ahora mismo ningún idioma se reescribe en estas escrituras. Los idiomas se eligen en los ajustes de cada escritura." },
+  "backupTitle": { "message": "Guardar y restablecer" },
+  "backupHint": { "message": "Al quitar la extensión se borran sus ajustes. Un archivo los conserva, incluida la lista de filtros de arriba." },
+  "backupSave": { "message": "Guardar en un archivo" },
+  "backupLoad": { "message": "Cargar desde un archivo" },
+  "resetAll": { "message": "Restablecer todo" },
+  "undo": { "message": "Deshacer" },
+  "backupLoaded": { "message": "Se han cargado los ajustes." },
+  "backupBad": { "message": "Este archivo no contiene ajustes de esta extensión." },
+  "resetDone": { "message": "Todos los ajustes vuelven a sus valores iniciales y la lista de filtros está vacía." },
+  "undone": { "message": "Se han recuperado los ajustes anteriores." },
+  "manageBackup": { "message": "Guardar y restablecer los ajustes" }
 }

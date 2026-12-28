@@ -167,5 +167,16 @@
   "unsaved": { "message": "Der Browser hat die letzte Änderung nicht gespeichert. Mit der nächsten wird es erneut versucht." },
   "unsavedList": { "message": "Der Browser hat die Änderung nicht gespeichert." },
   "pairOf": { "message": "$1 umschreiben in $2" },
-  "noPair": { "message": "Zurzeit wird keine Sprache in diesen Schriften umgeschrieben. Auswählen lassen sich die Sprachen in den Einstellungen jeder Schrift." }
+  "noPair": { "message": "Zurzeit wird keine Sprache in diesen Schriften umgeschrieben. Auswählen lassen sich die Sprachen in den Einstellungen jeder Schrift." },
+  "backupTitle": { "message": "Sichern & zurücksetzen" },
+  "backupHint": { "message": "Beim Entfernen der Erweiterung gehen ihre Einstellungen verloren. Eine Datei bewahrt sie auf, auch die Liste der Filter oben." },
+  "backupSave": { "message": "In Datei speichern" },
+  "backupLoad": { "message": "Aus Datei laden" },
+  "resetAll": { "message": "Alles zurücksetzen" },
+  "undo": { "message": "Rückgängig" },
+  "backupLoaded": { "message": "Die Einstellungen wurden geladen." },
+  "backupBad": { "message": "Diese Datei enthält keine Einstellungen dieser Erweiterung." },
+  "resetDone": { "message": "Alle Einstellungen haben wieder ihre Startwerte, und die Liste der Filter ist leer." },
+  "undone": { "message": "Die vorherigen Einstellungen sind wieder da." },
+  "manageBackup": { "message": "Einstellungen sichern & zurücksetzen" }
 }

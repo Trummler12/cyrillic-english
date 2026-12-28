@@ -71,4 +71,10 @@ byId('manage-filters').addEventListener('click', async () => {
   window.close();
 });
 
+byId('manage-backup').addEventListener('click', async () => {
+  // Unlike `openOptionsPage`, this can lead to a section of the page.
+  await browser.tabs.create({ url: browser.runtime.getURL('/options.html#backup') });
+  window.close();
+});
+
 void showFilter(settings.excluded);

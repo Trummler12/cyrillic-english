@@ -167,5 +167,16 @@
   "unsaved": { "message": "The browser did not save the last change. It will be tried again with the next one." },
   "unsavedList": { "message": "The browser did not save the change." },
   "pairOf": { "message": "Respell $1 in $2", "description": "$1: a language; $2: a script" },
-  "noPair": { "message": "No language is respelled in these scripts at the moment. Languages can be chosen in the settings of each script." }
+  "noPair": { "message": "No language is respelled in these scripts at the moment. Languages can be chosen in the settings of each script." },
+  "backupTitle": { "message": "Back up & reset" },
+  "backupHint": { "message": "Removing the extension deletes its settings. A file keeps them, including the list of filters above." },
+  "backupSave": { "message": "Save to a file" },
+  "backupLoad": { "message": "Load from a file" },
+  "resetAll": { "message": "Reset everything" },
+  "undo": { "message": "Undo" },
+  "backupLoaded": { "message": "The settings were loaded." },
+  "backupBad": { "message": "This file holds no settings of this extension." },
+  "resetDone": { "message": "All settings are back at their start values, and the list of filters is empty." },
+  "undone": { "message": "The previous settings are back." },
+  "manageBackup": { "message": "Back up & reset settings" }
 }

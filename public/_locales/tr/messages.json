@@ -167,5 +167,16 @@
   "unsaved": { "message": "Tarayıcı son değişikliği kaydetmedi. Bir sonrakiyle yeniden denenecek." },
   "unsavedList": { "message": "Tarayıcı değişikliği kaydetmedi." },
   "pairOf": { "message": "Dönüştür: $1 – $2" },
-  "noPair": { "message": "Şu anda hiçbir dil bu yazılara dönüştürülmüyor. Diller her yazının ayarlarından seçilebilir." }
+  "noPair": { "message": "Şu anda hiçbir dil bu yazılara dönüştürülmüyor. Diller her yazının ayarlarından seçilebilir." },
+  "backupTitle": { "message": "Yedekle ve sıfırla" },
+  "backupHint": { "message": "Uzantı kaldırılınca ayarları silinir. Bir dosya, yukarıdaki filtre listesi dahil hepsini saklar." },
+  "backupSave": { "message": "Dosyaya kaydet" },
+  "backupLoad": { "message": "Dosyadan yükle" },
+  "resetAll": { "message": "Her şeyi sıfırla" },
+  "undo": { "message": "Geri al" },
+  "backupLoaded": { "message": "Ayarlar yüklendi." },
+  "backupBad": { "message": "Bu dosyada bu uzantının ayarları yok." },
+  "resetDone": { "message": "Tüm ayarlar başlangıç değerlerine döndü ve filtre listesi boş." },
+  "undone": { "message": "Önceki ayarlar geri geldi." },
+  "manageBackup": { "message": "Ayarları yedekle ve sıfırla" }
 }

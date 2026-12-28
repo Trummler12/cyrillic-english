@@ -167,5 +167,16 @@
   "unsaved": { "message": "Browserul nu a salvat ultima modificare. Se va încerca din nou la următoarea." },
   "unsavedList": { "message": "Browserul nu a salvat modificarea." },
   "pairOf": { "message": "Rescrie: $1 – $2" },
-  "noPair": { "message": "Momentan nicio limbă nu este rescrisă în aceste scrieri. Limbile se pot alege în setările fiecărei scrieri." }
+  "noPair": { "message": "Momentan nicio limbă nu este rescrisă în aceste scrieri. Limbile se pot alege în setările fiecărei scrieri." },
+  "backupTitle": { "message": "Copie de rezervă și resetare" },
+  "backupHint": { "message": "Eliminarea extensiei îi șterge setările. Un fișier le păstrează, inclusiv lista de filtre de mai sus." },
+  "backupSave": { "message": "Salvează într-un fișier" },
+  "backupLoad": { "message": "Încarcă dintr-un fișier" },
+  "resetAll": { "message": "Resetează tot" },
+  "undo": { "message": "Anulează" },
+  "backupLoaded": { "message": "Setările au fost încărcate." },
+  "backupBad": { "message": "Acest fișier nu conține setări ale acestei extensii." },
+  "resetDone": { "message": "Toate setările au revenit la valorile inițiale, iar lista de filtre este goală." },
+  "undone": { "message": "Setările anterioare au fost restabilite." },
+  "manageBackup": { "message": "Copie de rezervă și resetarea setărilor" }
 }

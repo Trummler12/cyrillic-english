@@ -1,0 +1,56 @@
+import { readBackup, type Stored, writeBackup } from '../../src/shared/backup.ts';
+import { loadStored, replaceStored } from '../../src/shared/settings.ts';
+import { byId, translate } from '../../src/ui/dom.ts';
+
+const file = byId<HTMLInputElement>('file');
+const undo = byId<HTMLButtonElement>('undo');
+/** The settings before the last file or reset. */
+let before: Stored | undefined;
+
+function tell(message: string, failed = false): void {
+  byId('backup-status').textContent = message;
+  byId('backup-status').classList.toggle('failed', failed);
+}
+
+/** Without a question first, as one click takes it back. */
+async function replace(settings: Stored, message: string, undoable = true): Promise<void> {
+  try {
+    const last = await loadStored();
+    await replaceStored(settings);
+    before = undoable ? last : undefined;
+    undo.hidden = !undoable;
+    tell(message);
+  } catch (error) {
+    console.warn('Cyrillic English: saving failed', error);
+    tell(translate('unsavedList'), true);
+  }
+}
+
+byId('save-file').addEventListener('click', async () => {
+  const address = URL.createObjectURL(new Blob([writeBackup(await loadStored())], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = address;
+  link.download = `cyrillic-english-${new Date().toLocaleDateString('sv')}.json`;
+  link.click();
+  // Not at once, as the browser may still have to read it.
+  setTimeout(() => URL.revokeObjectURL(address), 60_000);
+});
+
+byId('load-file').addEventListener('click', () => file.click());
+file.addEventListener('change', async () => {
+  const chosen = file.files?.[0];
+  if (!chosen) return;
+  const settings = readBackup(await chosen.text());
+  // The same file can then be chosen again.
+  file.value = '';
+  if (settings) await replace(settings, translate('backupLoaded'));
+  else tell(translate('backupBad'), true);
+});
+
+byId('reset').addEventListener('click', () => void replace({}, translate('resetDone')));
+undo.addEventListener('click', async () => {
+  if (!before) return;
+  await replace(before, translate('undone'), false);
+  // The button that had the focus is gone.
+  byId('load-file').focus();
+});

@@ -3,6 +3,7 @@ import { DEFAULT_PARTS, type Parts } from '../dom/parts.ts';
 import {
   defaultLanguages, isPaired, known, type LanguageChoice, LANGUAGES, type Matches, newScript, type Pairs, type ScriptChoice, SCRIPTS,
 } from './catalog.ts';
+import type { Stored } from './backup.ts';
 import type { Exclusion } from './exclusions.ts';
 
 export interface Settings {
@@ -83,6 +84,20 @@ async function writeExcluded(change: (entries: Exclusion[]) => Exclusion[]): Pro
   const excluded = [...new Set(change(await loadExcluded()))];
   await browser.storage.local.set({ excluded });
   return excluded;
+}
+
+/** What was chosen, without the start values of the rest. */
+export async function loadStored(): Promise<Stored> {
+  const [synced, local] = await Promise.all([browser.storage.sync.get(Object.keys(SYNCED)), browser.storage.local.get('excluded')]);
+  return { ...synced, ...local };
+}
+
+/** Puts all settings in the place of the present ones. What is missing goes back to its start value. */
+export async function replaceStored({ excluded = [], ...synced }: Stored): Promise<void> {
+  // Writing comes first: if the browser refuses, the settings are still there.
+  await browser.storage.sync.set(synced);
+  await browser.storage.sync.remove(Object.keys(SYNCED).filter((key) => !(key in synced)));
+  await changeExcluded(() => excluded);
 }
 
 export function onSettingsChanged(listener: () => void): void {

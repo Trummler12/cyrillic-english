@@ -13,6 +13,7 @@ Twenty languages can be respelled: Bulgarian, Croatian, Czech, Dutch, English, F
 - Respelled words can take on a slight colour, relative to the colour of the page.
 - Headings, links, buttons, menus, form labels, tables and code can each be switched on or off.
 - Single pages or whole sites can be left out, with a list to manage them.
+- The settings can be saved to a file, loaded from it again, and reset.
 - Everything runs in the browser; no text is sent anywhere.
 - The popup itself is available in the same twenty languages, with a version of its own for Brazil and for Portugal.
 

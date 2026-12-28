@@ -167,5 +167,16 @@
   "unsaved": { "message": "O navegador não salvou a última alteração. Uma nova tentativa será feita com a próxima." },
   "unsavedList": { "message": "O navegador não salvou a alteração." },
   "pairOf": { "message": "Reescrever: $1 – $2" },
-  "noPair": { "message": "No momento, nenhum idioma é reescrito nestas escritas. Os idiomas podem ser escolhidos nas configurações de cada escrita." }
+  "noPair": { "message": "No momento, nenhum idioma é reescrito nestas escritas. Os idiomas podem ser escolhidos nas configurações de cada escrita." },
+  "backupTitle": { "message": "Backup e redefinição" },
+  "backupHint": { "message": "Remover a extensão apaga suas configurações. Um arquivo as guarda, inclusive a lista de filtros acima." },
+  "backupSave": { "message": "Salvar em um arquivo" },
+  "backupLoad": { "message": "Carregar de um arquivo" },
+  "resetAll": { "message": "Redefinir tudo" },
+  "undo": { "message": "Desfazer" },
+  "backupLoaded": { "message": "As configurações foram carregadas." },
+  "backupBad": { "message": "Este arquivo não contém configurações desta extensão." },
+  "resetDone": { "message": "Todas as configurações voltaram aos valores iniciais, e a lista de filtros está vazia." },
+  "undone": { "message": "As configurações anteriores estão de volta." },
+  "manageBackup": { "message": "Backup e redefinição das configurações" }
 }

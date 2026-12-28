@@ -83,6 +83,30 @@ b,
   margin: 0;
   white-space: nowrap;
 }
+#backup {
+  margin-top: 2.5rem;
+}
+#backup h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+#backup .buttons {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-top: 0.75rem;
+}
+#reset {
+  color: var(--danger);
+}
+#backup-status {
+  margin: 0.75rem 0;
+}
+#backup-status:empty {
+  display: none;
+}
+#backup-status.failed {
+  color: var(--danger);
+}
 /* A change that failed cannot be seen in the list. */
 #status.failed {
   margin: 1rem 0 0;

@@ -167,5 +167,16 @@
   "unsaved": { "message": "Peramban tidak menyimpan perubahan terakhir. Akan dicoba lagi pada perubahan berikutnya." },
   "unsavedList": { "message": "Peramban tidak menyimpan perubahan." },
   "pairOf": { "message": "Tulis ulang $1 dalam $2" },
-  "noPair": { "message": "Saat ini tidak ada bahasa yang ditulis ulang dalam aksara ini. Bahasa dapat dipilih di setelan setiap aksara." }
+  "noPair": { "message": "Saat ini tidak ada bahasa yang ditulis ulang dalam aksara ini. Bahasa dapat dipilih di setelan setiap aksara." },
+  "backupTitle": { "message": "Cadangkan & atur ulang" },
+  "backupHint": { "message": "Menghapus ekstensi juga menghapus setelannya. Sebuah file menyimpannya, termasuk daftar filter di atas." },
+  "backupSave": { "message": "Simpan ke file" },
+  "backupLoad": { "message": "Muat dari file" },
+  "resetAll": { "message": "Atur ulang semua" },
+  "undo": { "message": "Urungkan" },
+  "backupLoaded": { "message": "Setelan telah dimuat." },
+  "backupBad": { "message": "File ini tidak berisi setelan ekstensi ini." },
+  "resetDone": { "message": "Semua setelan kembali ke nilai awal, dan daftar filter kosong." },
+  "undone": { "message": "Setelan sebelumnya telah kembali." },
+  "manageBackup": { "message": "Cadangkan & atur ulang setelan" }
 }
