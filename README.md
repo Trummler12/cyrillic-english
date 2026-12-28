@@ -4,9 +4,11 @@ A browser extension for learning to read other scripts, such as Cyrillic or Gree
 
 Twelve scripts so far: Armenian, Bengali, Cyrillic (as in Russian, Ukrainian, Bulgarian, Serbian, Macedonian, Kazakh, Kyrgyz or Mongolian), Devanagari (Hindi), Georgian, Greek, Gujarati, Hangul (Korean), Kana (Japanese), Kannada, Telugu and Thai.
 
+Twenty languages can be respelled: Bulgarian, Croatian, Czech, Dutch, English, Finnish, French, German, Greek, Hungarian, Indonesian, Italian, Polish, Portuguese, Romanian, Russian, Slovak, Spanish, Turkish and Ukrainian. A page can mix them; each sentence is read in its own language.
+
 - Hovering over a respelled word shows the original and its IPA transcription.
 - Copying a text, and tools that read pages aloud, still get the original.
-- American or British pronunciation, and for each script a slider for how closely the sounds must match.
+- A choice of pronunciation for English (American, British), Spanish (Spain, Latin America) and Portuguese (Brazil, Portugal), and for each script a slider for how closely the sounds must match.
 - Letters that the sounds of a language hardly ever call for, such as "щ" and "ц", can be favoured, so that they get practised too.
 - Respelled words can take on a slight colour, relative to the colour of the page.
 - Headings, links, buttons, menus, form labels, tables and code can each be switched on or off.
