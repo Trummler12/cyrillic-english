@@ -8,6 +8,8 @@
 | All others in `public/dict/` | [English Wiktionary](https://en.wiktionary.org), as extracted by [kaikki.org](https://kaikki.org/dictionary/); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
 | `public/sample/*.tsv` | Word counts of [FrequencyWords](https://github.com/hermitdave/FrequencyWords) with the pronunciations from above | CC BY-SA 4.0 |
 
+The extension comes with the dictionaries compressed (`wxt.config.ts`), which makes them a fifth as large. In the repository they stay plain text, so that a change can be read line by line.
+
 All files are generated: change the files of the language in `scripts/dict/` and run `npm run build:dict` (`-- en` limits it to one language). Notices are in `public/dict/LICENSES.txt`.
 
 Each line holds a word, a tab, and its pronunciations separated by `|`. Phonemes are separated by spaces and the stress mark sits on the vowel. Full forms come before weak ones, so "you" is "yoo" and not "yə"; only "a", "an" and "the" keep the weak form first.
