@@ -45,7 +45,7 @@ const graphemes: Grapheme[] = [
   ...Object.entries({ ప: 'p', బ: 'b' }).flatMap(([text, sounds]) => nasal(text, `m ${sounds}`)),
   // The same sign stands for the end of a vowel through the nose.
   { text: 'ం', sounds: 'ɴ', after: [VOWEL, AFTER_I, AFTER_W], leaves: VOWEL },
-  ...nasal('క', 'ŋ k'), ...nasal('గ', 'ŋ ɡ'), ...nasal('గ', 'ŋ').map((one) => ({ ...one, penalty: 0.2 })),
+  ...nasal('క', 'ŋ k'), ...nasal('గ', 'ŋ ɡ'), ...nasal('గ', 'ŋ').map((one) => ({ ...one, penalty: 0.1 })),
 
   // Each consonant is read with this vowel by itself: "బటన్", "కప్".
   { text: '', sounds: 'ə', ...FULL, after: ANY_BARE, leaves: VOWEL, notAtEnd: true }, { text: 'అ', sounds: 'ə', ...FULL, after: ['start'], leaves: VOWEL, notAtEnd: true },

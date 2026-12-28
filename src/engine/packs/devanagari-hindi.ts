@@ -38,7 +38,8 @@ const graphemes: Grapheme[] = [
   ...Object.entries({ प: 'p', ब: 'b' }).map(([text, sounds]) => nasal(text, `m ${sounds}`)),
   nasal('क', 'ŋ k'),
   nasal('ग', 'ŋ ɡ'),
-  nasal('ग', 'ŋ', 0.2),
+  // The usual spelling of a last "ng", as in "किंग", though a g is read after it.
+  nasal('ग', 'ŋ', 0.1),
   // The same dot makes a vowel nasal, as in "बों" for "bon".
   { text: 'ं', sounds: 'ɴ', after: [VOWEL, AFTER_I], leaves: VOWEL },
 

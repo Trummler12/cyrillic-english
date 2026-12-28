@@ -55,7 +55,7 @@ const graphemes: Grapheme[] = [
 
   ...Object.entries({ ਟ: 't', ਡ: 'd', ਚ: 't͡ ʃ', ਜ: 'd͡ ʒ', ਸ: 's' }).flatMap(([text, sounds]) => nasal(text, `n ${sounds}`)),
   ...Object.entries({ ਪ: 'p', ਬ: 'b' }).flatMap(([text, sounds]) => nasal(text, `m ${sounds}`)),
-  ...nasal('ਕ', 'ŋ k'), ...nasal('ਗ', 'ŋ ɡ'), ...nasal('ਗ', 'ŋ', 0.2),
+  ...nasal('ਕ', 'ŋ k'), ...nasal('ਗ', 'ŋ ɡ'), ...nasal('ਗ', 'ŋ', 0.1),
   { text: 'ੰ', sounds: 'ɴ', after: [SHORT, ROUND], leaves: AFTER_W }, { text: 'ਂ', sounds: 'ɴ', after: [VOWEL], leaves: AFTER_W },
 
   // Each consonant is read with this vowel by itself, or with none: "ਹੋਟਲ".
