@@ -56,6 +56,7 @@ How much of the running words in the list each language covers, and what is spec
 - **Dutch:** 95 %, with the pronunciation of the Netherlands, where g and ch are the same sound. The rules read 8 % of running text, mostly forms and compounds, but agree with Wiktionary for only 80 % of the words, as the spelling does not show the stress. Most differences are that alone, or a vowel that is hardly heard. The n of "-en" is kept, although many speakers drop it
 - **Polish:** 95 %. The rules read 98 % of the words as Wiktionary has them, with the voicing that neighbouring consonants pass on, and fill the gaps (9 %)
 - **Czech:** 93 %. The rules read more than 98 % of the words as Wiktionary has them, and fill the gaps (14 %), which are mostly forms, and words with "ne" in front
+- **Hungarian:** 92 %. The rules read 99 % of the words as Wiktionary has them, and fill the gaps (9 %). The short "a" is written as /ɑ/ instead of the /ɒ/ of Wiktionary, as every script on offer writes it with its a
 
 ## Sample
 
