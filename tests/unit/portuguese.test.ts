@@ -37,3 +37,5 @@ describe('told from other languages', () => {
 it.each([['pt', 'pt-br'], ['pt-BR', 'pt-br'], ['pt-PT', 'pt-pt'], ['pt-AO', 'pt-pt']])('starts with the accent of the region: %s', (region, dialect) => {
   expect(newLanguage('pt', region).variant).toBe(dialect);
 });
+
+it('names in Hangul keep their r', () => expect(speakerOf('pt-br').spell('hangul-korean', 'porto')).toBe('포르투'));
