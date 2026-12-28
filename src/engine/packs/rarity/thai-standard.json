@@ -20,7 +20,8 @@
     "fi-fi": "a832b1733a3bee51",
     "tr-tr": "b3bac5363df46f37",
     "bg-bg": "2ad648c6c9a9639f",
-    "ro-ro": "515f8db3a5f3fb0b"
+    "ro-ro": "515f8db3a5f3fb0b",
+    "sk-sk": "3967e3a0f917162e"
   },
   "en-us":  {},
   "en-gb":  {},
@@ -41,5 +42,6 @@
   "fi-fi":  {},
   "tr-tr":  {},
   "bg-bg":  {},
-  "ro-ro":  {}
+  "ro-ro":  {},
+  "sk-sk":  {}
 }

@@ -108,11 +108,14 @@ const graphemes: Grapheme[] = [
 /** As in "Ярвинен" and "Йювяскюля". */
 const FINNISH_A: Grapheme[] = [{ text: 'я', sounds: 'æ', after: PAIRED, penalty: 0.04 }, { text: 'я', sounds: 'j æ', after: APART, penalty: 0.04 }];
 
+/** As in "Кошице". */
+const SLAVIC_E: Grapheme[] = [{ text: 'е', sounds: 'e', after: ['hard'] }];
+
 export const cyrillicRussian: ScriptPack = {
   lang: 'ru-Cyrl',
   // As in "де Голль" and "Рено".
   additions: {
-    ...SPANISH_Z, bg: [{ text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED] }], fi: FINNISH_A, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],
+    ...SPANISH_Z, sk: SLAVIC_E, bg: [{ text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED] }], fi: FINNISH_A, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],
     fr: [{ text: 'е', sounds: 'ə', after: [...PAIRED, 'soft', 'hard'], penalty: 0.1 }],
   },
   graphemes: graphemes.flatMap((one) => (one.text.startsWith('э') && one.after?.includes(AFTER_J)

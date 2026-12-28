@@ -41,6 +41,7 @@ body:
         - Turkish (Standard)
         - Bulgarian (Standard)
         - Romanian (Standard)
+        - Slovak (Standard)
     validations:
       required: true
   - type: dropdown
