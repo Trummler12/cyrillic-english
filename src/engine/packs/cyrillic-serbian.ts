@@ -57,7 +57,7 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   { text: 'ји', sounds: 'j i', leaves: AFTER_I },
   { text: 'ји', sounds: 'j ɯ', leaves: AFTER_I, penalty: 0.1 },
   { text: 'ју', sounds: 'j u' },
-  { text: 'ј', sounds: 'j', after: ['vowel'] },
+  { text: 'ј', sounds: 'j', after: ['vowel', AFTER_I] },
 
   // For ü and ö, as in "Минхен" and "Келн".
   { text: 'и', sounds: 'y', leaves: AFTER_I, penalty: 0.2 },
@@ -70,9 +70,18 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   { text: 'е', sounds: 'ɘ', notAfter: [AFTER_I], except: ['en'], penalty: 0.1 },
 ];
 
+/** Croatian is spelled letter by letter: "књига", and "иако" without a ј, as the Latin letters would have one too. */
+export const CROATIAN: readonly Grapheme[] = [
+  { text: 'њи', sounds: 'ɲ i', leaves: AFTER_I, full: true },
+  { text: 'љи', sounds: 'ʎ i', leaves: AFTER_I, full: true },
+  { text: 'а', sounds: 'a', after: [AFTER_I] },
+  { text: 'е', sounds: 'ɛ', after: [AFTER_I] },
+  { text: 'у', sounds: 'u', after: [AFTER_I] },
+];
+
 export const cyrillicSerbian: ScriptPack = {
   lang: 'sr-Cyrl',
-  additions: { ...SPANISH_Z, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
+  additions: { ...SPANISH_Z, hr: CROATIAN, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
   doubled: 'none',
   graphemes: [
     ...southSlavic('је', 'ју'),
