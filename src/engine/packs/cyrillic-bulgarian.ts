@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 const APART: Position[] = ['start', 'vowel'];
 /** After й, the letters ю and я stand for it and the vowel together. */
@@ -6,6 +6,9 @@ const AFTER_J: Position = 'soft';
 const CONSONANT: Position[] = ['consonant'];
 
 const graphemes: Grapheme[] = [
+  // е softens a consonant without any sign, and ь stands before о.
+  ...['ʲ ɛ', 'ʲ e'].map((sounds): Grapheme => ({ text: 'е', sounds, after: CONSONANT })),
+  ...['ʲ ɔ', 'ʲ o', 'ʝ ɔ', 'ʝ o'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: CONSONANT })),
   { text: 'п', sounds: 'p' },
   { text: 'б', sounds: 'b' },
   { text: 'т', sounds: 't' },
@@ -42,13 +45,15 @@ const graphemes: Grapheme[] = [
   // A full vowel, which also stands for the one of "club" and "surf": "клуб", but "пъб" and "сърф".
   // Names keep it after a vowel and й too: "Тауър", "Уърлд", "Райън".
   { text: 'ъ', sounds: 'ɤ', notAtEnd: true },
+  { text: 'ъ', sounds: 'ɯ' },
+  { text: 'и', sounds: 'ɨ' },
   // As in "уан" for "one".
   { text: 'уа', sounds: 'w ʌ', penalty: 0.1 },
   // No loanword ends in ъ: "сода".
   { text: 'а', sounds: 'ə', notAfter: [AFTER_J], atEnd: true, penalty: 0.15 },
 
   // An English w is у, as in "уикенд" and "шоу".
-  { text: 'у', sounds: 'w' },
+  { text: 'у', sounds: 'w', except: ['uk', 'id'] },
   { text: 'у', sounds: 'w u', penalty: 0.08 },
 
   { text: 'й', sounds: 'j', after: ['vowel'], leaves: AFTER_J },
@@ -80,5 +85,8 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicBulgarian: ScriptPack = {
   lang: 'bg-Cyrl',
+  // As in "Льо Монд" and "дьо Гол".
+  additions: { ...SPANISH_Z, pl: POLISH_L, id: MALAY_W, fi: [{ text: 'я', sounds: 'æ', after: CONSONANT, penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], uk: UKRAINIAN, fr: [{ text: 'ьо', sounds: 'ə', after: CONSONANT, atEnd: true, penalty: 0.1 }] },
+  doubled: 'none',
   graphemes,
 };

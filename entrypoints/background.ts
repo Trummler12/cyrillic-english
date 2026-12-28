@@ -2,21 +2,22 @@ import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import type { Letters } from '../src/engine/letters.ts';
 import { BONUSES, packFor } from '../src/engine/packs/index.ts';
-import { type Dictionary, lookUp, parseDictionary } from '../src/lang/dictionary.ts';
+import { type Dictionary, lookUp, openDictionary } from '../src/lang/dictionary.ts';
 import { RULES } from '../src/lang/rules.ts';
 import { type Dialect, languageOf } from '../src/shared/catalog.ts';
 import type { AddressRequest, FrameBubble, LettersRequest, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
 import { isActive, loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
-// One copy here serves all tabs; in the content script every tab would parse its own.
+// One copy here serves all tabs; in the content script every tab would load its own.
 const dictionaries = new Map<Dialect, Promise<Dictionary>>();
 
 function getDictionary(dialect: Dialect): Promise<Dictionary> {
   let dictionary = dictionaries.get(dialect);
   if (!dictionary) {
-    dictionary = fetch(browser.runtime.getURL(`/dict/${dialect}.tsv` as '/'))
-      .then((res) => res.text())
-      .then(parseDictionary);
+    // The build compresses them, see wxt.config.ts.
+    dictionary = fetch(browser.runtime.getURL(`/dict/${dialect}.tsv.gz` as '/'))
+      .then((res) => new Response(res.body!.pipeThrough(new DecompressionStream('gzip'))).text())
+      .then(openDictionary);
     dictionary.catch(() => dictionaries.delete(dialect));
     dictionaries.set(dialect, dictionary);
   }

@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { americanToBritish, arpabetToIpa } from '../../scripts/dict/en-convert.ts';
-import { isPhoneme, parseIpa, stripStress } from '../../src/engine/phonemes.ts';
+import { formatIpa, isPhoneme, parseIpa, stripStress } from '../../src/engine/phonemes.ts';
 import { isSound, toSegments } from '../../src/engine/phonetics.ts';
-import { lookUp as lookUpIn, parseDictionary, type Dictionary } from '../../src/lang/dictionary.ts';
+import { commonRules } from '../../src/lang/common.ts';
+import { allReadings, lookUp as lookUpIn, parseDictionary, type Dictionary } from '../../src/lang/dictionary.ts';
+import { matchCase } from '../../src/engine/transliterate.ts';
 import { RULES } from '../../src/lang/rules.ts';
 
 const lookUp = (dict: Dictionary, word: string) => lookUpIn(dict, word, RULES.en);
@@ -59,3 +61,33 @@ describe('conversion', () => {
     ['ɡ ˈoʊ', 'ɡ ˈəʊ'],
   ])('derives British %s => %s', (us, gb) => expect(americanToBritish(us)).toBe(gb));
 });
+
+describe('several pronunciations', () => {
+  it('shows all, or the common part if only the stress differs', () => {
+    expect(allReadings(['ˈa n k o r a', 'a n k ˈo r a'])).toBe('a n k o r a');
+    expect(formatIpa(allReadings(['f ˈiː l e', 'f ˈaj l']))).toBe('/fˈiːle/ /fˈajl/');
+    expect(allReadings(['v ˈɛ k', '^v ˈeː k'])).toBe('v ˈɛ k|v ˈeː k');
+  });
+});
+
+describe('the rules that plain languages share', () => {
+  const rules = commonRules({ letters: 'a-zà', shortened: 'pag', heads: { "l'": 'l' } });
+  const dict: Dictionary = new Map([['amico', 'a m ˈiː k o'], ['pag', 'p ˈa ɡ']]);
+  it('puts words with an apostrophe together', () => {
+    expect(lookUpIn(dict, "l'amico", rules)).toEqual(['l a m ˈiː k o']);
+    expect(lookUpIn(dict, "d'amico", rules)).toBeNull();
+    expect(lookUpIn(dict, "l'altro", rules)).toBeNull();
+    expect(lookUpIn(dict, "amico's", rules)).toBeNull();
+  });
+  it('spots abbreviations and units', () => {
+    const short = (key: string, before: string, after: string) => rules.isShortened({ text: key, key, start: 0, end: 0 }, before, after);
+    expect([short('pag', '', '. 5'), short('pag', '', '. Poi'), short('m', '5 ', ' in'), short('p', '', '. es.'), short('e', 'lui ', ' lei')]).toEqual([true, false, true, true, false]);
+  });
+  it('leaves open which of two words is meant', () => {
+    const context = { sentence: '', words: [], at: 0 };
+    expect(rules.pickPronunciation('x', ['a'], context)).toBe('a');
+    expect(rules.pickPronunciation('x', ['a', 'b'], context)).toBeNull();
+  });
+});
+
+it('keeps the capital after an apostrophe', () => expect(['l’Italia', "l'arte", "L'arte"].map((word) => matchCase(word, 'лабв'))).toEqual(['Лабв', 'лабв', 'Лабв']));

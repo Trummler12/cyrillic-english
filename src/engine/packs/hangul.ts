@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { DROPS_R, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
 
 // How loanwords are written follows the rules of 1986 on the spelling of loanwords (외래어 표기법).
 // Letters that sound the same, such as ㅐ and ㅔ, are not up for choice there, so the pack is `distinct`.
@@ -61,7 +61,7 @@ const firsts: Grapheme[] = [
 const USUAL = 0.15;
 /** Letters by the vowels they stand for: alone, after j and after w. */
 const VOWELS: readonly (readonly [string, string, number])[] = [
-  ['ᅡ', 'a', 0], ['ᅥ', 'ʌ', 0], ['ᅩ', 'o̞', 0], ['ᅮ', 'u', 0], ['ᅦ', 'e̞', 0], ['ᅵ', 'i', 0],
+  ['ᅡ', 'a', 0], ['ᅥ', 'ʌ', 0], ['ᅩ', 'o̞', 0], ['ᅮ', 'u', 0], ['ᅦ', 'e̞', 0], ['ᅵ', 'i', 0], ['ᅳ', 'ɯ', 0], ['ᅵ', 'ɨ', 0.1],
   // ㅐ is read like ㅔ today, but loanwords keep them apart.
   ['ᅢ', 'æ', USUAL], ['ᅥ', 'ə', USUAL], ['ᅥ', 'ɜ', USUAL], ['ᅩ', 'ɒ', 0.1],
   // Older speakers have both sounds of German.
@@ -89,7 +89,7 @@ function vowel(text: string, sounds: string, penalty: number, after: Position[])
 const both = (text: string, sounds: string, penalty: number, before: Position[], alone: Position[]): Grapheme[] => [
   ...vowel(text, sounds, penalty, before), ...vowel(NONE + text, sounds, penalty, alone),
   ...(/[iu]$|e̞$/.test(sounds) ? [[text, before], [NONE + text, alone]] as const : []).map(([letters, after]): Grapheme => (
-    { text: `${letters}어`, sounds: `${sounds} ɹ`, after: [...after], leaves: LONG, penalty: Math.hypot(penalty, 0.2), strict: true })),
+    { text: `${letters}어`, sounds: `${sounds} ɹ`, after: [...after], leaves: LONG, penalty: Math.hypot(penalty, 0.2), strict: true, only: DROPS_R })),
 ];
 
 const BEFORE_VOWEL: Position[] = ['start', SHORT, LONG, NG];
@@ -106,6 +106,11 @@ const vowels: Grapheme[] = [
     ...both(text, sounds, penalty, [FIRST, FIRST_VOICED, FIRST_S, FIRST_BACK], []).map((grapheme) => (sounds === 'j u' ? grapheme : { ...grapheme, only: ['en'] as const })),
     ...both(text, sounds, penalty, [], BEFORE_J),
   ]),
+  // But not after ñ and the like: "세뇨르".
+  ...J_VOWELS.flatMap(([text, sounds, penalty]) => vowel(text, sounds.replace('j', 'ʝ'), penalty, [FIRST, FIRST_VOICED, FIRST_S, FIRST_BACK])),
+  // Nor is a w its own syllable after k and g only: "부에노스" for "Buenos".
+  ...([['ᅮ아', 'a'], ['ᅮ에', 'e̞'], ['ᅮ이', 'i'], ['ᅮ오', 'o̞']] as const).flatMap(([text, sound]) => (
+    vowel(text, `w ${sound}`, 0.03, [FIRST, FIRST_VOICED, FIRST_S]).map((grapheme) => ({ ...grapheme, except: ['en', 'de'] as const })))),
   // Other languages have an i there, except before u: "이디오트" for "Idiot", but "콤퓨터".
   ...([['ᅵ아', 'a'], ['ᅵ오', 'o̞'], ['ᅵ에', 'e̞']] as const).flatMap(([text, sound]) => (
     vowel(text, `j ${sound}`, 0.03, [FIRST, FIRST_VOICED, FIRST_S, FIRST_BACK]).map((grapheme) => ({ ...grapheme, except: ['en'] as const })))),
@@ -114,7 +119,7 @@ const vowels: Grapheme[] = [
   // The sound of "she" is ㅅ with the vowels that otherwise follow a j: "쇼핑".
   ...J_VOWELS.filter(([, sounds]) => sounds !== 'j y').flatMap(([text, sounds, penalty]) => vowel(text, sounds.slice(2), penalty, [FIRST_SH])),
   ...([['ᅵ', 'i', 0], ['ᅣ', 'ɑ', 0.13], ['ᅧ', 'ə', USUAL], ['ᅱ', 'y', 0.1], ['ᅬ', 'ø', 0.1], ['ᅬ', 'œ', 0.1]] as const).flatMap(([text, sounds, penalty]) => vowel(text, sounds, penalty, [FIRST_SH])),
-  ...([['ᅵ어', 'i ɹ'], ['ᅨ어', 'e̞ ɹ'], ['ᅲ어', 'u ɹ']] as const).map(([text, sounds]): Grapheme => ({ text, sounds, after: [FIRST_SH], leaves: LONG, penalty: 0.2 })),
+  ...([['ᅵ어', 'i ɹ'], ['ᅨ어', 'e̞ ɹ'], ['ᅲ어', 'u ɹ']] as const).map(([text, sounds]): Grapheme => ({ text, sounds, after: [FIRST_SH], leaves: LONG, penalty: 0.2, only: DROPS_R })),
   // Korean has no ji and wu: "이스트" for "yeast", "우드" for "wood".
   ...both('ᅵ', 'j i', 0.08, FIRSTS, BEFORE_J), ...both('ᅮ', 'w u', 0.08, FIRSTS, BEFORE_W),
   // As in "플레이어", "파이어" and "밀리언".
@@ -168,10 +173,22 @@ const alone: Grapheme[] = ([
   ['츠', 't s', 0.18], ['즈', 'd z', HEARD],
 ] as const).map(([text, sounds, penalty]) => ({ text, sounds, after: DONE, leaves: ADDED, penalty, strict: true }));
 
+/** An r before a consonant or at the end must not become an l: "바르셀로나" for "Barcelona". */
+const rolledR = ['ɾ', 'r'].map((sounds): Grapheme => ({ text: '르'.normalize('NFD'), sounds, after: NOT_STOPPED, leaves: ROLLED, penalty: 0.14 }));
+
 export const hangulKorean: ScriptPack = {
   lang: 'ko',
+  doubled: 'nasals',
   distinct: true,
   example: '가나다',
+  additions: {
+    // The schwa of French, as in "르누아르" for "Renoir".
+    // And "oi", as in "트루아" for "trois" and "부아" for "voir".
+    fr: [...vowel('ᅳ', 'ə', 0.13, [...PLAIN, FIRST_S]), ...vowel('루아', 'ʁ w a', 0.1, NOT_STOPPED), ...vowel('부아', 'v w a', FAR, DONE)].map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })),
+    es: rolledR,
+    // An ㅏ even without stress: "마리아" for "Maria".
+    pt: [...rolledR, ...[...vowel('ᅡ', 'ɐ', 0, [...PLAIN, FIRST_S]), ...vowel('아', 'ɐ', 0, OPEN), ...vowel('ᅪ', 'w ɐ', 0, PLAIN)].map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') }))],
+  },
   graphemes: ([
     ...firsts, ...vowels, ...lasts, ...alone,
     // "플래시", but "슈러브"; in German always "슈": "멘슈".
@@ -181,8 +198,8 @@ export const hangulKorean: ScriptPack = {
     { text: '므', sounds: 'm', after: NOT_STOPPED, leaves: ADDED, penalty: 0.4 },
     { text: '느', sounds: 'n', after: NOT_STOPPED, leaves: ADDED, penalty: 0.4 },
     // The r of German before a consonant: "카를" for "Karl".
-    { text: '르', sounds: 'ʁ', after: NOT_STOPPED, leaves: ROLLED, penalty: HEARD },
+    ...['ʁ', 'ɾ', 'r'].map((sounds): Grapheme => ({ text: '르', sounds, after: NOT_STOPPED, leaves: ROLLED, penalty: HEARD })),
     // The one of English is dropped there, as in "파트", or read as a vowel, as in "이어".
-    { text: '', sounds: 'ɹ', after: OPEN, leaves: LONG, penalty: 0.25 },
+    { text: '', sounds: 'ɹ', after: OPEN, leaves: LONG, penalty: 0.25, only: DROPS_R },
   ] satisfies Grapheme[] as Grapheme[]).map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })),
 };

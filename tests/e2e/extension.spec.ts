@@ -30,6 +30,32 @@ const test = base.extend<{ context: BrowserContext; extensionId: string }>({
   },
 });
 
+test('respells every language, also in paragraphs without a Latin letter', async ({ context, extensionId }) => {
+  const texts = {
+    'en-us': 'The large model can speak good English, and we like it.', 'de-de': 'Der gute Hund ist nicht im Haus, und wir haben ihn gesehen.',
+    'it-it': 'Il gatto è nella casa e non vuole uscire con noi.', 'es-es': 'El gato está en la casa y no quiere salir con nosotros.',
+    'fr-fr': 'Le chat est dans la maison et il ne veut pas sortir avec nous.', 'pt-br': 'O gato está na casa e não quer sair com a gente.',
+    'nl-nl': 'De kat is in het huis en hij wil niet met ons naar buiten.', 'pl-pl': 'Kot jest w domu i nie chce wyjść na dwór, bo jest zimno.',
+    'cs-cz': 'Kočka je v domě a nechce jít ven, protože je tam zima.', 'hu-hu': 'A macska a házban van, és nem akar kimenni, mert hideg van.',
+    'ru-ru': 'Кошка в доме, и она не хочет идти на улицу, потому что там холодно.', 'uk-ua': 'Кішка в хаті, і вона не хоче йти на вулицю, бо там холодно.',
+    'el-gr': 'Η γάτα είναι στο σπίτι και δεν θέλει να βγει έξω.', 'fi-fi': 'Kissa on talossa eikä se halua mennä ulos, koska siellä on kylmä.',
+    'tr-tr': 'Kedi evde ve dışarı çıkmak istemiyor, çünkü orada hava çok soğuk.', 'bg-bg': 'Котката е в къщата и не иска да излезе, защото навън е студено.',
+    'ro-ro': 'Pisica este în casă și nu vrea să iasă, pentru că afară este frig.', 'sk-sk': 'Mačka je v dome a nechce ísť von, pretože je tam zima.',
+    'hr-hr': 'Mačka je u kući i ne želi izaći, jer je vani jako hladno.', 'id-id': 'Kucing itu ada di rumah dan tidak mau keluar karena dingin.',
+  };
+  await context.route(`${PAGE}all`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8',
+    body: `<!doctype html><html><body>${Object.entries(texts).map(([id, text]) => `<p lang="${id.slice(0, 2)}">${text}</p>`).join('')}</body></html>` }));
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate((dialects) => chrome.storage.sync.set({
+    languages: dialects.map((variant) => ({ id: variant.slice(0, 2), variant, on: true })), scripts: [{ id: 'kana', variant: 'kana-katakana', on: true }],
+  }), Object.keys(texts));
+  const page = await context.newPage();
+  await page.goto(`${PAGE}all`);
+  const without = () => page.locator('p').evaluateAll((all) => all.filter((p) => p.querySelectorAll('cyren-w').length < 3).map((p) => p.getAttribute('lang')));
+  await expect.poll(without, { timeout: 20_000 }).toEqual([]);
+});
+
 test('respells a page and reacts to the popup', async ({ context, extensionId }) => {
   const page = await context.newPage();
   await page.goto(PAGE);
@@ -674,7 +700,12 @@ test('languages and scripts can be switched off, removed and added again', async
   // With everything on offer in the list, there is nothing to add.
   const languages = popup.locator('#languages');
   await languages.locator('.add').click();
-  await languages.locator('.offers [data-id="de"]').click();
+  const others = await languages.locator('.offers [data-id]:enabled').count();
+  for (let added = 1; added <= others; added++) {
+    if (added > 1) await languages.locator('.add').click();
+    await languages.locator('.offers [data-id]:enabled').first().click();
+    await expect(languages.locator('.choices > li')).toHaveCount(added + 1);
+  }
   await expect(languages.locator('.add')).toBeHidden();
 });
 

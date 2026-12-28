@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
 
 /** и does not stand before another vowel, where і does. */
 const OPEN: Position = 'open';
@@ -36,6 +36,8 @@ const graphemes: Grapheme[] = [
   { text: 'н', sounds: 'n' },
   { text: 'л', sounds: 'l' },
   { text: 'р', sounds: 'r', leaves: 'hard' },
+  // Soft consonants before no vowel, as in the Spanish "Севилья" or the Hungarian "Надь".
+  ...Object.entries({ нь: 'ɲ', ль: 'ʎ', ть: 'c', дь: 'ɟ' }).map(([text, sounds]): Grapheme => ({ text, sounds, leaves: 'hard' })),
   // As in "банк" and "ґанґ"; there is no ŋ by itself.
   { text: 'нк', sounds: 'ŋ k', leaves: 'hard', penalty: 0.1 },
   { text: 'нґ', sounds: 'ŋ ɡ', leaves: 'hard', penalty: 0.1 },
@@ -43,7 +45,7 @@ const graphemes: Grapheme[] = [
 
   // An English w is в, as in "вікенд", but у in "шоу" and "браузер" (orthography of 2019, § 124, 131 and 133).
   { text: 'в', sounds: 'w', after: ['start', ...PAIRED, ...HARD], leaves: 'hard', penalty: 0.05 },
-  { text: 'у', sounds: 'w', after: ['vowel', AFTER_J] },
+  { text: 'у', sounds: 'w', after: ['vowel', AFTER_J], except: ['id'] },
 
   { text: 'а', sounds: 'a', notAfter: NO_VOWEL },
   { text: 'а', sounds: 'ɐ', unstressed: true, notAfter: NO_VOWEL },
@@ -54,6 +56,8 @@ const graphemes: Grapheme[] = [
   { text: 'у', sounds: 'u', notAfter: NO_VOWEL },
   { text: 'у', sounds: 'ʊ', unstressed: true, notAfter: NO_VOWEL },
   { text: 'и', sounds: 'ɪ', after: [...PAIRED, ...HARD], leaves: OPEN },
+  ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'и', sounds, after: [...PAIRED, ...HARD], leaves: OPEN })),
+  ...['ʲ ɔ', 'ʲ o'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: PAIRED })),
   { text: 'і', sounds: 'i', after: ['start', ...HARD] },
   { text: 'і', sounds: 'i', after: PAIRED, softens: true },
   // After a vowel, a foreign i is written ї, as in "круїз", though it begins with j.
@@ -78,6 +82,7 @@ const graphemes: Grapheme[] = [
   { text: 'й', sounds: 'j', after: [...APART, OPEN, AFTER_J], leaves: AFTER_J },
   // As in "каньйон" and "район".
   { text: 'ьйо', sounds: 'j ɔ', after: PAIRED },
+  ...['ʝ ɔ', 'ʝ o'].map((sounds): Grapheme => ({ text: 'ьйо', sounds, after: PAIRED })),
   { text: 'йо', sounds: 'j ɔ', after: HARD },
   ...([
     ['є', 'j ɛ', false], ['є', 'j e', true], ['ї', 'j i', false],
@@ -92,5 +97,7 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicUkrainian: ScriptPack = {
   lang: 'uk-Cyrl',
+  // As in "де Голль" and "Рено".
+  additions: { ...SPANISH_Z, bg: [{ text: 'и', sounds: 'ɤ', after: [...PAIRED, ...HARD], leaves: OPEN, penalty: 0.1 }], tr: [{ text: 'і', sounds: 'ɯ', after: ['start'], penalty: 0.1 }], pl: POLISH_L, id: MALAY_W, fi: [{ text: 'я', sounds: 'æ', after: [...PAIRED, 'hard'], penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], fr: [{ text: 'е', sounds: 'ə', notAfter: NO_VOWEL, penalty: 0.1 }] },
   graphemes,
 };

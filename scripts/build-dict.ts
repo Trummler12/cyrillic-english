@@ -6,11 +6,47 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import type { Language } from '../src/shared/catalog.ts';
 import { german } from './dict/de.ts';
 import { english } from './dict/en.ts';
+import { italian } from './dict/it.ts';
+import { spanish } from './dict/es.ts';
+import { french } from './dict/fr.ts';
+import { portuguese } from './dict/pt.ts';
+import { dutch } from './dict/nl.ts';
+import { polish } from './dict/pl.ts';
+import { czech } from './dict/cs.ts';
+import { hungarian } from './dict/hu.ts';
+import { russian } from './dict/ru.ts';
+import { ukrainian } from './dict/uk.ts';
+import { greek } from './dict/el.ts';
+import { finnish } from './dict/fi.ts';
+import { turkish } from './dict/tr.ts';
+import { bulgarian } from './dict/bg.ts';
+import { romanian } from './dict/ro.ts';
+import { slovak } from './dict/sk.ts';
+import { croatian } from './dict/hr.ts';
+import { indonesian } from './dict/id.ts';
 import type { Dictionaries } from './dict/sources.ts';
 
 const BUILDERS: Record<Language, () => Promise<Dictionaries>> = {
   en: english,
   de: german,
+  it: italian,
+  es: spanish,
+  fr: french,
+  pt: portuguese,
+  nl: dutch,
+  pl: polish,
+  cs: czech,
+  hu: hungarian,
+  ru: russian,
+  uk: ukrainian,
+  el: greek,
+  fi: finnish,
+  tr: turkish,
+  bg: bulgarian,
+  ro: romanian,
+  sk: slovak,
+  hr: croatian,
+  id: indonesian,
 };
 
 // The most frequent words as they are, then evenly spaced picks that stand for the words around them.

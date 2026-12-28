@@ -107,3 +107,21 @@ test('long texts are shortened only where the space ends', async ({ page }) => {
   const right = await page.locator('.add').evaluate((e) => e.getBoundingClientRect().right - document.body.getBoundingClientRect().right);
   expect(right).toBeLessThanOrEqual(0.5);
 });
+
+test('goes to the next offer that begins with the letter typed', async ({ page }) => {
+  await page.evaluate(() => window.showList(['pear'], ['apple', 'pear', 'plum', 'éclair', 'peach']));
+  await page.locator('.add').click();
+  const focused = page.locator('.offers button:focus');
+  await page.keyboard.press('p');
+  await expect(focused).toHaveText('peach');
+  await page.keyboard.press('p');
+  // "Pear" is in the list already.
+  await expect(focused).toHaveText('plum');
+  await page.keyboard.press('p');
+  await expect(focused).toHaveText('peach');
+  // Accents do not matter.
+  await page.keyboard.press('e');
+  await expect(focused).toHaveText('éclair');
+  await page.keyboard.press('x');
+  await expect(focused).toHaveText('éclair');
+});

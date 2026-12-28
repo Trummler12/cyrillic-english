@@ -11,6 +11,24 @@ export interface OwnName {
 export const OWN_LANGUAGE_NAMES: Record<Language, OwnName> = {
   en: { text: 'English', lang: 'en' },
   de: { text: 'Deutsch', lang: 'de' },
+  it: { text: 'Italiano', lang: 'it' },
+  es: { text: 'Español', lang: 'es' },
+  fr: { text: 'Français', lang: 'fr' },
+  pt: { text: 'Português', lang: 'pt' },
+  nl: { text: 'Nederlands', lang: 'nl' },
+  pl: { text: 'Polski', lang: 'pl' },
+  cs: { text: 'Čeština', lang: 'cs' },
+  hu: { text: 'Magyar', lang: 'hu' },
+  ru: { text: 'Русский', lang: 'ru' },
+  uk: { text: 'Українська', lang: 'uk' },
+  el: { text: 'Ελληνικά', lang: 'el' },
+  fi: { text: 'Suomi', lang: 'fi' },
+  tr: { text: 'Türkçe', lang: 'tr' },
+  bg: { text: 'Български', lang: 'bg' },
+  ro: { text: 'Română', lang: 'ro' },
+  sk: { text: 'Slovenčina', lang: 'sk' },
+  hr: { text: 'Hrvatski', lang: 'hr' },
+  id: { text: 'Indonesia', lang: 'id' },
 };
 
 export const OWN_SCRIPT_NAMES: Record<Script, OwnName> = {

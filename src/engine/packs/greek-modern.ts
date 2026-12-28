@@ -57,6 +57,7 @@ const graphemes: Grapheme[] = [
   // ι and η sound the same today, and so do ο and ω. In ancient Greek, η and ω were the long ones.
   { text: 'ι', sounds: 'i', length: 'short', notAfter: [OPEN] },
   { text: 'ϊ', sounds: 'i', length: 'short', after: [OPEN] },
+  ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'ι', sounds, notAfter: [OPEN], penalty: 0.1 })),
   { text: 'η', sounds: 'i', length: 'long' },
   { text: 'ο', sounds: 'o̞', length: 'short', leaves: OPEN },
   { text: 'ω', sounds: 'o̞', length: 'long' },
@@ -83,6 +84,7 @@ const graphemes: Grapheme[] = [
 
 export const greekModern: ScriptPack = {
   lang: 'el-Grek',
+  doubled: 'none',
   graphemes,
   finals: { σ: 'ς' },
   accented: true,

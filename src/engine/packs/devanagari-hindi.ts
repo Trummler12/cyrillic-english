@@ -26,6 +26,8 @@ const graphemes: Grapheme[] = [
   ...letter('व', 'w', { notAtEnd: true }),
   ...letter('य', 'j', { notAtEnd: true, only: ['en'] }),
   ...letter('य', 'j', { notAtEnd: true, except: ['en'] }).map((grapheme) => (grapheme.after?.includes(BARE) ? { ...grapheme, penalty: 0.1 } : grapheme)),
+  // But not after ñ and the like: "सेन्योर".
+  ...letter('य', 'ʝ', { notAtEnd: true }).filter(({ after }) => after?.includes(BARE)),
   // The t with a breath and the d of the teeth: "थैंक" and "मदर".
   ...letter('थ', 'θ', { penalty: 0.2 }),
   ...letter('द', 'ð', { penalty: 0.2 }),
@@ -37,6 +39,8 @@ const graphemes: Grapheme[] = [
   nasal('क', 'ŋ k'),
   nasal('ग', 'ŋ ɡ'),
   nasal('ग', 'ŋ', 0.2),
+  // The same dot makes a vowel nasal, as in "बों" for "bon".
+  { text: 'ं', sounds: 'ɴ', after: [VOWEL, AFTER_I], leaves: VOWEL },
 
   // Each consonant is read with this vowel by itself, but not at the end of a word.
   ...vowel('अ', '', 'ə', { full: true, notAtEnd: true }),
@@ -85,6 +89,7 @@ const graphemes: Grapheme[] = [
 
 export const devanagariHindi: ScriptPack = {
   lang: 'hi',
+  doubled: 'single',
   graphemes,
   distinct: true,
 };

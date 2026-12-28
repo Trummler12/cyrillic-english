@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 /** After й, where an э would only spell out what е says by itself. */
 const AFTER_J: Position = '~after-j';
@@ -23,12 +23,14 @@ const graphemes: Grapheme[] = [
   { text: 'х', sounds: 'x' },
   { text: 'ц', sounds: 't͡ s', leaves: 'hard' },
   { text: 'ч', sounds: 't͡ ɕ', leaves: 'soft' },
-  // Held longer than an English consonant, so ш is the usual spelling.
-  { text: 'щ', sounds: 'ɕ', leaves: 'soft', penalty: 0.15 },
+  // Held longer than an English consonant, so ш is the usual spelling. Turkish names never have щ: "Шехир".
+  { text: 'щ', sounds: 'ɕ', leaves: 'soft', penalty: 0.15, except: ['tr'] },
   { text: 'м', sounds: 'm' },
   { text: 'н', sounds: 'n' },
   { text: 'л', sounds: 'l' },
   { text: 'р', sounds: 'r' },
+  // Soft consonants before no vowel, as in the Spanish "Севилья" or the Hungarian "Надь".
+  ...Object.entries({ нь: 'ɲ', ль: 'ʎ', ть: 'c', дь: 'ɟ' }).map(([text, sounds]): Grapheme => ({ text, sounds, leaves: 'soft' })),
   { text: 'й', sounds: 'j', after: APART, leaves: AFTER_J },
   // Russian has no ŋ, but readers know these spellings from loanwords such as "банк" and "митинг".
   { text: 'нк', sounds: 'ŋ k', penalty: 0.1 },
@@ -36,7 +38,8 @@ const graphemes: Grapheme[] = [
   { text: 'нг', sounds: 'ŋ', penalty: 0.2 },
 
   { text: 'а', sounds: 'a' },
-  { text: 'а', sounds: 'ə', unstressed: true },
+  // The one of French is an е, as in "Рено".
+  { text: 'а', sounds: 'ə', unstressed: true, except: ['fr', 'id'] },
   { text: 'э', sounds: 'ɛ', after: [...APART, ...PAIRED] },
   { text: 'эй', sounds: 'e j', after: [...APART, ...PAIRED] },
   // Loanwords spell a foreign i with и, so ы is the last to win for being rare.
@@ -63,6 +66,12 @@ const graphemes: Grapheme[] = [
   // The weak e of German endings, as in "Мерседес" and "Порше".
   { text: 'е', sounds: 'ɘ', after: [...PAIRED, 'soft', 'hard'], unstressed: true, penalty: 0.15 },
   { text: 'э', sounds: 'ɘ', after: APART, unstressed: true, penalty: 0.15 },
+  // After a consonant that is soft in the source as well, no other letter would do.
+  ...Object.entries({ 'ʲ ɛ': 'е', 'ʲ o': 'ё', 'ʲ ɔ': 'ё' }).map(([sounds, text]): Grapheme => ({ text, sounds, after: PAIRED })),
+  // As in "сеньор" and "каньон".
+  ...['ʝ o', 'ʝ ɔ'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: PAIRED })),
+  // As in the Turkish "Йылмаз".
+  { text: 'ы', sounds: 'ɯ', after: [...APART, ...PAIRED] },
   // ч and щ are always soft, so nothing changes there.
   { text: 'е', sounds: 'e', after: ['soft'] },
   { text: 'е', sounds: 'ɛ', after: ['soft'] },
@@ -96,8 +105,22 @@ const graphemes: Grapheme[] = [
   { text: 'ья', sounds: 'j ə', after: ANY_CONSONANT, unstressed: true },
 ];
 
+/** As in "Ярвинен" and "Йювяскюля". */
+const FINNISH_A: Grapheme[] = [{ text: 'я', sounds: 'æ', after: PAIRED, penalty: 0.04 }, { text: 'я', sounds: 'j æ', after: APART, penalty: 0.04 }];
+
+/** As in "Кошице". */
+const SLAVIC_E: Grapheme[] = [{ text: 'е', sounds: 'e', after: ['hard'] }];
+
+/** As in "Семаранг". */
+const MALAY_SCHWA: Grapheme[] = [{ text: 'е', sounds: 'ə', after: [...PAIRED, 'soft', 'hard'], penalty: 0.1 }, { text: 'э', sounds: 'ə', after: APART, penalty: 0.1 }];
+
 export const cyrillicRussian: ScriptPack = {
   lang: 'ru-Cyrl',
+  // As in "де Голль" and "Рено".
+  additions: {
+    ...SPANISH_Z, pl: POLISH_L, id: [...MALAY_SCHWA, ...MALAY_W.map((one): Grapheme => (one.text === 'в' ? { ...one, leaves: 'hard' } : one)), ...SLAVIC_E], hr: SLAVIC_E, sk: SLAVIC_E, bg: [{ text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED] }], fi: FINNISH_A, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],
+    fr: [{ text: 'е', sounds: 'ə', after: [...PAIRED, 'soft', 'hard'], penalty: 0.1 }],
+  },
   graphemes: graphemes.flatMap((one) => (one.text.startsWith('э') && one.after?.includes(AFTER_J)
     ? [{ ...one, notAfter: [AFTER_J] }, { ...one, after: [AFTER_J], penalty: (one.penalty ?? 0) + 0.2 }]
     : [one])),

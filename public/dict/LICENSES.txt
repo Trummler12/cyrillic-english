@@ -1,5 +1,5 @@
 en-us.tsv is derived from CMUdict, en-gb.tsv from Britfone and CMUdict,
-de-de.tsv from German Wiktionary.
+de-de.tsv from German Wiktionary, all others from English Wiktionary.
 
 === CMUdict ===
 
@@ -74,3 +74,20 @@ https://github.com/hermitdave/FrequencyWords
 
 Changes: notation simplified, one pronunciation chosen for each word, rare words
 left out, Swiss spellings added.
+
+=== English Wiktionary ===
+
+Licensed under the Creative Commons Attribution-ShareAlike 4.0 International
+License: https://creativecommons.org/licenses/by-sa/4.0/
+
+Pronunciations and forms: English Wiktionary and its authors,
+https://en.wiktionary.org
+extracted by kaikki.org, https://kaikki.org/dictionary/, with Wiktextract
+(Tatu Ylonen: Wiktextract: Wiktionary as Machine-Readable Structured Data,
+Proceedings of LREC 2022, pp. 1317-1325)
+
+Which words are included: FrequencyWords by Hermit Dave, CC BY-SA 4.0
+https://github.com/hermitdave/FrequencyWords
+
+Changes: notation simplified, accents chosen, rare words left out, inflected
+forms added by rules of spelling.

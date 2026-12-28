@@ -40,6 +40,8 @@ const graphemes: Grapheme[] = [
   { text: 'ի', sounds: 'i', leaves: BEFORE_E },
   // A letter for the schwa.
   { text: 'ը', sounds: 'ə' },
+  { text: 'ը', sounds: 'ɯ' },
+  { text: 'ի', sounds: 'ɨ', penalty: 0.1 },
   { text: 'է', sounds: 'ɛ', after: APART },
   { text: 'ե', sounds: 'ɛ', notAfter: APART },
   { text: 'օ', sounds: 'ɔ', after: ['start'], leaves: BEFORE_E },
@@ -52,6 +54,7 @@ const graphemes: Grapheme[] = [
 
   { text: 'յ', sounds: 'j', notAfter: CONSONANT, leaves: BEFORE_E },
   { text: 'յ', sounds: 'j', after: CONSONANT, only: ['en'], leaves: BEFORE_E },
+  { text: 'յ', sounds: 'ʝ', after: CONSONANT, leaves: BEFORE_E },
   // Other languages have an i there: "միլիոն", "ռադիո".
   { text: 'ի', sounds: 'j', after: CONSONANT, except: ['en'], leaves: BEFORE_E, penalty: 0.05 },
   { text: 'ե', sounds: 'j ɛ', after: ['start'] },

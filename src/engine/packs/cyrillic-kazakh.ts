@@ -13,6 +13,12 @@ const APART: Position[] = ['start', 'vowel', AFTER_SHORT_I];
 const CONSONANT: Position[] = ['consonant'];
 
 const graphemes: Grapheme[] = [
+  // Soft consonants before no vowel, as in the Spanish "Севилья" or the Hungarian "Надь".
+  ...Object.entries({ нь: 'ɲ', ль: 'ʎ', ть: 'c', дь: 'ɟ' }).map(([text, sounds]): Grapheme => ({ text, sounds })),
+  // After a soft consonant, е begins with no j of its own.
+  ...['ʲ ɛ', 'ʲ e'].map((sounds): Grapheme => ({ text: 'е', sounds, after: CONSONANT })),
+  ...['ʝ ɔ', 'ʝ o'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: CONSONANT })),
+  ...['ʲ ɔ', 'ʲ o'].map((sounds): Grapheme => ({ text: 'ё', sounds, after: CONSONANT })),
   ...Object.entries({
     п: 'p', б: 'b', т: 't', д: 'd', к: 'k', г: 'ɡ', ф: 'f', в: 'v', с: 's', з: 'z', ш: 'ʃ', ж: 'ʒ', х: 'x', һ: 'h',
     ц: 't͡ s', ч: 't͡ ʃ', дж: 'd͡ ʒ', м: 'm', н: 'n', л: 'l', р: 'r',
@@ -34,6 +40,7 @@ const graphemes: Grapheme[] = [
   { text: 'ү', sounds: 'ʏ' },
   { text: 'ү', sounds: 'y', penalty: 0.05 },
   { text: 'ы', sounds: 'ə', notAtEnd: true },
+  ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'ы', sounds, notAfter: [AFTER_I, AFTER_SHORT_I] })),
   { text: 'ы', sounds: 'ə', atEnd: true, notAfter: [AFTER_I, AFTER_SHORT_I] },
   // As in "Австралия".
   { text: 'я', sounds: 'ə', after: [AFTER_I], atEnd: true, penalty: 0.1 },

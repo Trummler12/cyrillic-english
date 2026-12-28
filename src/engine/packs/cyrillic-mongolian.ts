@@ -21,6 +21,12 @@ const vowel = (text: string, sounds: string, limits: Partial<Grapheme> = {}): Gr
 const same = (text: string, sounds: string): Grapheme => ({ text: '', sounds, after: [after(text)], leaves: 'vowel', full: true, penalty: 0.05 });
 
 const graphemes: Grapheme[] = [
+  // Soft consonants before no vowel, as in the Spanish "Севилья" or the Hungarian "Надь".
+  ...Object.entries({ нь: 'ɲ', ль: 'ʎ', ть: 'c', дь: 'ɟ' }).map(([text, sounds]): Grapheme => ({ text, sounds })),
+  // After a soft consonant, е begins with no j of its own.
+  ...['ʲ ɛ', 'ʲ e'].map((sounds): Grapheme => ({ text: 'е', sounds, after: CONSONANT })),
+  ...['ʝ ɔ', 'ʝ o'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: CONSONANT })),
+  ...['ʲ ɔ', 'ʲ o'].map((sounds): Grapheme => ({ text: 'ё', sounds, after: CONSONANT })),
   ...Object.entries({
     п: 'p', б: 'b', т: 't', д: 'd', к: 'k', г: 'ɡ', ф: 'f', с: 's', ш: 'ʃ', х: 'x', ц: 't͡ s', ч: 't͡ ʃ', м: 'm', н: 'n', л: 'l', р: 'r',
   }).map(([text, sounds]): Grapheme => ({ text, sounds })),
@@ -45,6 +51,7 @@ const graphemes: Grapheme[] = [
   { text: 'а', sounds: 'ə', atEnd: true, penalty: 0.15 },
 
   // The end of a diphthong: "тайм", "хаус".
+  ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'ы', sounds, after: CONSONANT })),
   { text: 'й', sounds: 'j', after: AFTER_VOWEL, leaves: AFTER_J }, { text: 'у', sounds: 'w', after: AFTER_VOWEL, notAfter: [AFTER_FRONT, ...[...'эиү'].map(after)] },
   { text: 'эй', sounds: 'e j' }, { text: 'оу', sounds: 'o w' },
 

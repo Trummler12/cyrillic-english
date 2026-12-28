@@ -61,7 +61,9 @@ interface Step extends Way {
 }
 
 export function createSpeller(pack: ScriptPack): Speller {
-  const graphemes = pack.graphemes.map((grapheme) => {
+  // Where the source has a soft consonant, such a vowel changes nothing.
+  const all = pack.graphemes.flatMap((grapheme) => (grapheme.softens ? [grapheme, { ...grapheme, softens: false, sounds: `ʲ ${grapheme.sounds}` }] : [grapheme]));
+  const graphemes = all.map((grapheme) => {
     const sounds = grapheme.sounds.split(' ');
     const leaves: Position = grapheme.leaves ?? (isVowelLike(sounds.at(-1)!) ? 'vowel' : 'consonant');
     // Letters of one kind can stand in the same places and are followed by the same ones.
@@ -70,11 +72,14 @@ export function createSpeller(pack: ScriptPack): Speller {
   });
   const byLength = Map.groupBy(graphemes, ({ sounds }) => sounds.length);
   const lengths = [...byLength.keys()];
+  const softBeforeI = new Set(graphemes.flatMap(({ sounds: [first, second] }) => (second === 'i' && 'ɲʎ'.includes(first!) ? [first!] : [])));
 
   // Comparing sounds is the slow part, and words share most of their short runs of sounds. Each length
   // is looked up by itself, as runs that are longer than needed would hardly ever come up again.
   const optionsFor = cached((_key, covered: readonly Segment[]): Option[] => cheapest(byLength.get(covered.length)!.flatMap(({ grapheme, sounds, leaves, kind }) => {
+    if (sounds.some((sound, k) => EXACT.has(sound) && sound !== covered[k]!.sound)) return [];
     const vowel = covered.find(({ sound }) => isVowelLike(sound) && !isGlide(sound));
+    if (grapheme.held && !covered[0]!.twin) return [];
     if (grapheme.strict && sounds.some((sound, k) => isWhole(sound) && !isWhole(covered[k]!.sound))) return [];
     if (grapheme.full && isGlide(covered.at(-1)!.sound)) return [];
     // A j can be the end of a stressed diphthong and still begin the next syllable, as in "fire".
@@ -100,6 +105,9 @@ export function createSpeller(pack: ScriptPack): Speller {
     }
     return [...best.values()];
   }
+
+  const { doubled } = pack;
+  const staysDouble = (twin: NonNullable<Segment['twin']>): boolean => !doubled || (doubled === 'nasals' ? twin === 'nasal' : doubled === 'single' && twin !== 'affricate');
 
   const leading = pack.leading ?? '';
   const moved = leading && new RegExp(`\\${ONSET}([^${ONSET}${leading}]*)([${leading}]?)`, 'g');
@@ -129,8 +137,8 @@ export function createSpeller(pack: ScriptPack): Speller {
     });
 
     return (ipa) => {
-      const segments = toSegments(parseIpa(ipa));
-      const names = segments.map(({ sound, stressed, main, long }) => sound + (main ? "'" : stressed ? ',' : '') + (long ? ':' : ''));
+      const segments = toSegments(parseIpa(ipa), softBeforeI).filter(({ twin }) => !twin || staysDouble(twin));
+      const names = segments.map(({ sound, stressed, main, long, twin }) => sound + (twin ? '+' : '') + (main ? "'" : stressed ? ',' : '') + (long ? ':' : ''));
       // The best way to each point, one for every kind of letter that can precede it.
       const best = Array.from({ length: segments.length + 1 }, () => new Map<Position, Way>());
       best[0]!.set('start', { text: '', vowels: 0, cost: 0, rank: 0 });
@@ -160,6 +168,9 @@ export function createSpeller(pack: ScriptPack): Speller {
   };
 }
 
+/** Letters for these stand for nothing else: a "ть" is no t, however rare its ь. */
+export const EXACT: ReadonlySet<string> = new Set(['ʲ', 'ʝ', 'ɴ', 'ɲ', 'ʎ', 'c', 'ɟ', 'ɯ']);
+
 const isWhole = (sound: string): boolean => isGlide(sound) || sound.endsWith('\u0361');
 
 const allowed = ({ after, notAfter }: Grapheme, position: Position): boolean =>
@@ -188,6 +199,7 @@ export function matchCase(original: string, text: string): string {
   if (/^\p{Script=Georgian}/u.test(text)) return text;
   // Greek drops the marks for stress in capitals; for other scripts its rules change nothing.
   if (original.length > 1 && original === original.toUpperCase()) return text.toLocaleUpperCase('el');
-  if (/^\p{Lu}/u.test(original)) return text.charAt(0).toUpperCase() + text.slice(1);
+  // The same for "l'Italia", which becomes one word.
+  if (/(?:^|['’])\p{Lu}/u.test(original)) return text.charAt(0).toUpperCase() + text.slice(1);
   return text;
 }

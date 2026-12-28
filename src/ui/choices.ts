@@ -14,6 +14,8 @@ export interface ChoicesOptions<T extends Choice> {
   /** Its name in its own language and script, shown where it can be added. */
   ownNameOf?: (id: string) => OwnName;
   variantName: (variant: string) => string;
+  /** Leaves out the choice of a variant where there is only one. */
+  hidesSingle?: boolean;
   /** Settings of a single entry: a button for its row, and what it unfolds. */
   settings?: (entry: T) => { button: HTMLButtonElement; panel: HTMLElement; onOpen: () => Promise<void> | void };
   /** Colour settings of an entry. They are part of its settings while it is the only one, and shown for all at once otherwise. */
@@ -75,6 +77,15 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     add.focus();
   });
 
+  // Only a third of the languages fit in, so a letter goes to the next name that begins with it, as in a <select>.
+  offers.addEventListener('keydown', ({ key, ctrlKey, metaKey, altKey }) => {
+    if (!/^\p{L}$/u.test(key) || ctrlKey || metaKey || altKey) return;
+    const buttons = [...offers.querySelectorAll<HTMLElement>('button:enabled')];
+    const at = buttons.indexOf(document.activeElement as HTMLElement) + 1;
+    const begins = (button: HTMLElement): boolean => [...button.children].some(({ textContent }) => textContent!.slice(0, 1).localeCompare(key, undefined, { sensitivity: 'base' }) === 0);
+    [...buttons.slice(at), ...buttons.slice(0, at)].find(begins)?.focus();
+  });
+
   const colorsButton = make('button', { type: 'button', className: 'plain', textContent: texts.colors ?? '' });
   const arrangeButton = make('button', { type: 'button', className: 'plain', textContent: arrange?.button ?? '' });
   if (options.colors) tools.append(colorsButton);
@@ -126,7 +137,7 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   function rowOf(entry: T): HTMLElement {
     const name = nameOf(entry.id);
     const box = make('input', { type: 'checkbox', checked: entry.on, ariaLabel: name });
-    const variants = catalog[entry.id]!;
+    const variants = options.hidesSingle && catalog[entry.id]!.length === 1 ? [] : catalog[entry.id]!;
     // The colon announces the choice of a variant.
     const label = make('span', { className: 'name', title: name }, make('span', { textContent: name }), variants.length > 0 ? ':' : '');
     const row = make('div', { className: 'choice' }, arranging ? moveButtons(entry, name) : removeButton(entry, name), box, label);

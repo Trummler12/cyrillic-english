@@ -4,6 +4,24 @@ import { DEFAULT_MATCH, DEFAULT_MATCHES } from './config.ts';
 const languages = {
   en: ['en-us', 'en-gb'],
   de: ['de-de'],
+  it: ['it-it'],
+  es: ['es-es', 'es-419'],
+  fr: ['fr-fr'],
+  pt: ['pt-br', 'pt-pt'],
+  nl: ['nl-nl'],
+  pl: ['pl-pl'],
+  cs: ['cs-cz'],
+  hu: ['hu-hu'],
+  ru: ['ru-ru'],
+  uk: ['uk-ua'],
+  el: ['el-gr'],
+  fi: ['fi-fi'],
+  tr: ['tr-tr'],
+  bg: ['bg-bg'],
+  ro: ['ro-ro'],
+  sk: ['sk-sk'],
+  hr: ['hr-hr'],
+  id: ['id-id'],
 } as const;
 const scripts = {
   armenian: ['armenian-eastern'],
@@ -84,6 +102,24 @@ export const withMatch = (matches: Matches, dialect: Dialect, variant: ScriptVar
 const WRITTEN_IN: Readonly<Record<Language, string>> = {
   en: 'latin',
   de: 'latin',
+  it: 'latin',
+  es: 'latin',
+  fr: 'latin',
+  pt: 'latin',
+  nl: 'latin',
+  pl: 'latin',
+  cs: 'latin',
+  hu: 'latin',
+  ru: 'cyrillic',
+  uk: 'cyrillic',
+  el: 'greek',
+  fi: 'latin',
+  tr: 'latin',
+  bg: 'cyrillic',
+  ro: 'latin',
+  sk: 'latin',
+  hr: 'latin',
+  id: 'latin',
 };
 
 /**
@@ -125,12 +161,16 @@ export function lookalikeOf(
   return found.find(({ degree }) => degree === 'close') ?? found[0] ?? null;
 }
 
-/** Regions whose English is closer to the British than to the American dictionary. */
-const BRITISH = /^en-(AU|GB|IE|IN|NZ|ZA)\b/i;
+/** Regions that speak closer to another dialect than to the first one of the list. */
+const REGIONS: Partial<Record<Dialect, RegExp>> = {
+  'en-gb': /^en-(AU|GB|IE|IN|NZ|ZA)\b/i,
+  'es-419': /^es-(?!ES\b)/i,
+  'pt-pt': /^pt-(?!BR\b)/i,
+};
 
 /** Follows the language of the system, as far as it says something about the new entry. */
 export function newLanguage(id: string, systemLanguage: string): LanguageChoice {
-  const variant = id === 'en' && BRITISH.test(systemLanguage) ? 'en-gb' : LANGUAGES[id]![0]!;
+  const variant = LANGUAGES[id]!.find((dialect) => REGIONS[dialect]?.test(systemLanguage)) ?? LANGUAGES[id]![0]!;
   return { id, on: true, variant };
 }
 

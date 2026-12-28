@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { DROPS_R, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
 
 // How loanwords are written follows the cabinet notice of 1991 on the spelling of loanwords (外来語の表記).
 // Everything is given in katakana, the usual script for them; hiragana has the same syllables.
@@ -99,8 +99,16 @@ const alone = ALONE.flatMap(([sounds, text, penalty]): Grapheme[] => [
   ...(DOUBLED.has(sounds) ? [{ text: `ッ${text}`, sounds, after: [SHORT, SHORT_CLOSE], penalty, atEnd: true }] : []),
 ]);
 
+/** Long consonants inside a word, as in "ピッツァ" and "ベッラ"; for m and n, ン stands there instead. */
+const doubled = [...ROWS, ...V_ROWS].filter(([onset]) => onset && !/^[nmŋjwh]/.test(onset)).map(([onset, letters]): (typeof ROWS)[number] => {
+  const twin = onset.split(' ').filter((sound) => !['j', 'w'].includes(sound)).join(' ');
+  return [`${twin} ${onset}`, letters.split(' ').map((text) => (text === '-' ? text : `ッ${text}`)).join(' ')];
+});
+
 const katakana: Grapheme[] = [
-  ...rows(ROWS),
+  // Hungarian has ジュ for these sounds, see below.
+  ...rows(ROWS).map((grapheme): Grapheme => (grapheme.text.startsWith('デュ') ? { ...grapheme, except: ['hu'] } : grapheme)),
+  ...rows(doubled).map((grapheme) => ({ ...grapheme, held: true, after: [SHORT, SHORT_CLOSE, LONG, LONG_CLOSE] })),
   ...rows(V_ROWS, 0.15),
   ...rows(SI_ROWS, 0.05),
   ...Object.entries(Y_SYLLABLES).flatMap(([onset, text]) => syllable(text, `${onset} y`.trim(), true, 0.15)),
@@ -149,14 +157,14 @@ const katakana: Grapheme[] = [
   { text: 'ウ', sounds: 'w', after: [SHORT, SHORT_CLOSE], leaves: CLOSED, penalty: 0.08 },
 
   // An r before no vowel is dropped, as in British English: "カー", "コンピューター", "ギア".
-  { text: 'ー', sounds: 'ɹ', after: [SHORT], leaves: LONG, penalty: 0.25 },
-  { text: 'ア', sounds: 'ɹ', after: [SHORT_CLOSE, LONG_CLOSE], leaves: LONG, penalty: 0.25 },
-  { text: '', sounds: 'ɹ', after: [LONG], leaves: LONG, penalty: 0.25 },
+  { text: 'ー', sounds: 'ɹ', after: [SHORT], leaves: LONG, penalty: 0.25, only: DROPS_R },
+  { text: 'ア', sounds: 'ɹ', after: [SHORT_CLOSE, LONG_CLOSE], leaves: LONG, penalty: 0.25, only: DROPS_R },
+  { text: '', sounds: 'ɹ', after: [LONG], leaves: LONG, penalty: 0.25, only: DROPS_R },
 ];
 // ン takes on the place of the consonant after it, as in "バンク" and "ランプ".
 const nasals = katakana.flatMap((grapheme): Grapheme[] => {
   const first = grapheme.sounds[0]!;
-  const nasal = 'kɡ'.includes(first) ? 'ŋ' : 'pb'.includes(first) ? 'm' : null;
+  const nasal = 'kɡ'.includes(first) ? 'ŋ' : 'pbm'.includes(first) ? 'm' : null;
   return nasal && !grapheme.text.startsWith('ッ') ? [{ ...grapheme, text: `ン${grapheme.text}`, sounds: `${nasal} ${grapheme.sounds}` }] : [];
 });
 
@@ -165,9 +173,37 @@ const graphemes = [...katakana, ...nasals];
 const inHiragana = (text: string): string =>
   text.replaceAll(/[ァ-ヶ]/g, (letter) => String.fromCodePoint(letter.codePointAt(0)! - 0x60));
 
-export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true };
+/** The schwa of French is written with u, as in "ルノワール": it is the vowel that is heard least. */
+const schwas: readonly Grapheme[] = [...ROWS, ...V_ROWS].flatMap(([onset, letters]) => {
+  const text = letters.split(' ')[2]!;
+  return onset && text !== '-' ? syllable(text, `${onset} ə`, true, 0.13) : [];
+});
+/** With a full u, as names have it: "ブエノスアイレス" for "Buenos Aires" and "フアン" for "Juan". */
+const fullU: Grapheme[] = ([['p', 'プ'], ['b', 'ブ'], ['t', 'トゥ'], ['d', 'ドゥ'], ['s', 'ス'], ['m', 'ム'], ['ɾ', 'ル'], ['ɸ', 'フ'], ['x', 'フ'], ['v', 'ヴ']] as const)
+  .flatMap(([onset, u]) => rows([[`${onset} w`, `${u}ア ${u}イ - ${u}エ ${u}オ`]], onset === 'v' ? 0.15 : 0));
+
+/** And its "oi" with o, as in "トロワ" for "trois" and "クロワッサン" for "croissant". */
+const oi: readonly Grapheme[] = [...ROWS, ...V_ROWS].flatMap(([onset, letters]) => {
+  const text = letters.split(' ')[4]!;
+  return onset && !/[jw]$/.test(onset) && text !== '-' ? syllable(`${text}ワ`, `${onset} w a`, false, onset === 'v' ? 0.15 : 0) : [];
+});
+
+/** The Hungarian "gy", as in "マジャール" and "ナジ". */
+const gy: readonly Grapheme[] = [
+  ...rows([['d j', 'ジャ - ジュ ジェ ジョ']], 0.1),
+  { text: 'ジ', sounds: 'ɟ', leaves: ADDED, penalty: WHISPERED },
+  { text: 'ッジ', sounds: 'ɟ ɟ', after: [SHORT, SHORT_CLOSE], leaves: ADDED, penalty: WHISPERED },
+];
+
+/** As in "スマラン" for "Semarang". */
+const malay: readonly Grapheme[] = [...schwas, { text: 'ン', sounds: 'ŋ', atEnd: true, penalty: 0.05 }];
+
+const additions: ScriptPack['additions'] = { es: fullU, fr: [...schwas, ...oi], hu: gy, id: malay, it: fullU, pt: fullU };
+
+export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true, additions };
 export const kanaHiragana: ScriptPack = {
   lang: 'ja-Hira',
   distinct: true,
   graphemes: graphemes.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) })),
+  additions: Object.fromEntries(Object.entries(additions).map(([language, more]) => [language, more.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) }))])),
 };

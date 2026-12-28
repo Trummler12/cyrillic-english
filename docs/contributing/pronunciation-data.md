@@ -5,7 +5,10 @@
 | `public/dict/en-us.tsv` | [CMUdict](https://github.com/cmusphinx/cmudict) | BSD 2-Clause |
 | `public/dict/en-gb.tsv` | [Britfone](https://github.com/JoseLlarena/Britfone); words it lacks are derived from CMUdict | MIT, BSD 2-Clause |
 | `public/dict/de-de.tsv` | [German Wiktionary](https://de.wiktionary.org), as extracted by [german-ipa-dict](https://github.com/devio-at/german-ipa-dict); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
+| All others in `public/dict/` | [English Wiktionary](https://en.wiktionary.org), as extracted by [kaikki.org](https://kaikki.org/dictionary/); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
 | `public/sample/*.tsv` | Word counts of [FrequencyWords](https://github.com/hermitdave/FrequencyWords) with the pronunciations from above | CC BY-SA 4.0 |
+
+The extension comes with the dictionaries compressed (`wxt.config.ts`), which makes them a fifth as large. In the repository they stay plain text, so that a change can be read line by line.
 
 All files are generated: change the files of the language in `scripts/dict/` and run `npm run build:dict` (`-- en` limits it to one language). Notices are in `public/dict/LICENSES.txt`.
 
@@ -33,6 +36,39 @@ Wiktionary has 700,000 words, forms included. Those that occur at least twice in
 - **Compounds:** no list has them all, so `src/lang/de/compounds.ts` puts the pronunciation of an unknown word together from words that are listed, such as "Gericht", s and "Mediziner". It gives up if two ways to cut the word sound different. Of 41,000 longer words that Wiktionary has and the list lacks, about 36 % come out right and 2 % wrong. The rest, mostly inflected forms, stay as they are.
 - **Entries without a pronunciation** are English names and words that would pass for compounds, such as "Marshall" ("mars" and "hall"). They stay as they are.
 - **Not covered:** "er" at the end of a word as an r. It is a vowel in the standard language, so "Vater" ends in a.
+
+## Languages from the English Wiktionary
+
+The English [Wiktionary](https://en.wiktionary.org) has pronunciations for words of many languages. They are read from the extracts of [kaikki.org](https://kaikki.org/dictionary/), which are made with Wiktextract (Tatu Ylonen: *Wiktextract: Wiktionary as Machine-Readable Structured Data*, LREC 2022, pp. 1317–1325). The extracts have up to 1 GB and are replaced now and then, so they cannot be pinned: a later build may bring newer entries. The first build of a language downloads its extract and keeps what it needs in `node_modules/.cache/`; delete that file to get the current one.
+
+`scripts/dict/from-wiktionary.ts` does the same for all of these languages, by a recipe for each:
+
+- **Words:** the 200,000 most frequent ones of a list from subtitles, as far as they can be read, and all names that Wiktionary has a pronunciation for. Subtitles have few of the places and people that texts about a country are full of. With `readsNames`, the rules read the forms of names as well
+- **Accents:** pronunciations are tagged with where they are used, and the recipe tells which ones suit a dialect
+- **Notation:** `convert.ts` leaves out details that no script could show, and writes two consonants of one kind as a long one
+- **Inflected forms** mostly have no pronunciation, but in some languages a mark for the stress. With it, rules of spelling can read them, where a language is regular enough. The build measures how many words the rules read as Wiktionary has them
+- **Several pronunciations:** if they are different words, all are kept. The page then only respells the word if all come out the same in the script, as nothing tells which one is meant
+
+How much of the running words in the list each language covers, and what is special about it:
+
+- **Italian:** 93 %; extract of 30 October 2026. Wiktionary gives the stress of all forms of a verb, and the rules read more than 99 % of the words as it has them. Where the source has several readings, the standard one comes first, and an s between vowels is voiced, as in the north: "casa" like "rosa". Verbs with pronouns, such as "aiutarmi", are put together by the build, and words with an apostrophe, such as "dell'acqua", on the page. "Ancora" and some imperatives have two readings. English names are mostly missing
+- **Spanish:** 97 %. The spelling tells nearly everything, so the rules read 99 % of the words as Wiktionary has them, and fill the gaps. Spain has the sound of "think" in "zapato", Latin America an s; "ll" is a j in both. What only happens in fast speech is left out, such as the g of "examen"
+- **French:** 95 %. The rules only fill gaps, as they agree with Wiktionary for 92 % of the words. Words are always stressed at the end, which Wiktionary leaves out. The last consonant is the one before a pause, so "petit" has no t, even in "petit ami". "Plus" and "tous" have two readings each
+- **Portuguese:** 96 % for either accent. Wiktionary has the base words, and the rules read most plurals and forms of verbs (6 % of running text), with 92 % agreement for Brazil and 87 % for Portugal, where vowels without stress vary. Brazil is a mix that most of its speakers would recognise: "cidade" ends in the sound of "jeep", an r at the start is an h, and the one before a consonant is that of São Paulo. Portugal is the accent of Lisbon
+- **Dutch:** 95 %, with the pronunciation of the Netherlands, where g and ch are the same sound. The rules read 8 % of running text, mostly forms and compounds, but agree with Wiktionary for only 80 % of the words, as the spelling does not show the stress. Most differences are that alone, or a vowel that is hardly heard. The n of "-en" is kept, although many speakers drop it
+- **Polish:** 95 %. The rules read 98 % of the words as Wiktionary has them, with the voicing that neighbouring consonants pass on, and fill the gaps (9 %)
+- **Czech:** 93 %. The rules read more than 98 % of the words as Wiktionary has them, and fill the gaps (14 %), which are mostly forms, and words with "ne" in front
+- **Hungarian:** 92 %. The rules read 99 % of the words as Wiktionary has them, and fill the gaps (9 %). The short "a" is written as /ɑ/ instead of the /ɒ/ of Wiktionary, as every script on offer writes it with its a
+- **Russian:** 95 %. Forms are read by rules from the marks for stress that Wiktionary gives them. The sounds are broader than there: an o without the stress is an a, and an e there an i, but the finer shades of both are left out, as no script shows them. Texts mostly write "е" for "ё", so that both spellings are in the dictionary
+- **Ukrainian:** 68 %, because a third of the word list is Russian. For the same reason the list lacks many forms, so all forms of all words are taken from Wiktionary, 360,000 of them. Of articles in Wikipedia they make up 90 % of the words. All words are read by rules of spelling from the marks for stress that Wiktionary gives them. `also` in the recipe asks for them, which also brings back words with an apostrophe, as the list cuts those in two
+- **Greek:** 96 %. The spelling shows the stress and nearly every sound, so the rules fill what Wiktionary has no pronunciation for. An i that is no syllable of its own ("σπίτια") is a glide. Other scripts write the two th sounds as they do in Greek names (`GREEK_NAMES` in `src/engine/packs/index.ts`)
+- **Finnish:** 95 %. Every letter has one sound and the stress is on the first syllable, so all words are read by rules. Joined words that are missing are put together from their parts on the page
+- **Turkish:** 91 %. Every letter has one sound, so all words are read by rules, also those with one more ending than Wiktionary lists. "I" and "İ" are different letters, which `lower` in `src/lang/words.ts` takes care of
+- **Bulgarian:** 98 %. Forms are read by rules from their marks for the stress. Where Wiktionary only has the sounds, the stress is taken from them and the rest from the spelling, as it does not tell a weak "ъ" from "а"
+- **Romanian:** 89 %. Forms without a pronunciation are read by the rules of spelling. The word list mostly has the older letters "ş" and "ţ", so that words are looked up with either hook
+- **Slovak:** 94 %. Wiktionary only has about 10,000 words, but the spelling tells nearly every sound. Words with a letter or an ending that hardly any other language has are read by the rules as well
+- **Croatian:** 96 %. Every letter has one sound, so the rules come first. Words that Wiktionary lacks are read as well if a letter or an ending shows that they are Croatian. The stress is only given for words with one or two syllables
+- **Indonesian:** 91 %. The spelling tells all but whether an "e" is a schwa. Words with endings or beginnings that Wiktionary lacks have that from the word they come from
 
 ## Sample
 

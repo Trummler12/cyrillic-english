@@ -8,13 +8,19 @@ export interface Word {
 
 const patterns = new Map<string, RegExp>();
 
+/** Marks the stress in dictionaries and encyclopedias of languages whose own letters have no accents: "Ко́шка". */
+export const STRESS_MARK = '\u0301';
+
+/** In small letters. Turkish has two i, so that "I" is a big "ı" where the `letters` have one, and "İ" is a big "i". */
+export const lower = (text: string, letters = ''): string => (letters.includes('ı') ? text.replaceAll('I', 'ı') : text).replaceAll('İ', 'i').toLowerCase();
+
 /** Combining accents, soft hyphens and zero-width characters sit inside words. */
 function patternFor(letters: string): RegExp {
   let pattern = patterns.get(letters);
   if (!pattern) {
     const inside = String.raw`\p{L}\p{N}\p{M}\u00AD\u200B-\u200D_@/\\`;
     pattern = new RegExp(
-      String.raw`(?<![${inside}#]|\p{L}\.)[${letters}]+(?:['’][${letters}]+)*(?![${inside}]|\.\p{L})`, 'gu',
+      String.raw`(?<![${inside}#]|\p{L}\.)[${letters}]+(?:['’ʼ][${letters}]+)*(?![${inside}]|\.\p{L})`, 'gu',
     );
     patterns.set(letters, pattern);
   }
@@ -23,9 +29,10 @@ function patternFor(letters: string): RegExp {
 
 /** Finds the words that are made of certain letters only, given as in a character class. */
 export function findWords(text: string, letters: string): Word[] {
+  const marked = letters.includes(STRESS_MARK);
   return Array.from(text.matchAll(patternFor(letters)), (m) => ({
     text: m[0],
-    key: m[0].toLowerCase().replaceAll('’', "'"),
+    key: lower(marked ? m[0].replaceAll(STRESS_MARK, '') : m[0], letters).replaceAll(/[’ʼ]/g, "'"),
     start: m.index,
     end: m.index + m[0].length,
   }));

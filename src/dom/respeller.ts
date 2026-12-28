@@ -1,6 +1,6 @@
 import { matchCase, type Spelling } from '../engine/transliterate.ts';
 import { judgeBlock } from '../lang/detect.ts';
-import { onlyStressDiffers, withoutStress } from '../lang/dictionary.ts';
+import { allReadings, CAPITAL } from '../lang/dictionary.ts';
 import { RULES } from '../lang/rules.ts';
 import { findWords, isAcronym, type Word } from '../lang/words.ts';
 import type { Language } from '../shared/catalog.ts';
@@ -93,6 +93,8 @@ export class Respeller {
   readonly #renderer: Renderer;
   readonly #observer: MutationObserver;
   readonly #doc: Document;
+  /** Any letter that a word of the wanted languages can have. Text without one is not worth judging. */
+  readonly #letters: RegExp;
   readonly #abort = new AbortController();
   /** Elements that may still get a shadow root. */
   readonly #possibleHosts = new Set<Element>();
@@ -133,6 +135,7 @@ export class Respeller {
   constructor(doc: Document, options: RespellerOptions) {
     this.#doc = doc;
     this.#options = options;
+    this.#letters = new RegExp(`[${options.languages.map((language) => RULES[language].letters).join('')}]`, 'u');
     noteLanguage(doc);
     this.#renderer = new Renderer(doc, options.styles, (change) => this.#quietly(change));
     this.#observer = new MutationObserver((records) => {
@@ -219,7 +222,7 @@ export class Respeller {
         this.#hostChecks = 0;
         this.#checkHostsLater();
       },
-    });
+    }).filter(({ text }) => this.#letters.test(text));
   }
 
   /** Components often get their shadow root only once their script has loaded, and nothing reports it. */
@@ -446,11 +449,21 @@ export class Respeller {
 
   /** Returns false if the dictionary could not be reached. */
   async #respell(blocks: Block[]): Promise<boolean> {
-    const jobs = blocks.map((block) => this.#read(block));
-    if (!(await this.#lookUp(jobs))) return false;
-    if (this.#stopped) return true;
-    this.#show(jobs);
-    return true;
+    // Links to other languages stand next to the text on many pages. It should not wait until the dictionaries of all are there.
+    const groups = new Map<string, Job[]>();
+    for (const block of blocks) {
+      const job = this.#read(block);
+      const languages = [...new Set(job.sentences.map(({ language }) => language))].sort().join();
+      const group = groups.get(languages);
+      if (group) group.push(job);
+      else groups.set(languages, [job]);
+    }
+    const reached = await Promise.all([...groups.values()].map(async (jobs) => {
+      if (!(await this.#lookUp(jobs))) return false;
+      if (!this.#stopped) this.#show(jobs);
+      return true;
+    }));
+    return !reached.includes(false);
   }
 
   /** `atOnce` also renders nodes that still wait. */
@@ -553,11 +566,11 @@ export class Respeller {
       const [from, to] = [offset + word.start, offset + word.end];
       if (isShortened(word, whole.slice(Math.max(0, from - 4), from), whole.slice(to, to + 4))) return [];
       const picked = pickPronunciation(word.key, variants, { sentence, words, at });
-      const spellings = (picked ? [picked] : onlyStressDiffers(variants) ?? []).map((ipa) => this.#options.spell(language, ipa));
+      // Where it stays open which word is meant, it does not matter as long as all are spelled the same.
+      const spellings = (picked ? [picked] : variants.map((ipa) => ipa.replace(CAPITAL, ''))).map((ipa) => this.#options.spell(language, ipa));
       const [result] = spellings;
       if (!result || spellings.some((other) => other?.text !== result.text || other.script !== result.script)) return [];
-      // Where the stress stays open, the bubble leaves it out.
-      const ipa = picked ?? withoutStress(variants[0]!);
+      const ipa = picked ?? allReadings(variants);
       const { start, end, text } = word;
       return [{ start: offset + start, end: offset + end, text: matchCase(text, result.text), ipa, script: result.script, language }];
     });

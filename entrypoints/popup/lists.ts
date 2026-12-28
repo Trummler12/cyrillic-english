@@ -25,6 +25,7 @@ const texts = {
 
 const languageName = (id: string): string => translate(`language_${id}`);
 const scriptName = (id: string): string => translate(`script_${id}`);
+
 /** The lists of languages and scripts, with the settings of each script. */
 export function showLists(settings: Settings): void {
   let { languages, scripts, pairs } = settings;
@@ -132,6 +133,7 @@ export function showLists(settings: Settings): void {
     nameOf: languageName,
     ownNameOf: (id) => OWN_LANGUAGE_NAMES[id as Language],
     variantName,
+    hidesSingle: true,
     texts: { ...texts, add: translate('addLanguage'), none: translate('noLanguage'), help: translate('helpLanguages') },
   });
 

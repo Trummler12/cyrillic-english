@@ -31,6 +31,8 @@ export interface Grapheme {
   unstressed?: boolean;
   /** Keeps an affricate or a glide in its sounds from standing for two sounds or a full vowel: "outside" has no ts. */
   strict?: boolean;
+  /** Only for a consonant that is held longer, and begins twice: "ッタ" in "ファット". */
+  held?: boolean;
   /**
    * Limits it to words of these languages or dialects, or rules them out, where the script has a habit of
    * its own for one. The usual reading should be the one without a limit or with `except`, so that a new
@@ -71,6 +73,24 @@ export interface ScriptPack {
    * `ONSET`, which tells where the vowel goes: "|ก" and "เ" become "เก".
    */
   leading?: string;
+  /** Which long consonants are written twice, as in "мамма". Without it, all are, and with "single" only those that are one sound, not ts or tʃ. */
+  doubled?: 'none' | 'nasals' | 'single';
   /** Whether words with several vowels carry a mark on the stressed one. */
   accented?: boolean;
+  /** What only the names and loanwords from one language have. It is no part of the script by itself, unlike graphemes with `only`. */
+  additions?: Partial<Record<Language | Dialect, readonly Grapheme[]>>;
 }
+
+/** Languages whose r before a consonant is a vowel or not heard at all, as in "park" and "Park". Others roll it. */
+export const DROPS_R: Grapheme['only'] = ['en', 'de'];
+
+/** A Ukrainian "в" is nearly a vowel before a consonant, and its "г" an h. Both keep their letter in other Cyrillic: "Шевченко", "Харків", "Гоголь". */
+/** As in "Вахид", but "Пулау". */
+export const MALAY_W: Grapheme[] = [{ text: 'в', sounds: 'w', notAtEnd: true }, { text: 'у', sounds: 'w', atEnd: true }];
+export const UKRAINIAN: Grapheme[] = [{ text: 'в', sounds: 'w' }, { text: 'г', sounds: 'h' }];
+
+/** For Cyrillic, as in "Лукаш": a Polish ł sounds like the w, which would be the same letter as the u after it. */
+export const POLISH_L: Grapheme[] = [{ text: 'лу', sounds: 'w u' }];
+
+/** For Cyrillic, as in "Сарагоса": Spanish z is always given by its other pronunciation. */
+export const SPANISH_Z: ScriptPack['additions'] = { es: [{ text: 'с', sounds: 'θ', penalty: 0.15 }] };
