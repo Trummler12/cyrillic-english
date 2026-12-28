@@ -15,6 +15,9 @@ const GLIDE: Position = '~glide';
 const OPEN: Position[] = [BARE, BARE_STOP, GLIDE];
 const APART: Position[] = ['start', VOWEL, SHORT, ROUND];
 
+/** Too little to change a match. It only decides for the sign of a nasal where a letter would do as well: "ਅਕਾਊਂਟ". */
+const LAST_RESORT = 1e-6;
+
 const leaves = (text: string): Position => ('ਪਬਕਗ'.includes(text) ? BARE_STOP : BARE);
 const letter = (text: string, sounds: string, penalty = 0): Grapheme[] => {
   const own = { text, sounds, penalty, leaves: leaves(text) };
@@ -48,7 +51,7 @@ const short = (alone: string, sign: string, sounds: string, unstressed: Position
 const graphemes: Grapheme[] = [
   ...Object.entries({
     ਪ: 'p', ਬ: 'b', ਟ: 't', ਡ: 'd', ਕ: 'k', ਗ: 'ɡ', ਫ਼: 'f', ਸ: 's', ਜ਼: 'z', ਸ਼: 'ʃ', ਖ਼: 'x', ਹ: 'h', ਚ: 't͡ ʃ', ਜ: 'd͡ ʒ', ਮ: 'm', ਨ: 'n', ਲ: 'l', ਰ: 'r', ਵ: 'v',
-  }).flatMap(([text, sounds]) => letter(text, sounds)),
+  }).flatMap(([text, sounds]) => letter(text, sounds, 'ਨਮ'.includes(text) ? LAST_RESORT : 0)),
   ...letter('ਵ', 'w').map((one) => ({ ...one, notAtEnd: true, leaves: GLIDE })),
   // As in "ਟੈਲੀਵਿਜ਼ਨ", "ਬਲੂਟੁੱਥ" and "ਮਦਰ".
   ...letter('ਜ਼', 'ʒ', 0.2), ...letter('ਥ', 'θ', 0.2), ...letter('ਦ', 'ð', 0.2),

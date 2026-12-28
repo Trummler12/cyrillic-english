@@ -13,6 +13,8 @@ describe('Gurmukhi', () => {
     ['a round sign for a nasal', 'k ə m p j ˈuː t ə ɹ', 'ਕੰਪਿਊਟਰ'],
     ['the same in "London"', 'l ˈʌ n d ə n', 'ਲੰਡਨ'],
     ['a dot after other vowels', 'b ˈæ ŋ k', 'ਬੈਂਕ'],
+    ['the sign rather than a letter after other sounds too', 'f ˈaʊ n d', 'ਫ਼ਾਊਂਡ'],
+    ['the same in a weak syllable', 's t ˈuː d ə n t', 'ਸਟੂਡੰਟ'],
     ['a letter for n where it has no place of its own', 'ˈɔ n l ˌaɪ n', 'ਔਨਲਾਈਨ'],
     ['a sign for a held consonant after a short vowel', 'b ˈʌ s', 'ਬੱਸ'],
     ['the same after an e', 'n ˈɛ t', 'ਨੈੱਟ'],
