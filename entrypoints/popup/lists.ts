@@ -133,6 +133,7 @@ export function showLists(settings: Settings): void {
     nameOf: languageName,
     ownNameOf: (id) => OWN_LANGUAGE_NAMES[id as Language],
     variantName,
+    hidesSingle: true,
     texts: { ...texts, add: translate('addLanguage'), none: translate('noLanguage'), help: translate('helpLanguages') },
   });
 
