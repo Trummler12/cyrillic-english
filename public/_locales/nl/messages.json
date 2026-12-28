@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "Het pictogram van de extensie in de werkbalk opent de instellingen, zoals de talen, meer schriften en hoe goed de klanken moeten passen. Het kan achter het puzzelstukje verborgen zijn." },
   "welcomeReload": { "message": "Pagina’s die al open waren, moeten één keer opnieuw worden geladen." },
   "welcomePrivate": { "message": "Alles gebeurt in de browser. Er wordt geen tekst verstuurd." },
-  "welcomeTry": { "message": "Uitproberen op Wikipedia" }
+  "welcomeTry": { "message": "Uitproberen op Wikipedia" },
+  "support": { "message": "Vind je deze extensie leuk?\nKlik hier om haar en mijn\nandere projecten te steunen! <3" }
 }

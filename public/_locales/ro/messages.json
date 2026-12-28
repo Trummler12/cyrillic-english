@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "Pictograma extensiei din bara de instrumente deschide setările, precum limbile, alte scrieri și cât de bine trebuie să se potrivească sunetele. Poate fi ascunsă în spatele piesei de puzzle." },
   "welcomeReload": { "message": "Paginile deschise dinainte trebuie reîncărcate o dată." },
   "welcomePrivate": { "message": "Totul are loc în browser. Niciun text nu este trimis nicăieri." },
-  "welcomeTry": { "message": "Încearcă pe Wikipedia" }
+  "welcomeTry": { "message": "Încearcă pe Wikipedia" },
+  "support": { "message": "Îți place această extensie?\nApasă aici ca să o susții,\nca și celelalte proiecte ale mele! <3" }
 }

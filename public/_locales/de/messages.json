@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "Das Symbol der Erweiterung in der Symbolleiste öffnet die Einstellungen, etwa für Sprachen, weitere Schriften und die nötige Übereinstimmung der Laute. Vielleicht ist es hinter dem Puzzleteil versteckt." },
   "welcomeReload": { "message": "Seiten, die schon vorher offen waren, müssen einmal neu geladen werden." },
   "welcomePrivate": { "message": "Alles läuft im Browser. Kein Text wird irgendwohin gesendet." },
-  "welcomeTry": { "message": "Auf Wikipedia ausprobieren" }
+  "welcomeTry": { "message": "Auf Wikipedia ausprobieren" },
+  "support": { "message": "Gefällt dir diese Erweiterung?\nHier kannst du sie und meine\nanderen Projekte unterstützen! <3" }
 }

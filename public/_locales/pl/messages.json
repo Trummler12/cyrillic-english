@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "Ikona rozszerzenia na pasku narzędzi otwiera ustawienia, na przykład języki, kolejne pisma i wymaganą zgodność głosek. Może być ukryta za ikoną puzzla." },
   "welcomeReload": { "message": "Strony otwarte wcześniej trzeba raz odświeżyć." },
   "welcomePrivate": { "message": "Wszystko dzieje się w przeglądarce. Żaden tekst nie jest nigdzie wysyłany." },
-  "welcomeTry": { "message": "Wypróbuj w Wikipedii" }
+  "welcomeTry": { "message": "Wypróbuj w Wikipedii" },
+  "support": { "message": "Podoba ci się to rozszerzenie?\nKliknij tutaj, aby wesprzeć je\ni moje inne projekty! <3" }
 }

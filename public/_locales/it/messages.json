@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "L’icona dell’estensione nella barra degli strumenti apre le impostazioni, come le lingue, altre scritture e la precisione dei suoni. Può essere nascosta dietro il pezzo di puzzle." },
   "welcomeReload": { "message": "Le pagine già aperte vanno ricaricate una volta." },
   "welcomePrivate": { "message": "Tutto avviene nel browser. Nessun testo viene inviato." },
-  "welcomeTry": { "message": "Provare su Wikipedia" }
+  "welcomeTry": { "message": "Provare su Wikipedia" },
+  "support": { "message": "Ti piace questa estensione?\nClicca qui per sostenerla insieme\nagli altri miei progetti! <3" }
 }

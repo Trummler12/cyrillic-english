@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "El icono de la extensión en la barra de herramientas abre los ajustes, como los idiomas, más escrituras y la precisión de los sonidos. Puede estar oculto tras la pieza de puzle." },
   "welcomeReload": { "message": "Las páginas que ya estaban abiertas deben recargarse una vez." },
   "welcomePrivate": { "message": "Todo ocurre en el navegador. No se envía ningún texto." },
-  "welcomeTry": { "message": "Probar en Wikipedia" }
+  "welcomeTry": { "message": "Probar en Wikipedia" },
+  "support": { "message": "¿Te gusta esta extensión?\nHaz clic aquí para apoyarla,\njunto con mis otros proyectos. <3" }
 }

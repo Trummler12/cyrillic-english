@@ -24,6 +24,9 @@ enabled.addEventListener('click', () => {
   save({ enabled: settings.enabled });
 });
 
+// Some browsers leave the popup open, in front of the new tab.
+byId('support').addEventListener('click', () => setTimeout(() => window.close()));
+
 const hintsButton = byId('hints');
 hintsButton.title = translate('hints');
 hintsButton.ariaLabel = hintsButton.title;

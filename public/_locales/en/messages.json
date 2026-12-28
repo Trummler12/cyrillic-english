@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "The icon of the extension in the toolbar opens the settings, such as the languages, more scripts and how closely the sounds must match. It may be hidden behind the puzzle piece." },
   "welcomeReload": { "message": "Pages that were open before have to be reloaded once." },
   "welcomePrivate": { "message": "Everything runs in the browser. No text is sent anywhere." },
-  "welcomeTry": { "message": "Try it on Wikipedia" }
+  "welcomeTry": { "message": "Try it on Wikipedia" },
+  "support": { "message": "Do you like this extension?\nClick here to support this and\nother projects of mine! <3" }
 }

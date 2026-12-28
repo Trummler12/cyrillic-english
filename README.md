@@ -19,6 +19,8 @@ Twenty languages can be respelled: Bulgarian, Croatian, Czech, Dutch, English, F
 
 It pairs well with [Read Aloud](https://addons.mozilla.org/firefox/addon/read-aloud/), which speaks the text while the respelled words are read along.
 
+If you like it, you can [support its development on Ko-fi](https://ko-fi.com/trummler).
+
 **Status:** proof of concept, not in the browser stores yet. More scripts are planned. See [development](docs/contributing/development.md) for how to try it.
 
 Further reading: [architecture](docs/contributing/architecture.md), [pronunciation data](docs/contributing/pronunciation-data.md).

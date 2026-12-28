@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "A bővítmény ikonja az eszköztáron megnyitja a beállításokat, például a nyelveket, a további írásokat és a hangok szükséges egyezését. Lehet, hogy a kirakós ikonja mögött van." },
   "welcomeReload": { "message": "A már korábban megnyitott oldalakat egyszer újra kell tölteni." },
   "welcomePrivate": { "message": "Minden a böngészőben történik. Semmilyen szöveg nem kerül elküldésre." },
-  "welcomeTry": { "message": "Kipróbálás a Wikipédián" }
+  "welcomeTry": { "message": "Kipróbálás a Wikipédián" },
+  "support": { "message": "Tetszik ez a bővítmény?\nIde kattintva támogathatod\na többi projektemmel együtt! <3" }
 }
