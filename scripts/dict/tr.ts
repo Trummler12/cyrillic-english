@@ -38,4 +38,5 @@ export const turkish = (): Promise<Dictionaries> => fromWiktionary({
     return base !== word && base.length > 2 && word.length > 5 && [base, word.slice(0, -1), word.slice(0, -2)].some((one) => one.length > 3 && formsOf(one).length > 0) ? [word] : [];
   },
   rulesFirst: true,
+  readsNames: true,
 });

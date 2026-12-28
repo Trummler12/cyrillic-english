@@ -41,11 +41,12 @@ function derive(word: string, formsOf: (word: string) => string[]): string[] {
   return verbs.map((form) => form + word.slice(base.length));
 }
 
-/** A stressed vowel at the end of a syllable is long, unless the word ends there. */
-const LONG = /(ˈ[aeɛioɔu])(?= [aeɛioɔu]| (?:[^ aeɛioɔujwː]+)(?: [jwrl])? [aeɛioɔu])/;
+/** A stressed vowel at the end of a syllable is long, unless the word ends there. It is not before gn, gl and sc, which count double, nor before the r of "parlo". */
+const LONG = /(ˈ[aeɛioɔu])(?= [aeɛioɔu]| (?:[bdfɡkptv] [rl]|(?![ʎɲʃ] )[^ aeɛioɔujwː]+(?: [jw])?) [aeɛioɔu])/;
 
 function finish(phonemes: string, word: string): string {
-  let result = phonemes.replace(LONG, '$1ː');
+  // "Mai" and "voi" end like "sai" and "noi", which Wiktionary writes in either way.
+  let result = phonemes.replace(/(ˈ[aeɛoɔu]) i$/, '$1 j').replace(LONG, '$1ː');
   // Always long between vowels, which the spelling does not show and nobody writes in another script.
   result = result.replaceAll(/(^| )([ʎɲʃ])ː/g, '$1$2');
   return word.includes('zz') ? result : result.replaceAll(/(ts|dz)ː/g, '$1');
@@ -53,9 +54,10 @@ function finish(phonemes: string, word: string): string {
 
 /** What Wiktionary has no pronunciation of, and words of which another reading is rare. */
 const USUAL: Readonly<Record<string, string>> = {
+  crediamo: 'k r e d j ˈaː m o',
   della: 'd ˈe lː a', delle: 'd ˈe lː e', dello: 'd ˈe lː o', nella: 'n ˈe lː a', nelle: 'n ˈe lː e', nello: 'n ˈe lː o', negli: 'n ˈe ʎ i',
   dagli: 'd ˈa ʎ i', dalla: 'd ˈa lː a', dalle: 'd ˈa lː e', dallo: 'd ˈa lː o', sulla: 's ˈu lː a', sulle: 's ˈu lː e', sullo: 's ˈu lː o',
-  sugli: 's ˈu ʎ i', alla: 'ˈa lː a', alle: 'ˈa lː e', allo: 'ˈa lː o', agli: 'ˈa ʎ i', col: 'k ˈo l', coi: 'k ˈo j', nei: 'n ˈe j', bei: 'b ˈɛ j',
+  sugli: 's ˈu ʎ i', alla: 'ˈa lː a', alle: 'ˈa lː e', allo: 'ˈa lː o', agli: 'ˈa ʎ i', col: 'k ˈo l', coi: 'k ˈo j', nei: 'n ˈe j', sui: 's ˈu j', bei: 'b ˈɛ j',
   dei: 'd ˈe j', può: 'p w ˈɔ', puo: 'p w ˈɔ', più: 'p j ˈu', piu: 'p j ˈu', già: 'dʒ ˈa', gia: 'dʒ ˈa', così: 'k o z ˈi', cosi: 'k o z ˈi',
   ciò: 'tʃ ˈɔ', cioè: 'tʃ o ˈɛ', perchè: 'p e r k ˈe', perche: 'p e r k ˈe', poiché: 'p o j k ˈe', dammi: 'd ˈa mː i', dimmi: 'd ˈi mː i',
   fammi: 'f ˈa mː i', dammelo: 'd ˈa mː e l o', dimmelo: 'd ˈi mː e l o', dottor: 'd o tː ˈo r', avermi: 'a v ˈeː r m i', capito: 'k a p ˈiː t o',
@@ -80,8 +82,15 @@ const RECIPE: Recipe = {
   code: 'it',
   // Marks inside a word are only for dictionaries.
   letters: /^[a-z]*[a-zàèéìíòóùú]$/,
-  // "Traditional" is how the older dictionaries have it, and most speakers of today differ there.
-  dialects: { 'it-it': (tags) => (tags.some((tag) => /syntactic|dialect|Tuscany|Switzerland/i.test(tag)) ? null : tags.some((tag) => /Southern|Rome|Naples|traditional/.test(tag)) ? 1 : tags.length > 0 ? 0.4 : 0.5) },
+  // The standard and the north come first. Any other note is about a region or a style that few speakers share. "Traditional"
+  // is how the older dictionaries have it. Between vowels the north says every s as in "rose", so that "casa" and "case" are alike.
+  dialects: {
+    'it-it': (tags, ipa) => {
+      if (tags.some((tag) => /syntactic|dialect|Tuscany|Switzerland/i.test(tag))) return null;
+      const voiceless = /[aeɛioɔu]\.?ˈ?s\.?[aeɛioɔu]/.test(ipa) ? 0.05 : 0;
+      return voiceless + (tags.length === 0 ? 0.5 : tags.some((tag) => /standard|northern/i.test(tag)) ? 0.4 : 1);
+    },
+  },
   changes: [[/[*°]/g, '']],
   finish,
   read,

@@ -33,5 +33,7 @@ export const bulgarian = (): Promise<Dictionaries> => fromWiktionary({
     return (vowel && read(`${word.slice(0, vowel.index + 1)}\u0301${word.slice(vowel.index + 1)}`)) ?? phonemes;
   },
   read,
+  // The spelling tells all but the stress, which hardly any script shows. Shorter ones are mostly abbreviations.
+  derive: (word) => (word.length > 3 && /[аеиоуъюя]/.test(word) ? [word] : []),
   usual: { в: 'v', с: 's', ѝ: 'i', и: 'i', а: 'a', е: 'e', о: 'o', я: 'j a', във: 'v ɤ f', със: 's ɤ s' },
 });
