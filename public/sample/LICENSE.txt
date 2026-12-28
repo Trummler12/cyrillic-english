@@ -2,9 +2,8 @@ The files in this folder are licensed under the Creative Commons
 Attribution-ShareAlike 4.0 International License:
 https://creativecommons.org/licenses/by-sa/4.0/
 
-Word counts: FrequencyWords by Hermit Dave
-https://github.com/hermitdave/FrequencyWords
-based on subtitles from https://www.opensubtitles.org
+Word counts: from the text of Wikipedia articles, by their authors
+https://dumps.wikimedia.org/other/cirrus_search_index/
 
 Changes: 2000 words selected per dialect, counts scaled to occurrences per
 million, pronunciations added. Those come from CMUdict, Britfone, and German

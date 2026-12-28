@@ -29,7 +29,11 @@ export const romanian = (): Promise<Dictionaries> => fromWiktionary({
   dialects: { 'ro-ro': (tags) => (tags.length === 0 ? 0.5 : null) },
   // "Oa" and "ea" are written as two vowels, as in "Timișoara", and so is the i at the end, as in "Ploiești".
   changes: [[/(?<=[ʃʒ])e\u032f/g, ''], [/o\u032f/g, 'o'], [/e\u032f/g, 'e'], [/i\u032f/g, 'j'], [/u\u032f/g, 'w'], [/i?ʲ/g, 'i'], [/ɾ/g, 'r'], [/ij$/, 'i']],
-  finish: (phonemes) => phonemes.replace(/(?<=i) j$/, ''),
+  // Some entries write ț without the tie, as in "țară". In "optsprezece", t and s are two sounds.
+  finish: (phonemes, word) => {
+    const result = phonemes.replace(/(?<=i) j$/, '');
+    return /[țţ]/.test(word) ? result.replaceAll('t s', 'ts') : result;
+  },
   read,
   // Hardly any other language has these letters, so that the word is Romanian and the spelling tells how it sounds.
   derive: (word) => (/[ăâîșțşţ]/.test(word) && /[aăâeiîou]/.test(word) && word.length > 2 ? [word] : []),

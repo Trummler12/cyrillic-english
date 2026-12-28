@@ -29,4 +29,6 @@ it('has the same order in words from other languages', () => {
   expect(speakerOf('ru-ru').spell('cyrillic-serbian', 'крайней')).toBe('крајниј');
 });
 
+it('keeps a letter that is there three times', () => expect(spell('cyrillic-serbian', 'sssr')).toBe('ссср'));
+
 it('knows everyday words by their endings', () => expect(['tome', 'htio', 'vjerujete', 'djeteta', 'kontrolirati', 'dalmacija'].filter((word) => !dictionary.has(word))).toEqual([]));

@@ -119,6 +119,8 @@ export const cyrillicRussian: ScriptPack = {
   // As in "де Голль" and "Рено".
   additions: {
     ...SPANISH_Z, pl: POLISH_L, id: [...MALAY_SCHWA, ...MALAY_W.map((one): Grapheme => (one.text === 'в' ? { ...one, leaves: 'hard' } : one)), ...SLAVIC_E], hr: SLAVIC_E, sk: SLAVIC_E, bg: [{ text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED] }], fi: FINNISH_A, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],
+    // As in "Бэсеску".
+    ro: [{ text: 'э', sounds: 'ə', after: [...APART, ...PAIRED, 'soft', 'hard'], penalty: 0.1 }],
     fr: [{ text: 'е', sounds: 'ə', after: [...PAIRED, 'soft', 'hard'], penalty: 0.1 }],
   },
   graphemes: graphemes.flatMap((one) => (one.text.startsWith('э') && one.after?.includes(AFTER_J)

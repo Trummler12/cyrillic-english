@@ -3,6 +3,12 @@ import { speakerOf } from './speaker.ts';
 
 const { say, spell, faulty, detect } = speakerOf('ro-ro');
 
+it('tells ț from a t in front of an s', () => expect(spell('cyrillic-russian', 'țară optsprezece')).toBe('цара оптспрезече'));
+
+it('writes ă with an э in Russian', () => {
+  expect(['să', 'că', 'către', 'fără', 'țări'].map((word) => spell('cyrillic-russian', word))).toEqual(['сэ', 'кэ', 'кэтре', 'фэра', 'цари']);
+});
+
 it('every entry works', () => expect(faulty()).toEqual([]));
 
 it.each([

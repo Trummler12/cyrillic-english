@@ -398,28 +398,28 @@ test('the slider for rare letters rests while every language with such letters i
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.evaluate(() => chrome.storage.sync.set({
-    languages: [{ id: 'en', variant: 'en-us', on: true }, { id: 'de', variant: 'de-de', on: true }],
+    languages: [{ id: 'en', variant: 'en-us', on: true }, { id: 'fr', variant: 'fr-fr', on: true }],
     scripts: [{ id: 'greek', variant: 'greek-modern', on: true }],
   }));
   await popup.reload();
-  // Only German has rare letters to favour in Greek.
+  // Only French has rare letters to favour in Greek.
   const greek = popup.locator('#scripts li[data-id="greek"]');
   const rare = greek.locator('.rare-letters');
-  const german = greek.locator('.pair input').last();
+  const french = greek.locator('.pair input').last();
   await greek.locator('.settings').click();
   await greek.locator('.rare').fill('1');
-  await expect(rare.locator('.examples')).toContainText('familie');
-  await german.uncheck();
+  await expect(rare.locator('.examples')).toContainText('fille');
+  await french.uncheck();
   await expect(rare).toHaveAttribute('inert', '');
   await expect(rare.locator('.examples')).toHaveText('');
-  await expect.poll(() => popup.evaluate(() => chrome.storage.sync.get())).toMatchObject({ pairs: { 'de/greek': false }, scripts: [{ rare: 1 }] });
+  await expect.poll(() => popup.evaluate(() => chrome.storage.sync.get())).toMatchObject({ pairs: { 'fr/greek': false }, scripts: [{ rare: 1 }] });
   // Also when the popup opens only now.
   await popup.reload();
   await greek.locator('.settings').click();
   await expect(rare).toHaveAttribute('inert', '');
-  await german.check();
+  await french.check();
   await expect(rare).not.toHaveAttribute('inert', '');
-  await expect(rare.locator('.examples')).toContainText('familie');
+  await expect(rare.locator('.examples')).toContainText('fille');
 });
 
 test('a slider that is still held keeps its value when the popup closes', async ({ context, extensionId }) => {
@@ -681,14 +681,15 @@ test('Greek can be added and takes the words that Cyrillic leaves', async ({ con
   await greek.locator('.settings').click();
   await expect(greek.locator('.slider')).toHaveCount(1);
   await expect(greek.locator('.rare-letters')).toHaveCount(0);
-  // For German there are some.
+  // For French there are some.
   await popup.getByRole('button', { name: '+ Add language' }).click();
-  await popup.locator('#languages .offers [data-id="de"]').click();
+  await popup.locator('#languages .offers [data-id="fr"]').click();
   await expect(greek.locator('.rare-letters')).toBeVisible();
+  await greek.locator('.rare').fill('0.1');
   await expect(greek.locator('.examples')).toHaveText('None of the example words changes at this setting.');
   await greek.locator('.rare').fill('1');
-  await expect(greek.locator('.examples')).toContainText('familie');
-  await popup.locator('#languages li[data-id="de"] input[type="checkbox"]').uncheck();
+  await expect(greek.locator('.examples')).toContainText('fille');
+  await popup.locator('#languages li[data-id="fr"] input[type="checkbox"]').uncheck();
   await expect(greek.locator('.rare-letters')).toHaveCount(0);
 });
 

@@ -124,5 +124,5 @@ export async function german(): Promise<Dictionaries> {
   const spoken: Dictionary = new Map([...de].map(([word, list]) => [word, list.join('|')]));
   const foreign = parseDictionary(await readFile(new URL('../../public/dict/en-us.tsv', import.meta.url), 'utf8'));
   for (const [word] of counts) if (!de.has(word) && foreign.has(word) && compound(spoken, word)) de.set(word, []);
-  return { dicts: { 'de-de': de }, counts };
+  return { 'de-de': de };
 }

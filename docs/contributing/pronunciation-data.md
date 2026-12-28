@@ -6,7 +6,7 @@
 | `public/dict/en-gb.tsv` | [Britfone](https://github.com/JoseLlarena/Britfone); words it lacks are derived from CMUdict | MIT, BSD 2-Clause |
 | `public/dict/de-de.tsv` | [German Wiktionary](https://de.wiktionary.org), as extracted by [german-ipa-dict](https://github.com/devio-at/german-ipa-dict); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
 | All others in `public/dict/` | [English Wiktionary](https://en.wiktionary.org), as extracted by [kaikki.org](https://kaikki.org/dictionary/); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
-| `public/sample/*.tsv` | Word counts of [FrequencyWords](https://github.com/hermitdave/FrequencyWords) with the pronunciations from above | CC BY-SA 4.0 |
+| `public/sample/*.tsv` | Words of [Wikipedia](https://dumps.wikimedia.org/other/cirrus_search_index/) articles with the pronunciations from above | CC BY-SA 4.0 |
 
 The extension comes with the dictionaries compressed (`wxt.config.ts`), which makes them a fifth as large. In the repository they stay plain text, so that a change can be read line by line.
 
@@ -72,7 +72,16 @@ How much of the running words in the list each language covers, and what is spec
 
 ## Sample
 
-`public/sample/` holds 2000 words per dialect that stand for running text: word, pronunciation, and occurrences per million. The first 500 are the most frequent words. The other 1500 are picked at even distances along the rest of the list, so that each stands for the words around it. Contractions such as "don't", which the list splits, are put together again. The counts come from film subtitles, so shares on web pages differ a little. The licence covers these files. `src/engine/packs/rarity/` holds a few figures per script that are calculated from them; it is taken to be free of that licence, as it contains none of the list, but this has not been checked by a lawyer.
+`public/sample/` holds 2000 words per dialect that stand for running text: word, pronunciation, and occurrences per million. The first 500 are the most frequent words. The other 1500 are picked at even distances along the rest of the list, so that each stands for the words around it. The licence covers these files. `src/engine/packs/rarity/` holds a few figures per script that are calculated from them; it is taken to be free of that licence, as it contains none of the words, but this has not been checked by a lawyer.
+
+The words come from about a million running words of Wikipedia articles, read as the extension reads a page: with its dictionaries, and with the same rules for abbreviations and words with two readings. `npm run build:sample` downloads the beginning of a dump for each language and needs the program `bzip2`. Old dumps are deleted after some weeks, so `DUMP` in `scripts/build-sample.ts` has to name a newer one then.
+
+At first the counts came from film subtitles. Web pages have other frequent words, and shares were off by up to 12 percentage points. Compared with 1.5 million characters of Wikinews for each of four languages, which neither source contains, in Russian Cyrillic, Greek, hiragana and Korean at seven minimums:
+
+| | Off by, on average | At most |
+|---|---|---|
+| Film subtitles | 4.1 points | 11.6 points |
+| Wikipedia | 1.2 points | 2.8 points |
 
 ## Coverage
 
