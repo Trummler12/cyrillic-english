@@ -60,6 +60,7 @@ How much of the running words in the list each language covers, and what is spec
 - **Russian:** 95 %. Forms are read by rules from the marks for stress that Wiktionary gives them. The sounds are broader than there: an o without the stress is an a, and an e there an i, but the finer shades of both are left out, as no script shows them. Texts mostly write "е" for "ё", so that both spellings are in the dictionary
 - **Ukrainian:** 66 %, because a third of the word list is Russian. All words are read by rules of spelling from the marks for stress that Wiktionary gives them. The word list cuts words with an apostrophe in two, so those are taken from Wiktionary directly (`also` in the recipe)
 - **Greek:** 96 %. The spelling shows the stress and nearly every sound, so the rules fill what Wiktionary has no pronunciation for. An i that is no syllable of its own ("σπίτια") is a glide. Other scripts write the two th sounds as they do in Greek names (`GREEK_NAMES` in `src/engine/packs/index.ts`)
+- **Finnish:** 95 %. Every letter has one sound and the stress is on the first syllable, so all words are read by rules. Joined words that are missing are put together from their parts on the page
 
 ## Sample
 

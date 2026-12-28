@@ -98,6 +98,6 @@ const graphemes: Grapheme[] = [
 export const cyrillicUkrainian: ScriptPack = {
   lang: 'uk-Cyrl',
   // As in "де Голль" and "Рено".
-  additions: { ...SPANISH_Z, fr: [{ text: 'е', sounds: 'ə', notAfter: NO_VOWEL, penalty: 0.1 }] },
+  additions: { ...SPANISH_Z, fi: [{ text: 'я', sounds: 'æ', after: [...PAIRED, 'hard'], penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], fr: [{ text: 'е', sounds: 'ə', notAfter: NO_VOWEL, penalty: 0.1 }] },
   graphemes,
 };

@@ -37,6 +37,7 @@ body:
         - Russian (Standard)
         - Ukrainian (Standard)
         - Greek (Standard)
+        - Finnish (Standard)
     validations:
       required: true
   - type: dropdown
