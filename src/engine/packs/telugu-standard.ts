@@ -61,7 +61,7 @@ const graphemes: Grapheme[] = [
   { text: 'యా', sounds: 'æ', ...FULL, after: ['start', VOWEL], leaves: VOWEL, penalty: 0.05 }, { text: '్యా', sounds: 'æ', ...FULL, after: ANY_BARE, leaves: VOWEL, penalty: 0.05 }, { text: 'ా', sounds: 'æ', ...FULL, after: [BARE_JOINED], leaves: VOWEL, penalty: 0.05 },
   // Diphthongs with a letter of their own: "టైమ్", "హౌస్"; and "బాయ్", "పాయింట్".
   // Another weak vowel after ai needs no letter: "సైన్స్", "ఫైర్", "ట్రైంగ్".
-  ...vowel('ఐ', 'ై', 'a j'), ...vowel('ఐ', 'ై', 'a j ɪ', { notAtEnd: true }), ...vowel('ఐ', 'ై', 'a j ə', { notAtEnd: true }), ...vowel('ఔ', 'ౌ', 'a w', { leaves: AFTER_W }),
+  ...vowel('ఐ', 'ై', 'a j', { unusual: 1 }), ...vowel('ఐ', 'ై', 'a j ɪ', { notAtEnd: true }), ...vowel('ఐ', 'ై', 'a j ə', { notAtEnd: true }), ...vowel('ఔ', 'ౌ', 'a w', { leaves: AFTER_W }),
   ...vowel('ఆయ్', 'ాయ్', 'ɔ j', { atEnd: true, penalty: 0.12 }), { text: 'యి', sounds: 'j', after: [VOWEL], leaves: VOWEL, notAtEnd: true, penalty: 0.05 },
   { text: 'య్', sounds: 'j', after: [VOWEL], leaves: BARE, atEnd: true }, { text: 'ఉ', sounds: 'w', after: [VOWEL], leaves: AFTER_W },
 
@@ -73,7 +73,7 @@ const graphemes: Grapheme[] = [
     ...vowel('ఇయో', 'ియో', `${i} o`, FULL), ...vowel('ఇయో', 'ియో', `${i} o w`),
   ]),
   ...([['ియో', 'j o'], ['ియా', 'j a']] as const).map(([text, sounds]): Grapheme => (
-    { text, sounds, after: ANY_BARE, leaves: VOWEL, except: ['en'], strict: true, full: true })),
+    { text, sounds, after: ANY_BARE, leaves: VOWEL, except: ['en'], strict: true, full: true, unusual: 1 })),
   { text: 'ియే', sounds: 'j ɘ', ...FULL, after: ANY_BARE, leaves: VOWEL, except: ['en'], atEnd: true, penalty: 0.1 },
   { text: 'ియె', sounds: 'j ɘ', ...FULL, after: ANY_BARE, leaves: VOWEL, except: ['en'], notAtEnd: true, penalty: 0.1 },
 

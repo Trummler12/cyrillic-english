@@ -46,6 +46,8 @@ export interface Grapheme {
   softens?: boolean;
   /** Extra distance where the letters stand for the sounds only loosely. */
   penalty?: number;
+  /** Decides between spellings that suit a word equally well: the one with the lower sum is the usual one. */
+  unusual?: number;
 }
 
 /** Marks the first consonant of a syllable in a script with `leading` vowels. It is never shown. */
