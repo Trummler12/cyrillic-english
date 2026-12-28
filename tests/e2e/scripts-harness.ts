@@ -19,7 +19,7 @@ declare global {
 }
 
 const GRAPHEMES: Record<string, Grapheme[]> = { russian: cyrillicRussian.graphemes, modern: greek, hiragana, 'greek-modern': greek };
-const LANGUAGES: Record<string, readonly string[]> = { English: ['en-us', 'en-gb'], Scots: ['en-gb'] };
+const LANGUAGES: Record<string, readonly string[]> = { English: ['en-us', 'en-gb'], Scots: ['en-gb'], Welsh: ['en-gb'] };
 // The second variant of Cyrillic stands for one that starts with a minimum of its own.
 const SCRIPTS: Record<string, readonly string[]> = { Cyrillic: ['russian', 'greek-modern'], Greek: ['modern'], Kana: ['hiragana'], Coptic: [], Hangul: [] };
 const LOOKALIKES = [

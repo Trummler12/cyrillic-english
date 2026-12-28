@@ -577,6 +577,30 @@ test('German can be added next to English, sentence by sentence', async ({ conte
   await expect(page.locator('#de cyren-w')).toHaveCount(0);
 });
 
+test('a script that suits few words is added at the top, others at the end', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const rows = popup.locator('#scripts .choices li');
+  const order = () => rows.evaluateAll((all) => all.map((row) => (row as HTMLElement).dataset.id));
+  const add = async (id: string) => {
+    await popup.locator('#scripts .add').click();
+    await popup.locator(`#scripts .offers [data-id="${id}"]`).click();
+    // The focus is taken to the new one, wherever it is.
+    await expect(popup.locator(`#scripts li[data-id="${id}"] input`).first()).toBeFocused();
+  };
+  await add('kana');
+  expect(await order()).toEqual(['kana', 'cyrillic']);
+  await add('greek');
+  expect(await order()).toEqual(['kana', 'cyrillic', 'greek']);
+  // What the user arranges stays, also when another one is added.
+  await popup.getByRole('button', { name: 'Rearrange' }).click();
+  await popup.locator('#scripts li[data-id="kana"] .down').click();
+  await add('georgian');
+  expect(await order()).toEqual(['cyrillic', 'kana', 'greek', 'georgian']);
+  await popup.reload();
+  await expect.poll(order).toEqual(['cyrillic', 'kana', 'greek', 'georgian']);
+});
+
 test('kana can be added, and its words do not break', async ({ context, extensionId }) => {
   await chooseMatches(context, { 'en-us/kana-hiragana': 80, 'en-us/kana-katakana': 80 });
   const popup = await context.newPage();
@@ -779,6 +803,18 @@ test('every slider can be set back by its mark, also with several languages', as
     await slider.locator('.default').click();
     await expect(slider.locator('input[type="range"]')).toHaveValue(String(defaultMatchOf(dialect, 'cyrillic-russian')));
   }
+});
+
+test('examples of rare letters come from the next language where the first has none', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(() => chrome.storage.sync.set({
+    languages: [{ id: 'de', variant: 'de-de', on: true }, { id: 'en', variant: 'en-us', on: true }],
+    scripts: [{ id: 'cyrillic', variant: 'cyrillic-russian', on: true }],
+  }));
+  await popup.reload();
+  await popup.locator('#scripts .settings').click();
+  await expect(popup.locator('.examples')).toContainText('lights: лайц instead of лайтс');
 });
 
 test('rare letters can be favoured more or less', async ({ context, extensionId }) => {
