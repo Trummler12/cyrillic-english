@@ -124,6 +124,8 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     const written = [...forms.get(word) ?? []];
     const known = recipe.marks && written.some(isMarked) ? written.filter(isMarked) : written;
     const spelled = read ? [...new Set(known.flatMap((form) => complete(read(form, dialect), word) ?? []))] : [];
+    // "Россия" also has an entry as a common noun, but one that tells nothing. Short ones are mostly abbreviations.
+    if (word.length > 3 && own.length === 0 && spelled.length === 0) own = found.capital.get(word) ?? [];
     if (own.length > 0 && spelled.length > 0) {
       report.compared += count;
       if (own.some((one) => spelled.some((two) => withoutStress(rough(one)) === withoutStress(rough(two))))) report.agree += count;
