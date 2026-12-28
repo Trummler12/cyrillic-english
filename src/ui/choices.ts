@@ -75,6 +75,15 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     add.focus();
   });
 
+  // Only a third of the languages fit in, so a letter goes to the next name that begins with it, as in a <select>.
+  offers.addEventListener('keydown', ({ key, ctrlKey, metaKey, altKey }) => {
+    if (!/^\p{L}$/u.test(key) || ctrlKey || metaKey || altKey) return;
+    const buttons = [...offers.querySelectorAll<HTMLElement>('button:enabled')];
+    const at = buttons.indexOf(document.activeElement as HTMLElement) + 1;
+    const begins = (button: HTMLElement): boolean => [...button.children].some(({ textContent }) => textContent!.slice(0, 1).localeCompare(key, undefined, { sensitivity: 'base' }) === 0);
+    [...buttons.slice(at), ...buttons.slice(0, at)].find(begins)?.focus();
+  });
+
   const colorsButton = make('button', { type: 'button', className: 'plain', textContent: texts.colors ?? '' });
   const arrangeButton = make('button', { type: 'button', className: 'plain', textContent: arrange?.button ?? '' });
   if (options.colors) tools.append(colorsButton);
