@@ -5,6 +5,7 @@
 // Names of variants after "--" do so for all dialects of those in any case.
 import { readFile, writeFile } from 'node:fs/promises';
 import { defaultMatchOf, type Dialect, LANGUAGES, SCRIPTS } from '../src/shared/catalog.ts';
+import defaultMatches from '../src/shared/default-matches.json' with { type: 'json' };
 import { letterValues } from './letter-values.ts';
 import { rarityInputs } from './rarity-inputs.ts';
 
@@ -42,11 +43,14 @@ interface Stored {
   inputs: Partial<Record<Dialect, string>>;
 }
 type Row = { dialect: Dialect; inputs: string; bonuses: Record<string, number>; match: number; stale: boolean };
+// Without its own value, a pair would get the usual one, which would then be stored as if it had been worked out.
+const hasMatch = (variant: string, dialect: Dialect): boolean =>
+  (defaultMatches as Partial<Record<string, Partial<Record<Dialect, number>>>>)[variant]?.[dialect] !== undefined;
 const rows = new Map(await Promise.all(all.map(async (variant) => {
   const stored = JSON.parse(await readFile(file(variant), 'utf8')) as Stored & Partial<Record<Dialect, Record<string, number>>>;
   return [variant, await Promise.all(dialects.map(async (dialect): Promise<Row> => {
     const inputs = await rarityInputs(variant, dialect);
-    const stale = wanted.length === 0 ? stored.inputs?.[dialect] !== inputs : wanted.includes(variant);
+    const stale = !hasMatch(variant, dialect) || (wanted.length === 0 ? stored.inputs?.[dialect] !== inputs : wanted.includes(variant));
     return { dialect, inputs, bonuses: stored[dialect] ?? {}, match: defaultMatchOf(dialect, variant), stale };
   }))] as const;
 })));

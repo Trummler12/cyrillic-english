@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseSample } from '../../src/engine/coverage.ts';
 import { BONUSES, packFor } from '../../src/engine/packs/index.ts';
-import { createRareTransliterator } from '../../src/engine/rarity.ts';
+import { createRareTransliterator, RATED_FROM } from '../../src/engine/rarity.ts';
 import { createSpeller, createTransliterator } from '../../src/engine/transliterate.ts';
-import { DEFAULT_MATCH, DEFAULT_RARE } from '../../src/shared/config.ts';
+import { DEFAULT_RARE } from '../../src/shared/config.ts';
 
 describe('Mongolian Cyrillic', () => {
   it.each([
@@ -37,7 +37,7 @@ describe('Mongolian Cyrillic', () => {
 
   it.each((['en-us', 'en-gb', 'de-de'] as const).flatMap((dialect) => [[dialect, 0], [dialect, DEFAULT_RARE]] as const))('never writes a letter three times, or a j apart from its vowel, in the words of %s, with rare letters at %d', (dialect, strength) => {
     const { ipa } = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
-    const spell = createRareTransliterator(createSpeller(packFor('cyrillic-mongolian', dialect)), { bonuses: BONUSES['cyrillic-mongolian'][dialect], strength, minMatch: DEFAULT_MATCH });
+    const spell = createRareTransliterator(createSpeller(packFor('cyrillic-mongolian', dialect)), { bonuses: BONUSES['cyrillic-mongolian'][dialect], strength, minMatch: RATED_FROM });
     expect(ipa.map((one) => spell(one)?.text ?? '').filter((text) => /(.)\1\1|^й|й[эеа]/u.test(text))).toEqual([]);
   });
 });

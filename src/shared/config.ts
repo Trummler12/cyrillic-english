@@ -10,9 +10,10 @@ export const HIGHEST_MATCH = 95;
  * What a pair of dialect and script starts with: the highest minimum match at which enough running words
  * are still respelled. How many are enough is given here for some minimums, both in percent, and lies on a
  * straight line in between. The more demanding the minimum, the more words have to be left; the first one is
- * always good enough, as too much would be of no use to read below it. `npm run build:rarity` works out the values.
+ * always good enough, as too much would be of no use to read below it. With fewer words, whole letters
+ * vanish: in Russian Cyrillic, "ich", "nicht" and with them most of х. `npm run build:rarity` works out the values.
  */
-export const ENOUGH_WORDS: readonly (readonly [min: number, share: number])[] = [[80, 0], [85, 50], [HIGHEST_MATCH, 70]];
+export const ENOUGH_WORDS: readonly (readonly [min: number, share: number])[] = [[80, 0], [85, 75], [HIGHEST_MATCH, 90]];
 /** Only for a pair whose value is not worked out yet. */
 export const DEFAULT_MATCH = 85;
 

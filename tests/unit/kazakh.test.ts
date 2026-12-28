@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseSample } from '../../src/engine/coverage.ts';
 import { BONUSES, packFor } from '../../src/engine/packs/index.ts';
-import { createRareTransliterator } from '../../src/engine/rarity.ts';
+import { createRareTransliterator, RATED_FROM } from '../../src/engine/rarity.ts';
 import { createSpeller, createTransliterator } from '../../src/engine/transliterate.ts';
-import { DEFAULT_MATCH, DEFAULT_RARE } from '../../src/shared/config.ts';
+import { DEFAULT_RARE } from '../../src/shared/config.ts';
 
 describe('Kazakh Cyrillic', () => {
   it.each([
@@ -33,7 +33,7 @@ describe('Kazakh Cyrillic', () => {
 
   it.each((['en-us', 'en-gb', 'de-de'] as const).flatMap((dialect) => [[dialect, 0], [dialect, DEFAULT_RARE]] as const))('never begins a word of %s with ң, or writes two letters for ю, я or е, with rare letters at %d', (dialect, strength) => {
     const { ipa } = parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8'));
-    const spell = createRareTransliterator(createSpeller(packFor('cyrillic-kazakh', dialect)), { bonuses: BONUSES['cyrillic-kazakh'][dialect], strength, minMatch: DEFAULT_MATCH });
+    const spell = createRareTransliterator(createSpeller(packFor('cyrillic-kazakh', dialect)), { bonuses: BONUSES['cyrillic-kazakh'][dialect], strength, minMatch: RATED_FROM });
     expect(ipa.map((one) => spell(one)?.text ?? '').filter((text) => /^ң|йа|йэ|йе|[ьъщ]/u.test(text))).toEqual([]);
   });
 });

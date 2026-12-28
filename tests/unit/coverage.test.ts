@@ -25,11 +25,15 @@ describe('shares', () => {
 describe('the minimum match that a pair starts with', () => {
   it('is as high as possible while enough words are left', () => {
     expect(startMatch([1], [1])).toBe(HIGHEST_MATCH);
-    // Exactly half of the words is enough at 85, but not above.
-    expect(startMatch([50, 50], [0.9, 0.7])).toBe(85);
-    expect(startMatch([60, 40], [1, 0.7])).toBe(90);
+    const [[from, few], [to, many]] = [ENOUGH_WORDS.at(-2)!, ENOUGH_WORDS.at(-1)!];
+    const startOf = (share: number, match: number) => startMatch([share, 100 - share], [match, 0.7]);
+    expect(startOf(many, 1)).toBe(to);
+    // Just enough words at one minimum are not enough above it.
+    expect(startOf(few, 1)).toBe(from);
+    const middle = (from + to) / 2;
+    expect(startOf((few + many) / 2, 1)).toBe(middle);
     // Neither is it higher than the words reach that make up the share.
-    expect(startMatch([60, 40], [0.88, 0.7])).toBe(88);
+    expect(startOf((few + many) / 2, (middle - 2) / 100)).toBe(middle - 2);
   });
 
   it('is the lowest one where hardly any words suit the script', () => {

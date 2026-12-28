@@ -6,6 +6,7 @@ import { isSound } from '../../src/engine/phonetics.ts';
 import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
 import { defaultMatchOf, LANGUAGES, LOOKALIKES, SCRIPTS } from '../../src/shared/catalog.ts';
 import { ENOUGH_WORDS, HIGHEST_MATCH } from '../../src/shared/config.ts';
+import defaultMatches from '../../src/shared/default-matches.json' with { type: 'json' };
 import { letterValues, type Values } from '../../scripts/letter-values.ts';
 import { rarityInputs } from '../../scripts/rarity-inputs.ts';
 
@@ -26,7 +27,12 @@ describe.each(variants)('%s', (variant) => {
   });
 });
 
-// If this fails, `npm run build:rarity` is due.
+// If one of these fails, `npm run build:rarity` is due.
+it('every pair of script and dialect has a start that was worked out', () => {
+  expect(Object.fromEntries(Object.entries(defaultMatches).map(([variant, all]) => [variant, Object.keys(all)])))
+    .toEqual(Object.fromEntries(variants.map((variant) => [variant, [...dialects]])));
+});
+
 it.each(variants)('the letters of %s are rated by the current sounds and words', async (variant) => {
   const current = await Promise.all(dialects.map(async (dialect) => [dialect, await rarityInputs(variant, dialect)] as const));
   expect(JSON.parse(readFileSync(`src/engine/packs/rarity/${variant}.json`, 'utf8')).inputs).toEqual(Object.fromEntries(current));

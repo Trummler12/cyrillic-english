@@ -2,9 +2,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { type BrowserContext, chromium, expect, type Page, test as base } from '@playwright/test';
-import { SCRIPTS } from '../../src/shared/catalog.ts';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
-import { type Dialect, defaultMatchOf, type ScriptVariant } from '../../src/shared/catalog.ts';
+import { type Dialect, defaultMatchOf, SCRIPTS, type ScriptVariant } from '../../src/shared/catalog.ts';
 import { tooClose } from './targets.ts';
 
 // The clipboard API needs a secure origin, which plain http only is on localhost.
@@ -785,6 +784,24 @@ test('colours can be chosen in the popup and show on the page', async ({ context
   expect(await popup.evaluate(async () => (await chrome.storage.sync.get()).scripts[0].tint)).toEqual({ hue: 200, strength: 35 });
   await popup.locator('.strength').fill('0');
   await expect.poll(() => word.evaluate((w) => getComputedStyle(w, '::before').color)).toBe(plain);
+});
+
+test('every slider can be set back by its mark, also with several languages', async ({ context, extensionId }) => {
+  await chooseMatches(context, { 'en-us/cyrillic-russian': 77, 'de-de/cyrillic-russian': 78 });
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(() => chrome.storage.sync.set({
+    languages: [{ id: 'en', variant: 'en-us', on: true }, { id: 'de', variant: 'de-de', on: true }],
+    scripts: [{ id: 'cyrillic', variant: 'cyrillic-russian', on: true }],
+  }));
+  await popup.reload();
+  await popup.locator('#scripts .settings').click();
+  for (const [i, dialect] of (['en-us', 'de-de'] as const).entries()) {
+    const slider = popup.locator('#scripts .slider:not(.rare-letters)').nth(i);
+    await expect(slider.locator('input[type="range"]')).toHaveValue(String(77 + i));
+    await slider.locator('.default').click();
+    await expect(slider.locator('input[type="range"]')).toHaveValue(String(defaultMatchOf(dialect, 'cyrillic-russian')));
+  }
 });
 
 test('rare letters can be favoured more or less', async ({ context, extensionId }) => {

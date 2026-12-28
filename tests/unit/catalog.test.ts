@@ -25,6 +25,12 @@ test('a minimum match belongs to one dialect and one variant', () => {
   expect(matchOf(matches, 'en-us', 'cyrillic-russian')).toBe(defaultMatchOf('en-us', 'cyrillic-russian'));
 });
 
+test('a slider set back to its start leaves nothing behind', () => {
+  const start = defaultMatchOf('en-gb', 'cyrillic-russian');
+  const others = withMatch({}, 'en-us', 'cyrillic-russian', 72);
+  expect(withMatch(withMatch(others, 'en-gb', 'cyrillic-russian', 72), 'en-gb', 'cyrillic-russian', start)).toEqual(others);
+});
+
 test('a warning names the script that is mistaken most easily', () => {
   const all = [{ scripts: ['a', 'b'], degree: 'some' }, { scripts: ['c', 'a'], degree: 'close' }] as const;
   expect(lookalikeOf('a', ['b', 'c'], all)).toEqual({ id: 'c', degree: 'close' });
