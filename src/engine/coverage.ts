@@ -50,28 +50,3 @@ export function startMatch(weights: readonly number[], matches: readonly number[
   }
   return ENOUGH_WORDS[0]![0];
 }
-
-/**
- * Shares further apart than this are not worth calling even. One step of the slider can move
- * several percent of the words, so with less the point would come and go as the other side changes.
- */
-const CLOSE = 0.09;
-/** Neither is it worth it where one side gets less than this. */
-const NOTABLE = 0.01;
-
-/**
- * The minimum match at which a script would get about as many words as something else, if there is one.
- * Both functions give shares at a minimum. Both sides are treated alike: where one is at its even
- * point, the other has one too, even if it always stays slightly behind.
- */
-export function evenPoint(
-  own: (min: number) => number, other: (min: number) => number, lowest: number, highest: number,
-): number | null {
-  let best: number | null = null;
-  let smallest = CLOSE;
-  for (let min = lowest; min <= highest; min++) {
-    const [a, b] = [own(min), other(min)];
-    if (Math.min(a, b) >= NOTABLE && Math.abs(a - b) < smallest) [best, smallest] = [min, Math.abs(a - b)];
-  }
-  return best;
-}

@@ -1,10 +1,11 @@
-import { evenPoint, type Layer, shares } from '../engine/coverage.ts';
+import { type Layer, shares } from '../engine/coverage.ts';
 import {
   type LanguageChoice, type Matches, defaultMatchOf, matchOf, type ScriptChoice, withMatch,
 } from '../shared/catalog.ts';
 import { HIGHEST_MATCH, LOWEST_MATCH } from '../shared/config.ts';
 import { defaultMark, setSlider } from './default-mark.ts';
 import { make } from './make.ts';
+import { evenPoint, groupMarks, type Mark } from './marks.ts';
 import { onSet } from './slider.ts';
 
 /** How well a script suits each word of a dialect's sample. */
@@ -48,17 +49,11 @@ export interface MatchSettingsOptions {
   };
 }
 
-/** Where a script would get about as many words as something else. */
-interface Mark {
-  name: string;
-  at: number;
-  /** Of the other script, if its words are coloured. */
-  hue?: number | undefined;
-}
-
 export interface MatchSettings {
   /** The button for the row of a script, and the sliders it unfolds. */
   of: (script: ScriptChoice) => { button: HTMLButtonElement; panel: HTMLElement; onOpen: () => Promise<void> };
+  /** The minimum as the slider has it now. */
+  minOf: (language: LanguageChoice, script: ScriptChoice) => number;
   /** To be called when a list changed. */
   update: () => void;
 }
@@ -144,12 +139,17 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
       const all = await Promise.all(sliders.map(({ language }) => marksFor(script, language)));
       if (turn !== latest) return;
       sliders.forEach(({ marks, input }, i) => {
-        marks.replaceChildren(...all[i]!.map(({ name, hue, at }) => {
-          const title = `${at} %: ${texts.evenWith(name)}`;
+        marks.replaceChildren(...groupMarks(all[i]!).map(({ names, at, parts }) => {
+          const title = `${at} %: ${texts.evenWith(names.join(', '))}`;
           const mark = make('button', { type: 'button', className: 'mark', title, ariaLabel: title });
           mark.style.setProperty('--at', String(placeOf(at)));
-          mark.classList.toggle('tinted', hue !== undefined);
-          if (hue !== undefined) mark.style.setProperty('--hue', String(hue));
+          mark.style.setProperty('--parts', String(parts.length));
+          mark.append(...parts.map((hue, i) => {
+            const part = make('span', { className: hue === null ? '' : 'tinted' });
+            part.style.setProperty('--part', String(i));
+            if (hue !== null) part.style.setProperty('--hue', String(hue));
+            return part;
+          }));
           mark.addEventListener('click', () => setSlider(input, at));
           return mark;
         }));
@@ -229,6 +229,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
 
   return {
     of,
+    minOf: (language, script) => matchOf(matches, language.variant, script.variant),
     update: () => {
       const present = new Set(options.scripts().map(({ id }) => id));
       for (const [id, { update }] of parts) {
