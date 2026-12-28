@@ -15,7 +15,8 @@
     "cs-cz": "e962f76bc0fc1a03",
     "hu-hu": "0f620281a7cac3c6",
     "ru-ru": "e8091a4258cf93a9",
-    "uk-ua": "c5bbd77277944ce4"
+    "uk-ua": "c5bbd77277944ce4",
+    "el-gr": "78392d94409f712a"
   },
   "en-us":  {},
   "en-gb":  {},
@@ -31,5 +32,6 @@
   "cs-cz":  {},
   "hu-hu":  {},
   "ru-ru":  {},
-  "uk-ua":  {}
+  "uk-ua":  {},
+  "el-gr":  {}
 }
