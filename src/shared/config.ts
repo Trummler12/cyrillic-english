@@ -3,55 +3,18 @@
  * What a user can choose is in `settings.ts`; the weights for comparing sounds are in `engine/phonetics.ts`.
  */
 
-import type { Language, ScriptVariant } from './catalog.ts';
-
-/** Minimum match in percent: what a new pair of dialect and script starts with, and the ends of the slider. */
-export const DEFAULT_MATCH = 85;
-/**
- * Pairs that start with another one, by script and then by language: how well the sounds of a script fit
- * depends on both. A new language starts with the usual value until it gets its own here.
- */
-export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Partial<Record<Language, number>>>>>> = {
-  // Words with ng or th, such as "քինգ" and "թինք", are just below 85.
-  'armenian-eastern': { en: 83, de: 83, it: 83, es: 83, fr: 83, nl: 83, cs: 80, hu: 83, el: 83, bg: 83 },
-  // There is no letter for a schwa, so that "the" and "a" are just above 80.
-  'bengali-standard': { en: 80, fr: 80, pt: 83, nl: 80, pl: 83, cs: 83, hu: 83, ru: 83, uk: 80, ro: 83 },
-  // Words with ng, such as "кинг" and "динг", are just below 85.
-  'cyrillic-bulgarian': { en: 83, de: 83, it: 83, es: 83, fr: 83, nl: 83, cs: 80, hu: 83 },
-  // For the same reason as Serbian.
-  'cyrillic-macedonian': { en: 83, de: 83, it: 83, es: 83, fr: 83, nl: 83, cs: 80, hu: 80 },
-  // "за" for "the" and other words with th are just above 82.
-  'cyrillic-mongolian': { en: 82, ro: 83 },
-  // The usual spellings of ö, ü and ng are just below 85, such as "юба" for "über" and "динг" for "Ding".
-  'cyrillic-russian': { de: 83, it: 83, es: 83, fr: 80, nl: 80, cs: 80, hu: 80, bg: 83, ro: 83 },
-  // Words with ng, such as "кинг" and "динг", are just below 85.
-  'cyrillic-serbian': { en: 83, de: 83, it: 83, es: 83, fr: 83, nl: 83, cs: 80, hu: 80 },
-  // The Italian "e" and the Spanish "he" are just below 85 in most scripts, and the French "un" and "que" just above 80.
-  'cyrillic-ukrainian': { it: 83, es: 83, fr: 80, nl: 80, cs: 80, hu: 83, ro: 83 },
-  // As in Bengali, "the" and "a" are just above 80.
-  'devanagari-hindi': { en: 80, it: 83, es: 83, fr: 80, pt: 83, nl: 83, pl: 83, cs: 80, hu: 83, ru: 83, uk: 80, bg: 83, ro: 83 },
-  // Words with ng or th, such as "კინგ" and "თინკ", are just below 85.
-  'georgian-mkhedruli': { en: 83, de: 83, it: 83, es: 83, fr: 83, nl: 83, cs: 80, hu: 83, el: 83, bg: 83 },
-  // Many good spellings are just below 85, such as "δε" for "the", or just above 80, such as "τσάο" for "ciao".
-  'greek-modern': { en: 83, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80, uk: 80, tr: 80, bg: 80, ro: 80, sk: 83, hr: 83 },
-  // As in Hindi, "the" and "a" are just above 80.
-  'gujarati-standard': { en: 80, it: 83, es: 83, fr: 80, pt: 83, nl: 83, pl: 83, cs: 80, hu: 83, ru: 83, uk: 80, ro: 83 },
-  // Korean has no f, v, z or th, so even the usual spellings of such words are far from the original.
-  'hangul-korean': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80, uk: 80, el: 80, fi: 80, tr: 80, bg: 80, ro: 83, sk: 80, hr: 80, id: 83 },
-  // Every consonant without a vowel gets one, so even the usual spellings of loanwords are far from the English sound.
-  'kana-hiragana': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80, uk: 80, el: 83, fi: 82, tr: 80, bg: 80, ro: 80, sk: 80, hr: 80, id: 80 },
-  'kana-katakana': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80, uk: 80, el: 83, fi: 82, tr: 80, bg: 80, ro: 80, sk: 80, hr: 80, id: 80 },
-  // For the same reason as Telugu.
-  'kannada-standard': { en: 80, fr: 80, pt: 83, nl: 80, pl: 83, cs: 80, hu: 80, ru: 83, uk: 80, ro: 83 },
-  // As in Bengali, "the" and "a" are just above 80.
-  'telugu-standard': { en: 80, fr: 80, pt: 83, nl: 80, pl: 83, cs: 80, hu: 80, ru: 83, uk: 80, ro: 83 },
-  // A Thai syllable has one consonant at its end, so even the usual spellings of words with more, such as "ไทม์", are far from the original.
-  'thai-standard': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80, uk: 80, el: 80, tr: 83, bg: 80, ro: 83, sk: 80, hr: 83 },
-};
-/** No pair starts below this, however little is respelled then: too much would be of no use to read. */
-export const LOWEST_DEFAULT = 80;
+/** The ends of the slider for the minimum match, in percent. */
 export const LOWEST_MATCH = 70;
 export const HIGHEST_MATCH = 95;
+/**
+ * What a pair of dialect and script starts with: the highest minimum match at which enough running words
+ * are still respelled. How many are enough is given here for some minimums, both in percent, and lies on a
+ * straight line in between. The more demanding the minimum, the more words have to be left; the first one is
+ * always good enough, as too much would be of no use to read below it. `npm run build:rarity` works out the values.
+ */
+export const ENOUGH_WORDS: readonly (readonly [min: number, share: number])[] = [[80, 0], [85, 50], [HIGHEST_MATCH, 70]];
+/** Only for a pair whose value is not worked out yet. */
+export const DEFAULT_MATCH = 85;
 
 /**
  * How much rare letters are favoured: the start value and the end of the slider. Swaps come in one

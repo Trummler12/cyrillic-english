@@ -5,6 +5,8 @@ import { matchesOf, parseSample, shares } from '../../src/engine/coverage.ts';
 import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
 import type { Grapheme } from '../../src/engine/script-pack.ts';
 import { createTransliterator } from '../../src/engine/transliterate.ts';
+import { defaultMatchOf } from '../../src/shared/catalog.ts';
+import { DEFAULT_MATCH } from '../../src/shared/config.ts';
 import { tooClose } from './targets.ts';
 import { greek, hiragana } from './trial-packs.ts';
 
@@ -93,11 +95,12 @@ test('a language can be left out of a script', async ({ page }) => {
 test('the mark for the default follows the variant', async ({ page }) => {
   const cyrillic = row(page, 'Cyrillic');
   await cyrillic.locator('.settings').click();
-  await expect(cyrillic.locator('.default')).toHaveAttribute('title', 'Default: ≥ 85 %');
+  // The first variant of the harness is not in the catalog.
+  await expect(cyrillic.locator('.default')).toHaveAttribute('title', `Default: ≥ ${DEFAULT_MATCH} %`);
   await cyrillic.locator('select').selectOption('greek-modern');
-  await expect(cyrillic.locator('.default')).toHaveAttribute('title', 'Default: ≥ 83 %');
+  await expect(cyrillic.locator('.default')).toHaveAttribute('title', `Default: ≥ ${defaultMatchOf('en-us', 'greek-modern')} %`);
   await cyrillic.locator('.default').click();
-  await expect(cyrillic.locator('[type="range"]').first()).toHaveValue('83');
+  await expect(cyrillic.locator('[type="range"]').first()).toHaveValue(String(defaultMatchOf('en-us', 'greek-modern')));
 });
 
 test('a mark sets the slider to where both scripts get as many words', async ({ page }) => {

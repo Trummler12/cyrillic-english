@@ -2,6 +2,7 @@
 import { resolve } from 'node:path';
 import { type BrowserContext, chromium, expect, type Page, test as base } from '@playwright/test';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
+import { type Dialect, defaultMatchOf, type ScriptVariant } from '../../src/shared/catalog.ts';
 import { tooClose } from './targets.ts';
 
 // The clipboard API needs a secure origin, which plain http only is on localhost.
@@ -56,6 +57,13 @@ test('respells every language, also in paragraphs without a Latin letter', async
   await expect.poll(without, { timeout: 20_000 }).toEqual([]);
 });
 
+const startOf = (dialect: Dialect, variant: ScriptVariant): string => `≥ ${defaultMatchOf(dialect, variant)} %`;
+/** For tests about certain words, which must not depend on where the sliders start. */
+async function chooseMatches(context: BrowserContext, matches: Record<string, number>): Promise<void> {
+  const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
+  await worker.evaluate((all) => chrome.storage.sync.set({ matches: all }), matches);
+}
+
 test('respells a page and reacts to the popup', async ({ context, extensionId }) => {
   const page = await context.newPage();
   await page.goto(PAGE);
@@ -66,7 +74,7 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   const match = popup.locator('#scripts .settings');
-  await expect(match).toHaveAttribute('aria-label', /≥ 85 %/);
+  await expect(match).toHaveAttribute('aria-label', new RegExp(startOf('en-us', 'cyrillic-russian')));
   await match.click();
   await popup.locator('#scripts .slider:not(.rare-letters) input').fill('71');
   await expect(match).toHaveAttribute('aria-label', /≥ 71 %/);
@@ -87,7 +95,7 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   await expect(popup.locator('#part-links')).not.toBeChecked();
   // The minimum was set for the American pronunciation.
   await expect(popup.locator('#languages .choice select')).toHaveValue('en-gb');
-  await expect(match).toHaveAttribute('aria-label', /≥ 85 %/);
+  await expect(match).toHaveAttribute('aria-label', new RegExp(startOf('en-gb', 'cyrillic-russian')));
   await popup.locator('#languages .choice select').selectOption('en-us');
   await expect(match).toHaveAttribute('aria-label', /≥ 71 %/);
   await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
@@ -526,6 +534,7 @@ test('a slider changes the spelling without going back to English in between', a
 });
 
 test('Cyrillic can be switched to Ukrainian', async ({ context, extensionId }) => {
+  await chooseMatches(context, { 'en-us/cyrillic-russian': 85, 'en-us/cyrillic-ukrainian': 85 });
   const page = await context.newPage();
   await page.goto(PAGE);
   const good = page.locator('#en cyren-w').filter({ hasText: 'good' }).first();
@@ -537,6 +546,7 @@ test('Cyrillic can be switched to Ukrainian', async ({ context, extensionId }) =
 });
 
 test('German can be added next to English, sentence by sentence', async ({ context, extensionId }) => {
+  await chooseMatches(context, { 'en-us/cyrillic-russian': 85, 'de-de/cyrillic-russian': 83 });
   await context.route(`${PAGE}de`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<html lang="de">
     <p id="de">Die Schule in der Strasse ist für alle Kinder da, und der Weg über die Brücke ist nicht weit.</p>
     <p id="start">Unterschied ist das keiner. Weg ist das nicht. Der Gerichtsmediziner ist nicht da.</p>
@@ -579,6 +589,7 @@ test('German can be added next to English, sentence by sentence', async ({ conte
 });
 
 test('kana can be added, and its words do not break', async ({ context, extensionId }) => {
+  await chooseMatches(context, { 'en-us/kana-hiragana': 80, 'en-us/kana-katakana': 80 });
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.getByRole('button', { name: '+ Add script' }).click();
@@ -586,7 +597,7 @@ test('kana can be added, and its words do not break', async ({ context, extensio
   await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
   const kana = popup.locator('#scripts li[data-id="kana"]');
   await kana.locator('.settings').click();
-  await expect(kana.locator('.default')).toHaveAttribute('title', /≥ 80 %/);
+  await expect(kana.locator('.default')).toHaveAttribute('title', new RegExp(startOf('en-us', 'kana-hiragana')));
   // Each kana is another syllable, so no rare one could stand in.
   await expect(kana.locator('.rare-letters')).toHaveCount(0);
   await popup.getByRole('button', { name: 'Colours' }).click();
@@ -607,6 +618,7 @@ test('kana can be added, and its words do not break', async ({ context, extensio
 });
 
 test('Korean can be added, and its words do not break', async ({ context, extensionId }) => {
+  await chooseMatches(context, { 'en-us/hangul-korean': 80 });
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.getByRole('button', { name: '+ Add script' }).click();
@@ -614,7 +626,7 @@ test('Korean can be added, and its words do not break', async ({ context, extens
   await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
   const hangul = popup.locator('#scripts li[data-id="hangul"]');
   await hangul.locator('.settings').click();
-  await expect(hangul.locator('.default')).toHaveAttribute('title', /≥ 80 %/);
+  await expect(hangul.locator('.default')).toHaveAttribute('title', new RegExp(startOf('en-us', 'hangul-korean')));
   await expect(hangul.locator('.rare-letters')).toHaveCount(0);
   await popup.getByRole('button', { name: 'Colours' }).click();
   await expect(hangul.locator('.example')).toHaveText('가나다');
@@ -631,6 +643,7 @@ test('Korean can be added, and its words do not break', async ({ context, extens
 });
 
 test('Greek can be added and takes the words that Cyrillic leaves', async ({ context, extensionId }) => {
+  await chooseMatches(context, { 'en-us/cyrillic-russian': 85, 'en-us/greek-modern': 83 });
   const page = await context.newPage();
   await page.goto(PAGE);
   const words = page.locator('#en cyren-w');
@@ -738,6 +751,7 @@ test('colours can be chosen in the popup and show on the page', async ({ context
 });
 
 test('rare letters can be favoured more or less', async ({ context, extensionId }) => {
+  await chooseMatches(context, { 'en-us/cyrillic-russian': 85 });
   await context.route('https://example.org/', (route) => route.fulfill({
     contentType: 'text/html; charset=utf-8', body: '<p lang="en">They are making a great plan for all of the people in ten minutes.</p>',
   }));
@@ -789,7 +803,7 @@ test('the popup shows values on hover and the whole list of elements', async ({ 
   const value = popup.locator('#scripts .value');
   await expect(value).toBeHidden();
   await slider.hover();
-  await expect(value).toHaveText('≥ 85 %');
+  await expect(value).toHaveText(startOf('en-us', 'cyrillic-russian'));
   await expect(value).toBeVisible();
   // It follows the thumb while it is dragged, and stays inside the popup at both ends.
   const box = (await slider.boundingBox())!;

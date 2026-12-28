@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { evenPoint, type Layer, matchesOf, parseSample, shares } from '../../src/engine/coverage.ts';
+import { evenPoint, type Layer, matchesOf, parseSample, shares, startMatch } from '../../src/engine/coverage.ts';
 import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
 import { createTransliterator, spellInFirst } from '../../src/engine/transliterate.ts';
+import { ENOUGH_WORDS, HIGHEST_MATCH } from '../../src/shared/config.ts';
 import { greek, hiragana } from '../e2e/trial-packs.ts';
 
 const weights = [50, 30, 20];
@@ -18,6 +19,21 @@ describe('shares', () => {
 
   it('count a match right at the minimum', () => {
     expect(shares([1], [{ matches: [0.8], min: 80 }])).toEqual([1]);
+  });
+});
+
+describe('the minimum match that a pair starts with', () => {
+  it('is as high as possible while enough words are left', () => {
+    expect(startMatch([1], [1])).toBe(HIGHEST_MATCH);
+    // Exactly half of the words is enough at 85, but not above.
+    expect(startMatch([50, 50], [0.9, 0.7])).toBe(85);
+    expect(startMatch([60, 40], [1, 0.7])).toBe(90);
+    // Neither is it higher than the words reach that make up the share.
+    expect(startMatch([60, 40], [0.88, 0.7])).toBe(88);
+  });
+
+  it('is the lowest one where hardly any words suit the script', () => {
+    expect(startMatch([1, 99], [0.95, 0.5])).toBe(ENOUGH_WORDS[0]![0]);
   });
 });
 

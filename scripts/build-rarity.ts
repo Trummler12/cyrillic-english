@@ -1,9 +1,10 @@
-// Builds src/engine/packs/rarity/: what each letter of a script is worth for being rare in a dialect.
+// Builds src/engine/packs/rarity/: what each letter of a script is worth for being rare in a dialect,
+// and src/shared/default-matches.json: the minimum match that each pair of script and dialect starts with.
 // To be run after a change to a script pack, to the sound distances or to the word sample; a unit test notices if it is due.
 // Only the pairs whose values are out of date are worked out, so that a new dialect leaves the others alone.
 // Names of variants after "--" do so for all dialects of those in any case.
 import { readFile, writeFile } from 'node:fs/promises';
-import { type Dialect, LANGUAGES, SCRIPTS } from '../src/shared/catalog.ts';
+import { defaultMatchOf, type Dialect, LANGUAGES, SCRIPTS } from '../src/shared/catalog.ts';
 import { letterValues } from './letter-values.ts';
 import { rarityInputs } from './rarity-inputs.ts';
 
@@ -40,19 +41,23 @@ const file = (variant: string): URL => new URL(`../src/engine/packs/rarity/${var
 interface Stored {
   inputs: Partial<Record<Dialect, string>>;
 }
-type Row = { dialect: Dialect; inputs: string; bonuses: Record<string, number>; stale: boolean };
+type Row = { dialect: Dialect; inputs: string; bonuses: Record<string, number>; match: number; stale: boolean };
 const rows = new Map(await Promise.all(all.map(async (variant) => {
   const stored = JSON.parse(await readFile(file(variant), 'utf8')) as Stored & Partial<Record<Dialect, Record<string, number>>>;
   return [variant, await Promise.all(dialects.map(async (dialect): Promise<Row> => {
     const inputs = await rarityInputs(variant, dialect);
     const stale = wanted.length === 0 ? stored.inputs?.[dialect] !== inputs : wanted.includes(variant);
-    return { dialect, inputs, bonuses: stored[dialect] ?? {}, stale };
+    return { dialect, inputs, bonuses: stored[dialect] ?? {}, match: defaultMatchOf(dialect, variant), stale };
   }))] as const;
 })));
 const pairs = [...rows].flatMap(([variant, all]) => all.filter(({ stale }) => stale).map((row) => ({ variant, row })));
 console.log(pairs.length > 0 ? `Working out ${pairs.map(({ variant, row }) => `${variant} for ${row.dialect}`).join(', ')}` : 'Everything is up to date.');
 const values = await letterValues(pairs.map(({ variant, row: { dialect } }) => ({ dialect, variant })));
-pairs.forEach(({ row }, i) => { row.bonuses = values[i]!; });
+pairs.forEach(({ row }, i) => { Object.assign(row, values[i]); });
+const widest = Math.max(...all.map((variant) => variant.length));
+const matches = all.map((variant) =>
+  `  ${`"${variant}":`.padEnd(widest + 3)} { ${rows.get(variant)!.map(({ dialect, match }) => `"${dialect}": ${match}`).join(', ')} }`);
+await writeFile(new URL('../src/shared/default-matches.json', import.meta.url), `{\n${matches.join(',\n')}\n}\n`);
 await Promise.all([...new Set(pairs.map(({ variant }) => variant))].map((variant) => {
   const all = rows.get(variant)!;
   const inputs = all.map((row) => `    "${row.dialect}": "${row.inputs}"`).join(',\n');

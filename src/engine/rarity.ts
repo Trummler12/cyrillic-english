@@ -13,6 +13,11 @@ const ROUNDS_TO_JUDGE = 20;
 const PACE = 0.2;
 /** The least share a letter is taken to have. With less, щ would be worth so much that it replaces ш before every vowel. */
 const LEAST = 5e-4;
+/**
+ * Letters are rated by the words from this minimum match on, in percent, even where a pair starts higher.
+ * With fewer words, letters that are common in the rest seem rare: "show" would become "щёу".
+ */
+export const RATED_FROM = 85;
 /** The strength, from 0 to 1, at which the shares are balanced. */
 const BALANCED = 0.55;
 /**
