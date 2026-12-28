@@ -37,11 +37,13 @@ export const ukrainian = (): Promise<Dictionaries> => fromWiktionary({
   letters: /^[а-щьюяєіїґ']+$/,
   dialects: { 'uk-ua': (tags) => (tags.length === 0 || tags.join() === 'Standard Ukrainian' ? 0.5 : null) },
   changes: [[/ʋ/g, 'v'], [/ʍ/g, 'w'], [/ɐ/g, 'a'], [/ʊ/g, 'u'], [/ɦ/g, 'h'], [/([bpmvfkɡxh])ʲ/g, '$1']],
-  also: /^[^']+'[^']+$/,
+  // All forms of all words. They make a fifth of a page, and Ukrainian subtitles are too few to have them.
+  also: /^/,
   // The j of "-ий" is hardly heard and in no name: "Зеленський" is "ზელენსკი".
   finish: (phonemes, word) => (/[иі]й$/.test(word) ? phonemes.replace(/(?<=[ɪi]) j$/, '') : phonemes),
   read,
   rulesFirst: true,
+  readsNames: true,
   // Names that the word list has too rarely.
   usual: { київ: 'k ˈɪ j i w', дніпро: 'dʲ nʲ i p r ˈɔ', зеленський: 'z ɛ l ˈɛ nʲ sʲ k ɪ', щука: 'ʃ tʃ ˈu k a', львові: 'lʲ v ˈɔ v i', львова: 'lʲ v ˈɔ v a' },
 });

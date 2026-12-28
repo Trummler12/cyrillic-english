@@ -106,7 +106,8 @@ const doubled = [...ROWS, ...V_ROWS].filter(([onset]) => onset && !/^[nmŋjwh]/.
 });
 
 const katakana: Grapheme[] = [
-  ...rows(ROWS),
+  // Hungarian has ジュ for these sounds, see below.
+  ...rows(ROWS).map((grapheme): Grapheme => (grapheme.text.startsWith('デュ') ? { ...grapheme, except: ['hu'] } : grapheme)),
   ...rows(doubled).map((grapheme) => ({ ...grapheme, held: true, after: [SHORT, SHORT_CLOSE, LONG, LONG_CLOSE] })),
   ...rows(V_ROWS, 0.15),
   ...rows(SI_ROWS, 0.05),
@@ -187,10 +188,17 @@ const oi: readonly Grapheme[] = [...ROWS, ...V_ROWS].flatMap(([onset, letters]) 
   return onset && !/[jw]$/.test(onset) && text !== '-' ? syllable(`${text}ワ`, `${onset} w a`, false, onset === 'v' ? 0.15 : 0) : [];
 });
 
+/** The Hungarian "gy", as in "マジャール" and "ナジ". */
+const gy: readonly Grapheme[] = [
+  ...rows([['d j', 'ジャ - ジュ ジェ ジョ']], 0.1),
+  { text: 'ジ', sounds: 'ɟ', leaves: ADDED, penalty: WHISPERED },
+  { text: 'ッジ', sounds: 'ɟ ɟ', after: [SHORT, SHORT_CLOSE], leaves: ADDED, penalty: WHISPERED },
+];
+
 /** As in "スマラン" for "Semarang". */
 const malay: readonly Grapheme[] = [...schwas, { text: 'ン', sounds: 'ŋ', atEnd: true, penalty: 0.05 }];
 
-const additions: ScriptPack['additions'] = { es: fullU, fr: [...schwas, ...oi], id: malay, it: fullU, pt: fullU };
+const additions: ScriptPack['additions'] = { es: fullU, fr: [...schwas, ...oi], hu: gy, id: malay, it: fullU, pt: fullU };
 
 export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true, additions };
 export const kanaHiragana: ScriptPack = {

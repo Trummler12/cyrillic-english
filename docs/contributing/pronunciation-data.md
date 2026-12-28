@@ -43,7 +43,7 @@ The English [Wiktionary](https://en.wiktionary.org) has pronunciations for words
 
 `scripts/dict/from-wiktionary.ts` does the same for all of these languages, by a recipe for each:
 
-- **Words:** the 200,000 most frequent ones of a list from subtitles, as far as they can be read
+- **Words:** the 200,000 most frequent ones of a list from subtitles, as far as they can be read, and all names that Wiktionary has a pronunciation for. Subtitles have few of the places and people that texts about a country are full of. With `readsNames`, the rules read the forms of names as well
 - **Accents:** pronunciations are tagged with where they are used, and the recipe tells which ones suit a dialect
 - **Notation:** `convert.ts` leaves out details that no script could show, and writes two consonants of one kind as a long one
 - **Inflected forms** mostly have no pronunciation, but in some languages a mark for the stress. With it, rules of spelling can read them, where a language is regular enough. The build measures how many words the rules read as Wiktionary has them
@@ -60,7 +60,7 @@ How much of the running words in the list each language covers, and what is spec
 - **Czech:** 93 %. The rules read more than 98 % of the words as Wiktionary has them, and fill the gaps (14 %), which are mostly forms, and words with "ne" in front
 - **Hungarian:** 92 %. The rules read 99 % of the words as Wiktionary has them, and fill the gaps (9 %). The short "a" is written as /ɑ/ instead of the /ɒ/ of Wiktionary, as every script on offer writes it with its a
 - **Russian:** 95 %. Forms are read by rules from the marks for stress that Wiktionary gives them. The sounds are broader than there: an o without the stress is an a, and an e there an i, but the finer shades of both are left out, as no script shows them. Texts mostly write "е" for "ё", so that both spellings are in the dictionary
-- **Ukrainian:** 66 %, because a third of the word list is Russian. All words are read by rules of spelling from the marks for stress that Wiktionary gives them. The word list cuts words with an apostrophe in two, so those are taken from Wiktionary directly (`also` in the recipe)
+- **Ukrainian:** 68 %, because a third of the word list is Russian. For the same reason the list lacks many forms, so all forms of all words are taken from Wiktionary, 360,000 of them. Of articles in Wikipedia they make up 90 % of the words. All words are read by rules of spelling from the marks for stress that Wiktionary gives them. `also` in the recipe asks for them, which also brings back words with an apostrophe, as the list cuts those in two
 - **Greek:** 96 %. The spelling shows the stress and nearly every sound, so the rules fill what Wiktionary has no pronunciation for. An i that is no syllable of its own ("σπίτια") is a glide. Other scripts write the two th sounds as they do in Greek names (`GREEK_NAMES` in `src/engine/packs/index.ts`)
 - **Finnish:** 95 %. Every letter has one sound and the stress is on the first syllable, so all words are read by rules. Joined words that are missing are put together from their parts on the page
 - **Turkish:** 91 %. Every letter has one sound, so all words are read by rules, also those with one more ending than Wiktionary lists. "I" and "İ" are different letters, which `lower` in `src/lang/words.ts` takes care of

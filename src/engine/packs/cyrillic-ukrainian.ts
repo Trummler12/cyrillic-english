@@ -1,4 +1,4 @@
-import { type Grapheme, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
+import { type Grapheme, POLISH_L, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
 
 /** и does not stand before another vowel, where і does. */
 const OPEN: Position = 'open';
@@ -98,6 +98,6 @@ const graphemes: Grapheme[] = [
 export const cyrillicUkrainian: ScriptPack = {
   lang: 'uk-Cyrl',
   // As in "де Голль" and "Рено".
-  additions: { ...SPANISH_Z, fi: [{ text: 'я', sounds: 'æ', after: [...PAIRED, 'hard'], penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], fr: [{ text: 'е', sounds: 'ə', notAfter: NO_VOWEL, penalty: 0.1 }] },
+  additions: { ...SPANISH_Z, bg: [{ text: 'и', sounds: 'ɤ', after: [...PAIRED, ...HARD], leaves: OPEN, penalty: 0.1 }], tr: [{ text: 'і', sounds: 'ɯ', after: ['start'], penalty: 0.1 }], pl: POLISH_L, fi: [{ text: 'я', sounds: 'æ', after: [...PAIRED, 'hard'], penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], fr: [{ text: 'е', sounds: 'ə', notAfter: NO_VOWEL, penalty: 0.1 }] },
   graphemes,
 };

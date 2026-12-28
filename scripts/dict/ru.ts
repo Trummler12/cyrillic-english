@@ -111,5 +111,6 @@ export const russian = (): Promise<Dictionaries> => fromWiktionary({
   finish: (phonemes, word) => (/[иы]й$/.test(word) ? broad(phonemes).replace(/(?<=(?:^| )[iɨ]) j$/, '') : broad(phonemes)),
   alike: (word) => word.replaceAll('ё', 'е'),
   read,
+  readsNames: true,
   usual: Object.fromEntries(Object.entries(USUAL).map(([word, phonemes]) => [word, broad(phonemes)])),
 });

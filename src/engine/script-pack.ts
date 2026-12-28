@@ -87,5 +87,8 @@ export const DROPS_R: Grapheme['only'] = ['en', 'de'];
 /** A Ukrainian "в" is nearly a vowel before a consonant, and its "г" an h. Both keep their letter in other Cyrillic: "Шевченко", "Харків", "Гоголь". */
 export const UKRAINIAN: Grapheme[] = [{ text: 'в', sounds: 'w' }, { text: 'г', sounds: 'h' }];
 
+/** For Cyrillic, as in "Лукаш": a Polish ł sounds like the w, which would be the same letter as the u after it. */
+export const POLISH_L: Grapheme[] = [{ text: 'лу', sounds: 'w u' }];
+
 /** For Cyrillic, as in "Сарагоса": Spanish z is always given by its other pronunciation. */
 export const SPANISH_Z: ScriptPack['additions'] = { es: [{ text: 'с', sounds: 'θ', penalty: 0.15 }] };

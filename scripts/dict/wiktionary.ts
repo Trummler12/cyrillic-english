@@ -35,6 +35,7 @@ interface Source {
  * All entries of a language in the English Wiktionary, as extracted by kaikki.org. The extracts are
  * replaced now and then and cannot be pinned, so a rebuild may bring newer entries. Only words and
  * forms that are `wanted` are kept, or those that texts may write like one of them, and those that `also` fits.
+ * All names with a pronunciation are kept as well.
  */
 export async function wiktionary(language: string, wanted: ReadonlySet<string>, { alike = (word) => word, also }: { alike?: ((word: string) => string) | undefined; also?: RegExp | undefined } = {}): Promise<Entry[]> {
   const file = new URL(`${language}.jsonl.gz`, CACHE);
@@ -59,7 +60,7 @@ async function reduce(language: string, wanted: (word: string) => boolean, file:
     const ipa = sounds.flatMap(({ ipa: text, tags = [], note }) => (text ? [{ text, tags: note ? [...tags, note] : tags }] : []));
     const isWanted = (form: string): boolean => wanted(form.toLowerCase()) || wanted(lower(form, 'ı')) || wanted(unmarked(form).toLowerCase());
     const inflected = [...new Set(forms.flatMap(({ form = '', tags = [] }) => (isWanted(form) && !tags.includes('romanization') ? [form] : [])))];
-    if (inflected.length === 0 && !isWanted(word)) continue;
+    if (inflected.length === 0 && !isWanted(word) && !(pos === 'name' && ipa.length > 0)) continue;
     if (!zip.write(`${JSON.stringify({ word, pos, ipa, forms: inflected } satisfies Entry)}\n`)) await once(zip, 'drain');
   }
   zip.end();
