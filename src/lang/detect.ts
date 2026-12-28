@@ -48,10 +48,10 @@ const ALPHABETS: Readonly<Record<string, string>> = {
 };
 const LETTERS = new Map(Object.entries(ALPHABETS).map(([language, letters]) => [language, new RegExp(`^[${letters}']+$`, 'u')]));
 
-/** Function words elsewhere that are names or other words here, such as "Vitamin K", "Health care" and "Bio". One alone does not make a sentence foreign. */
+/** Function words elsewhere that are names or other words here, such as "Health care" and "Bio". One alone does not make a sentence foreign. */
 const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
-  en: new Set('s k v pro sin volt mint ben biz ya mai care bio sam pa hi dan bet jo ex mis pat ali man am son men die war met till er plus al'.split(' ')),
-  de: new Set('s k v volt ben mai bio ali dan dia hi ex oma'.split(' ')),
+  en: new Set('pro sin volt mint ben biz ya mai care bio sam pa hi dan bet jo ex mis pat ali man am son men die war met till er plus al'.split(' ')),
+  de: new Set('volt ben mai bio ali dan dia hi ex oma'.split(' ')),
   it: new Set('so po uno sa ben pero mille bei'.split(' ')),
   es: new Set('dos va ir mis van da mas dar di come sal ex ja as vi'.split(' ')),
   fr: new Set('va dit ta mis hier ben an long dos con ha bu van ca ni s'.split(' ')),
@@ -65,6 +65,9 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   fi: new Set('n o a sua'.split(' ')),
   tr: new Set('son iki a in et e para al an un ha kes on at ses ek kan el la den u be le ta dans te der bil er van'.split(' ')),
 };
+
+/** A single consonant is mostly a name or a sign, as in "Vitamin K" and "Arsenal v Chelsea", although a few languages have such words. */
+const isSign = (word: string): boolean => /^[^aeiouyаеиоуыэюяіаεηιουω]$/u.test(word);
 
 /** The short word in front of an apostrophe: "l'" in "l'amico". */
 const elided = (word: string): string => word.slice(0, word.indexOf("'") + 1);
@@ -92,7 +95,7 @@ export function judgeSentence(sentence: string, language: string): Verdict {
     if (id === language || foreignTo(id) > foreign + 1) continue;
     // Words both languages have, such as "a" or "on", say nothing about which one it is.
     const [forOwn, forRival] = [only(words, own, rival), only(words, rival, own)];
-    if (forRival > forOwn && !(forRival === 1 && words.some((w) => rival.has(w) && ALSO_HERE[language]?.has(w)))) return 'no';
+    if (forRival > forOwn && !(forRival === 1 && words.some((w) => rival.has(w) && (isSign(w) || ALSO_HERE[language]?.has(w))))) return 'no';
     const needed = forRival === 0 ? 1 : Math.max(2, forRival * 1.5);
     // Languages with many endings have few such words, which will do if no other language could be meant.
     if (forOwn < needed || (forRival > 0 && share < 0.2)) clear = false;
