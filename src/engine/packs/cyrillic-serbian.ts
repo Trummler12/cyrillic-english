@@ -72,7 +72,8 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
 
 export const cyrillicSerbian: ScriptPack = {
   lang: 'sr-Cyrl',
-  additions: SPANISH_Z,
+  // As in "Брашов".
+  additions: { ...SPANISH_Z, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }] },
   doubled: 'none',
   graphemes: [
     ...southSlavic('је', 'ју'),

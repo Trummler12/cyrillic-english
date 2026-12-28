@@ -48,6 +48,8 @@ const graphemes: Grapheme[] = [
 
 export const georgianMkhedruli: ScriptPack = {
   lang: 'ka',
+  // As in "ბრაშოვი".
+  additions: { ro: [{ text: 'ა', sounds: 'ə', penalty: 0.1 }] },
   doubled: 'none',
   graphemes,
 };

@@ -3,7 +3,8 @@ import { southSlavic } from './cyrillic-serbian.ts';
 
 export const cyrillicMacedonian: ScriptPack = {
   lang: 'mk-Cyrl',
-  additions: SPANISH_Z,
+  // As in "Брашов".
+  additions: { ...SPANISH_Z, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }] },
   doubled: 'none',
   graphemes: [
     // "Хигиена" and "триумф", where Serbian has "хигијена" and "тријумф".

@@ -40,6 +40,7 @@ body:
         - Finnish (Standard)
         - Turkish (Standard)
         - Bulgarian (Standard)
+        - Romanian (Standard)
     validations:
       required: true
   - type: dropdown
