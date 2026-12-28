@@ -19,7 +19,8 @@
     "el-gr": "e5bd5f3688011ab0",
     "fi-fi": "bdd44f8e51997626",
     "tr-tr": "b025890081368890",
-    "bg-bg": "0fa4b03f5752aaa1"
+    "bg-bg": "0fa4b03f5752aaa1",
+    "ro-ro": "bef2a134c655ed3a"
   },
   "en-us":  {},
   "en-gb":  {},
@@ -39,5 +40,6 @@
   "el-gr":  {},
   "fi-fi":  {},
   "tr-tr":  {},
-  "bg-bg":  {}
+  "bg-bg":  {},
+  "ro-ro":  {}
 }

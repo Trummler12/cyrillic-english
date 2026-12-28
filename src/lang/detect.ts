@@ -20,7 +20,7 @@ const lists: Record<string, string> = {
   hu: 'a az és hogy nem is egy van volt meg ez de ha csak már mint el még ki vagy én te ő mi azt ezt akkor lehet kell után között által pedig sem ne mit most be le ma na más se este ja hat há',
   fi: 'ja on ei se että hän oli ovat mutta kuin niin tai jos myös sen joka mitä minä sinä me te he en ole olla kun vain nyt mukaan sekä jotka hänen et ne jo no oma alla koska eikä minulla sinulla hänellä tämä todella',
   tr: 've bir bu da de için ile ne o ama çok gibi daha var ben sen biz mi mı değil olarak olan en ya kadar sonra her ki tarafından ise evet hayır şimdi burada şey neden nasıl benim senin bana sana onu ona onun bunu şu yok hiç çünkü diye kim nerede bunun beni seni zaman iyi böyle bütün hem az su bin hasta',
-  ro: 'și în de a la cu nu este o un din pe că ce mai care pentru sunt să se au fost sau ca dar eu tu el ea al ale lui prin după fi',
+  ro: 'și în de a la cu nu este o un din pe că ce mai care pentru sunt să se au fost sau ca dar eu tu el ea al ale lui prin după fi am te da sa va cum si ei ne era are le ma om una mi sus ele uit foarte vreau acum aici unde când bine nimic numai despre asta',
   hr: 'je i u na se da su za od s a kao iz ne to o koji koja koje ili bio bila sam si što ali po do nije bi će te sa',
   sl: 'je in na se da so za v od s z kot iz ne to o ki ali bil bila sem si kaj pa po do ni bi tudi lahko pri ter',
   ca: "el la els les de del dels i a que en un una per amb no és es al als més com va són ha han o però aquest aquesta seva seu l' d' s' n' hi ser són també",
@@ -65,6 +65,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   fi: new Set('n o a sua'.split(' ')),
   tr: new Set('son iki a in et e para al an un ha kes on at ses ek kan el la den u be le ta dans te der bil er van'.split(' ')),
   bg: new Set('а о й все била у то що та кои из кон'.split(' ')),
+  ro: new Set('e ar meu in ta dat jos i as las an pa ci pat plus n tem des bei est me han mit lei'.split(' ')),
 };
 
 /** A single consonant is mostly a name or a sign, as in "Vitamin K" and "Arsenal v Chelsea", although a few languages have such words. */
