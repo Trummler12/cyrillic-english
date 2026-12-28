@@ -33,15 +33,15 @@ interface Source {
 /**
  * All entries of a language in the English Wiktionary, as extracted by kaikki.org. The extracts are
  * replaced now and then and cannot be pinned, so a rebuild may bring newer entries. Only words and
- * forms that are `wanted` are kept, or those that texts may write like one of them.
+ * forms that are `wanted` are kept, or those that texts may write like one of them, and those that `also` fits.
  */
-export async function wiktionary(language: string, wanted: ReadonlySet<string>, alike = (word: string): string => word): Promise<Entry[]> {
+export async function wiktionary(language: string, wanted: ReadonlySet<string>, { alike = (word) => word, also }: { alike?: ((word: string) => string) | undefined; also?: RegExp | undefined } = {}): Promise<Entry[]> {
   const file = new URL(`${language}.jsonl.gz`, CACHE);
-  if (!existsSync(file)) await reduce(language, wanted, alike, file);
+  if (!existsSync(file)) await reduce(language, (word) => wanted.has(word) || wanted.has(alike(word)) || (also?.test(word) ?? false), file);
   return gunzipSync(await readFile(file)).toString('utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line) as Entry);
 }
 
-async function reduce(language: string, wanted: ReadonlySet<string>, alike: (word: string) => string, file: URL): Promise<void> {
+async function reduce(language: string, wanted: (word: string) => boolean, file: URL): Promise<void> {
   const url = `https://kaikki.org/dictionary/${encodeURIComponent(language)}/kaikki.org-dictionary-${language.replaceAll(/[ -]/g, '')}.jsonl`;
   const res = await fetch(url);
   if (!res.ok || !res.body) throw new Error(`${res.status} for ${url}`);
@@ -56,7 +56,7 @@ async function reduce(language: string, wanted: ReadonlySet<string>, alike: (wor
     const { word, pos = '', sounds = [], forms = [] } = JSON.parse(line) as Source;
     if (!word || /\s/.test(word)) continue;
     const ipa = sounds.flatMap(({ ipa: text, tags = [], note }) => (text ? [{ text, tags: note ? [...tags, note] : tags }] : []));
-    const isWanted = (form: string): boolean => wanted.has(form.toLowerCase()) || wanted.has(alike(unmarked(form).toLowerCase()));
+    const isWanted = (form: string): boolean => wanted(form.toLowerCase()) || wanted(unmarked(form).toLowerCase());
     const inflected = [...new Set(forms.flatMap(({ form = '', tags = [] }) => (isWanted(form) && !tags.includes('romanization') ? [form] : [])))];
     if (inflected.length === 0 && !isWanted(word)) continue;
     if (!zip.write(`${JSON.stringify({ word, pos, ipa, forms: inflected } satisfies Entry)}\n`)) await once(zip, 'drain');
