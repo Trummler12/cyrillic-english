@@ -12,7 +12,8 @@
     "pt-pt": "91d5b331b7675e38",
     "nl-nl": "accae35ccb1a8d18",
     "pl-pl": "febc1aae4f113eb0",
-    "cs-cz": "d79cf8a4be99f230"
+    "cs-cz": "d79cf8a4be99f230",
+    "hu-hu": "c4de6579a84ae41e"
   },
   "en-us":  {},
   "en-gb":  {},
@@ -25,5 +26,6 @@
   "pt-pt":  {},
   "nl-nl":  {},
   "pl-pl":  {},
-  "cs-cz":  {}
+  "cs-cz":  {},
+  "hu-hu":  {}
 }
