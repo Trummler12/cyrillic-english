@@ -69,6 +69,7 @@ body:
         - Kana (Hiragana)
         - Kana (Katakana)
         - Kannada (Standard)
+        - Sinhala (Standard)
         - Telugu (Standard)
         - Thai (Standard)
     validations:

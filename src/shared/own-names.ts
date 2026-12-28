@@ -43,6 +43,7 @@ export const OWN_SCRIPT_NAMES: Record<Script, OwnName> = {
   // The usual name, 仮名, is not written in kana. This one shows both kinds.
   kana: { text: 'かな・カナ', lang: 'ja' },
   kannada: { text: 'ಕನ್ನಡ', lang: 'kn' },
+  sinhala: { text: 'සිංහල', lang: 'si' },
   telugu: { text: 'తెలుగు', lang: 'te' },
   thai: { text: 'ไทย', lang: 'th' },
 };

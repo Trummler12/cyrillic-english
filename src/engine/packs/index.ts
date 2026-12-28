@@ -36,6 +36,8 @@ import kanaHiraganaRarity from './rarity/kana-hiragana.json' with { type: 'json'
 import kanaKatakanaRarity from './rarity/kana-katakana.json' with { type: 'json' };
 import { kannadaStandard } from './kannada-standard.ts';
 import kannadaStandardRarity from './rarity/kannada-standard.json' with { type: 'json' };
+import { sinhalaStandard } from './sinhala-standard.ts';
+import sinhalaStandardRarity from './rarity/sinhala-standard.json' with { type: 'json' };
 import { teluguStandard } from './telugu-standard.ts';
 import teluguStandardRarity from './rarity/telugu-standard.json' with { type: 'json' };
 import { thaiStandard } from './thai-standard.ts';
@@ -60,6 +62,7 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'kana-hiragana': kanaHiragana,
   'kana-katakana': kanaKatakana,
   'kannada-standard': kannadaStandard,
+  'sinhala-standard': sinhalaStandard,
   'telugu-standard': teluguStandard,
   'thai-standard': thaiStandard,
 };
@@ -120,6 +123,7 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'kana-hiragana': values(kanaHiraganaRarity),
   'kana-katakana': values(kanaKatakanaRarity),
   'kannada-standard': values(kannadaStandardRarity),
+  'sinhala-standard': values(sinhalaStandardRarity),
   'telugu-standard': values(teluguStandardRarity),
   'thai-standard': values(thaiStandardRarity),
 };
