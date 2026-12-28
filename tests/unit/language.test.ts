@@ -65,6 +65,11 @@ describe('findWords', () => {
     expect(keys('.github and (.config) or package-lock.json')).toEqual(['and', 'or']);
     expect(keys('a well-known one ...and more. 1.First')).toEqual(['a', 'well', 'known', 'one', 'and', 'more', 'first']);
   });
+  it('is quick with long chains of words', () => {
+    const start = performance.now();
+    expect(keys('word-'.repeat(20_000))).toHaveLength(20_000);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
   it('leaves words with characters inside alone', () => {
     expect(keys('infor\u00ADmation zero\u200Bwidth re\u0301sume\u0301 fine')).toEqual(['fine']);
   });
