@@ -47,6 +47,19 @@ export interface MarkGroup {
 /** More parts than this can hardly be told apart, so only colours get more, of which there are few. */
 const PARTS = 4;
 
+/** Keeps parts of the same colour apart where possible, as they would look like a single one. */
+function alternate(parts: readonly (number | null)[]): (number | null)[] {
+  const left = [...Map.groupBy(parts, (part) => part).values()];
+  const order: (number | null)[] = [];
+  while (order.length < parts.length) {
+    // The colour with the most parts left goes next, as it is the hardest to keep apart.
+    const others = left.filter((same) => same.length > 0 && same[0] !== order.at(-1));
+    const next = (others.length > 0 ? others : left).reduce((most, same) => (same.length > most.length ? same : most));
+    order.push(next.pop()!);
+  }
+  return order;
+}
+
 /** Marks at the same place would hide each other. */
 export function groupMarks(marks: readonly Mark[]): MarkGroup[] {
   return [...Map.groupBy(marks, ({ at }) => at)].map(([at, all]) => {
@@ -54,6 +67,6 @@ export function groupMarks(marks: readonly Mark[]): MarkGroup[] {
     const plain = all.length - hues.length;
     // Which ones they are is in the tooltip. That there are some must show.
     const shown = Math.min(plain, Math.max(PARTS - hues.length, 1));
-    return { at, names: all.map(({ name }) => name), parts: [...hues, ...Array.from({ length: shown }, () => null)] };
+    return { at, names: all.map(({ name }) => name), parts: alternate([...hues, ...Array.from({ length: shown }, () => null)]) };
   });
 }

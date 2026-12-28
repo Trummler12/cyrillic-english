@@ -16,6 +16,8 @@ function compressed(source: string, name: string): string {
 export default defineConfig({
   manifestVersion: 3,
   imports: false,
+  // The sources go to Mozilla, and private notes have no place there.
+  zip: { excludeSources: ['_untracked/**'] },
   hooks: {
     // The licence asks to come along with every copy.
     'build:publicAssets': (_, files) => {

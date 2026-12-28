@@ -45,7 +45,13 @@ describe('marks at the same place', () => {
   it('leave out plain parts first when there are more than four', () => {
     const plain = ['a', 'b', 'c', 'd', 'e'].map((name) => mark(name));
     expect(partsOf(...plain)).toEqual([null, null, null, null]);
-    expect(partsOf(...plain, mark('Kana', 20), mark('Greek', 200))).toEqual([20, 200, null, null]);
+    expect(partsOf(...plain, mark('Kana', 20), mark('Greek', 200))).toEqual([null, 20, 200, null]);
+  });
+  it('keep parts of the same colour apart where possible', () => {
+    expect(partsOf(mark('a'), mark('b'), mark('Kana', 20))).toEqual([null, 20, null]);
+    expect(partsOf(mark('Kana 1', 20), mark('Kana 2', 20), mark('a'))).toEqual([20, null, 20]);
+    expect(partsOf(mark('Kana 1', 20), mark('Kana 2', 20), mark('a'), mark('b'))).toEqual([20, null, 20, null]);
+    expect(partsOf(mark('a'), mark('b'), mark('c'), mark('Kana', 20))).toEqual([null, 20, null, null]);
   });
   it('show every colour, and that there is something without one', () => {
     const colours = [10, 80, 150, 220, 290].map((hue) => mark(String(hue), hue));

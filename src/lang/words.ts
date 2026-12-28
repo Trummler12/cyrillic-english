@@ -14,13 +14,13 @@ export const STRESS_MARK = '\u0301';
 /** In small letters. Turkish has two i, so that "I" is a big "ı" where the `letters` have one, and "İ" is a big "i". */
 export const lower = (text: string, letters = ''): string => (letters.includes('ı') ? text.replaceAll('I', 'ı') : text).replaceAll('İ', 'i').toLowerCase();
 
-/** Combining accents, soft hyphens and zero-width characters sit inside words. */
+/** Combining accents, soft hyphens and zero-width characters sit inside words. Addresses and names of files, such as ".github" and "package-lock.json", are none. Without a limit on the parts of a name, a long chain such as "Ala-Gly-Ser-…" would take seconds. */
 function patternFor(letters: string): RegExp {
   let pattern = patterns.get(letters);
   if (!pattern) {
     const inside = String.raw`\p{L}\p{N}\p{M}\u00AD\u200B-\u200D_@/\\`;
     pattern = new RegExp(
-      String.raw`(?<![${inside}#]|\p{L}\.)[${letters}]+(?:['’ʼ][${letters}]+)*(?![${inside}]|\.\p{L})`, 'gu',
+      String.raw`(?<![${inside}#]|\p{L}\.|(?<![^\s\p{Ps}\p{Pi}"'])\.)[${letters}]+(?:['’ʼ][${letters}]+)*(?![${inside}]|(?:-[\p{L}\p{N}]+){0,9}\.\p{L})`, 'gu',
     );
     patterns.set(letters, pattern);
   }
