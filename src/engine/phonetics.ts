@@ -7,6 +7,8 @@ export interface Segment {
   /** Whether it has the main stress of the word: only one does, though the source gives some words two, or only a secondary one. */
   main: boolean;
   long: boolean;
+  /** The first half of a consonant that is held longer, as in the Italian "mamma". */
+  twin?: 'affricate' | 'nasal' | 'other';
 }
 
 interface Vowel {
@@ -22,7 +24,7 @@ interface Vowel {
 
 type Articulator = 'lips' | 'tip' | 'body' | 'throat';
 type Hiss = 'none' | 'sharp' | 'dull';
-type Manner = 'tap' | 'stop' | 'affricate' | 'fricative' | 'nasal' | 'approximant' | 'trill' | 'lateral';
+type Manner = 'tap' | 'stop' | 'weak' | 'affricate' | 'fricative' | 'nasal' | 'approximant' | 'trill' | 'lateral';
 
 interface Consonant {
   kind: 'consonant';
@@ -54,7 +56,9 @@ const SOUNDS: Record<string, Vowel | Consonant> = {
   ʉ: vowel(1, 0.4, true),
   // Back without rounding, like the ъ of Bulgarian and the ы of Kazakh.
   ɤ: vowel(0.45, 0.7), ɯ: vowel(1, 0.8),
-  j: vowel(1, 0, false, true), w: vowel(1, 1, true, true),
+  j: vowel(1, 0, false, true), w: vowel(1, 1, true, true), ɥ: vowel(1, 0, true, true),
+  // What is heard of a j between a soft consonant and a vowel.
+  ʲ: vowel(1, 0, false, true),
 
   p: consonant('lips', 0, 'stop', false), b: consonant('lips', 0, 'stop', true),
   ɸ: consonant('lips', 0, 'fricative', false),
@@ -74,13 +78,46 @@ const SOUNDS: Record<string, Vowel | Consonant> = {
   // At the uvula, but heard as an r by speakers of most languages.
   ʁ: consonant('body', 0.9, 'trill', true),
   ç: consonant('body', 0.65, 'fricative', false), x: consonant('body', 0.8, 'fricative', false), ŋ: consonant('body', 0.8, 'nasal', true),
-  h: consonant('throat', 1, 'fricative', false),
+  h: consonant('throat', 1, 'fricative', false), ɦ: consonant('throat', 1, 'fricative', true),
+  // Soft consonants, where no vowel follows.
+  ɲ: consonant('tip', 0.6, 'nasal', true), ʎ: consonant('tip', 0.6, 'lateral', true),
+  c: consonant('tip', 0.6, 'stop', false), ɟ: consonant('tip', 0.6, 'stop', true),
+  // Between a stop and a fricative.
+  ɣ: consonant('body', 0.8, 'weak', true),
+  // What is heard after a vowel through the nose. It takes on the place of what follows.
+  ɴ: consonant('body', 0.8, 'nasal', true),
 };
 
 const SPLIT: Record<string, string> = {
   eɪ: 'e j', aɪ: 'a j', ɔɪ: 'ɔ j', aʊ: 'a w', oʊ: 'o w', əʊ: 'ɞ w', ɪə: 'ɪ ə', ɛə: 'ɛ ə', ʊə: 'ʊ ə',
-  tʃ: 't͡ ʃ', dʒ: 'd͡ ʒ', ts: 't͡ s', pf: 'p f',
+  tʃ: 't͡ ʃ', dʒ: 'd͡ ʒ', ts: 't͡ s', dz: 'd͡ z', tʂ: 't͡ ʂ', dʐ: 'd͡ ʐ', tɕ: 't͡ ɕ', dʑ: 'd͡ ʑ', pf: 'p f',
+  aj: 'a j', ej: 'e j', ɛj: 'ɛ j', oj: 'o j', ɔj: 'ɔ j', uj: 'u j', aw: 'a w', ew: 'e w', ɛw: 'ɛ w', iw: 'i w', ow: 'o w', ɔw: 'ɔ w', ɐw: 'ɐ w', ɐj: 'ɐ j',
+  // The Czech ř, as in "Дворжак" for "Dvořák".
+  'r̝': 'r ʒ',
 };
+
+const NASAL = '\u0303';
+/** Soft consonants that have a letter in many scripts even where no vowel follows. Others are heard as hard ones there. */
+const SOFT: Record<string, string> = { n: 'ɲ', l: 'ʎ', t: 'c', d: 'ɟ' };
+
+/** The sounds of a phoneme, given the first letter of the one after it. */
+function soundsOf(plain: string, next: string): string {
+  if (plain.normalize('NFD').includes(NASAL)) return `${soundsOf(plain.normalize('NFD').replaceAll(NASAL, ''), next)} ɴ`;
+  const beforeVowel = isVowelLike(next);
+  // An i is soft by itself.
+  const beforeI = next === 'i' || next === 'ɪ';
+  // As in "сеньор" and "фамилья", "セニョール" and "ファミリア".
+  if (plain === 'ɲ' || plain === 'ʎ' || plain === 'c' || plain === 'ɟ') {
+    const hard = { ɲ: 'n', ʎ: 'l', c: 't', ɟ: 'd' }[plain];
+    return beforeI ? hard : beforeVowel ? `${hard} j` : plain;
+  }
+  if (plain.endsWith('ʲ')) {
+    const hard = plain.slice(0, -1);
+    if (!beforeVowel && SOFT[hard]) return SOFT[hard];
+    return (SPLIT[hard] ?? hard) + (beforeVowel && !beforeI ? ' ʲ' : '');
+  }
+  return SPLIT[plain] ?? plain;
+}
 
 /** Turns dictionary phonemes into segments. */
 export function toSegments(phonemes: readonly string[]): Segment[] {
@@ -90,13 +127,20 @@ export function toSegments(phonemes: readonly string[]): Segment[] {
     const plain = stripStress(phoneme).replace('ː', '');
     const stressed = /^[ˈˌ]/.test(phoneme);
     const long = phoneme.endsWith('ː');
-    return (SPLIT[plain] ?? plain).split(' ').map((sound, i) => ({ sound, stressed, main: at === stress && i === 0, long }));
+    const next = phonemes[at + 1] ? stripStress(phonemes[at + 1]!).normalize('NFD')[0]! : '';
+    const sounds = soundsOf(plain, next).split(' ');
+    const segments = sounds.map((sound, i): Segment => ({ sound, stressed, main: at === stress && i === 0, long }));
+    // Many scripts write a long consonant twice.
+    if (!long || isVowelLike(sounds[0]!)) return segments;
+    const twin = sounds[0]!.endsWith('\u0361') ? 'affricate' : 'mn'.includes(sounds[0]!) ? 'nasal' : 'other';
+    const first = segments.filter(({ sound }) => !isGlide(sound)).map((one): Segment => ({ ...one, twin }));
+    return [...first, ...segments].map((one) => ({ ...one, long: false }));
   });
 }
 
 export const isSound = (sound: string): boolean => sound in SOUNDS;
 export const isVowelLike = (sound: string): boolean => SOUNDS[sound]?.kind === 'vowel';
-export const isGlide = (sound: string): boolean => sound === 'j' || sound === 'w';
+export const isGlide = (sound: string): boolean => sound === 'j' || sound === 'w' || sound === 'ɥ' || sound === 'ʲ';
 
 const MANNER_GAP = 0.45;
 /** Pairs of manners that sound closer than two unrelated ones. */
@@ -107,6 +151,8 @@ const NEAR_MANNERS: Record<string, number> = {
   'approximant lateral': 0.35,
   // Heard as either l or r by those who tell them apart.
   'approximant tap': 0.15,
+  'stop weak': 0.15,
+  'fricative weak': 0.1,
   'tap trill': 0.1,
   'lateral tap': 0.15,
 };
@@ -139,6 +185,11 @@ function compute(a: Vowel | Consonant, b: Vowel | Consonant): number {
   );
 }
 
+/** The nasal after a vowel sounds nearly like any other one, most like the one it is made next to. */
+const AFTER_NASAL_VOWEL: Readonly<Record<string, number>> = { ŋ: 0.05, n: 0.1, m: 0.15, ɲ: 0.15 };
+/** Tells a soft consonant from one with a j of its own, as in "семя" and "семья", for scripts that write both. */
+const SOFT_OR_J = 0.05;
+
 const cache = new Map<string, number>();
 
 /** How different two sounds are, from 0 (the same) to 1 (nothing in common). */
@@ -150,6 +201,8 @@ export function distance(a: string, b: string): number {
     const [first, second] = [SOUNDS[a], SOUNDS[b]];
     if (!first || !second) throw new Error(`Unknown sound in ${key}`);
     value = compute(first, second);
+    if (a === 'ɴ' || b === 'ɴ') value = AFTER_NASAL_VOWEL[a === 'ɴ' ? b : a] ?? value;
+    if (first !== second && (a === 'ʲ' || b === 'ʲ')) value = Math.max(value, SOFT_OR_J);
     cache.set(key, value);
   }
   return value;

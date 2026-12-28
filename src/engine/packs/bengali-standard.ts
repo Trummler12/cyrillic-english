@@ -48,6 +48,8 @@ const graphemes: Grapheme[] = [
   ...letter('জ', 'z', 0.2), ...letter('জ', 'ʒ', 0.2), ...letter('থ', 'θ', 0.2), ...letter('দ', 'ð', 0.2),
   // As in "মোৎসার্ট". The ৎ never has a vowel, so nothing is joined to it.
   { text: 'ৎস', sounds: 't͡ s', after: ['start', ...AFTER_VOWEL, ...ANY_BARE], leaves: after('স') },
+  // The sign for a vowel through the nose.
+  { text: 'ঁ', sounds: 'ɴ', after: AFTER_VOWEL, leaves: AFTER_W },
   // As in "ব্যাংক", "কিং" and "হাঙ্গেরি". A ং never has a vowel, so the letter for it is another one.
   { text: 'ংক', sounds: 'ŋ k', after: AFTER_VOWEL, leaves: after('ক') }, { text: 'ঙ্গ', sounds: 'ŋ ɡ', after: AFTER_VOWEL, leaves: after('গ') },
   // The n has a letter of its own there, as in "অ্যাঞ্জেলেস" and "লাঞ্চ".
@@ -96,6 +98,7 @@ const graphemes: Grapheme[] = [
 
 export const bengaliStandard: ScriptPack = {
   lang: 'bn',
+  doubled: 'single',
   // Signs for vowels follow any consonant, and also a য়, except the one of "ব্যাংক".
   graphemes: graphemes.map((one) => (one.after?.includes(ANY_BARE[1]!) ? { ...one, after: [...one.after.filter((position) => !ANY_BARE.includes(position)), BARE, ...INSIDE, ...(one.after === ANY_BARE && !one.text.startsWith('্') && one.leaves !== GLIDE ? [GLIDE] : [])] } : one)),
   distinct: true,

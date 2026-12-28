@@ -61,7 +61,7 @@ const firsts: Grapheme[] = [
 const USUAL = 0.15;
 /** Letters by the vowels they stand for: alone, after j and after w. */
 const VOWELS: readonly (readonly [string, string, number])[] = [
-  ['ᅡ', 'a', 0], ['ᅥ', 'ʌ', 0], ['ᅩ', 'o̞', 0], ['ᅮ', 'u', 0], ['ᅦ', 'e̞', 0], ['ᅵ', 'i', 0],
+  ['ᅡ', 'a', 0], ['ᅥ', 'ʌ', 0], ['ᅩ', 'o̞', 0], ['ᅮ', 'u', 0], ['ᅦ', 'e̞', 0], ['ᅵ', 'i', 0], ['ᅳ', 'ɯ', 0], ['ᅵ', 'ɨ', 0.1],
   // ㅐ is read like ㅔ today, but loanwords keep them apart.
   ['ᅢ', 'æ', USUAL], ['ᅥ', 'ə', USUAL], ['ᅥ', 'ɜ', USUAL], ['ᅩ', 'ɒ', 0.1],
   // Older speakers have both sounds of German.
@@ -170,6 +170,7 @@ const alone: Grapheme[] = ([
 
 export const hangulKorean: ScriptPack = {
   lang: 'ko',
+  doubled: 'nasals',
   distinct: true,
   example: '가나다',
   graphemes: ([

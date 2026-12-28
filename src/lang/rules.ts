@@ -17,8 +17,8 @@ export interface LanguageRules {
   letters: string;
   /** Whether a word is an abbreviation here and read as a longer one, going by the text before and after it. */
   isShortened: (word: Word, before: string, after: string) => boolean;
-  /** The sound of "s" after an apostrophe, given the pronunciation before it: "cat's", "geht's". */
-  shortS: (ipa: string) => string;
+  /** The sound of "s" after an apostrophe, given the pronunciation before it, if any word can have one: "cat's", "geht's". */
+  shortS?: (ipa: string) => string;
   /** The pronunciations of a word that the dictionary lacks, from those of the words it is made of. */
   compound?: (dict: Dictionary, word: string) => string[] | null;
   /** Picks the pronunciation that fits the sentence, or null if that stays open. */

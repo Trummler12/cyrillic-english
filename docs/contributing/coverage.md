@@ -47,7 +47,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | gujarati-standard | en-gb | 100 % (80 %) | 100 % | 100 % | 100 % | 95 % | 72 % | 57 % |
 | gujarati-standard | de-de | 100 % (85 %) | 100 % | 100 % | 100 % | 100 % | 94 % | 63 % |
 | hangul-korean | en-us | 79 % (80 %) | 93 % | 85 % | 79 % | 63 % | 37 % | 22 % |
-| hangul-korean | en-gb | 78 % (80 %) | 93 % | 84 % | 78 % | 65 % | 39 % | 22 % |
+| hangul-korean | en-gb | 79 % (80 %) | 93 % | 84 % | 79 % | 65 % | 39 % | 22 % |
 | hangul-korean | de-de | 84 % (80 %) | 99 % | 92 % | 84 % | 58 % | 33 % | 17 % |
 | kana-hiragana | en-us | 73 % (80 %) | 95 % | 87 % | 73 % | 43 % | 27 % | 15 % |
 | kana-hiragana | en-gb | 72 % (80 %) | 95 % | 87 % | 72 % | 45 % | 29 % | 16 % |

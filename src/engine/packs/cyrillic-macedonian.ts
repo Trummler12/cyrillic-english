@@ -3,6 +3,7 @@ import { southSlavic } from './cyrillic-serbian.ts';
 
 export const cyrillicMacedonian: ScriptPack = {
   lang: 'mk-Cyrl',
+  doubled: 'none',
   graphemes: [
     // "Хигиена" and "триумф", where Serbian has "хигијена" and "тријумф".
     ...southSlavic('е', 'у'),
@@ -14,5 +15,7 @@ export const cyrillicMacedonian: ScriptPack = {
     // Made where j is. For the sounds of "tune" and "due" in British, тј and дј are more usual.
     { text: 'ќ', sounds: 't j', strict: true, penalty: 0.15 },
     { text: 'ѓ', sounds: 'd j', strict: true, penalty: 0.15 },
+    { text: 'ќ', sounds: 'c' },
+    { text: 'ѓ', sounds: 'ɟ' },
   ],
 };

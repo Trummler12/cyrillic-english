@@ -27,6 +27,11 @@ const e = (sounds: string, limits: Partial<Grapheme> = {}): Grapheme[] => [
 const same = (text: string, sounds: string): Grapheme => ({ text: '', sounds, after: [after(text)], leaves: 'vowel', full: true, penalty: 0.05 });
 
 const graphemes: Grapheme[] = [
+  // Soft consonants before no vowel, as in the Spanish "Севилья" or the Hungarian "Надь".
+  ...Object.entries({ нь: 'ɲ', ль: 'ʎ', ть: 'c', дь: 'ɟ' }).map(([text, sounds]): Grapheme => ({ text, sounds })),
+  // After a soft consonant, е begins with no j of its own.
+  ...['ʲ ɛ', 'ʲ e'].map((sounds): Grapheme => ({ text: 'е', sounds, after: CONSONANT })),
+  ...['ʲ ɔ', 'ʲ o'].map((sounds): Grapheme => ({ text: 'ё', sounds, after: CONSONANT })),
   ...Object.entries({
     п: 'p', б: 'b', т: 't', д: 'd', к: 'k', г: 'ɡ', ф: 'f', в: 'v', с: 's', з: 'z', ш: 'ʃ', х: 'x', ц: 't͡ s', ч: 't͡ ʃ', м: 'm', н: 'n', л: 'l', р: 'r',
   }).map(([text, sounds]): Grapheme => ({ text, sounds })),
@@ -42,6 +47,7 @@ const graphemes: Grapheme[] = [
   ...vowel('ү', 'y'), { text: 'ү', sounds: 'ʏ' }, ...vowel('ө', 'ø'), ...vowel('ө', 'ɵ', { penalty: 0.02 }),
   { text: 'и', sounds: 'ɪ', leaves: AFTER_I }, { text: 'у', sounds: 'ʊ' },
   // The weak vowel of "кыз", also at the end of a word, as in "жакшы".
+  ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'ы', sounds, notAfter: [AFTER_J, AFTER_I, after('и')] })),
   { text: 'ы', sounds: 'ə', notAfter: [AFTER_J], notAtEnd: true, penalty: 0.05 }, { text: 'ы', sounds: 'ə', notAfter: [AFTER_J, AFTER_I, after('и')], atEnd: true, penalty: 0.05 },
   // As in "Австралия". A stressed ɪə is a diphthong, as in "here".
   { text: 'ия', sounds: 'i ə', atEnd: true, penalty: 0.12 }, { text: 'ия', sounds: 'ɪ ə', atEnd: true, unstressed: true, penalty: 0.12 }, { text: 'иы', sounds: 'ɪ ə', atEnd: true, penalty: 0.13 }, { text: 'ия', sounds: 'i a' },

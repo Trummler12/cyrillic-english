@@ -31,6 +31,8 @@ export interface Grapheme {
   unstressed?: boolean;
   /** Keeps an affricate or a glide in its sounds from standing for two sounds or a full vowel: "outside" has no ts. */
   strict?: boolean;
+  /** Only for a consonant that is held longer, and begins twice: "ッタ" in "ファット". */
+  held?: boolean;
   /**
    * Limits it to words of these languages or dialects, or rules them out, where the script has a habit of
    * its own for one. The usual reading should be the one without a limit or with `except`, so that a new
@@ -71,6 +73,8 @@ export interface ScriptPack {
    * `ONSET`, which tells where the vowel goes: "|ก" and "เ" become "เก".
    */
   leading?: string;
+  /** Which long consonants are written twice, as in "мамма". Without it, all are, and with "single" only those that are one sound, not ts or tʃ. */
+  doubled?: 'none' | 'nasals' | 'single';
   /** Whether words with several vowels carry a mark on the stressed one. */
   accented?: boolean;
 }

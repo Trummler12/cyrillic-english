@@ -1,28 +1,62 @@
 // Function words make up about half of running text and differ sharply between
 // languages, so short lists of them tell sentences apart without a model.
 const lists: Record<string, string> = {
-  en: "a the of and to in is was that for it with as his he be on by at have are not this but had they you which from she or an were we their been has when who will more no if out so what up its about into than them can only other time some could these two may then do any my now such like our over me even most after also did many before must through years where much your way down should because each just those how too good very make world still see own work long here get both between life being under never day same another know while last might us great year off come since against go came right used take three i i'm it's don't didn't doesn't isn't i've you're he's she's that's there's can't won't let's",
-  de: 'der die das und ist nicht ein eine einen einem einer zu den dem des mit auf für von im sich auch es ich du er sie wir ihr war sind hat haben wird werden als wie bei nach aus nur noch aber oder wenn dass kann mein dein sein hast bin was wo hier so in an am um man mir mich',
+  en: "a the of and to in is was that for it with as his he be on by at have are not this but had they you which from she or an were we their been has when who will more no if out so what up its about into than them can only other time some could these two may then do any my now such like our over me even most after also did many before must through years where much your way down should because each just those how too good very make world still see own work long here get both between life being under never day same another know while last might us great year off come since against go came right used take three i i'm it's don't didn't doesn't isn't i've you're he's she's that's there's can't won't let's her",
+  de: 'der die das und ist nicht ein eine einen einem einer zu den dem des mit auf für von im sich auch es ich du er sie wir ihr war sind hat haben wird werden als wie bei nach aus nur noch aber oder wenn dass kann mein dein sein hast bin was wo hier so in an am um man mir mich ab bis pro',
   nl: 'de of het een en van is dat niet te zijn op aan met voor er maar om hem ze hij ik je was in die ook als wat bij naar uit nog wel geen heeft hebben deze dit mijn jij wij we kan',
   af: 'die nie het en van is in n vir te sy hy ek jy ons hulle wat met op aan was om dit sal kan my moet',
-  fr: "le la les de des du et est un une que qui dans pour pas sur au aux il elle je tu nous vous ce cette ces se sa son ses ne en avec par plus sont a ont été mais ou où c'est j'ai qu'il d'un d'une l'a n'est mon ma mes on",
-  es: 'el he a la los las de del y es un una que en por para con no se su sus lo al como más pero este esta yo tú él ella ha han son está fue muy me mi te le qué si',
-  pt: 'o a os as de do da dos das e é um uma que em no na nos nas por para com não se seu sua mais mas como eu ele ela você está foi são muito me meu minha isso tem',
-  it: 'il lo la i gli le di del della dei e è un una che in per con non si su al alla da come più ma questo questa io tu lui lei sono ha ho hanno era mi ti ci se mio mia',
+  fr: "le la les de des du et est un une que qui dans pour pas sur au aux il elle je tu nous vous ce cette ces se sa son ses ne en avec par plus sont a ont été mais ou où c'est j'ai qu'il d'un d'une l'a n'est mon ma mes on l' d' c' j' n' s' m' t' qu' lui leur leurs cet entre aussi sous depuis être était",
+  es: 'el he a la los las de del y es un una que en por para con no se su sus lo al como más pero este esta yo tú él ella ha han son está fue muy me mi te le qué si entre también cuando desde sobre donde hasta sin uno ser era',
+  pt: 'o a os as de do da dos das e é um uma que em no na nos nas por para com não se seu sua mais mas como eu ele ela você está foi são muito me meu minha isso tem pelo pela também ao aos à às entre quando até são ser foram num numa',
+  it: "il lo la i gli le di del della dei delle nel nella e è è un una che in per con non si su al alla da come più ma questo questa io tu lui lei sono ha ho hanno era mi ti ci se mio mia l' un' d' c' dell' all' nell' dall' sull' anche alla dal dalla sul essere stato era tra",
   sv: 'och att det som en ett på är av för med den till inte har de jag han hon vi du om var men sig från så kan när man ska min mig i',
   da: 'og at det som en et på er af for med den til ikke har de jeg han hun vi du om var men sig fra så kan når man skal min mig i',
   no: 'og at det som en et på er av for med den til ikke har de jeg han hun vi du om var men seg fra så kan når man skal min meg i ei hva',
-  pl: 'i to a go by w na z się nie to do że jest o jak po co za od tak dla był ma są ale czy mnie mi ja ty on ona już tylko przez',
+  pl: 'i to a go by w na z się nie to do że jest o jak po co za od tak dla był ma są ale czy mnie mi ja ty on ona już tylko przez są jego oraz lub przy być został która który które',
+  cs: 'a je v na se že to s z do o k i ve za by ale jako po jsou byl byla bylo si jeho nebo pro od které který která při tak jsem není být má co jen už až také podle',
+  sk: 'a je v na sa že to s z do o k aj vo za by ale ako po sú bol bola bolo si jeho alebo pre od ktoré ktorý ktorá pri tak som nie byť má čo len už až tiež podľa',
+  hu: 'a az és hogy nem is egy van volt meg ez de ha csak már mint el még ki vagy én te ő mi azt ezt akkor lehet kell után között által pedig sem',
+  fi: 'ja on ei se että hän oli ovat mutta kuin niin tai jos myös sen joka mitä minä sinä me te he en ole olla kun vain nyt mukaan sekä jotka hänen',
+  tr: 've bir bu da de için ile ne o ama çok gibi daha var ben sen biz mi mı değil olarak olan en ya kadar sonra her ki tarafından ise',
+  ro: 'și în de a la cu nu este o un din pe că ce mai care pentru sunt să se au fost sau ca dar eu tu el ea al ale lui prin după fi',
+  hr: 'je i u na se da su za od s a kao iz ne to o koji koja koje ili bio bila sam si što ali po do nije bi će te sa',
+  sl: 'je in na se da so za v od s z kot iz ne to o ki ali bil bila sem si kaj pa po do ni bi tudi lahko pri ter',
+  ca: "el la els les de del dels i a que en un una per amb no és es al als més com va són ha han o però aquest aquesta seva seu l' d' s' n' hi ser són també",
+  id: 'yang dan di ke dari ini itu untuk dengan tidak dalam pada adalah akan saya kamu dia mereka kami kita juga oleh ada bisa atau sebagai telah lebih karena',
+  et: 'ja on ei see et ta oli kui ka aga või mis kes ma sa me te nad oma ning selle seda mille olid nagu',
+  lt: 'ir yra į iš kad su ne tai o kaip bet buvo jo jos aš tu jis ji mes jie ar per nuo dėl iki apie taip pat',
+  la: 'et in est non ad cum ut sed qui quae quod ex ab de per sunt esse enim hoc si aut atque',
+  ru: 'и в не на что с он как это по но я к у из за а то все она так его от о же был для бы мы ты вы они или её их быть при также была было были который которые',
+  uk: 'і в у не на що з він як це по але я до та за а то все вона так його від про же був для би ми ти ви вони або її їх бути при також була було були який які є й із зі',
+  be: 'і ў у не на што з ён як гэта па але я да за а то усё яна так яго ад аб жа быў для бы мы ты вы яны або яе іх пры таксама была было былі які якія',
+  bg: 'и в на не се да от за са е с по но като че той тя това аз ти ние вие те или си от към при го му ги през беше бе които който която ще също след',
+  mk: 'и во на не се да од за се е со по но како дека тој таа тоа јас ти ние вие тие или си кон при го му ги преку беше кои кој која ќе исто меѓу',
+  sr: 'и у на не се да од за су је са с по али као то он она ја ти ми ви они или што из до није би ће који која које био била',
+  el: 'ο η το οι τα του της των τον την και να είναι δεν με σε από για που ότι θα στο στη στην στον στα στις ένα μια ένας τους τις αυτό αλλά ως μας μου σου κατά ή',
 };
 
 const FUNCTION_WORDS = new Map(Object.entries(lists).map(([language, words]) => [language, new Set(words.split(' '))]));
 
-/** Letters of the languages that make do with few. Others may have any Latin letter. */
-const LETTERS: Readonly<Record<string, RegExp>> = {
-  en: /^[a-z']+$/,
-  de: /^[a-zäöüß']+$/,
+/** The letters of each language. Others are only found in names and foreign words. */
+const ALPHABETS: Readonly<Record<string, string>> = {
+  en: 'a-z', de: 'a-zäöüß', nl: 'a-zéëïöüèêó', af: 'a-zéëïôûêè', fr: 'a-zàâæçéèêëîïôœùûüÿ', es: 'a-záéíñóúü', pt: 'a-zàáâãçéêíóôõúü', it: 'a-zàèéìíîòóùú',
+  sv: 'a-zåäöé', da: 'a-zæøåé', no: 'a-zæøåéòôó', pl: 'a-ząćęłńóśźż', cs: 'a-záčďéěíňóřšťúůýž', sk: 'a-záäčďéíĺľňóôŕšťúýž', hu: 'a-záéíóöőúüű', fi: 'a-zäöåšž',
+  tr: 'a-zçğıöşüâîû\u0307', ro: 'a-zăâîșțşţ', hr: 'a-zčćđšž', sl: 'a-zčšž', ca: 'a-zàçèéíïòóúü·', id: 'a-z', et: 'a-zäõöüšž', lt: 'a-ząčęėįšųūž', la: 'a-zæœāēīōū',
+  ru: 'а-яё', uk: 'а-щьюяєіїґ', be: 'а-зй-шы-яёіў', bg: 'а-ъьюяѝ', mk: 'а-ик-шѓѕјљњќџѐѝ', sr: 'а-ик-шђјљњћџ', el: 'α-ωάέήίόύώϊϋΐΰ',
 };
-const LATIN = /^[\p{Script=Latin}']+$/u;
+const LETTERS = new Map(Object.entries(ALPHABETS).map(([language, letters]) => [language, new RegExp(`^[${letters}']+$`, 'u')]));
+
+/** Function words elsewhere that are names or other words here, such as "Vitamin K", "Health care" and "Bio". One alone does not make a sentence foreign. */
+const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
+  en: new Set('s k v pro sin volt mint ben biz ya mai care bio sam pa hi dan bet jo ex mis pat ali'.split(' ')),
+  de: new Set('s k v volt ben mai bio ali dan dia hi ex oma'.split(' ')),
+};
+
+/** The short word in front of an apostrophe: "l'" in "l'amico". */
+const elided = (word: string): string => word.slice(0, word.indexOf("'") + 1);
+/** How many of the words are in one list, and not in another. */
+const only = (words: readonly string[], one: ReadonlySet<string>, other: ReadonlySet<string>): number =>
+  words.filter((w) => (one.has(w) && !other.has(w)) || (w.includes("'") && !one.has(w) && !other.has(w) && one.has(elided(w)) && !other.has(elided(w)))).length;
 
 export type Verdict = 'yes' | 'no' | 'unsure';
 
@@ -31,21 +65,23 @@ export function judgeSentence(sentence: string, language: string): Verdict {
   const words = sentence.toLowerCase().replaceAll('’', "'").match(/\p{L}+(?:'\p{L}+)*/gu) ?? [];
   if (words.length === 0) return 'unsure';
 
-  const letters = LETTERS[language] ?? LATIN;
-  const foreign = words.filter((w) => !letters.test(w)).length;
+  const foreignTo = (id: string): number => words.filter((w) => !LETTERS.get(id)!.test(w)).length;
+  const foreign = foreignTo(language);
   if (foreign / words.length > 0.3) return 'no';
 
   const own = FUNCTION_WORDS.get(language)!;
-  const known = words.filter((w) => own.has(w)).length;
-  let clear = known >= 2 && known / words.length >= 0.2;
+  const known = words.filter((w) => own.has(w) || own.has(elided(w))).length;
+  const share = known / words.length;
+  let clear = known >= 2 && share >= 0.1;
   for (const [id, rival] of FUNCTION_WORDS) {
-    if (id === language) continue;
+    // A single word may be a name.
+    if (id === language || foreignTo(id) > foreign + 1) continue;
     // Words both languages have, such as "a" or "on", say nothing about which one it is.
-    const forOwn = words.filter((w) => own.has(w) && !rival.has(w)).length;
-    const forRival = words.filter((w) => rival.has(w) && !own.has(w)).length;
-    if (forRival > forOwn) return 'no';
+    const [forOwn, forRival] = [only(words, own, rival), only(words, rival, own)];
+    if (forRival > forOwn && !(forRival === 1 && words.some((w) => rival.has(w) && ALSO_HERE[language]?.has(w)))) return 'no';
     const needed = forRival === 0 ? 1 : Math.max(2, forRival * 1.5);
-    if (forOwn < needed) clear = false;
+    // Languages with many endings have few such words, which will do if no other language could be meant.
+    if (forOwn < needed || (forRival > 0 && share < 0.2)) clear = false;
   }
   return clear ? 'yes' : 'unsure';
 }

@@ -99,8 +99,15 @@ const alone = ALONE.flatMap(([sounds, text, penalty]): Grapheme[] => [
   ...(DOUBLED.has(sounds) ? [{ text: `ッ${text}`, sounds, after: [SHORT, SHORT_CLOSE], penalty, atEnd: true }] : []),
 ]);
 
+/** Long consonants inside a word, as in "ピッツァ" and "ベッラ"; for m and n, ン stands there instead. */
+const doubled = [...ROWS, ...V_ROWS].filter(([onset]) => onset && !/^[nmŋjwh]/.test(onset)).map(([onset, letters]): (typeof ROWS)[number] => {
+  const twin = onset.split(' ').filter((sound) => !['j', 'w'].includes(sound)).join(' ');
+  return [`${twin} ${onset}`, letters.split(' ').map((text) => (text === '-' ? text : `ッ${text}`)).join(' ')];
+});
+
 const katakana: Grapheme[] = [
   ...rows(ROWS),
+  ...rows(doubled).map((grapheme) => ({ ...grapheme, held: true, after: [SHORT, SHORT_CLOSE, LONG, LONG_CLOSE] })),
   ...rows(V_ROWS, 0.15),
   ...rows(SI_ROWS, 0.05),
   ...Object.entries(Y_SYLLABLES).flatMap(([onset, text]) => syllable(text, `${onset} y`.trim(), true, 0.15)),
@@ -156,7 +163,7 @@ const katakana: Grapheme[] = [
 // ン takes on the place of the consonant after it, as in "バンク" and "ランプ".
 const nasals = katakana.flatMap((grapheme): Grapheme[] => {
   const first = grapheme.sounds[0]!;
-  const nasal = 'kɡ'.includes(first) ? 'ŋ' : 'pb'.includes(first) ? 'm' : null;
+  const nasal = 'kɡ'.includes(first) ? 'ŋ' : 'pbm'.includes(first) ? 'm' : null;
   return nasal && !grapheme.text.startsWith('ッ') ? [{ ...grapheme, text: `ン${grapheme.text}`, sounds: `${nasal} ${grapheme.sounds}` }] : [];
 });
 

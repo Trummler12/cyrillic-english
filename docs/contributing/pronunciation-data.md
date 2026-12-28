@@ -34,6 +34,18 @@ Wiktionary has 700,000 words, forms included. Those that occur at least twice in
 - **Entries without a pronunciation** are English names and words that would pass for compounds, such as "Marshall" ("mars" and "hall"). They stay as they are.
 - **Not covered:** "er" at the end of a word as an r. It is a vowel in the standard language, so "Vater" ends in a.
 
+## Languages from the English Wiktionary
+
+The English [Wiktionary](https://en.wiktionary.org) has pronunciations for words of many languages. They are read from the extracts of [kaikki.org](https://kaikki.org/dictionary/), which are made with Wiktextract (Tatu Ylonen: *Wiktextract: Wiktionary as Machine-Readable Structured Data*, LREC 2022, pp. 1317–1325). The extracts have up to 1 GB and are replaced now and then, so they cannot be pinned: a later build may bring newer entries. The first build of a language downloads its extract and keeps what it needs in `node_modules/.cache/`; delete that file to get the current one.
+
+`scripts/dict/from-wiktionary.ts` does the same for all of these languages, by a recipe for each:
+
+- **Words:** the 200,000 most frequent ones of a list from subtitles, as far as they can be read
+- **Accents:** pronunciations are tagged with where they are used, and the recipe tells which ones suit a dialect
+- **Notation:** `convert.ts` leaves out details that no script could show, and writes two consonants of one kind as a long one
+- **Inflected forms** mostly have no pronunciation, but in some languages a mark for the stress. With it, rules of spelling can read them, where a language is regular enough. The build measures how many words the rules read as Wiktionary has them
+- **Several pronunciations:** if they are different words, all are kept. The page then only respells the word if all come out the same in the script, as nothing tells which one is meant
+
 ## Sample
 
 `public/sample/` holds 2000 words per dialect that stand for running text: word, pronunciation, and occurrences per million. The first 500 are the most frequent words. The other 1500 are picked at even distances along the rest of the list, so that each stands for the words around it. Contractions such as "don't", which the list splits, are put together again. The counts come from film subtitles, so shares on web pages differ a little. The licence covers these files. `src/engine/packs/rarity/` holds a few figures per script that are calculated from them; it is taken to be free of that licence, as it contains none of the list, but this has not been checked by a lawyer.

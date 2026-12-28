@@ -37,6 +37,8 @@ const graphemes: Grapheme[] = [
   nasal('क', 'ŋ k'),
   nasal('ग', 'ŋ ɡ'),
   nasal('ग', 'ŋ', 0.2),
+  // The same dot makes a vowel nasal, as in "बों" for "bon".
+  { text: 'ं', sounds: 'ɴ', after: [VOWEL, AFTER_I], leaves: VOWEL },
 
   // Each consonant is read with this vowel by itself, but not at the end of a word.
   ...vowel('अ', '', 'ə', { full: true, notAtEnd: true }),
@@ -85,6 +87,7 @@ const graphemes: Grapheme[] = [
 
 export const devanagariHindi: ScriptPack = {
   lang: 'hi',
+  doubled: 'single',
   graphemes,
   distinct: true,
 };

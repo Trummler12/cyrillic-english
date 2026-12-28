@@ -18,6 +18,9 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   }),
   { text: 'љ', sounds: 'l j', strict: true, penalty: 0.05 },
   { text: 'њ', sounds: 'n j', strict: true, penalty: 0.05 },
+  // The same before no vowel, as in "Коњ". Other consonants are never soft.
+  ...letters({ љ: 'ʎ', њ: 'ɲ' }),
+  { text: 'е', sounds: 'ʲ ɛ', after: CONSONANT, strict: true },
   // As in "банка" and "паркинг".
   { text: 'нк', sounds: 'ŋ k', penalty: 0.1 },
   { text: 'нг', sounds: 'ŋ ɡ', penalty: 0.1 },
@@ -31,6 +34,8 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   { text: 'а', sounds: 'a', notAfter: [AFTER_I] },
   { text: 'е', sounds: 'ɛ', notAfter: [AFTER_I] },
   { text: 'и', sounds: 'i', leaves: AFTER_I, full: true },
+  // As in "Јилмаз" and "Крим".
+  ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'и', sounds, leaves: AFTER_I, full: true, penalty: 0.1 })),
   { text: 'о', sounds: 'ɔ' },
   { text: 'у', sounds: 'u', notAfter: [AFTER_I] },
   { text: 'ја', sounds: 'a', after: [AFTER_I], penalty: 0.02 },
@@ -48,6 +53,7 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   { text: 'ји', sounds: 'j y', leaves: AFTER_I, strict: true, penalty: 0.2 },
   { text: 'ја', sounds: 'j ə', atEnd: true, strict: true, penalty: 0.27 },
   { text: 'ји', sounds: 'j i', leaves: AFTER_I },
+  { text: 'ји', sounds: 'j ɯ', leaves: AFTER_I, penalty: 0.1 },
   { text: 'ју', sounds: 'j u' },
   { text: 'ј', sounds: 'j', after: ['vowel'] },
 
@@ -64,12 +70,15 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
 
 export const cyrillicSerbian: ScriptPack = {
   lang: 'sr-Cyrl',
+  doubled: 'none',
   graphemes: [
     ...southSlavic('је', 'ју'),
     ...letters({ ш: 'ʂ', ж: 'ʐ', ч: 't͡ ʂ', џ: 'd͡ ʐ' }),
     // Softer than ч and џ. For the sounds of "tune" and "due" in British, тј and дј are more usual.
     { text: 'ћ', sounds: 't͡ ɕ' },
     { text: 'ђ', sounds: 'd͡ ʑ' },
+    { text: 'ћ', sounds: 'c' },
+    { text: 'ђ', sounds: 'ɟ' },
     { text: 'ћ', sounds: 't j', strict: true, penalty: 0.15 },
     { text: 'ђ', sounds: 'd j', strict: true, penalty: 0.15 },
   ],
