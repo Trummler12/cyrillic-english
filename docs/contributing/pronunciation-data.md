@@ -55,6 +55,7 @@ How much of the running words in the list each language covers, and what is spec
 - **Portuguese:** 96 % for either accent. Wiktionary has the base words, and the rules read most plurals and forms of verbs (6 % of running text), with 92 % agreement for Brazil and 87 % for Portugal, where vowels without stress vary. Brazil is a mix that most of its speakers would recognise: "cidade" ends in the sound of "jeep", an r at the start is an h, and the one before a consonant is that of São Paulo. Portugal is the accent of Lisbon
 - **Dutch:** 95 %, with the pronunciation of the Netherlands, where g and ch are the same sound. The rules read 8 % of running text, mostly forms and compounds, but agree with Wiktionary for only 80 % of the words, as the spelling does not show the stress. Most differences are that alone, or a vowel that is hardly heard. The n of "-en" is kept, although many speakers drop it
 - **Polish:** 95 %. The rules read 98 % of the words as Wiktionary has them, with the voicing that neighbouring consonants pass on, and fill the gaps (9 %)
+- **Czech:** 93 %. The rules read more than 98 % of the words as Wiktionary has them, and fill the gaps (14 %), which are mostly forms, and words with "ne" in front
 
 ## Sample
 

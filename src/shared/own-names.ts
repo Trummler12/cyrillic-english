@@ -17,6 +17,7 @@ export const OWN_LANGUAGE_NAMES: Record<Language, OwnName> = {
   pt: { text: 'Português', lang: 'pt' },
   nl: { text: 'Nederlands', lang: 'nl' },
   pl: { text: 'Polski', lang: 'pl' },
+  cs: { text: 'Čeština', lang: 'cs' },
 };
 
 export const OWN_SCRIPT_NAMES: Record<Script, OwnName> = {
