@@ -178,8 +178,13 @@ export const hangulKorean: ScriptPack = {
   doubled: 'nasals',
   distinct: true,
   example: '가나다',
-  // An r before a consonant or at the end must not become an l: "바르셀로나" for "Barcelona".
-  additions: { es: ['ɾ', 'r'].map((sounds): Grapheme => ({ text: '르'.normalize('NFD'), sounds, after: NOT_STOPPED, leaves: ROLLED, penalty: 0.14 })) },
+  additions: {
+    // The schwa of French, as in "르누아르" for "Renoir".
+    // And "oi", as in "트루아" for "trois" and "부아" for "voir".
+    fr: [...vowel('ᅳ', 'ə', 0.13, [...PLAIN, FIRST_S]), ...vowel('루아', 'ʁ w a', 0.1, NOT_STOPPED), ...vowel('부아', 'v w a', FAR, DONE)].map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })),
+    // An r before a consonant or at the end must not become an l: "바르셀로나" for "Barcelona".
+    es: ['ɾ', 'r'].map((sounds): Grapheme => ({ text: '르'.normalize('NFD'), sounds, after: NOT_STOPPED, leaves: ROLLED, penalty: 0.14 })),
+  },
   graphemes: ([
     ...firsts, ...vowels, ...lasts, ...alone,
     // "플래시", but "슈러브"; in German always "슈": "멘슈".

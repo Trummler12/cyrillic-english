@@ -27,6 +27,7 @@ body:
         - Italian (Standard)
         - Spanish (Spain)
         - Spanish (Latin America)
+        - French (Standard)
     validations:
       required: true
   - type: dropdown

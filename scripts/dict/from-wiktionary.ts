@@ -25,9 +25,11 @@ export interface Recipe {
   marks?: RegExp;
   /** Forms with a mark for a word that no entry has, given those of other words. */
   derive?: (word: string, formsOf: (word: string) => string[]) => string[];
+  /** The word that one without a pronunciation sounds like, such as the singular of a French plural. */
+  soundsLike?: (word: string) => string | null;
   /** Prefers the rules to Wiktionary, which then only tells which words there are. */
   rulesFirst?: boolean;
-  /** Words with several readings, of which nearly always one is meant, and those that Wiktionary lacks. */
+  /** Words with several readings, of which nearly always one is meant, and those that Wiktionary lacks. Divided by "|" if there are more. */
   usual?: Readonly<Record<string, string>>;
   /** Words that are left out, such as abbreviations. */
   without?: readonly string[];
@@ -107,7 +109,8 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     report.total += count;
     if (without.includes(word) || !letters.test(word)) continue;
     // A name has no say where the same letters are a word.
-    const own = found.small.get(word) ?? (read && forms.has(word) ? [] : found.capital.get(word)) ?? [];
+    let own = found.small.get(word) ?? (read && forms.has(word) ? [] : found.capital.get(word)) ?? [];
+    if (own.length === 0) own = found.small.get(recipe.soundsLike?.(word) ?? '') ?? [];
     const spelled = read ? [...new Set([...forms.get(word) ?? []].flatMap((form) => complete(read(form, dialect), word) ?? []))] : [];
     if (own.length > 0 && spelled.length > 0) {
       report.compared += count;
@@ -117,7 +120,7 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     if (own.length === 0 && spelled.length === 0) spelled.push(...(recipe.derive?.(word, (one) => [...forms.get(one) ?? []]) ?? []).flatMap((form) => complete(read!(form, dialect), word) ?? []));
     const [first, second] = recipe.rulesFirst ? [spelled, own] : [own, spelled];
     const chosen = Object.hasOwn(usual, word) ? usual[word]! : null;
-    const all = chosen !== null ? [chosen] : first.length > 0 ? first : second;
+    const all = chosen !== null ? chosen.split('|') : first.length > 0 ? first : second;
     if (all.length === 0) {
       report.missing.push(word);
       continue;

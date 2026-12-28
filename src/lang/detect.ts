@@ -5,7 +5,7 @@ const lists: Record<string, string> = {
   de: 'der die das und ist nicht ein eine einen einem einer zu den dem des mit auf für von im sich auch es ich du er sie wir ihr war sind hat haben wird werden als wie bei nach aus nur noch aber oder wenn dass kann mein dein sein hast bin was wo hier so in an am um man mir mich ab bis pro ja da will also los nie na her je tu',
   nl: 'de of het een en van is dat niet te zijn op aan met voor er maar om hem ze hij ik je was in die ook als wat bij naar uit nog wel geen heeft hebben deze dit mijn jij wij we kan',
   af: 'die nie het en van is in n vir te sy hy ek jy ons hulle wat met op aan was om dit sal kan my moet',
-  fr: "le la les de des du et est un une que qui dans pour pas sur au aux il elle je tu nous vous ce cette ces se sa son ses ne en avec par plus sont a ont été mais ou où c'est j'ai qu'il d'un d'une l'a n'est mon ma mes on l' d' c' j' n' s' m' t' qu' lui leur leurs cet entre aussi sous depuis être était",
+  fr: "le la les de des du et est un une que qui dans pour pas sur au aux il elle je tu nous vous ce cette ces se sa son ses ne en avec par plus sont a ont été mais ou où c'est j'ai qu'il d'un d'une l'a n'est mon ma mes on l' d' c' j' n' s' m' t' qu' lui leur leurs cet entre aussi sous depuis être était à me si y non te as es eu nos",
   es: 'el he a la los las de del y es un una que en por para con no se su sus lo al como más pero este esta yo tú él ella ha han son está fue muy me mi te le qué si entre también cuando desde sobre donde hasta sin uno ser era tu ya nos ti ni o os e has les ve u',
   pt: 'o a os as de do da dos das e é um uma que em no na nos nas por para com não se seu sua mais mas como eu ele ela você está foi são muito me meu minha isso tem pelo pela também ao aos à às entre quando até são ser foram num numa',
   it: "il lo la i gli le di del della dei delle nel nella e è è un una che in per con non si su al alla da come più ma questo questa io tu lui lei sono ha ho hanno era mi ti ci se mio mia l' un' d' c' dell' all' nell' dall' sull' anche alla dal dalla sul essere stato era tra a no qui me te quando ne va mai o sua ad vi ce però fra ve do",
@@ -52,6 +52,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   de: new Set('volt ben mai bio ali dan dia hi ex oma'.split(' ')),
   it: new Set('so po uno sa ben pero mille bei'.split(' ')),
   es: new Set('dos va ir mis van da mas dar di come sal ex ja as vi'.split(' ')),
+  fr: new Set('va dit ta mis hier ben an long dos con ha bu van ca ni s'.split(' ')),
 };
 
 /** A single consonant is mostly a name or a sign, as in "Vitamin K" and "Arsenal v Chelsea", although a few languages have such words. */
