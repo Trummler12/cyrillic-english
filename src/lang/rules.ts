@@ -15,6 +15,7 @@ import { ukrainian } from './uk/index.ts';
 import { greek } from './el/index.ts';
 import { finnish } from './fi/index.ts';
 import { turkish } from './tr/index.ts';
+import { bulgarian } from './bg/index.ts';
 import type { Word } from './words.ts';
 
 /** The sentence around a word; `at` is its index among the words. */
@@ -54,4 +55,5 @@ export const RULES: Readonly<Record<Language, LanguageRules>> = {
   el: greek,
   fi: finnish,
   tr: turkish,
+  bg: bulgarian,
 };
