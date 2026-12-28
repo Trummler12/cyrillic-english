@@ -158,6 +158,7 @@ export const LOOKALIKES: readonly Lookalikes[] = [
   { scripts: ['kannada', 'telugu'], degree: 'close' },
   { scripts: ['bengali', 'devanagari'], degree: 'some' },
   { scripts: ['devanagari', 'gujarati'], degree: 'some' },
+  { scripts: ['devanagari', 'gurmukhi'], degree: 'some' },
   { scripts: ['lao', 'thai'], degree: 'some' },
 ];
 
