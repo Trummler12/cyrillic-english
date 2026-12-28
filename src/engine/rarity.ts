@@ -1,7 +1,9 @@
 import { RARE_STEP } from '../shared/config.ts';
 import type { Sample } from './coverage.ts';
+import { parseIpa } from './phonemes.ts';
+import { toSegments } from './phonetics.ts';
 import type { ScriptPack } from './script-pack.ts';
-import { cached, createSpeller, type Speller, type Transliteration, type Transliterator, type Worth } from './transliterate.ts';
+import { cached, createSpeller, EXACT, type Speller, type Transliteration, type Transliterator, type Worth } from './transliterate.ts';
 
 /** Shares settle long before this. */
 const ROUNDS = 60;
@@ -97,8 +99,11 @@ export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): 
   if (pack.distinct) return {};
   const speller = createSpeller(pack);
   const closest = speller();
+  // Letters for sounds that the language lacks can never come up. Counting them would lower the average share, and with it what all others are worth.
+  const heard = new Set(sample.ipa.flatMap((ipa) => toSegments(parseIpa(ipa)).map(({ sound }) => sound)));
+  const usable = pack.graphemes.filter(({ sounds }) => sounds.split(' ').every((sound) => !EXACT.has(sound) || heard.has(sound)));
   // Without the apostrophe, which is nothing to practise.
-  const letters = [...new Set(pack.graphemes.flatMap(({ text }) => text.match(/\p{L}/gu) ?? []))].sort();
+  const letters = [...new Set(usable.flatMap(({ text }) => text.match(/\p{L}/gu) ?? []))].sort();
   const words = sample.ipa.flatMap((ipa, i) => ((closest(ipa)?.match ?? 0) >= minMatch / 100 ? [{ ipa, weight: sample.weights[i]! }] : []));
   let bonuses: Record<string, number> = {};
   let shares = new Map<string, number>();

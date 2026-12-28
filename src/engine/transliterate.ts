@@ -168,7 +168,7 @@ export function createSpeller(pack: ScriptPack): Speller {
 }
 
 /** Letters for these stand for nothing else: a "ть" is no t, however rare its ь. */
-const EXACT = new Set(['ʲ', 'ɴ', 'ɲ', 'ʎ', 'c', 'ɟ', 'ɯ']);
+export const EXACT: ReadonlySet<string> = new Set(['ʲ', 'ɴ', 'ɲ', 'ʎ', 'c', 'ɟ', 'ɯ']);
 
 const isWhole = (sound: string): boolean => isGlide(sound) || sound.endsWith('\u0361');
 
