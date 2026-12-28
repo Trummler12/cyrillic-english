@@ -62,6 +62,8 @@ describe('findWords', () => {
   it('normalises case and apostrophes', () => expect(keys('Don’t STOP it')).toEqual(["don't", 'stop', 'it']));
   it('ignores addresses, handles and mixed tokens', () => {
     expect(keys('see example.com or @name, mail me@site.org, b2b #tag naïve')).toEqual(['see', 'or', 'mail']);
+    expect(keys('.github and (.config) or package-lock.json')).toEqual(['and', 'or']);
+    expect(keys('a well-known one ...and more. 1.First')).toEqual(['a', 'well', 'known', 'one', 'and', 'more', 'first']);
   });
   it('leaves words with characters inside alone', () => {
     expect(keys('infor\u00ADmation zero\u200Bwidth re\u0301sume\u0301 fine')).toEqual(['fine']);
