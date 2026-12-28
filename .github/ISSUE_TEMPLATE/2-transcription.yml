@@ -30,6 +30,7 @@ body:
         - French (Standard)
         - Portuguese (Brazil)
         - Portuguese (Portugal)
+        - Dutch (Netherlands)
     validations:
       required: true
   - type: dropdown

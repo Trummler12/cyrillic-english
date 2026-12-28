@@ -117,7 +117,7 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     if (own.length === 0 && spelled.length === 0) spelled.push(...(recipe.derive?.(word, (one) => [...forms.get(one) ?? []]) ?? []).flatMap((form) => complete(read!(form, dialect), word) ?? []));
     const [first, second] = recipe.rulesFirst ? [spelled, own] : [own, spelled];
     const chosen = Object.hasOwn(usual, word) ? usual[word]! : null;
-    const all = chosen !== null ? chosen.split('|') : first.length > 0 ? first : second;
+    const all = chosen !== null ? chosen.split('|').map(withStress) : first.length > 0 ? first : second;
     if (all.length === 0) {
       report.missing.push(word);
       continue;
