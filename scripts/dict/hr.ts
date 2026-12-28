@@ -16,7 +16,12 @@ function read(form: string): string | null {
 }
 
 /** Endings and pairs of letters that names and words from English do not have. */
-const CROATIAN = /(?:[bcdfghjklmnprstvz](?:ova|ovi|ovima|ima|ama|om|og|oga|omu|oj|ih|im|ti|la|li|lo|mo|te|ju|ši|ući)|ija|ije|iju|iji|ijom|sko|ska|ski|ske|sku|cija|nje|nja|nju)$|^(?:ne|po|pre|pri|pro|iz|za|na|ob|od|raz|do|u|naj)[bcdfghjklmnprstvz]+[aeiou]|ije|lj|nj[aeiou]|cij|sk[aeou]/;
+const CROATIAN = /(?:[bcdfghjklmnprstvz](?:ova|ovi|ovima|ima|ama|om|og|oga|omu|oj|ih|im|ti|la|li|lo|mo|te|ju|ši|ući)|ija|ije|iju|iji|ijom|sko|ska|ski|ske|sku|cija|nje|nja|nju|ujete|[aiu]jem[o]?|irati|irao|irala|iran[aieo]?|jeti|kao|gao|dao|sao|tao|zao|lao|vao|nao|čki|evi|osti)$|^(?:ne|po|pre|pri|pro|iz|za|na|ob|od|raz|do|u|naj)[bcdfghjklmnprstvz]+[aeiou]|ije|lj|nj[aeiou]|cij|sk[aeou]/;
+
+/** Words that Wiktionary lacks, which could be of another language by their letters, and names in the forms of their cases. */
+const LISTED = `tome htio sletio stanite djeteta drveta isuse isusa amerika amerike ameriku americi afrika afrike afriku africi london londona londonu berlin berlina berlinu moskva moskve moskvi japan japana japanu meksiko meksika meksiku
+krk brač tuđman tuđmana slavonija slavonije dubrovački dubrovačka dubrovačke prijedor dalmacija dalmacije dalmaciji dalmaciju jadran jadrana jadranu tragove znakove poanta poantu koordinate svjedoci zvuci zvukove isprva vjetra satove kabina kabini kabinu klinika klinici kliniku sestara
+osmjeh pravedno blesavo tvrdoglav tvrdoglava instrument generator kompliment laptop mentor subjekt parking pajdo mrtvozornik`;
 
 export const croatian = (): Promise<Dictionaries> => fromWiktionary({
   language: 'Serbo-Croatian', code: 'hr', letters: /^[abcčćdđefghijklmnoprsštuvzž]+$/,
@@ -32,5 +37,5 @@ export const croatian = (): Promise<Dictionaries> => fromWiktionary({
   },
   rulesFirst: true,
   readsNames: true,
-  usual: Object.fromEntries('ja ti mi vi on i a u o s k je su da ne se za na od do iz po bi što kad ako ali kao hrvatska hrvatske hrvatskoj zagreb zagreba zagrebu split splita rijeka rijeke osijek dubrovnik dubrovnika zadar zadra hvar krk brač tesla tesle tuđman tuđmana slavonija slavonije dalmacija dalmacije dubrovački dubrovačka dubrovačke'.split(' ').map((word) => [word, read(word)!])),
+  usual: Object.fromEntries('ja ti mi vi on i a u o s k je su da ne se za na od do iz po bi što kad ako ali kao hrvatska hrvatske hrvatskoj zagreb zagreba zagrebu split splita rijeka rijeke osijek dubrovnik dubrovnika zadar zadra hvar tesla tesle'.split(' ').concat(LISTED.split(/\s+/)).map((word) => [word, read(word)!])),
 });

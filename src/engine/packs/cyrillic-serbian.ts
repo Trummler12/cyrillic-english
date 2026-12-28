@@ -1,4 +1,4 @@
-import { type Grapheme, POLISH_L, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
+import { type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 /** After и, Serbian writes a ј before а, е and у, and Macedonian only before а: "пијано", but "радио". */
 const AFTER_I: Position = 'open';
@@ -30,7 +30,7 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
 
   // A w is в, as in "викенд", but у at the end of a diphthong, as in "шоу".
   { text: 'в', sounds: 'w', notAfter: ['vowel'], penalty: 0.1 },
-  { text: 'у', sounds: 'w', after: ['vowel'], leaves: AFTER_W },
+  { text: 'у', sounds: 'w', after: ['vowel'], leaves: AFTER_W, except: ['id'] },
   { text: 'ев', sounds: 'ə w', notAfter: [AFTER_I], penalty: 0.19 },
 
   { text: 'а', sounds: 'a', notAfter: [AFTER_I] },
@@ -57,7 +57,7 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   { text: 'ји', sounds: 'j i', leaves: AFTER_I },
   { text: 'ји', sounds: 'j ɯ', leaves: AFTER_I, penalty: 0.1 },
   { text: 'ју', sounds: 'j u' },
-  { text: 'ј', sounds: 'j', after: ['vowel'] },
+  { text: 'ј', sounds: 'j', after: ['vowel', AFTER_I] },
 
   // For ü and ö, as in "Минхен" and "Келн".
   { text: 'и', sounds: 'y', leaves: AFTER_I, penalty: 0.2 },
@@ -70,12 +70,21 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   { text: 'е', sounds: 'ɘ', notAfter: [AFTER_I], except: ['en'], penalty: 0.1 },
 ];
 
+/** Croatian is spelled letter by letter: "књига", and "иако" without a ј, as the Latin letters would have one too. */
+export const CROATIAN: readonly Grapheme[] = [
+  { text: 'њи', sounds: 'ɲ i', leaves: AFTER_I, full: true },
+  { text: 'љи', sounds: 'ʎ i', leaves: AFTER_I, full: true },
+  { text: 'а', sounds: 'a', after: [AFTER_I] },
+  { text: 'е', sounds: 'ɛ', after: [AFTER_I] },
+  { text: 'у', sounds: 'u', after: [AFTER_I] },
+];
+
 /** Bulgarian names with "ъ" have an а, as in "Сарнев". */
 export const BULGARIAN_A: Grapheme[] = [{ text: 'а', sounds: 'ɤ', penalty: 0.1 }];
 
 export const cyrillicSerbian: ScriptPack = {
   lang: 'sr-Cyrl',
-  additions: { ...SPANISH_Z, bg: BULGARIAN_A, pl: POLISH_L, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
+  additions: { ...SPANISH_Z, bg: BULGARIAN_A, pl: POLISH_L, hr: CROATIAN, id: MALAY_W, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
   doubled: 'none',
   graphemes: [
     ...southSlavic('је', 'ју'),

@@ -1,4 +1,4 @@
-import { type Grapheme, POLISH_L, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
+import { type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
 
 /** и does not stand before another vowel, where і does. */
 const OPEN: Position = 'open';
@@ -45,7 +45,7 @@ const graphemes: Grapheme[] = [
 
   // An English w is в, as in "вікенд", but у in "шоу" and "браузер" (orthography of 2019, § 124, 131 and 133).
   { text: 'в', sounds: 'w', after: ['start', ...PAIRED, ...HARD], leaves: 'hard', penalty: 0.05 },
-  { text: 'у', sounds: 'w', after: ['vowel', AFTER_J] },
+  { text: 'у', sounds: 'w', after: ['vowel', AFTER_J], except: ['id'] },
 
   { text: 'а', sounds: 'a', notAfter: NO_VOWEL },
   { text: 'а', sounds: 'ɐ', unstressed: true, notAfter: NO_VOWEL },
@@ -98,6 +98,6 @@ const graphemes: Grapheme[] = [
 export const cyrillicUkrainian: ScriptPack = {
   lang: 'uk-Cyrl',
   // As in "де Голль" and "Рено".
-  additions: { ...SPANISH_Z, bg: [{ text: 'и', sounds: 'ɤ', after: [...PAIRED, ...HARD], leaves: OPEN, penalty: 0.1 }], tr: [{ text: 'і', sounds: 'ɯ', after: ['start'], penalty: 0.1 }], pl: POLISH_L, fi: [{ text: 'я', sounds: 'æ', after: [...PAIRED, 'hard'], penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], fr: [{ text: 'е', sounds: 'ə', notAfter: NO_VOWEL, penalty: 0.1 }] },
+  additions: { ...SPANISH_Z, bg: [{ text: 'и', sounds: 'ɤ', after: [...PAIRED, ...HARD], leaves: OPEN, penalty: 0.1 }], tr: [{ text: 'і', sounds: 'ɯ', after: ['start'], penalty: 0.1 }], pl: POLISH_L, id: MALAY_W, fi: [{ text: 'я', sounds: 'æ', after: [...PAIRED, 'hard'], penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], fr: [{ text: 'е', sounds: 'ə', notAfter: NO_VOWEL, penalty: 0.1 }] },
   graphemes,
 };

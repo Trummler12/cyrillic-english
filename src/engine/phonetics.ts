@@ -102,8 +102,8 @@ const NASAL = '\u0303';
 /** Soft consonants that have a letter in many scripts even where no vowel follows. Others are heard as hard ones there. */
 const SOFT: Record<string, string> = { n: 'ɲ', l: 'ʎ', t: 'c', d: 'ɟ' };
 
-/** The sounds of a phoneme, given the first letter of the one after it. */
-function soundsOf(plain: string, next: string): string {
+/** The sounds of a phoneme, given the first letter of the one after it, and which soft consonants the script tells from hard ones even before an i. */
+function soundsOf(plain: string, next: string, softBeforeI?: ReadonlySet<string>): string {
   if (plain.normalize('NFD').includes(NASAL)) return `${soundsOf(plain.normalize('NFD').replaceAll(NASAL, ''), next)} ɴ`;
   const beforeVowel = isVowelLike(next);
   // An i is soft by itself.
@@ -111,7 +111,7 @@ function soundsOf(plain: string, next: string): string {
   // As in "сеньор" and "фамилья", "セニョール" and "ファミリア".
   if (plain === 'ɲ' || plain === 'ʎ' || plain === 'c' || plain === 'ɟ') {
     const hard = { ɲ: 'n', ʎ: 'l', c: 't', ɟ: 'd' }[plain];
-    return beforeI ? hard : beforeVowel ? `${hard} ʝ` : plain;
+    return beforeI ? (softBeforeI?.has(plain) ? plain : hard) : beforeVowel ? `${hard} ʝ` : plain;
   }
   if (plain.endsWith('ʲ')) {
     const hard = plain.slice(0, -1);
@@ -122,7 +122,7 @@ function soundsOf(plain: string, next: string): string {
 }
 
 /** Turns dictionary phonemes into segments. */
-export function toSegments(phonemes: readonly string[]): Segment[] {
+export function toSegments(phonemes: readonly string[], softBeforeI?: ReadonlySet<string>): Segment[] {
   const first = phonemes.findIndex((phoneme) => phoneme.startsWith('ˈ'));
   const stress = first >= 0 ? first : phonemes.findIndex((phoneme) => phoneme.startsWith('ˌ'));
   return phonemes.flatMap((phoneme, at) => {
@@ -130,7 +130,7 @@ export function toSegments(phonemes: readonly string[]): Segment[] {
     const stressed = /^[ˈˌ]/.test(phoneme);
     const long = phoneme.endsWith('ː');
     const next = phonemes[at + 1] ? stripStress(phonemes[at + 1]!).normalize('NFD')[0]! : '';
-    const sounds = soundsOf(plain, next).split(' ');
+    const sounds = soundsOf(plain, next, softBeforeI).split(' ');
     const segments = sounds.map((sound, i): Segment => ({ sound, stressed, main: at === stress && i === 0, long }));
     // Many scripts write a long consonant twice.
     if (!long || isVowelLike(sounds[0]!)) return segments;
