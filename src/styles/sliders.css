@@ -80,19 +80,27 @@
   z-index: 1;
   top: -0.35rem;
   left: calc(0.55rem + (100% - 1.1rem) * var(--at));
-  width: 0.8rem;
+  /* Wider with several parts, so that each can be seen. */
+  --width: calc(0.65rem + 0.15rem * var(--parts));
+  width: var(--width);
   height: 0.55rem;
-  margin-left: -0.4rem;
+  margin-left: calc(var(--width) / -2);
   padding: 0;
   border: 0;
+  background: none;
+}
+/* The parts meet at the tip, so that all have the same area. */
+.mark span {
+  position: absolute;
+  inset: 0 0.1rem;
+  clip-path: polygon(calc(100% * var(--part) / var(--parts)) 0, calc(100% * (var(--part) + 1) / var(--parts)) 0, 50% 100%);
   /* Like text that has no colour of its own. */
   background: currentColor;
-  clip-path: polygon(15% 0, 85% 0, 50% 100%);
 }
-.mark.tinted {
+.mark .tinted {
   background: oklch(0.62 0.2 var(--hue));
 }
-.mark:hover {
+.mark:hover span {
   background: var(--accent);
 }
 .tint {
