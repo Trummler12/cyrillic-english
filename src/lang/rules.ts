@@ -10,6 +10,7 @@ import { dutch } from './nl/index.ts';
 import { polish } from './pl/index.ts';
 import { czech } from './cs/index.ts';
 import { hungarian } from './hu/index.ts';
+import { russian } from './ru/index.ts';
 import type { Word } from './words.ts';
 
 /** The sentence around a word; `at` is its index among the words. */
@@ -44,4 +45,5 @@ export const RULES: Readonly<Record<Language, LanguageRules>> = {
   pl: polish,
   cs: czech,
   hu: hungarian,
+  ru: russian,
 };

@@ -64,13 +64,19 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'thai-standard': thaiStandard,
 };
 
+/** Russian softens every consonant before an e, so that a script without a letter for that loses nothing: "მედვედევ" for "Медведев". */
+function softBeforeE({ graphemes }: ScriptPack): Grapheme[] {
+  if (graphemes.some(({ sounds, softens }) => softens || /ʲ [eɛ]/.test(sounds))) return [];
+  return graphemes.flatMap((one) => (/^(?:[^aeiouɛɔ ]+ )?[eɛ]\u031e?(?: |$)/.test(one.sounds) ? [{ ...one, sounds: one.sounds.replace(/(?=[eɛ])/, 'ʲ ') }] : []));
+}
+
 const used = new Map<string, ScriptPack>();
 /** The script as it is used for a dialect. Always the same object for the same letters, so that results can be kept by it. */
 export function packFor(variant: ScriptVariant, dialect: Dialect): ScriptPack {
   const pack = PACKS[variant];
   const covers = (list: Grapheme['only']): boolean => list!.includes(dialect) || list!.includes(languageOf(dialect));
   const wanted = pack.graphemes.map(({ only, except }) => (!only || covers(only)) && !(except && covers(except)));
-  const added = [...(pack.additions?.[languageOf(dialect)] ?? []), ...(pack.additions?.[dialect] ?? [])];
+  const added = [...(pack.additions?.[languageOf(dialect)] ?? []), ...(pack.additions?.[dialect] ?? []), ...(languageOf(dialect) === 'ru' ? softBeforeE(pack) : [])];
   if (!wanted.includes(false) && !added.length) return pack;
   const key = `${variant} ${wanted.map(Number).join('')} ${added.map(({ text, sounds }) => text + sounds).join()}`;
   let result = used.get(key);

@@ -15,7 +15,7 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   // Words with ng or th, such as "քինգ" and "թինք", are just below 85.
   'armenian-eastern': { en: 83, de: 83, it: 83, es: 83, fr: 83, nl: 83, cs: 80, hu: 83 },
   // There is no letter for a schwa, so that "the" and "a" are just above 80.
-  'bengali-standard': { en: 80, fr: 80, pt: 83, nl: 80, pl: 83, cs: 83, hu: 83 },
+  'bengali-standard': { en: 80, fr: 80, pt: 83, nl: 80, pl: 83, cs: 83, hu: 83, ru: 83 },
   // Words with ng, such as "кинг" and "динг", are just below 85.
   'cyrillic-bulgarian': { en: 83, de: 83, it: 83, es: 83, fr: 83, nl: 83, cs: 80, hu: 83 },
   // For the same reason as Serbian.
@@ -29,24 +29,24 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   // The Italian "e" and the Spanish "he" are just below 85 in most scripts, and the French "un" and "que" just above 80.
   'cyrillic-ukrainian': { it: 83, es: 83, fr: 80, nl: 80, cs: 80, hu: 83 },
   // As in Bengali, "the" and "a" are just above 80.
-  'devanagari-hindi': { en: 80, it: 83, es: 83, fr: 80, pt: 83, nl: 83, pl: 83, cs: 80, hu: 83 },
+  'devanagari-hindi': { en: 80, it: 83, es: 83, fr: 80, pt: 83, nl: 83, pl: 83, cs: 80, hu: 83, ru: 83 },
   // Words with ng or th, such as "კინგ" and "თინკ", are just below 85.
   'georgian-mkhedruli': { en: 83, de: 83, it: 83, es: 83, fr: 83, nl: 83, cs: 80, hu: 83 },
   // Many good spellings are just below 85, such as "δε" for "the", or just above 80, such as "τσάο" for "ciao".
-  'greek-modern': { en: 83, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80 },
+  'greek-modern': { en: 83, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80 },
   // As in Hindi, "the" and "a" are just above 80.
-  'gujarati-standard': { en: 80, it: 83, es: 83, fr: 80, pt: 83, nl: 83, pl: 83, cs: 80, hu: 83 },
+  'gujarati-standard': { en: 80, it: 83, es: 83, fr: 80, pt: 83, nl: 83, pl: 83, cs: 80, hu: 83, ru: 83 },
   // Korean has no f, v, z or th, so even the usual spellings of such words are far from the original.
-  'hangul-korean': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80 },
+  'hangul-korean': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80 },
   // Every consonant without a vowel gets one, so even the usual spellings of loanwords are far from the English sound.
-  'kana-hiragana': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80 },
-  'kana-katakana': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80 },
+  'kana-hiragana': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80 },
+  'kana-katakana': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80 },
   // For the same reason as Telugu.
-  'kannada-standard': { en: 80, fr: 80, pt: 83, nl: 80, pl: 83, cs: 80, hu: 80 },
+  'kannada-standard': { en: 80, fr: 80, pt: 83, nl: 80, pl: 83, cs: 80, hu: 80, ru: 83 },
   // As in Bengali, "the" and "a" are just above 80.
-  'telugu-standard': { en: 80, fr: 80, pt: 83, nl: 80, pl: 83, cs: 80, hu: 80 },
+  'telugu-standard': { en: 80, fr: 80, pt: 83, nl: 80, pl: 83, cs: 80, hu: 80, ru: 83 },
   // A Thai syllable has one consonant at its end, so even the usual spellings of words with more, such as "ไทม์", are far from the original.
-  'thai-standard': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80 },
+  'thai-standard': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80 },
 };
 /** No pair starts below this, however little is respelled then: too much would be of no use to read. */
 export const LOWEST_DEFAULT = 80;
