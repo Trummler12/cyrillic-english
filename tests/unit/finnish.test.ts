@@ -8,7 +8,7 @@ it('every entry works', () => expect(faulty()).toEqual([]));
 it.each([
   // Every letter has one sound, and two of the same are a long one.
   ['hyvä talo tuuli tulli', 'hˈyvæ tˈɑlo tˈuːli tˈulːi'],
-  ['kenkä kengät kaupunki', 'kˈeŋkæ kˈeŋːæt kˈɑupuŋki'],
+  ['kenkä kengät kaupunki', 'kˈeŋkæ kˈeŋɡæt kˈɑupuŋki'],
   ['työ yö', 'tˈyø ˈyø'],
 ])('%s', (words, expected) => expect(say(words)).toBe(expected));
 

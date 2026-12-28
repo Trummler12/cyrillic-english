@@ -26,8 +26,12 @@ export interface Recipe {
   marks?: RegExp;
   /** Forms with a mark for a word that no entry has, given those of other words. */
   derive?: (word: string, formsOf: (word: string) => string[]) => string[];
+  /** The word that one without a pronunciation sounds like, such as the singular of a French plural. */
+  soundsLike?: (word: string) => string | null;
   /** Prefers the rules to Wiktionary, which then only tells which words there are. */
   rulesFirst?: boolean;
+  /** Whether names are spelled as regularly as words, so that the rules may read them too. */
+  readsNames?: boolean;
   /** Words with several readings, of which nearly always one is meant, and those that Wiktionary lacks. Divided by "|" if there are more. */
   usual?: Readonly<Record<string, string>>;
   /** How texts may write a word more simply than dictionaries: "еще" for "ещё". Where that is another word as well, that one counts. */
@@ -48,7 +52,13 @@ const rough = (ipa: string): string => ipa.replaceAll(/[ ˌ]/g, '').replaceAll('
 
 export async function fromWiktionary(recipe: Recipe): Promise<Dictionaries> {
   const { also, alike } = recipe;
-  const listed = (await wordCounts(recipe.code)).slice(0, MOST);
+  // The list has a Turkish "İ" as it is, so that "İyi" and "iyi" are two words, and "izmir" is none.
+  const sums = new Map<string, number>();
+  for (const [word, count] of await wordCounts(recipe.code)) {
+    const small = lower(word, recipe.letters.source);
+    sums.set(small, (sums.get(small) ?? 0) + count);
+  }
+  const listed = [...sums].sort((a, b) => b[1] - a[1]).slice(0, MOST);
   const wanted = new Set(listed.map(([word]) => word));
   const entries = await wiktionary(recipe.language, wanted, { alike, also });
   const more = also ? [...new Set(entries.flatMap(({ word, forms }) => [word, ...forms].map((form) => plain(form, recipe.letters))))].filter((word) => also.test(word) && !wanted.has(word)) : [];
@@ -69,10 +79,12 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
   /** The pronunciations of each word: of words in small letters, and of names, which only count without the former. */
   const found = { small: new Map<string, string[]>(), capital: new Map<string, string[]>() };
   const forms = new Map<string, Set<string>>();
+  const names: (readonly [plain: string, form: string])[] = [];
   for (const { word, pos, ipa, forms: inflected } of entries) {
     if (NO_WORDS.has(pos)) continue;
     const key = small(word);
     if (word === key || pos !== 'name') for (const form of [word, ...inflected]) add(forms, plain(form, letters), small(form));
+    else if (recipe.readsNames) names.push(...[word, ...inflected].map((form) => [plain(form, letters), small(form)] as const));
     if (!letters.test(key)) continue;
     const best = ipa.flatMap(({ text, tags }) => {
       const cost = rank(tags, text);
@@ -88,6 +100,10 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
       break;
     }
   }
+
+  // What Wiktionary says of a name comes first, as with the stress of "İstanbul".
+  const unread = names.filter(([key]) => !forms.has(key) && !found.capital.has(key));
+  for (const [key, form] of unread) add(forms, key, form);
 
   const { alike } = recipe;
   if (alike) {
@@ -124,8 +140,14 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     report.total += count;
     if (without.includes(word) || !letters.test(word)) continue;
     // A name has no say where the same letters are a word.
-    const own = found.small.get(word) ?? (read && forms.has(word) ? [] : found.capital.get(word)) ?? [];
-    const spelled = read ? [...new Set([...forms.get(word) ?? []].flatMap((form) => complete(read(form, dialect), word) ?? []))] : [];
+    let own = found.small.get(word) ?? (read && forms.has(word) ? [] : found.capital.get(word)) ?? [];
+    if (own.length === 0) own = found.small.get(recipe.soundsLike?.(word) ?? '') ?? [];
+    // A form whose stress is known says more than the bare spelling.
+    const written = [...forms.get(word) ?? []];
+    const known = recipe.marks && written.some(isMarked) ? written.filter(isMarked) : written;
+    const spelled = read ? [...new Set(known.flatMap((form) => complete(read(form, dialect), word) ?? []))] : [];
+    // "Россия" also has an entry as a common noun, but one that tells nothing. Short ones are mostly abbreviations.
+    if (word.length > 3 && own.length === 0 && spelled.length === 0) own = found.capital.get(word) ?? [];
     if (own.length > 0 && spelled.length > 0) {
       report.compared += count;
       if (own.some((one) => spelled.some((two) => withoutStress(rough(one)) === withoutStress(rough(two))))) report.agree += count;
@@ -150,6 +172,8 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     if (first.length === 0 && chosen === null) report.read += count;
     report.known += count;
   }
+  // Names that the word list has too rarely or not at all.
+  for (const [word, all] of Object.entries(usual)) if (!dict.has(word)) dict.set(word, all.split('|').map(withStress));
   const percent = (part: number, whole = report.total): string => `${((100 * part) / whole).toFixed(1)} %`;
   console.log(`${dialect}: ${dict.size} words, ${percent(report.known)} of running text, ${percent(report.read)} by the second source, ${percent(report.open)} with several readings`);
   if (report.compared) console.log(`  rules agree for ${percent(report.agree, report.compared)}; not for ${report.differ.slice(0, SHOWN).join(' | ')}`);

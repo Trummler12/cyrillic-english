@@ -43,6 +43,7 @@ function finish(phonemes: string, word: string, dialect: string): string {
 }
 
 const USUAL: Readonly<Record<string, string>> = {
+  madrid: 'm a d ɾ ˈi d', muy: 'm ˈu j',
   no: 'n ˈo', pie: 'p j ˈe', linea: 'l ˈi n e a', libertad: 'l i b e ɾ t ˈa d', verdad: 'b e ɾ d ˈa d', usted: 'u s t ˈe d', inteligente: 'i n t e l i x ˈe n t e', marine: 'm a ɾ ˈi n e', senior: 's ˈe n j o ɾ', prime: 'p ɾ ˈi m e', dr: 'd o k t ˈo ɾ',
 };
 

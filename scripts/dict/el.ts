@@ -49,8 +49,11 @@ export const greek = (): Promise<Dictionaries> => fromWiktionary({
   changes: [[/r/g, 'ɾ'], [/t\.?s/g, 't\u2060s'], [/d\.?z/g, 'd\u2060z']],
   read,
   // The glide is the same sound after voiceless consonants, where only the closest ear tells it apart.
-  finish: (phonemes) => phonemes.replaceAll(/(?<=[ptθfs] )ç(?= ˈ?[aou])/g, 'j'),
+  // K and g stay what they are before e and i. Going by their narrower sound, scripts write a t and a d: "ティエ" for "και".
+  finish: (phonemes) => phonemes.replaceAll(/(?<=[ptθfs] )ç(?= ˈ?[aou])/g, 'j')
+    .replaceAll(/[cɟ](?= ˈ?[ei])/g, (one) => (one === 'c' ? 'k' : 'ɡ')).replaceAll(/[cɟ](?= |$)/g, (one) => (one === 'c' ? 'k j' : 'ɡ j')),
   // Children, not a game; these are not said like the plurals of nouns.
-  usual: { παιδιά: 'p e ð j ˈa', κύρια: 'c ˈi ɾ i a', ίδια: 'ˈi ð i a', αιώνια: 'e ˈo n i a' },
-  derive: (word, formsOf) => (single(word) !== word ? formsOf(single(word)) : []),
+  usual: { παιδιά: 'p e ð j ˈa', κύρια: 'k ˈi ɾ i a', κι: 'k i', ίδια: 'ˈi ð i a', αιώνια: 'e ˈo n i a' },
+  // The spelling also tells how the forms of names are said, such as "Αθήνας", which are not taken from Wiktionary.
+  derive: (word, formsOf) => (single(word) !== word ? formsOf(single(word)) : /[άέήίόύώΐΰ]/.test(word) ? [word] : []),
 });

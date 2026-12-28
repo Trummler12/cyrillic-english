@@ -17,12 +17,15 @@ const letters = reader([
 
 /** The stress is always on the first syllable. */
 function read(form: string): string | null {
-  const phonemes = letters(form);
+  // Without a vowel, only an l or r can make a syllable. Others are abbreviations.
+  const phonemes = /[aeiouyáéěíóúůýlr]/.test(form) ? letters(form) : null;
   return phonemes && stressedAt(assimilated(phonemes, { weak: 'v', h: 'x' }), 0);
 }
 
 const USUAL: Readonly<Record<string, string>> = {
-  i: 'ɪ', v: 'f', z: 'z', s: 's', k: 'k', jsem: 's ɛ m', jsi: 's ɪ', jsme: 's m ɛ', jste: 's t ɛ', jsou: 's o w',
+  i: 'ɪ', v: 'v', z: 'z', s: 's', k: 'k', jsem: 's ɛ m', jsi: 's ɪ', jsme: 's m ɛ', jste: 's t ɛ', jsou: 's o w',
+  // Names that are rare in the subtitles the word list is from.
+  brno: 'b r n ˈo', ostrava: 'ˈo s t r a v a', vltava: 'v l t ˈa v a', česko: 'tʃ ˈɛ s k o', bratislava: 'b r ˈa c ɪ s l a v a', čapek: 'tʃ ˈa p ɛ k', dvořák: 'd v ˈo r̝ aː k', janáček: 'j ˈa n aː tʃ ɛ k',
 };
 
 export const czech = (): Promise<Dictionaries> => fromWiktionary({
@@ -32,7 +35,7 @@ export const czech = (): Promise<Dictionaries> => fromWiktionary({
   dialects: { 'cs-cz': (tags) => (tags.length === 0 ? 0.5 : null) },
   changes: [[/ɦ/g, 'h'], [/r\u031d\u030a?|r\u030a?\u031d/g, 'r\u031d'], [/^\[ˈ?ʔ/, '[ˈ']],
   read,
-  // "Nemůžeš" is "můžeš" with a "not".
-  derive: (word, formsOf) => (word.startsWith('ne') && formsOf(word.slice(2)).length > 0 ? [word] : []),
+  // "Nemůžeš" is "můžeš" with a "not". A word with a letter that hardly any other language has is Czech, and so follows the rules.
+  derive: (word, formsOf) => (/[čďěňřšťůž]/.test(word) || (word.startsWith('ne') && formsOf(word.slice(2)).length > 0) ? [word] : []),
   usual: USUAL,
 });
