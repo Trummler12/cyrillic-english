@@ -9,6 +9,7 @@ import { english } from './dict/en.ts';
 import { italian } from './dict/it.ts';
 import { spanish } from './dict/es.ts';
 import { french } from './dict/fr.ts';
+import { portuguese } from './dict/pt.ts';
 import type { Dictionaries } from './dict/sources.ts';
 
 const BUILDERS: Record<Language, () => Promise<Dictionaries>> = {
@@ -17,6 +18,7 @@ const BUILDERS: Record<Language, () => Promise<Dictionaries>> = {
   it: italian,
   es: spanish,
   fr: french,
+  pt: portuguese,
 };
 
 // The most frequent words as they are, then evenly spaced picks that stand for the words around them.

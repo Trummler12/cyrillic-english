@@ -8,4 +8,5 @@ export const EXAMPLE_WORDS: Readonly<Record<string, readonly string[]>> = {
   it: ['succede', 'miei', 'sia', 'bagno', 'figlia', 'mia', 'stiamo'],
   es: ['mucho', 'iglesia', 'medio', 'muy', 'mayor', 'ella', 'lleva', 'señor'],
   fr: ['pays', 'lien', 'mes', 'fille', 'bonjour', 'bien'],
+  pt: ['reunião', 'venha', 'até', 'tio', 'melhor', 'bom'],
 };

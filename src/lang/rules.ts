@@ -5,6 +5,7 @@ import { english } from './en/index.ts';
 import { italian } from './it/index.ts';
 import { spanish } from './es/index.ts';
 import { french } from './fr/index.ts';
+import { portuguese } from './pt/index.ts';
 import type { Word } from './words.ts';
 
 /** The sentence around a word; `at` is its index among the words. */
@@ -34,4 +35,5 @@ export const RULES: Readonly<Record<Language, LanguageRules>> = {
   it: italian,
   es: spanish,
   fr: french,
+  pt: portuguese,
 };

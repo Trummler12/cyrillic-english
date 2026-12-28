@@ -28,6 +28,8 @@ body:
         - Spanish (Spain)
         - Spanish (Latin America)
         - French (Standard)
+        - Portuguese (Brazil)
+        - Portuguese (Portugal)
     validations:
       required: true
   - type: dropdown
