@@ -106,6 +106,11 @@ const vowels: Grapheme[] = [
     ...both(text, sounds, penalty, [FIRST, FIRST_VOICED, FIRST_S, FIRST_BACK], []).map((grapheme) => (sounds === 'j u' ? grapheme : { ...grapheme, only: ['en'] as const })),
     ...both(text, sounds, penalty, [], BEFORE_J),
   ]),
+  // But not after ñ and the like: "세뇨르".
+  ...J_VOWELS.flatMap(([text, sounds, penalty]) => vowel(text, sounds.replace('j', 'ʝ'), penalty, [FIRST, FIRST_VOICED, FIRST_S, FIRST_BACK])),
+  // Nor is a w its own syllable after k and g only: "부에노스" for "Buenos".
+  ...([['ᅮ아', 'a'], ['ᅮ에', 'e̞'], ['ᅮ이', 'i'], ['ᅮ오', 'o̞']] as const).flatMap(([text, sound]) => (
+    vowel(text, `w ${sound}`, 0.03, [FIRST, FIRST_VOICED, FIRST_S]).map((grapheme) => ({ ...grapheme, except: ['en', 'de'] as const })))),
   // Other languages have an i there, except before u: "이디오트" for "Idiot", but "콤퓨터".
   ...([['ᅵ아', 'a'], ['ᅵ오', 'o̞'], ['ᅵ에', 'e̞']] as const).flatMap(([text, sound]) => (
     vowel(text, `j ${sound}`, 0.03, [FIRST, FIRST_VOICED, FIRST_S, FIRST_BACK]).map((grapheme) => ({ ...grapheme, except: ['en'] as const })))),
@@ -173,6 +178,8 @@ export const hangulKorean: ScriptPack = {
   doubled: 'nasals',
   distinct: true,
   example: '가나다',
+  // An r before a consonant or at the end must not become an l: "바르셀로나" for "Barcelona".
+  additions: { es: ['ɾ', 'r'].map((sounds): Grapheme => ({ text: '르'.normalize('NFD'), sounds, after: NOT_STOPPED, leaves: ROLLED, penalty: 0.14 })) },
   graphemes: ([
     ...firsts, ...vowels, ...lasts, ...alone,
     // "플래시", but "슈러브"; in German always "슈": "멘슈".
@@ -182,7 +189,7 @@ export const hangulKorean: ScriptPack = {
     { text: '므', sounds: 'm', after: NOT_STOPPED, leaves: ADDED, penalty: 0.4 },
     { text: '느', sounds: 'n', after: NOT_STOPPED, leaves: ADDED, penalty: 0.4 },
     // The r of German before a consonant: "카를" for "Karl".
-    { text: '르', sounds: 'ʁ', after: NOT_STOPPED, leaves: ROLLED, penalty: HEARD },
+    ...['ʁ', 'ɾ', 'r'].map((sounds): Grapheme => ({ text: '르', sounds, after: NOT_STOPPED, leaves: ROLLED, penalty: HEARD })),
     // The one of English is dropped there, as in "파트", or read as a vowel, as in "이어".
     { text: '', sounds: 'ɹ', after: OPEN, leaves: LONG, penalty: 0.25, only: DROPS_R },
   ] satisfies Grapheme[] as Grapheme[]).map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })),

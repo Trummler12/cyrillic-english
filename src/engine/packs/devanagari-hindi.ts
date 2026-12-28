@@ -26,6 +26,8 @@ const graphemes: Grapheme[] = [
   ...letter('व', 'w', { notAtEnd: true }),
   ...letter('य', 'j', { notAtEnd: true, only: ['en'] }),
   ...letter('य', 'j', { notAtEnd: true, except: ['en'] }).map((grapheme) => (grapheme.after?.includes(BARE) ? { ...grapheme, penalty: 0.1 } : grapheme)),
+  // But not after ñ and the like: "सेन्योर".
+  ...letter('य', 'ʝ', { notAtEnd: true }).filter(({ after }) => after?.includes(BARE)),
   // The t with a breath and the d of the teeth: "थैंक" and "मदर".
   ...letter('थ', 'θ', { penalty: 0.2 }),
   ...letter('द', 'ð', { penalty: 0.2 }),

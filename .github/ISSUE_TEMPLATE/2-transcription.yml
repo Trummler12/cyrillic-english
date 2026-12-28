@@ -25,6 +25,8 @@ body:
         - English (British)
         - German (Standard)
         - Italian (Standard)
+        - Spanish (Spain)
+        - Spanish (Latin America)
     validations:
       required: true
   - type: dropdown

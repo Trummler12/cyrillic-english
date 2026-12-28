@@ -102,6 +102,8 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
   const dict: Dict = new Map();
   const report = { total: 0, known: 0, read: 0, open: 0, agree: 0, compared: 0, unclear: [] as string[], missing: [] as string[], differ: [] as string[] };
   for (const [word, count] of counts) {
+    // The head of an elision, as in "l'eau", is known to the rules for the page.
+    if (/['’]$/.test(word)) continue;
     report.total += count;
     if (without.includes(word) || !letters.test(word)) continue;
     // A name has no say where the same letters are a word.

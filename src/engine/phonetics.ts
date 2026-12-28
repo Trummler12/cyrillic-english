@@ -59,6 +59,8 @@ const SOUNDS: Record<string, Vowel | Consonant> = {
   j: vowel(1, 0, false, true), w: vowel(1, 1, true, true), ɥ: vowel(1, 0, true, true),
   // What is heard of a j between a soft consonant and a vowel.
   ʲ: vowel(1, 0, false, true),
+  // The j at the end of ɲ and ʎ. It sounds like any other, but scripts that have letters for these sounds write no i there.
+  ʝ: vowel(1, 0, false, true),
 
   p: consonant('lips', 0, 'stop', false), b: consonant('lips', 0, 'stop', true),
   ɸ: consonant('lips', 0, 'fricative', false),
@@ -109,7 +111,7 @@ function soundsOf(plain: string, next: string): string {
   // As in "сеньор" and "фамилья", "セニョール" and "ファミリア".
   if (plain === 'ɲ' || plain === 'ʎ' || plain === 'c' || plain === 'ɟ') {
     const hard = { ɲ: 'n', ʎ: 'l', c: 't', ɟ: 'd' }[plain];
-    return beforeI ? hard : beforeVowel ? `${hard} j` : plain;
+    return beforeI ? hard : beforeVowel ? `${hard} ʝ` : plain;
   }
   if (plain.endsWith('ʲ')) {
     const hard = plain.slice(0, -1);
@@ -140,7 +142,7 @@ export function toSegments(phonemes: readonly string[]): Segment[] {
 
 export const isSound = (sound: string): boolean => sound in SOUNDS;
 export const isVowelLike = (sound: string): boolean => SOUNDS[sound]?.kind === 'vowel';
-export const isGlide = (sound: string): boolean => sound === 'j' || sound === 'w' || sound === 'ɥ' || sound === 'ʲ';
+export const isGlide = (sound: string): boolean => sound === 'j' || sound === 'w' || sound === 'ɥ' || sound === 'ʲ' || sound === 'ʝ';
 
 const MANNER_GAP = 0.45;
 /** Pairs of manners that sound closer than two unrelated ones. */

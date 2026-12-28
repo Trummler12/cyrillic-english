@@ -54,6 +54,7 @@ const graphemes: Grapheme[] = [
 
   { text: 'յ', sounds: 'j', notAfter: CONSONANT, leaves: BEFORE_E },
   { text: 'յ', sounds: 'j', after: CONSONANT, only: ['en'], leaves: BEFORE_E },
+  { text: 'յ', sounds: 'ʝ', after: CONSONANT, leaves: BEFORE_E },
   // Other languages have an i there: "միլիոն", "ռադիո".
   { text: 'ի', sounds: 'j', after: CONSONANT, except: ['en'], leaves: BEFORE_E, penalty: 0.05 },
   { text: 'ե', sounds: 'j ɛ', after: ['start'] },

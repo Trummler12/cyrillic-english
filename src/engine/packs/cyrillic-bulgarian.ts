@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { type Grapheme, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
 
 const APART: Position[] = ['start', 'vowel'];
 /** After й, the letters ю and я stand for it and the vowel together. */
@@ -8,7 +8,7 @@ const CONSONANT: Position[] = ['consonant'];
 const graphemes: Grapheme[] = [
   // е softens a consonant without any sign, and ь stands before о.
   ...['ʲ ɛ', 'ʲ e'].map((sounds): Grapheme => ({ text: 'е', sounds, after: CONSONANT })),
-  ...['ʲ ɔ', 'ʲ o'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: CONSONANT })),
+  ...['ʲ ɔ', 'ʲ o', 'ʝ ɔ', 'ʝ o'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: CONSONANT })),
   { text: 'п', sounds: 'p' },
   { text: 'б', sounds: 'b' },
   { text: 'т', sounds: 't' },
@@ -85,6 +85,7 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicBulgarian: ScriptPack = {
   lang: 'bg-Cyrl',
+  additions: SPANISH_Z,
   doubled: 'none',
   graphemes,
 };

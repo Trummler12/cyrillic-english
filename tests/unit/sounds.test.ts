@@ -20,7 +20,7 @@ it.each([
   ['nʲː ˈa', 'n n ʲ a'],
   // A soft consonant glides into any vowel but i, and keeps a sound of its own before none.
   ['nʲ ˈa', 'n ʲ a'], ['nʲ ˈi', 'n i'], ['d ˈe nʲ', 'd e ɲ'], ['kʲ', 'k'],
-  ['s e ɲ ˈo ɾ', 's e n j o ɾ'], ['k ˈɔ ɲ', 'k ɔ ɲ'],
+  ['s e ɲ ˈo ɾ', 's e n ʝ o ɾ'], ['k ˈɔ ɲ', 'k ɔ ɲ'],
   ['b ˈɔ̃', 'b ɔ ɴ'], ['n ˈɐ̃w̃', 'n ɐ w ɴ'],
 ])('%s has the sounds %s', (ipa, expected) => expect(segments(ipa)).toBe(expected));
 

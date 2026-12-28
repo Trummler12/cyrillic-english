@@ -36,7 +36,7 @@ const graphemes: Grapheme[] = [
   ...letter('వ', 'w').filter(({ atEnd }) => !atEnd), ...letter('య', 'j').filter(({ atEnd }) => !atEnd).flatMap((one): Grapheme[] => {
     const glide = { ...one, leaves: GLIDE };
     // Languages other than English have an i there: "మిలియన్".
-    return one.text.startsWith(NO_VOWEL) ? [{ ...glide, only: ['en'] }, { ...glide, except: ['en'], penalty: 0.1 }] : [glide];
+    return one.text.startsWith(NO_VOWEL) ? [{ ...glide, only: ['en'] }, { ...glide, except: ['en'], penalty: 0.1 }, { ...glide, sounds: 'ʝ' }] : [glide];
   }),
   // There is no z, zh or th: "మ్యూజిక్", "టెలివిజన్", "థ్యాంక్స్".
   ...letter('జ', 'z', 0.2), ...letter('జ', 'ʒ', 0.2), ...letter('థ', 'θ', 0.2), ...letter('ద', 'ð', 0.2),

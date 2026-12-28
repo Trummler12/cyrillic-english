@@ -1,8 +1,9 @@
-import type { ScriptPack } from '../script-pack.ts';
+import { type ScriptPack, SPANISH_Z } from '../script-pack.ts';
 import { southSlavic } from './cyrillic-serbian.ts';
 
 export const cyrillicMacedonian: ScriptPack = {
   lang: 'mk-Cyrl',
+  additions: SPANISH_Z,
   doubled: 'none',
   graphemes: [
     // "Хигиена" and "триумф", where Serbian has "хигијена" and "тријумф".
@@ -16,6 +17,8 @@ export const cyrillicMacedonian: ScriptPack = {
     { text: 'ќ', sounds: 't j', strict: true, penalty: 0.15 },
     { text: 'ѓ', sounds: 'd j', strict: true, penalty: 0.15 },
     { text: 'ќ', sounds: 'c' },
+    { text: 'ќ', sounds: 't ʝ', leaves: 'consonant' },
+    { text: 'ѓ', sounds: 'd ʝ', leaves: 'consonant' },
     { text: 'ѓ', sounds: 'ɟ' },
   ],
 };

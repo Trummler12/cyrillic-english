@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { type Grapheme, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
 
 /** After и, Serbian writes a ј before а, е and у, and Macedonian only before а: "пијано", but "радио". */
 const AFTER_I: Position = 'open';
@@ -20,6 +20,8 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   { text: 'њ', sounds: 'n j', strict: true, penalty: 0.05 },
   // The same before no vowel, as in "Коњ". Other consonants are never soft.
   ...letters({ љ: 'ʎ', њ: 'ɲ' }),
+  // And before any vowel, as in "Ел Нињо".
+  ...['ʝ', 'ʲ'].flatMap((soft) => letters({ љ: `l ${soft}`, њ: `n ${soft}` }).map((one): Grapheme => ({ ...one, leaves: 'consonant' }))),
   { text: 'е', sounds: 'ʲ ɛ', after: CONSONANT, strict: true },
   // As in "банка" and "паркинг".
   { text: 'нк', sounds: 'ŋ k', penalty: 0.1 },
@@ -70,6 +72,7 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
 
 export const cyrillicSerbian: ScriptPack = {
   lang: 'sr-Cyrl',
+  additions: SPANISH_Z,
   doubled: 'none',
   graphemes: [
     ...southSlavic('је', 'ју'),
@@ -78,6 +81,8 @@ export const cyrillicSerbian: ScriptPack = {
     { text: 'ћ', sounds: 't͡ ɕ' },
     { text: 'ђ', sounds: 'd͡ ʑ' },
     { text: 'ћ', sounds: 'c' },
+    { text: 'ћ', sounds: 't ʝ', leaves: 'consonant' },
+    { text: 'ђ', sounds: 'd ʝ', leaves: 'consonant' },
     { text: 'ђ', sounds: 'ɟ' },
     { text: 'ћ', sounds: 't j', strict: true, penalty: 0.15 },
     { text: 'ђ', sounds: 'd j', strict: true, penalty: 0.15 },

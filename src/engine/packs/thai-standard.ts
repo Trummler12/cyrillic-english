@@ -93,7 +93,7 @@ const LASTS: readonly (readonly [string, string, number])[] = [
   ['บ', 'b', 0.1], ['ด', 'd', 0.1], ['ก', 'ɡ', 0.1], ['ฟ', 'f', 0.25], ['ฟ', 'v', 0.3], ['ส', 's', 0.25], ['ซ', 'z', 0.3], ['ธ', 'θ', 0.25], ['ด', 'ð', 0.3],
   ['ช', 't͡ ʃ', 0.25], ['ช', 'ʃ', 0.25], ['จ', 'd͡ ʒ', 0.25], ['ช', 'ʒ', 0.3], ['ล', 'l', 0.2], ['ค', 'x', 0.25], ['ซ', 't͡ s', 0.25],
 ];
-const lasts: Grapheme[] = [{ text: 'ร์', sounds: 'r', after: [OPEN], leaves: CLOSED, except: ['en-gb'], penalty: 0.25 }, ...LASTS.flatMap(([text, sounds, penalty]): Grapheme[] => [
+const lasts: Grapheme[] = [...['r', 'ɾ'].map((sounds): Grapheme => ({ text: 'ร์', sounds, after: [OPEN], leaves: CLOSED, except: ['en-gb'], penalty: 0.25 })), ...LASTS.flatMap(([text, sounds, penalty]): Grapheme[] => [
   { text, sounds, after: text === 'ว' ? [NEEDS, OPEN] : [NEEDS, NEEDS_A, OPEN], leaves: CLOSED, strict: true, penalty },
   // "ไทม์", "แบงก์". Those who know the word may still say them.
   { text: `${text}์`, sounds, after: [CLOSED], leaves: CLOSED, strict: true, penalty: 0.34 },
