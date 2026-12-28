@@ -7,10 +7,7 @@ import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { noteLanguage, Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
 import { createLetterStore } from '../src/engine/letters.ts';
-import { createRareTransliterator } from '../src/engine/rarity.ts';
-import { type Spelling, spellInFirst } from '../src/engine/transliterate.ts';
-import { isPaired, known, type Language, LANGUAGES, matchOf, SCRIPTS } from '../src/shared/catalog.ts';
-import { DEFAULT_RARE } from '../src/shared/config.ts';
+import { loadSpelling, wantedOf } from '../src/engine/wanted.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
 import type { AddressRequest, FrameBubble, LettersRequest, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
@@ -136,10 +133,8 @@ export default defineContentScript({
       if (tooltip) tooltip.showIpa = showIpa;
 
       // Most changes, such as leaving out another site, leave this page as it is.
-      const dialects = new Map(known(languages, LANGUAGES).filter(({ on }) => on).map(({ id, variant }) => [id as Language, variant]));
-      const wantedScripts = known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant, rare = DEFAULT_RARE }) => (
-        { id, variant, rare, // None where the language is not respelled in this script.
-          minMatches: [...dialects].map(([language, dialect]) => (isPaired(pairs, language, id) ? matchOf(matches, dialect, variant) : null)) }));
+      const wantedLetters = wantedOf({ languages, scripts, matches, pairs });
+      const { dialects, scripts: wantedScripts } = wantedLetters;
       const scope = scopeOf(parts);
       const leftOut = framesAround().some((frame) => frame.matches('[translate="no"], .notranslate')
         || closestAcross(frame.parentNode!, `${scope.skipped}, ${scope.kept}`) !== null);
@@ -151,28 +146,19 @@ export default defineContentScript({
         respeller?.setTints(tints);
         return;
       }
-      const loaded = active && await Promise.all([...dialects].map(async ([language, dialect], i) => [language, spellInFirst(
-        (await Promise.all(wantedScripts.map(async ({ id, variant, rare, minMatches }) => {
-          const minMatch = minMatches[i];
-          if (minMatch == null) return [];
-          const { speller, bonuses } = await lettersOf(variant, dialect);
-          return [{ id, minMatch, transliterate: createRareTransliterator(speller, { bonuses, strength: rare, minMatch }) }];
-        }))).flat(),
-      )] as const)).catch((error: unknown) => {
+      const spell = active && await loadSpelling(wantedLetters, lettersOf).catch((error: unknown) => {
         if (!ctx.isInvalid) console.warn('Cyrillic English: a script did not load', error);
         return null;
       });
       // Noted down only now, as another change may have come in and taken over.
       if (turn !== latest) return;
-      if (loaded === null) {
+      if (spell === null) {
         if (!ctx.isInvalid) refreshSoon(RETRY_AFTER);
         return;
       }
       shown = wanted;
       const sameBase = wantedBase === base;
       base = wantedBase;
-      const spellIn = loaded && new Map(loaded);
-      const spell = spellIn && ((language: Language, ipa: string): Spelling | null => spellIn.get(language)!(ipa));
       // Sliders change the spelling several times in a row, and the page should not jump back to its own spelling each time.
       if (spell && respeller && sameBase) {
         respeller.setTints(tints);
