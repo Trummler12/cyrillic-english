@@ -1011,6 +1011,7 @@ test('the introduction respells its example in the script that is picked', async
 
   // Several scripts, as synced from another device, are not to be lost by a click.
   await page.evaluate(() => chrome.storage.sync.set({ scripts: [{ id: 'greek', on: true, variant: 'greek-modern' }, { id: 'thai', on: true, variant: 'thai-standard' }] }));
+  await expect(page.locator('#pick')).toBeHidden();
   await page.reload();
   await expect(words.first()).toBeAttached();
   await expect(page.locator('#pick')).toBeHidden();

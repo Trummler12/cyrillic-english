@@ -87,9 +87,12 @@ test('the extension respells a page, a web component and frames in Firefox', asy
   test.setTimeout(60_000);
   const send = await connect(`${await listening(browser)}/session`);
   await send('session.new', { capabilities: {} });
-  await send('webExtension.install', { extensionData: { type: 'path', path: resolve('.output/firefox-mv3') } });
   // The tab that is open already, as this Firefox never answers a request for a new one.
   const { contexts: [{ context }] } = await send('browsingContext.getTree');
+  await send('webExtension.install', { extensionData: { type: 'path', path: resolve('.output/firefox-mv3') } });
+  const addresses = async (): Promise<string[]> => (await send('browsingContext.getTree')).contexts.map(({ url }: { url: string }) => url);
+  // The introduction.
+  await expect.poll(addresses, { timeout: 20_000 }).toContainEqual(expect.stringMatching(/^moz-extension:.*\/welcome\.html$/));
   await send('browsingContext.navigate', { context, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`, wait: 'complete' });
   const shown = async (): Promise<unknown> => (
     await send('script.evaluate', { expression: SHOWN, target: { context }, awaitPromise: false })).result?.value;

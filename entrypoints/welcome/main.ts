@@ -7,7 +7,7 @@ import { loadSpelling, wantedOf } from '../../src/engine/wanted.ts';
 import { defaultLanguages, known, newScript, type Script, SCRIPTS, startsPaired } from '../../src/shared/catalog.ts';
 import type { LettersRequest, LookupRequest, Pronunciations } from '../../src/shared/messages.ts';
 import { OWN_SCRIPT_NAMES } from '../../src/shared/own-names.ts';
-import { loadSettings, saveSettings } from '../../src/shared/settings.ts';
+import { loadSettings, onSettingsChanged, saveSettings } from '../../src/shared/settings.ts';
 import { byId, localize, translate } from '../../src/ui/dom.ts';
 import { make } from '../../src/ui/make.ts';
 
@@ -66,7 +66,9 @@ byId('scripts').append(...Object.keys(SCRIPTS).sort((a, b) => nameOf(a).localeCo
   const { text, lang } = OWN_SCRIPT_NAMES[id as Script];
   return make('label', {}, radio, make('span', { textContent: nameOf(id) }), make('span', { className: 'own', lang, textContent: text === nameOf(id) ? '' : text }));
 }));
-// Several scripts can only come from another device, and one click here would throw them away.
-byId('pick').hidden = settings.scripts.length > 1;
+// Several scripts come from another device, or from the popup while this page is open. One click here would throw them away.
+const offer = ({ scripts }: typeof settings): void => { byId('pick').hidden = scripts.length > 1; };
+onSettingsChanged(() => void loadSettings().then(offer));
+offer(settings);
 byId<HTMLAnchorElement>('try').href = `https://${own!.id}.wikipedia.org/`;
 await show(chosen[0]?.id ?? 'cyrillic');
