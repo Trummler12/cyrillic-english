@@ -31,5 +31,6 @@ export const croatian = (): Promise<Dictionaries> => fromWiktionary({
     return [base, ...['', 'a', 'o', 'e', 'i', 'ti'].flatMap((ending) => [1, 2].map((cut) => base.slice(0, -cut) + ending))].some((one) => one.length > 2 && one !== word && formsOf(one).length > 0) ? [word] : [];
   },
   rulesFirst: true,
-  usual: Object.fromEntries('ja ti mi vi on i a u o s k je su da ne se za na od do iz po bi što kad ako ali kao hrvatska hrvatske hrvatskoj zagreb zagreba zagrebu split splita rijeka rijeke osijek dubrovnik dubrovnika zadar zadra hvar tesla tesle'.split(' ').map((word) => [word, read(word)!])),
+  readsNames: true,
+  usual: Object.fromEntries('ja ti mi vi on i a u o s k je su da ne se za na od do iz po bi što kad ako ali kao hrvatska hrvatske hrvatskoj zagreb zagreba zagrebu split splita rijeka rijeke osijek dubrovnik dubrovnika zadar zadra hvar krk brač tesla tesle tuđman tuđmana slavonija slavonije dalmacija dalmacije dubrovački dubrovačka dubrovačke'.split(' ').map((word) => [word, read(word)!])),
 });

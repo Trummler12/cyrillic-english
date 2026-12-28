@@ -14,8 +14,9 @@ const dictionaries = new Map<Dialect, Promise<Dictionary>>();
 function getDictionary(dialect: Dialect): Promise<Dictionary> {
   let dictionary = dictionaries.get(dialect);
   if (!dictionary) {
-    dictionary = fetch(browser.runtime.getURL(`/dict/${dialect}.tsv` as '/'))
-      .then((res) => res.text())
+    // The build compresses them, see wxt.config.ts.
+    dictionary = fetch(browser.runtime.getURL(`/dict/${dialect}.tsv.gz` as '/'))
+      .then((res) => new Response(res.body!.pipeThrough(new DecompressionStream('gzip'))).text())
       .then(parseDictionary);
     dictionary.catch(() => dictionaries.delete(dialect));
     dictionaries.set(dialect, dictionary);

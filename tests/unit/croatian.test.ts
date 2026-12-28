@@ -21,6 +21,8 @@ it('is the other alphabet of the same language in Serbian Cyrillic', () => {
 
 it('has an е in Russian after hard and soft consonants', () => expect(spell('cyrillic-russian', 'mjesto ulice')).toBe('мьесто улице'));
 
+it('knows places and people', () => expect(spell('cyrillic-serbian', 'krk dalmacija tuđman')).toBe('крк далмација туђман'));
+
 it('is told from other languages', () => {
   expect(detect('Mačka spava na kauču i ne želi izaći iz kuće.')).toEqual(['hr']);
   expect(detect('Ovo je vrlo dobra knjiga, ali nemam vremena.')).toEqual(['hr']);
