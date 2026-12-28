@@ -31,6 +31,7 @@ body:
         - Portuguese (Brazil)
         - Portuguese (Portugal)
         - Dutch (Netherlands)
+        - Polish (Standard)
     validations:
       required: true
   - type: dropdown

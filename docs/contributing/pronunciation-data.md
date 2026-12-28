@@ -54,6 +54,7 @@ How much of the running words in the list each language covers, and what is spec
 - **French:** 95 %. The rules only fill gaps, as they agree with Wiktionary for 92 % of the words. Words are always stressed at the end, which Wiktionary leaves out. The last consonant is the one before a pause, so "petit" has no t, even in "petit ami". "Plus" and "tous" have two readings each
 - **Portuguese:** 96 % for either accent. Wiktionary has the base words, and the rules read most plurals and forms of verbs (6 % of running text), with 92 % agreement for Brazil and 87 % for Portugal, where vowels without stress vary. Brazil is a mix that most of its speakers would recognise: "cidade" ends in the sound of "jeep", an r at the start is an h, and the one before a consonant is that of São Paulo. Portugal is the accent of Lisbon
 - **Dutch:** 95 %, with the pronunciation of the Netherlands, where g and ch are the same sound. The rules read 8 % of running text, mostly forms and compounds, but agree with Wiktionary for only 80 % of the words, as the spelling does not show the stress. Most differences are that alone, or a vowel that is hardly heard. The n of "-en" is kept, although many speakers drop it
+- **Polish:** 95 %. The rules read 98 % of the words as Wiktionary has them, with the voicing that neighbouring consonants pass on, and fill the gaps (9 %)
 
 ## Sample
 
