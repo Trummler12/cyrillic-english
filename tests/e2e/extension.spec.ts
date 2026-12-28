@@ -674,10 +674,10 @@ test('languages and scripts can be switched off, removed and added again', async
   // With everything on offer in the list, there is nothing to add.
   const languages = popup.locator('#languages');
   await languages.locator('.add').click();
-  const others = await languages.locator('.offers [data-id]').count();
+  const others = await languages.locator('.offers [data-id]:enabled').count();
   for (let added = 1; added <= others; added++) {
     if (added > 1) await languages.locator('.add').click();
-    await languages.locator('.offers [data-id]').first().click();
+    await languages.locator('.offers [data-id]:enabled').first().click();
     await expect(languages.locator('.choices > li')).toHaveCount(added + 1);
   }
   await expect(languages.locator('.add')).toBeHidden();
