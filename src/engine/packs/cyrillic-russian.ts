@@ -96,10 +96,11 @@ const graphemes: Grapheme[] = [
   // As in the German "neue" and "jünger".
   { text: 'е', sounds: 'j ɘ', after: APART, unstressed: true, penalty: 0.1 },
   { text: 'ю', sounds: 'j y', after: APART, penalty: 0.15 },
-  { text: 'ье', sounds: 'j ɛ', after: ANY_CONSONANT },
-  { text: 'ьё', sounds: 'j o', after: ANY_CONSONANT },
-  { text: 'ью', sounds: 'j u', after: ANY_CONSONANT },
-  { text: 'ья', sounds: 'j a', after: ANY_CONSONANT, except: ['de'] },
+  // An и does as well for a whole i after ц and the like, and is the usual one: "национальный".
+  { text: 'ье', sounds: 'j ɛ', after: ANY_CONSONANT, unusual: 1 },
+  { text: 'ьё', sounds: 'j o', after: ANY_CONSONANT, unusual: 1 },
+  { text: 'ью', sounds: 'j u', after: ANY_CONSONANT, unusual: 1 },
+  { text: 'ья', sounds: 'j a', after: ANY_CONSONANT, except: ['de'], unusual: 1 },
   // In German, it should not win for its rare letters where there is a whole i, as in "wir" and "passiert".
   { text: 'ья', sounds: 'j a', after: ANY_CONSONANT, only: ['de'], penalty: 0.1 },
   { text: 'ья', sounds: 'j ə', after: ANY_CONSONANT, unstressed: true },
