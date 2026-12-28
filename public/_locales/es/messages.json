@@ -178,5 +178,13 @@
   "backupBad": { "message": "Este archivo no contiene ajustes de esta extensión." },
   "resetDone": { "message": "Todos los ajustes vuelven a sus valores iniciales y la lista de filtros está vacía." },
   "undone": { "message": "Se han recuperado los ajustes anteriores." },
-  "manageBackup": { "message": "Guardar y restablecer los ajustes" }
+  "manageBackup": { "message": "Guardar y restablecer los ajustes" },
+  "welcomeIntro": { "message": "Aprender a leer otra escritura mientras se navega: las palabras de las páginas web se reescriben según su sonido. Las que la escritura no expresa bien se quedan como están." },
+  "welcomePick": { "message": "¿Qué escritura practicar?" },
+  "welcomeSample": { "message": "La mejor manera de aprender letras nuevas es leerlas todos los días, unas pocas palabras cada vez." },
+  "welcomeHover": { "message": "Al señalar una palabra reescrita se ven la original y su pronunciación." },
+  "welcomeToolbar": { "message": "El icono de la extensión en la barra de herramientas abre los ajustes, como los idiomas, más escrituras y la precisión de los sonidos. Puede estar oculto tras la pieza de puzle." },
+  "welcomeReload": { "message": "Las páginas que ya estaban abiertas deben recargarse una vez." },
+  "welcomePrivate": { "message": "Todo ocurre en el navegador. No se envía ningún texto." },
+  "welcomeTry": { "message": "Probar en Wikipedia" }
 }

@@ -178,5 +178,13 @@
   "backupBad": { "message": "Este arquivo não contém configurações desta extensão." },
   "resetDone": { "message": "Todas as configurações voltaram aos valores iniciais, e a lista de filtros está vazia." },
   "undone": { "message": "As configurações anteriores estão de volta." },
-  "manageBackup": { "message": "Backup e redefinição das configurações" }
+  "manageBackup": { "message": "Backup e redefinição das configurações" },
+  "welcomeIntro": { "message": "Aprender a ler outra escrita enquanto se navega: as palavras das páginas são reescritas pelo som. As que a escrita não expressa bem ficam como estão." },
+  "welcomePick": { "message": "Qual escrita praticar?" },
+  "welcomeSample": { "message": "A melhor maneira de aprender letras novas é ler um pouco todos os dias, poucas palavras de cada vez." },
+  "welcomeHover": { "message": "Apontar para uma palavra reescrita mostra a original e a pronúncia." },
+  "welcomeToolbar": { "message": "O ícone da extensão na barra de ferramentas abre as configurações, como os idiomas, mais escritas e a precisão dos sons. Ele pode estar escondido atrás da peça de quebra-cabeça." },
+  "welcomeReload": { "message": "As páginas que já estavam abertas precisam ser recarregadas uma vez." },
+  "welcomePrivate": { "message": "Tudo acontece no navegador. Nenhum texto é enviado." },
+  "welcomeTry": { "message": "Experimentar na Wikipédia" }
 }

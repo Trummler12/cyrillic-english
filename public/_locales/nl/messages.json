@@ -178,5 +178,13 @@
   "backupBad": { "message": "Dit bestand bevat geen instellingen van deze extensie." },
   "resetDone": { "message": "Alle instellingen hebben weer hun beginwaarde en de lijst met filters is leeg." },
   "undone": { "message": "De vorige instellingen zijn terug." },
-  "manageBackup": { "message": "Back-up en herstel van instellingen" }
+  "manageBackup": { "message": "Back-up en herstel van instellingen" },
+  "welcomeIntro": { "message": "Al surfend een ander schrift leren lezen: woorden op webpagina’s worden naar hun klank herschreven. Woorden die het schrift niet goed kan weergeven, blijven zoals ze zijn." },
+  "welcomePick": { "message": "Welk schrift oefenen?" },
+  "welcomeSample": { "message": "De beste manier om nieuwe letters te leren is ze elke dag te lezen, een paar woorden per keer." },
+  "welcomeHover": { "message": "Wie een herschreven woord aanwijst, ziet het origineel en de uitspraak." },
+  "welcomeToolbar": { "message": "Het pictogram van de extensie in de werkbalk opent de instellingen, zoals de talen, meer schriften en hoe goed de klanken moeten passen. Het kan achter het puzzelstukje verborgen zijn." },
+  "welcomeReload": { "message": "Pagina’s die al open waren, moeten één keer opnieuw worden geladen." },
+  "welcomePrivate": { "message": "Alles gebeurt in de browser. Er wordt geen tekst verstuurd." },
+  "welcomeTry": { "message": "Uitproberen op Wikipedia" }
 }

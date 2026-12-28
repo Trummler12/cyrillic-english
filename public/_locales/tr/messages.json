@@ -178,5 +178,13 @@
   "backupBad": { "message": "Bu dosyada bu uzantının ayarları yok." },
   "resetDone": { "message": "Tüm ayarlar başlangıç değerlerine döndü ve filtre listesi boş." },
   "undone": { "message": "Önceki ayarlar geri geldi." },
-  "manageBackup": { "message": "Ayarları yedekle ve sıfırla" }
+  "manageBackup": { "message": "Ayarları yedekle ve sıfırla" },
+  "welcomeIntro": { "message": "Gezinirken başka bir yazıyı okumayı öğrenin: web sayfalarındaki kelimeler seslerine göre yazılır. Yazının iyi ifade edemediği kelimeler olduğu gibi kalır." },
+  "welcomePick": { "message": "Hangi yazı çalışılsın?" },
+  "welcomeSample": { "message": "Yeni harfleri öğrenmenin en iyi yolu, onları her gün birkaç kelime okumaktır." },
+  "welcomeHover": { "message": "Yeniden yazılmış bir kelimenin üzerine gelince aslı ve okunuşu görünür." },
+  "welcomeToolbar": { "message": "Araç çubuğundaki uzantı simgesi ayarları açar: diller, başka yazılar ve seslerin ne kadar uyması gerektiği. Yapboz parçasının arkasında gizli olabilir." },
+  "welcomeReload": { "message": "Önceden açık olan sayfalar bir kez yenilenmelidir." },
+  "welcomePrivate": { "message": "Her şey tarayıcıda çalışır. Hiçbir metin bir yere gönderilmez." },
+  "welcomeTry": { "message": "Vikipedi’de dene" }
 }

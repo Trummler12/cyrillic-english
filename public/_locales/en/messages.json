@@ -178,5 +178,13 @@
   "backupBad": { "message": "This file holds no settings of this extension." },
   "resetDone": { "message": "All settings are back at their start values, and the list of filters is empty." },
   "undone": { "message": "The previous settings are back." },
-  "manageBackup": { "message": "Back up & reset settings" }
+  "manageBackup": { "message": "Back up & reset settings" },
+  "welcomeIntro": { "message": "Learn to read another script while browsing: words on web pages are respelled by their sound. Words that the script cannot express well stay as they are." },
+  "welcomePick": { "message": "Which script would you like to practise?" },
+  "welcomeSample": { "message": "The best way to learn new letters is to read them every day, a few words at a time." },
+  "welcomeHover": { "message": "Pointing at a respelled word shows the original and its pronunciation." },
+  "welcomeToolbar": { "message": "The icon of the extension in the toolbar opens the settings, such as the languages, more scripts and how closely the sounds must match. It may be hidden behind the puzzle piece." },
+  "welcomeReload": { "message": "Pages that were open before have to be reloaded once." },
+  "welcomePrivate": { "message": "Everything runs in the browser. No text is sent anywhere." },
+  "welcomeTry": { "message": "Try it on Wikipedia" }
 }

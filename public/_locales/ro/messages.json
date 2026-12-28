@@ -178,5 +178,13 @@
   "backupBad": { "message": "Acest fișier nu conține setări ale acestei extensii." },
   "resetDone": { "message": "Toate setările au revenit la valorile inițiale, iar lista de filtre este goală." },
   "undone": { "message": "Setările anterioare au fost restabilite." },
-  "manageBackup": { "message": "Copie de rezervă și resetarea setărilor" }
+  "manageBackup": { "message": "Copie de rezervă și resetarea setărilor" },
+  "welcomeIntro": { "message": "Învățarea altei scrieri în timpul navigării: cuvintele din paginile web sunt rescrise după sunet. Cele pe care scrierea nu le redă bine rămân neschimbate." },
+  "welcomePick": { "message": "Ce scriere să fie exersată?" },
+  "welcomeSample": { "message": "Cel mai bun mod de a învăța litere noi este să le citești în fiecare zi, câteva cuvinte o dată." },
+  "welcomeHover": { "message": "Indicarea unui cuvânt rescris arată originalul și pronunția." },
+  "welcomeToolbar": { "message": "Pictograma extensiei din bara de instrumente deschide setările, precum limbile, alte scrieri și cât de bine trebuie să se potrivească sunetele. Poate fi ascunsă în spatele piesei de puzzle." },
+  "welcomeReload": { "message": "Paginile deschise dinainte trebuie reîncărcate o dată." },
+  "welcomePrivate": { "message": "Totul are loc în browser. Niciun text nu este trimis nicăieri." },
+  "welcomeTry": { "message": "Încearcă pe Wikipedia" }
 }

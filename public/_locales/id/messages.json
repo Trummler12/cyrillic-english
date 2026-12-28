@@ -178,5 +178,13 @@
   "backupBad": { "message": "File ini tidak berisi setelan ekstensi ini." },
   "resetDone": { "message": "Semua setelan kembali ke nilai awal, dan daftar filter kosong." },
   "undone": { "message": "Setelan sebelumnya telah kembali." },
-  "manageBackup": { "message": "Cadangkan & atur ulang setelan" }
+  "manageBackup": { "message": "Cadangkan & atur ulang setelan" },
+  "welcomeIntro": { "message": "Belajar membaca aksara lain sambil menjelajah: kata di halaman web ditulis ulang menurut bunyinya. Kata yang tidak dapat diungkapkan dengan baik oleh aksara itu tetap apa adanya." },
+  "welcomePick": { "message": "Aksara mana yang ingin dilatih?" },
+  "welcomeSample": { "message": "Cara terbaik untuk belajar huruf baru adalah membacanya setiap hari, beberapa kata saja." },
+  "welcomeHover": { "message": "Menunjuk kata yang ditulis ulang menampilkan kata asli dan pengucapannya." },
+  "welcomeToolbar": { "message": "Ikon ekstensi di bilah alat membuka setelan, seperti bahasa, aksara lain, dan seberapa cocok bunyinya. Ikon itu mungkin tersembunyi di balik ikon puzzle." },
+  "welcomeReload": { "message": "Halaman yang sudah terbuka sebelumnya harus dimuat ulang sekali." },
+  "welcomePrivate": { "message": "Semuanya berjalan di browser. Tidak ada teks yang dikirim ke mana pun." },
+  "welcomeTry": { "message": "Coba di Wikipedia" }
 }

@@ -178,5 +178,13 @@
   "backupBad": { "message": "Ce fichier ne contient pas de réglages de cette extension." },
   "resetDone": { "message": "Tous les réglages ont retrouvé leur valeur de départ et la liste des filtres est vide." },
   "undone": { "message": "Les réglages précédents sont rétablis." },
-  "manageBackup": { "message": "Sauvegarder et réinitialiser les réglages" }
+  "manageBackup": { "message": "Sauvegarder et réinitialiser les réglages" },
+  "welcomeIntro": { "message": "Apprendre à lire une autre écriture en naviguant : les mots des pages web sont réécrits selon leur son. Les mots que l’écriture rend mal restent tels quels." },
+  "welcomePick": { "message": "Quelle écriture pratiquer ?" },
+  "welcomeSample": { "message": "Pour apprendre de nouvelles lettres, le mieux est de les lire tous les jours, quelques mots à la fois." },
+  "welcomeHover": { "message": "Pointer un mot réécrit affiche l’original et sa prononciation." },
+  "welcomeToolbar": { "message": "L’icône de l’extension dans la barre d’outils ouvre les réglages, comme les langues, d’autres écritures et la précision des sons. Elle se cache peut-être derrière la pièce de puzzle." },
+  "welcomeReload": { "message": "Les pages déjà ouvertes doivent être rechargées une fois." },
+  "welcomePrivate": { "message": "Tout se passe dans le navigateur. Aucun texte n’est envoyé." },
+  "welcomeTry": { "message": "Essayer sur Wikipédia" }
 }

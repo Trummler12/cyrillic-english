@@ -178,5 +178,13 @@
   "backupBad": { "message": "Questo file non contiene impostazioni di questa estensione." },
   "resetDone": { "message": "Tutte le impostazioni sono tornate ai valori iniziali e l’elenco dei filtri è vuoto." },
   "undone": { "message": "Le impostazioni precedenti sono di nuovo attive." },
-  "manageBackup": { "message": "Backup e ripristino delle impostazioni" }
+  "manageBackup": { "message": "Backup e ripristino delle impostazioni" },
+  "welcomeIntro": { "message": "Imparare a leggere un’altra scrittura navigando: le parole delle pagine web vengono riscritte secondo il loro suono. Quelle che la scrittura non rende bene restano come sono." },
+  "welcomePick": { "message": "Quale scrittura esercitare?" },
+  "welcomeSample": { "message": "Il modo migliore per imparare nuove lettere è leggerle ogni giorno, poche parole alla volta." },
+  "welcomeHover": { "message": "Passando il puntatore su una parola riscritta si vedono l’originale e la pronuncia." },
+  "welcomeToolbar": { "message": "L’icona dell’estensione nella barra degli strumenti apre le impostazioni, come le lingue, altre scritture e la precisione dei suoni. Può essere nascosta dietro il pezzo di puzzle." },
+  "welcomeReload": { "message": "Le pagine già aperte vanno ricaricate una volta." },
+  "welcomePrivate": { "message": "Tutto avviene nel browser. Nessun testo viene inviato." },
+  "welcomeTry": { "message": "Provare su Wikipedia" }
 }

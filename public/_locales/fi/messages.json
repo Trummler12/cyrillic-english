@@ -178,5 +178,13 @@
   "backupBad": { "message": "Tässä tiedostossa ei ole tämän laajennuksen asetuksia." },
   "resetDone": { "message": "Kaikki asetukset ovat taas alkuarvoissaan, ja suodatinluettelo on tyhjä." },
   "undone": { "message": "Aiemmat asetukset ovat taas voimassa." },
-  "manageBackup": { "message": "Asetusten varmuuskopiointi ja palautus" }
+  "manageBackup": { "message": "Asetusten varmuuskopiointi ja palautus" },
+  "welcomeIntro": { "message": "Toisen kirjoitusjärjestelmän lukemista voi opetella selatessa: verkkosivujen sanat kirjoitetaan ääntämyksen mukaan. Sanat, joita kirjoitus ei ilmaise hyvin, jäävät ennalleen." },
+  "welcomePick": { "message": "Mitä kirjoitusta harjoitellaan?" },
+  "welcomeSample": { "message": "Uudet kirjaimet oppii parhaiten, kun niitä lukee joka päivä muutaman sanan kerrallaan." },
+  "welcomeHover": { "message": "Osoittimen vieminen muunnetun sanan päälle näyttää alkuperäisen ja ääntämyksen." },
+  "welcomeToolbar": { "message": "Laajennuksen kuvake työkalupalkissa avaa asetukset, kuten kielet, muut kirjoitukset ja äänteiden vaaditun vastaavuuden. Se voi olla piilossa palapelin palan takana." },
+  "welcomeReload": { "message": "Jo aiemmin avatut sivut on ladattava kerran uudelleen." },
+  "welcomePrivate": { "message": "Kaikki tapahtuu selaimessa. Tekstiä ei lähetetä minnekään." },
+  "welcomeTry": { "message": "Kokeile Wikipediassa" }
 }
