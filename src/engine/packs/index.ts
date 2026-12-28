@@ -70,10 +70,11 @@ export function packFor(variant: ScriptVariant, dialect: Dialect): ScriptPack {
   const pack = PACKS[variant];
   const covers = (list: Grapheme['only']): boolean => list!.includes(dialect) || list!.includes(languageOf(dialect));
   const wanted = pack.graphemes.map(({ only, except }) => (!only || covers(only)) && !(except && covers(except)));
-  if (!wanted.includes(false)) return pack;
-  const key = `${variant} ${wanted.map(Number).join('')}`;
+  const added = [...(pack.additions?.[languageOf(dialect)] ?? []), ...(pack.additions?.[dialect] ?? [])];
+  if (!wanted.includes(false) && !added.length) return pack;
+  const key = `${variant} ${wanted.map(Number).join('')} ${added.map(({ text, sounds }) => text + sounds).join()}`;
   let result = used.get(key);
-  if (!result) used.set(key, (result = { ...pack, graphemes: pack.graphemes.filter((_, i) => wanted[i]) }));
+  if (!result) used.set(key, (result = { ...pack, graphemes: [...pack.graphemes.filter((_, i) => wanted[i]), ...added] }));
   return result;
 }
 

@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { type Grapheme, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
 
 /** и does not stand before another vowel, where і does. */
 const OPEN: Position = 'open';
@@ -82,6 +82,7 @@ const graphemes: Grapheme[] = [
   { text: 'й', sounds: 'j', after: [...APART, OPEN, AFTER_J], leaves: AFTER_J },
   // As in "каньйон" and "район".
   { text: 'ьйо', sounds: 'j ɔ', after: PAIRED },
+  ...['ʝ ɔ', 'ʝ o'].map((sounds): Grapheme => ({ text: 'ьйо', sounds, after: PAIRED })),
   { text: 'йо', sounds: 'j ɔ', after: HARD },
   ...([
     ['є', 'j ɛ', false], ['є', 'j e', true], ['ї', 'j i', false],
@@ -96,5 +97,6 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicUkrainian: ScriptPack = {
   lang: 'uk-Cyrl',
+  additions: SPANISH_Z,
   graphemes,
 };

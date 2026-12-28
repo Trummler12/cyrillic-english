@@ -77,7 +77,12 @@ export interface ScriptPack {
   doubled?: 'none' | 'nasals' | 'single';
   /** Whether words with several vowels carry a mark on the stressed one. */
   accented?: boolean;
+  /** What only the names and loanwords from one language have. It is no part of the script by itself, unlike graphemes with `only`. */
+  additions?: Partial<Record<Language | Dialect, readonly Grapheme[]>>;
 }
 
 /** Languages whose r before a consonant is a vowel or not heard at all, as in "park" and "Park". Others roll it. */
 export const DROPS_R: Grapheme['only'] = ['en', 'de'];
+
+/** For Cyrillic, as in "Сарагоса": Spanish z is always given by its other pronunciation. */
+export const SPANISH_Z: ScriptPack['additions'] = { es: [{ text: 'с', sounds: 'θ', penalty: 0.15 }] };

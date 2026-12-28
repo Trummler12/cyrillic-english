@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { type Grapheme, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
 
 /** After й, where an э would only spell out what е says by itself. */
 const AFTER_J: Position = '~after-j';
@@ -67,6 +67,8 @@ const graphemes: Grapheme[] = [
   { text: 'э', sounds: 'ɘ', after: APART, unstressed: true, penalty: 0.15 },
   // After a consonant that is soft in the source as well, no other letter would do.
   ...Object.entries({ 'ʲ ɛ': 'е', 'ʲ o': 'ё', 'ʲ ɔ': 'ё' }).map(([sounds, text]): Grapheme => ({ text, sounds, after: PAIRED })),
+  // As in "сеньор" and "каньон".
+  ...['ʝ o', 'ʝ ɔ'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: PAIRED })),
   // As in the Turkish "Йылмаз".
   { text: 'ы', sounds: 'ɯ', after: [...APART, ...PAIRED] },
   // ч and щ are always soft, so nothing changes there.
@@ -104,6 +106,7 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicRussian: ScriptPack = {
   lang: 'ru-Cyrl',
+  additions: SPANISH_Z,
   graphemes: graphemes.flatMap((one) => (one.text.startsWith('э') && one.after?.includes(AFTER_J)
     ? [{ ...one, notAfter: [AFTER_J] }, { ...one, after: [AFTER_J], penalty: (one.penalty ?? 0) + 0.2 }]
     : [one])),

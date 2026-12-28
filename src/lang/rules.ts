@@ -3,6 +3,7 @@ import { german } from './de/index.ts';
 import type { Dictionary } from './dictionary.ts';
 import { english } from './en/index.ts';
 import { italian } from './it/index.ts';
+import { spanish } from './es/index.ts';
 import type { Word } from './words.ts';
 
 /** The sentence around a word; `at` is its index among the words. */
@@ -30,4 +31,5 @@ export const RULES: Readonly<Record<Language, LanguageRules>> = {
   en: english,
   de: german,
   it: italian,
+  es: spanish,
 };

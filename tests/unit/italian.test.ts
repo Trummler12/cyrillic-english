@@ -35,5 +35,5 @@ it('is spelled as loanwords and names from Italian are', () => {
 it('is told from other languages', () => {
   expect(detect("Il gatto dorme sul divano e non vuole uscire dalla casa.")).toEqual(['it']);
   expect(detect("L'università è stata fondata nel 1088 dagli studenti.")).toEqual(['it']);
-  expect(detect('El gato duerme en el sofá y no quiere salir de la casa.')).toEqual([]);
+  expect(detect('El gato duerme en el sofá y no quiere salir de la casa.')).not.toContain('it');
 });
