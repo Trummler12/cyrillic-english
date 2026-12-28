@@ -1,5 +1,15 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { defineConfig } from 'wxt';
+
+/** Compressed, the dictionaries take a fifth of the space, which counts once the extension is installed. */
+function compressed(source: string, name: string): string {
+  const target = resolve('node_modules/.cache/cyrillic-english/dict', name);
+  mkdirSync(resolve(target, '..'), { recursive: true });
+  writeFileSync(target, gzipSync(readFileSync(source), { level: 9 }));
+  return target;
+}
 
 export default defineConfig({
   manifestVersion: 3,
@@ -8,6 +18,11 @@ export default defineConfig({
     // The licence asks to come along with every copy.
     'build:publicAssets': (_, files) => {
       files.push({ absoluteSrc: resolve('LICENSE'), relativeDest: 'LICENSE.txt' });
+      for (const file of files) {
+        if (!('absoluteSrc' in file) || !/^dict[\\/].*\.tsv$/.test(file.relativeDest)) continue;
+        file.relativeDest += '.gz';
+        file.absoluteSrc = compressed(file.absoluteSrc, file.relativeDest.slice('dict/'.length));
+      }
     },
   },
   manifest: ({ browser }) => ({
