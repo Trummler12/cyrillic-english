@@ -23,8 +23,10 @@ const first = (text: string, sounds: string, penalty = 0): Grapheme =>
 
 export const firsts: Grapheme[] = [
   ...Object.entries({
-    บ: 'b', ด: 'd', ก: 'ɡ', พ: 'p', ท: 't', ค: 'k', ฟ: 'f', ซ: 's', ฮ: 'h', จ: 'd͡ ʒ', ม: 'm', น: 'n', ล: 'l', ร: 'r', ย: 'j', ว: 'w',
+    บ: 'b', ด: 'd', ก: 'ɡ', พ: 'p', ท: 't', ค: 'k', ฟ: 'f', ซ: 's', ฮ: 'h', จ: 'd͡ ʒ', ม: 'm', น: 'n', ล: 'l', ร: 'r', ว: 'w',
   }).map(([text, sounds]) => first(text, sounds)),
+  // The j of a diphthong stays with its vowel: "โอไฮโอ". Other languages have few of them.
+  { ...first('ย', 'j'), only: ['en', 'de'], unusual: 2 }, { ...first('ย', 'j'), except: ['en', 'de'] },
   first('ช', 't͡ ʃ'), first('ช', 'ʃ', 0.15), first('ช', 'ʒ', 0.25),
   first('ว', 'v', 0.15), first('ซ', 'z', 0.15), first('ธ', 'θ', 0.25), first('ด', 'ð', 0.25), first('ซ', 't͡ s', 0.2), first('ค', 'x', 0.2),
   // Two consonants that are read together.
@@ -44,7 +46,8 @@ export const firsts: Grapheme[] = [
 /** A vowel after a first consonant and by itself, where อ holds its place. */
 export const vowel = (text: string, sounds: string, leaves: Position = OPEN, limits: Partial<Grapheme> = {}): Grapheme[] => [
   { text, sounds, after: [FIRST], leaves, full: true, strict: true, ...limits },
-  { text: `${ONSET}อ${text}`, sounds, after: DONE, leaves, full: true, strict: true, ...limits },
+  // A syllable rather begins with a consonant, if there is one: "มายองเนส".
+  { text: `${ONSET}อ${text}`, sounds, after: DONE, leaves, full: true, strict: true, unusual: 1, ...limits },
 ];
 /** Forms with and without a consonant after them. */
 const short = (closed: string, open: string, sounds: string, penalty = 0): Grapheme[] => [

@@ -20,6 +20,10 @@ export type Speller = (worth?: Worth) => Transliterator;
 
 // Prefers one letter over two that sound the same.
 const LETTER_COST = 1e-6;
+// Far too little to change a match, but more than rounding does.
+const UNUSUAL_COST = 1e-9;
+/** The same amounts, added in another order, give sums that differ by less than this. Of equal ways, the first one found stays. */
+const ROUNDING = 1e-12;
 const ACUTE = '\u0301';
 
 export function createTransliterator(pack: ScriptPack): Transliterator {
@@ -90,6 +94,7 @@ export function createSpeller(pack: ScriptPack): Speller {
       sounds.reduce((sum, sound, k) => sum + distance(sound, covered[k]!.sound) ** 2, 0) +
       (grapheme.softens ? softening(covered[0]!.sound) ** 2 : 0) +
       (grapheme.penalty ?? 0) ** 2 +
+      UNUSUAL_COST * (grapheme.unusual ?? 0) +
       LETTER_COST * grapheme.text.length;
     const text = pack.accented && covered.some(({ main }) => main) ? grapheme.text + ACUTE : grapheme.text;
     const vowels = !grapheme.joins && sounds.some(isVowelLike) ? 1 : 0;
@@ -101,7 +106,7 @@ export function createSpeller(pack: ScriptPack): Speller {
     if (!pack.distinct) return options;
     const best = new Map<string, Option>();
     for (const option of options) {
-      if (option.cost < (best.get(option.kind)?.cost ?? Infinity)) best.set(option.kind, option);
+      if (option.cost + ROUNDING < (best.get(option.kind)?.cost ?? Infinity)) best.set(option.kind, option);
     }
     return [...best.values()];
   }
@@ -136,7 +141,7 @@ export function createSpeller(pack: ScriptPack): Speller {
       for (const { grapheme, leaves, text, vowels, cost } of optionsFor(key.slice(key.indexOf(' ') + 1), run)) {
         if (!allowed(grapheme, position) || (last ? grapheme.notAtEnd : grapheme.atEnd)) continue;
         const rank = cost - [...grapheme.text].reduce((sum, letter) => sum + (worth[letter] ?? 0), 0);
-        if (rank < (steps.get(leaves)?.rank ?? Infinity)) steps.set(leaves, { text, vowels, cost, rank, leaves });
+        if (rank + ROUNDING < (steps.get(leaves)?.rank ?? Infinity)) steps.set(leaves, { text, vowels, cost, rank, leaves });
       }
       return [...steps.values()];
     });
@@ -158,7 +163,7 @@ export function createSpeller(pack: ScriptPack): Speller {
           const name = names.slice(i, i + length).join(' ');
           for (const [position, base] of best[i]!) {
             for (const { text, vowels, cost, rank, leaves } of stepsFor(`${position}${last ? '$' : ''} ${name}`, position, run, last)) {
-              if (base.rank + rank < (ways.get(leaves)?.rank ?? Infinity)) {
+              if (base.rank + rank + ROUNDING < (ways.get(leaves)?.rank ?? Infinity)) {
                 ways.set(leaves, { text: base.text + text, vowels: base.vowels + vowels, cost: base.cost + cost, rank: base.rank + rank });
               }
             }
@@ -166,7 +171,7 @@ export function createSpeller(pack: ScriptPack): Speller {
         }
       }
 
-      const done = [...best[segments.length]!.values()].sort((a, b) => a.rank - b.rank)[0];
+      const done = [...best[segments.length]!.values()].reduce<Way | undefined>((least, way) => (least && least.rank <= way.rank + ROUNDING ? least : way), undefined);
       if (!done || segments.length === 0) return null;
       return { text: finish(done.text, done.vowels), match: 1 - Math.sqrt(done.cost / segments.length) };
     };
