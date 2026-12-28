@@ -15,7 +15,9 @@ To respell words, the extension reads the text of the web pages that are open. T
 | Settings: languages, scripts, sliders, colours, and which parts of a page are respelled | In the storage of the browser for synced settings. If syncing is switched on there, the browser carries them over to other devices of the same account, by the service of its maker (such as Google or Mozilla) |
 | The list of pages and sites that are left out, and whether the popup explains its settings | On this device only |
 
-Neither is visible to the developer. Removing the extension deletes what is stored on the device.
+All of this can be saved to a file on the settings page. Such a file only comes about on request, and lies where it was saved.
+
+None of it is visible to the developer. Removing the extension deletes what is stored on the device.
 
 ## Permissions
 

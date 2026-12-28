@@ -27,7 +27,7 @@ To be copied into the forms of the [Chrome Web Store](https://chrome.google.com/
 - **`storage`:** Keeps the settings, such as the chosen languages and scripts and the pages that are left out
 - **Host permissions (all sites):** The extension replaces words in the text of the page that is being read, which can be any page. It has to read that text to find the words, and does so on the device only
 - **Remote code:** No. All code and all dictionaries are part of the package
-- **Data usage:** None of the kinds of data listed there is collected, as the text of pages never leaves the browser. All three statements at the end apply
+- **Data usage:** "Website content", and nothing else. The text of pages never leaves the browser, but the [rules](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq) want data named that is only handled on the device too. The description and the privacy policy say that this is so. All three statements at the end apply
 - **Privacy policy:** <https://github.com/Trummler12/cyrillic-english/blob/main/docs/privacy.md>
 
 Category: Education. Language: English; the extension brings its short description and its interface in 21 locales by itself.
