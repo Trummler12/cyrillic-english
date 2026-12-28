@@ -19,7 +19,8 @@ const letters = reader([
 
 /** The stress is on the last syllable but one. */
 function read(form: string): string | null {
-  const phonemes = letters(form);
+  // An abbreviation is spelled out.
+  const phonemes = /[aeiouyąęó]/.test(form) ? letters(form) : null;
   // "Bym" and "byśmy" do not count, so that the stress is one or two syllables further ahead.
   const extra = /(?:ł|l[aioy]?|ła|ło|ły)by(?:m|ś|śmy|ście)?$/.test(form) ? (/by(?:śmy|ście)$/.test(form) ? 2 : 1) : /[lł][iy](?:śmy|ście)$/.test(form) ? 1 : 0;
   return phonemes && stressedAt(assimilated(phonemes, { weak: 'v', follows: 'v ʐ' }), -2 - extra);
