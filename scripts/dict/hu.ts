@@ -20,7 +20,8 @@ const JOINED: readonly (readonly [RegExp, string])[] = [
 
 /** The stress is always on the first syllable. */
 function read(form: string): string | null {
-  const plain = letters(form);
+  // An abbreviation is spelled out.
+  const plain = /[aeiouáéíóöőúüű]/.test(form) ? letters(form) : null;
   const phonemes = plain && JOINED.reduce((text, [from, to]) => text.replace(from, to), plain);
   return phonemes && stressedAt(assimilated(phonemes, { weak: 'v', final: false }), 0);
 }
