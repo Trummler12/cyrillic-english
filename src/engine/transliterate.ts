@@ -72,6 +72,7 @@ export function createSpeller(pack: ScriptPack): Speller {
   });
   const byLength = Map.groupBy(graphemes, ({ sounds }) => sounds.length);
   const lengths = [...byLength.keys()];
+  const softBeforeI = new Set(graphemes.flatMap(({ sounds: [first, second] }) => (second === 'i' && 'ɲʎ'.includes(first!) ? [first!] : [])));
 
   // Comparing sounds is the slow part, and words share most of their short runs of sounds. Each length
   // is looked up by itself, as runs that are longer than needed would hardly ever come up again.
@@ -136,7 +137,7 @@ export function createSpeller(pack: ScriptPack): Speller {
     });
 
     return (ipa) => {
-      const segments = toSegments(parseIpa(ipa)).filter(({ twin }) => !twin || staysDouble(twin));
+      const segments = toSegments(parseIpa(ipa), softBeforeI).filter(({ twin }) => !twin || staysDouble(twin));
       const names = segments.map(({ sound, stressed, main, long, twin }) => sound + (twin ? '+' : '') + (main ? "'" : stressed ? ',' : '') + (long ? ':' : ''));
       // The best way to each point, one for every kind of letter that can precede it.
       const best = Array.from({ length: segments.length + 1 }, () => new Map<Position, Way>());

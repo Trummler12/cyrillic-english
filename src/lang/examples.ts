@@ -21,4 +21,5 @@ export const EXAMPLE_WORDS: Readonly<Record<string, readonly string[]>> = {
   bg: ['решение', 'пътя', 'пия', 'видя', 'моя', 'здравей'],
   ro: ['linia', 'fie', 'fiu', 'cel', 'viață', 'ceai'],
   sk: ['mene', 'môj', 'majú', 'káva', 'dobrý', 'ľudia'],
+  hr: ['smijemo', 'negdje', 'bio', 'koju', 'iako', 'naših'],
 };

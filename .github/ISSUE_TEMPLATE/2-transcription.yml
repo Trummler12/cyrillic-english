@@ -42,6 +42,7 @@ body:
         - Bulgarian (Standard)
         - Romanian (Standard)
         - Slovak (Standard)
+        - Croatian (Standard)
     validations:
       required: true
   - type: dropdown
