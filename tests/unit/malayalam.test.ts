@@ -29,6 +29,8 @@ describe('Malayalam', () => {
     ['a sign for au', 'h ˈaʊ s', 'ഹൗസ്'],
     ['no r before l', 'w ˈɜː ɹ l d', 'വേൾഡ്'],
     ['no sign for the last a', 'k ˈæ n ə d ə', 'കാനഡ'],
+    ['a double ത at the end', 's ˈaʊ θ', 'സൗത്ത്'],
+    ['a single one after another consonant', 's ˈɪ k s θ', 'സിക്സ്ത്'],
     ['ത്സ for a German z', 'ts ˈaɪ t', 'ത്സൈറ്റ്', 'de-de'],
     ['യൂ for ü', 'm ˈyː d ə', 'മ്യൂഡ', 'de-de'],
   ] as [string, string, string, Dialect?][])('%s: %s', (_rule, ipa, expected, dialect) => {
