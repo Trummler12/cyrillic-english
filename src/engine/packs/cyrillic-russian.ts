@@ -23,8 +23,8 @@ const graphemes: Grapheme[] = [
   { text: 'х', sounds: 'x' },
   { text: 'ц', sounds: 't͡ s', leaves: 'hard' },
   { text: 'ч', sounds: 't͡ ɕ', leaves: 'soft' },
-  // Held longer than an English consonant, so ш is the usual spelling.
-  { text: 'щ', sounds: 'ɕ', leaves: 'soft', penalty: 0.15 },
+  // Held longer than an English consonant, so ш is the usual spelling. Turkish names never have щ: "Шехир".
+  { text: 'щ', sounds: 'ɕ', leaves: 'soft', penalty: 0.15, except: ['tr'] },
   { text: 'м', sounds: 'm' },
   { text: 'н', sounds: 'n' },
   { text: 'л', sounds: 'l' },

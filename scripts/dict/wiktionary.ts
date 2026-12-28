@@ -5,6 +5,7 @@ import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { createGzip, gunzipSync } from 'node:zlib';
+import { lower } from '../../src/lang/words.ts';
 
 /** A word of Wiktionary, as far as it says how it sounds or which forms it has. */
 export interface Entry {
@@ -56,7 +57,7 @@ async function reduce(language: string, wanted: (word: string) => boolean, file:
     const { word, pos = '', sounds = [], forms = [] } = JSON.parse(line) as Source;
     if (!word || /\s/.test(word)) continue;
     const ipa = sounds.flatMap(({ ipa: text, tags = [], note }) => (text ? [{ text, tags: note ? [...tags, note] : tags }] : []));
-    const isWanted = (form: string): boolean => wanted(form.toLowerCase()) || wanted(unmarked(form).toLowerCase());
+    const isWanted = (form: string): boolean => wanted(form.toLowerCase()) || wanted(lower(form, 'ı')) || wanted(unmarked(form).toLowerCase());
     const inflected = [...new Set(forms.flatMap(({ form = '', tags = [] }) => (isWanted(form) && !tags.includes('romanization') ? [form] : [])))];
     if (inflected.length === 0 && !isWanted(word)) continue;
     if (!zip.write(`${JSON.stringify({ word, pos, ipa, forms: inflected } satisfies Entry)}\n`)) await once(zip, 'drain');

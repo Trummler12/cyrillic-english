@@ -1,3 +1,4 @@
+import { lower } from '../../src/lang/words.ts';
 import { withoutStress } from '../../src/lang/dictionary.ts';
 import { type Changes, toPhonemes, withStress } from './convert.ts';
 import { type Dict, type Dictionaries, wordCounts } from './sources.ts';
@@ -29,6 +30,8 @@ export interface Recipe {
   soundsLike?: (word: string) => string | null;
   /** Prefers the rules to Wiktionary, which then only tells which words there are. */
   rulesFirst?: boolean;
+  /** Whether names are spelled as regularly as words, so that the rules may read them too. */
+  readsNames?: boolean;
   /** Words with several readings, of which nearly always one is meant, and those that Wiktionary lacks. Divided by "|" if there are more. */
   usual?: Readonly<Record<string, string>>;
   /** How texts may write a word more simply than dictionaries: "еще" for "ещё". Where that is another word as well, that one counts. */
@@ -49,7 +52,13 @@ const rough = (ipa: string): string => ipa.replaceAll(/[ ˌ]/g, '').replaceAll('
 
 export async function fromWiktionary(recipe: Recipe): Promise<Dictionaries> {
   const { also, alike } = recipe;
-  const listed = (await wordCounts(recipe.code)).slice(0, MOST);
+  // The list has a Turkish "İ" as it is, so that "İyi" and "iyi" are two words, and "izmir" is none.
+  const sums = new Map<string, number>();
+  for (const [word, count] of await wordCounts(recipe.code)) {
+    const small = lower(word, recipe.letters.source);
+    sums.set(small, (sums.get(small) ?? 0) + count);
+  }
+  const listed = [...sums].sort((a, b) => b[1] - a[1]).slice(0, MOST);
   const wanted = new Set(listed.map(([word]) => word));
   const entries = await wiktionary(recipe.language, wanted, { alike, also });
   const more = also ? [...new Set(entries.flatMap(({ word, forms }) => [word, ...forms].map((form) => plain(form, recipe.letters))))].filter((word) => also.test(word) && !wanted.has(word)) : [];
@@ -62,6 +71,7 @@ export async function fromWiktionary(recipe: Recipe): Promise<Dictionaries> {
 function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], counts: Dictionaries['counts']): Dict {
   const { letters, changes, finish, read, usual = {}, without = [] } = recipe;
   const rank = recipe.dialects[dialect]!;
+  const small = (text: string): string => lower(text, letters.source);
   const complete = (phonemes: string | null, word: string): string | null => {
     const result = phonemes && (finish ? finish(phonemes, word, dialect) : phonemes);
     return result && withStress(result);
@@ -69,10 +79,12 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
   /** The pronunciations of each word: of words in small letters, and of names, which only count without the former. */
   const found = { small: new Map<string, string[]>(), capital: new Map<string, string[]>() };
   const forms = new Map<string, Set<string>>();
+  const names: (readonly [plain: string, form: string])[] = [];
   for (const { word, pos, ipa, forms: inflected } of entries) {
     if (NO_WORDS.has(pos)) continue;
-    const key = word.toLowerCase();
-    if (word === key || pos !== 'name') for (const form of [word, ...inflected]) add(forms, plain(form, letters), form.toLowerCase());
+    const key = small(word);
+    if (word === key || pos !== 'name') for (const form of [word, ...inflected]) add(forms, plain(form, letters), small(form));
+    else if (recipe.readsNames) names.push(...[word, ...inflected].map((form) => [plain(form, letters), small(form)] as const));
     if (!letters.test(key)) continue;
     const best = ipa.flatMap(({ text, tags }) => {
       const cost = rank(tags, text);
@@ -88,6 +100,10 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
       break;
     }
   }
+
+  // What Wiktionary says of a name comes first, as with the stress of "İstanbul".
+  const unread = names.filter(([key]) => !forms.has(key) && !found.capital.has(key));
+  for (const [key, form] of unread) add(forms, key, form);
 
   const { alike } = recipe;
   if (alike) {
@@ -107,10 +123,10 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     }
     for (const { word, pos, forms: inflected } of entries) {
       if (NO_WORDS.has(pos)) continue;
-      for (const text of [...forms.get(word.toLowerCase()) ?? []]) {
+      for (const text of [...forms.get(small(word)) ?? []]) {
         for (const form of inflected) {
           const moved = isMarked(form) ? null : carryOver(text, form);
-          if (moved) add(forms, form.toLowerCase(), moved);
+          if (moved) add(forms, small(form), moved);
         }
       }
     }
@@ -172,7 +188,7 @@ const isMarked = (text: string): boolean => /[\u0300\u0301]/.test(text.normalize
 
 /** The spelling that texts have, for a form that dictionaries give with marks for the stress. */
 function plain(form: string, letters: RegExp): string {
-  const small = form.toLowerCase();
+  const small = lower(form, letters.source);
   return letters.test(small) ? small : small.normalize('NFD').replaceAll(/[\u0300\u0301]/g, '').normalize('NFC');
 }
 

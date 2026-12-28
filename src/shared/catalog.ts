@@ -16,6 +16,7 @@ const languages = {
   uk: ['uk-ua'],
   el: ['el-gr'],
   fi: ['fi-fi'],
+  tr: ['tr-tr'],
 } as const;
 const scripts = {
   armenian: ['armenian-eastern'],
@@ -108,6 +109,7 @@ const WRITTEN_IN: Readonly<Record<Language, string>> = {
   uk: 'cyrillic',
   el: 'greek',
   fi: 'latin',
+  tr: 'latin',
 };
 
 /**

@@ -11,6 +11,9 @@ const patterns = new Map<string, RegExp>();
 /** Marks the stress in dictionaries and encyclopedias of languages whose own letters have no accents: "Ко́шка". */
 export const STRESS_MARK = '\u0301';
 
+/** In small letters. Turkish has two i, so that "I" is a big "ı" where the `letters` have one, and "İ" is a big "i". */
+export const lower = (text: string, letters = ''): string => (letters.includes('ı') ? text.replaceAll('I', 'ı') : text).replaceAll('İ', 'i').toLowerCase();
+
 /** Combining accents, soft hyphens and zero-width characters sit inside words. */
 function patternFor(letters: string): RegExp {
   let pattern = patterns.get(letters);
@@ -29,7 +32,7 @@ export function findWords(text: string, letters: string): Word[] {
   const marked = letters.includes(STRESS_MARK);
   return Array.from(text.matchAll(patternFor(letters)), (m) => ({
     text: m[0],
-    key: (marked ? m[0].replaceAll(STRESS_MARK, '') : m[0]).toLowerCase().replaceAll(/[’ʼ]/g, "'"),
+    key: lower(marked ? m[0].replaceAll(STRESS_MARK, '') : m[0], letters).replaceAll(/[’ʼ]/g, "'"),
     start: m.index,
     end: m.index + m[0].length,
   }));

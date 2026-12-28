@@ -38,6 +38,7 @@ body:
         - Ukrainian (Standard)
         - Greek (Standard)
         - Finnish (Standard)
+        - Turkish (Standard)
     validations:
       required: true
   - type: dropdown
