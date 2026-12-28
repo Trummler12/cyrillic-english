@@ -178,10 +178,13 @@ const schwas: readonly Grapheme[] = [...ROWS, ...V_ROWS].flatMap(([onset, letter
   return onset && text !== '-' ? syllable(text, `${onset} ə`, true, 0.13) : [];
 });
 
-export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true, additions: { fr: schwas } };
+/** As in "スマラン" for "Semarang". */
+const malay: readonly Grapheme[] = [...schwas, { text: 'ン', sounds: 'ŋ', atEnd: true, penalty: 0.05 }];
+
+export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true, additions: { fr: schwas, id: malay } };
 export const kanaHiragana: ScriptPack = {
   lang: 'ja-Hira',
   distinct: true,
   graphemes: graphemes.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) })),
-  additions: { fr: schwas.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) })) },
+  additions: { fr: schwas.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) })), id: malay.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) })) },
 };
