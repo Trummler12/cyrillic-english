@@ -804,6 +804,18 @@ test('every slider can be set back by its mark, also with several languages', as
   }
 });
 
+test('examples of rare letters come from the next language where the first has none', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(() => chrome.storage.sync.set({
+    languages: [{ id: 'de', variant: 'de-de', on: true }, { id: 'en', variant: 'en-us', on: true }],
+    scripts: [{ id: 'cyrillic', variant: 'cyrillic-russian', on: true }],
+  }));
+  await popup.reload();
+  await popup.locator('#scripts .settings').click();
+  await expect(popup.locator('.examples')).toContainText('lights: лайц instead of лайтс');
+});
+
 test('rare letters can be favoured more or less', async ({ context, extensionId }) => {
   await chooseMatches(context, { 'en-us/cyrillic-russian': 85 });
   await context.route('https://example.org/', (route) => route.fulfill({

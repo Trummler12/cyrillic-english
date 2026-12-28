@@ -51,11 +51,11 @@ export function showLists(settings: Settings): void {
     saveChanges();
   };
 
-  /** The first language in use that has letters to favour in a script, among those that `isWanted` lets through. */
-  function rareLanguage({ variant }: ScriptChoice, isWanted: (language: LanguageChoice) => boolean = () => true): LanguageChoice | undefined {
+  /** The languages in use that have letters to favour in a script, among those that `isWanted` lets through. */
+  function rareLanguages({ variant }: ScriptChoice, isWanted: (language: LanguageChoice) => boolean = () => true): LanguageChoice[] {
     const all = known(languages, LANGUAGES).filter(isWanted);
     const on = all.filter((language) => language.on);
-    return (on.length > 0 ? on : all).find((language) => Object.keys(BONUSES[variant][language.variant]).length > 0);
+    return (on.length > 0 ? on : all).filter((language) => Object.keys(BONUSES[variant][language.variant]).length > 0);
   }
 
   const match = matchSettings({
@@ -79,7 +79,7 @@ export function showLists(settings: Settings): void {
     },
     // Without a letter to swap in a language in use, the slider would do nothing. It stays for one that is
     // left out of the script, but rests, so that it is there again when the language comes back.
-    more: (script) => (rareLanguage(script) ? rareSettings(script, {
+    more: (script) => (rareLanguages(script).length > 0 ? rareSettings(script, {
       name: scriptName(script.id),
       texts: {
         title: translate('rareLetters'),
@@ -93,13 +93,17 @@ export function showLists(settings: Settings): void {
         example: ({ word, text, closest }) => translate('rareExample', [word, text, closest]),
       },
       examples: async (strength, matches) => {
-        const language = rareLanguage(script, ({ id }) => isPaired(pairs, id, script.id));
-        if (!language) return null;
-        return rareExamples(await exampleWordsOf(language), spellerOf(script.variant, language.variant), {
-          bonuses: BONUSES[script.variant][language.variant],
-          strength,
-          minMatch: matchOf(matches, language.variant, script.variant),
-        });
+        const possible = rareLanguages(script, ({ id }) => isPaired(pairs, id, script.id));
+        // Few swaps come in at the same strength for all languages, so another one may have an example already.
+        for (const language of possible) {
+          const found = rareExamples(await exampleWordsOf(language), spellerOf(script.variant, language.variant), {
+            bonuses: BONUSES[script.variant][language.variant],
+            strength,
+            minMatch: matchOf(matches, language.variant, script.variant),
+          });
+          if (found.length > 0) return found;
+        }
+        return possible.length > 0 ? [] : null;
       },
       save: saveScripts,
     }) : null),
