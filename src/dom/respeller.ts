@@ -449,11 +449,21 @@ export class Respeller {
 
   /** Returns false if the dictionary could not be reached. */
   async #respell(blocks: Block[]): Promise<boolean> {
-    const jobs = blocks.map((block) => this.#read(block));
-    if (!(await this.#lookUp(jobs))) return false;
-    if (this.#stopped) return true;
-    this.#show(jobs);
-    return true;
+    // Links to other languages stand next to the text on many pages. It should not wait until the dictionaries of all are there.
+    const groups = new Map<string, Job[]>();
+    for (const block of blocks) {
+      const job = this.#read(block);
+      const languages = [...new Set(job.sentences.map(({ language }) => language))].sort().join();
+      const group = groups.get(languages);
+      if (group) group.push(job);
+      else groups.set(languages, [job]);
+    }
+    const reached = await Promise.all([...groups.values()].map(async (jobs) => {
+      if (!(await this.#lookUp(jobs))) return false;
+      if (!this.#stopped) this.#show(jobs);
+      return true;
+    }));
+    return !reached.includes(false);
   }
 
   /** `atOnce` also renders nodes that still wait. */

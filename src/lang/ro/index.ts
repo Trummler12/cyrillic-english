@@ -1,3 +1,4 @@
+import type { Dictionary } from '../dictionary.ts';
 import { commonRules } from '../common.ts';
 
 const HOOKS: Readonly<Record<string, string>> = { ș: 'ş', ț: 'ţ', ş: 'ș', ţ: 'ț' };
@@ -6,5 +7,5 @@ const otherHook = (word: string): string => word.replaceAll(/[șțşţ]/g, (lett
 
 export const romanian = {
   ...commonRules({ letters: 'A-Za-zĂÂÎȘȚŞŢăâîșțşţ', shortened: 'adj alin art aprox av bd bl cap cca cf cm dl dna dr ed engl etc ex fig fr gen ian ing jud kg km lat lb m max min mil mld nr nt ob op pag pl prof sec sf str tel ur vol' }),
-  compound: (dict: ReadonlyMap<string, string>, word: string): string[] | null => dict.get(otherHook(word))?.split('|') ?? null,
+  compound: (dict: Dictionary, word: string): string[] | null => dict.get(otherHook(word))?.split('|') ?? null,
 };
