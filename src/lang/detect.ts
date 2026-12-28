@@ -18,7 +18,7 @@ const lists: Record<string, string> = {
   cs: 'a je v na se že to s z do o k i ve za by ale jako po jsou byl byla bylo si jeho nebo pro od které který která při tak jsem není být má co jen už až také podle ne já mi jak ty tu ho ji ta sem u on ze ona ke nad velmi když protože jsme jste jejich mezi ještě pouze mohou',
   sk: 'a je v na sa že to s z do o k aj vo za by ale ako po sú bol bola bolo si jeho alebo pre od ktoré ktorý ktorá pri tak som nie byť má čo len už až tiež podľa',
   hu: 'a az és hogy nem is egy van volt meg ez de ha csak már mint el még ki vagy én te ő mi azt ezt akkor lehet kell után között által pedig sem ne mit most be le ma na más se este ja hat há',
-  fi: 'ja on ei se että hän oli ovat mutta kuin niin tai jos myös sen joka mitä minä sinä me te he en ole olla kun vain nyt mukaan sekä jotka hänen',
+  fi: 'ja on ei se että hän oli ovat mutta kuin niin tai jos myös sen joka mitä minä sinä me te he en ole olla kun vain nyt mukaan sekä jotka hänen et ne jo no oma alla koska eikä minulla sinulla hänellä tämä todella',
   tr: 've bir bu da de için ile ne o ama çok gibi daha var ben sen biz mi mı değil olarak olan en ya kadar sonra her ki tarafından ise',
   ro: 'și în de a la cu nu este o un din pe că ce mai care pentru sunt să se au fost sau ca dar eu tu el ea al ale lui prin după fi',
   hr: 'je i u na se da su za od s a kao iz ne to o koji koja koje ili bio bila sam si što ali po do nije bi će te sa',
@@ -62,6 +62,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   hu: new Set('mit most nos ad al ti s'.split(' ')),
   ru: new Set('те той яна'.split(' ')),
   uk: new Set('мне но его от к те'.split(' ')),
+  fi: new Set('n o a sua'.split(' ')),
 };
 
 /** The short word in front of an apostrophe: "l'" in "l'amico". */

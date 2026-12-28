@@ -97,6 +97,7 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicUkrainian: ScriptPack = {
   lang: 'uk-Cyrl',
-  additions: SPANISH_Z,
+  // As in "Ювяскюля".
+  additions: { ...SPANISH_Z, fi: [{ text: 'я', sounds: 'æ', after: [...PAIRED, 'hard'], penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }] },
   graphemes,
 };

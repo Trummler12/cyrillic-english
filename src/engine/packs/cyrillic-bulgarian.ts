@@ -85,7 +85,8 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicBulgarian: ScriptPack = {
   lang: 'bg-Cyrl',
-  additions: SPANISH_Z,
+  // As in "Ювяскюля".
+  additions: { ...SPANISH_Z, fi: [{ text: 'я', sounds: 'æ', after: CONSONANT, penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }] },
   doubled: 'none',
   graphemes,
 };
