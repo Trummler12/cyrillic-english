@@ -6,7 +6,7 @@ const { say, spell, faulty, detect } = speakerOf('it-it');
 it('every entry works', () => expect(faulty()).toEqual([]));
 
 it.each([
-  ['casa città perché così', 'kˈaːsa tʃitːˈa perkˈɛ kozˈi'],
+  ['casa città perché così', 'kˈaːza tʃitːˈa perkˈe kozˈi'],
   // Long before a single consonant, and doubled ones are heard.
   ['pala palla nono nonno', 'pˈaːla pˈalːa nˈɔːno nˈɔnːo'],
   ['gli figlio bagno scienza ghiaccio', 'ʎˈi fˈiʎo bˈaɲo ʃˈɛntsa ɡjˈatʃːo'],

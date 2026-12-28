@@ -21,7 +21,7 @@ const letters = reader([
   [at(`ien${NASAL}`), 'j ɛ̃'], [at(`(?<=é)en${NASAL}`), 'ɛ̃'], [at(`(?:an|am|en|em|aon|ean)${NASAL}`), 'ɑ̃'], [at(`(?:in|im|în|yn|ym)${NASAL}`), 'ɛ̃'], [at(`(?:on|om)${NASAL}`), 'ɔ̃'], [at(`(?:un|um)${NASAL}`), 'œ̃'],
   [/(?<=^[mv]|tranqu)ill/, 'i l'], [/(?<=[gq])uill/, 'i j'], [/ill(?=[aeiouéè])/, 'i j'],
   // e.
-  [/é/, 'e'], [/[èêë]/, 'ɛ'], [/e(?=[^aeiouyàâéèêîôûrl][rl][aeiouéèêy])/, 'ə'], [/e(?=([bcdfglmnprstz])\1|[xl]?[cdfglmnprstvxz][bcdfgjklmnpqrstv]|[lrcfm]$)/, 'ɛ'],
+  [/é/, 'e'], [/[èêë]|e(?=x)/, 'ɛ'], [/e(?=[^aeiouyàâéèêîôûrl][rl][aeiouéèêy])/, 'ə'], [/e(?=([bcdfglmnprstz])\1|[xl]?[cdfglmnprstvxz][bcdfgjklmnpqrstv]|[lrcfm]$)/, 'ɛ'],
   [/(?<=[aeiouéèêâôûî][^aeiouéèê])e(?=[^aeiouéèêh][aeiouéèêâôûî])/, ''], [/(?<=[g])e(?=[aoâôu])/, ''], [/e/, 'ə'],
   // Other vowels.
   [/^y(?=[aeiouéè])|(?<=[aeiouéè])[yï](?=[aeiouéè])/, 'j'], [/(?<![bcdfgptv][lr])i(?=[aeoéèêâô](?!s?$|nt$))/, 'j'], [/[iîïy]/, 'i'],
@@ -48,6 +48,9 @@ export function stressed(phonemes: string): string {
 const isRareVerb = (word: string, phonemes: string): boolean => /(?:[aeiouc]|en|p)tions$/.test(word) && phonemes.endsWith('t j ɔ̃');
 
 const USUAL: Readonly<Record<string, string>> = {
+  mme: 'm a d a m', mlle: 'm a d m w a z ɛ l', dr: 'd ɔ k t œ ʁ', mr: 'm ə s j ø', sent: 's ɑ̃', ca: 's a',
+  // The names, which are more frequent than the trousers and the like.
+  jean: 'ʒ ɑ̃', eve: 'ɛ v', fiers: 'f j ɛ ʁ', décadent: 'd e k a d ɑ̃',
   // The short words around a noun or verb, as they are said without a following vowel.
   de: 'd ə', que: 'k ə', les: 'l e', des: 'd e', ces: 's e', mes: 'm e', tes: 't e', ses: 's e', est: 'ɛ', es: 'ɛ', as: 'a', dans: 'd ɑ̃',
   // Both are common, and the sentence would have to tell.
@@ -67,7 +70,11 @@ export const french = (): Promise<Dictionaries> => fromWiktionary({
   letters: /^[a-zàâäéèêëîïôöùûüçœæ]+(?:'[a-zàâäéèêëîïôöùûüçœæ]+)?$/,
   dialects: { 'fr-fr': (tags, ipa) => (/‿[\]/]?$/.test(ipa) ? 5 : tags.length === 0 ? 0.5 : tags.some((tag) => /France|Paris|Europe|usually/.test(tag)) ? 1 : null) },
   changes: [[/\(ə\)/g, ''], [/ː/g, ''], [/ɑ(?!\u0303)/g, 'a'], [/ɾ|r/g, 'ʁ']],
-  finish: (phonemes, word) => (isRareVerb(word, phonemes) ? null : stressed(phonemes)),
-  read: (form) => letters(form),
+  // Wiktionary has the last e of "prendre", but not the one of "entre".
+  finish: (phonemes, word) => (isRareVerb(word, phonemes) ? null : stressed(phonemes.replace(/(?<=[aeiouyɛɔøœɑ].*) ə$/, ''))),
+  // Abbreviations are spelled out or stand for a whole word.
+  read: (form) => (/[aeiouyàâäéèêëîïôöùûüœæ]/.test(form) ? letters(form) : null),
+  // The s of a plural is silent, but "parlais" is not "parlai".
+  soundsLike: (word) => (/[^s]s$/.test(word) && !/ais$/.test(word) ? word.slice(0, -1) : null),
   usual: Object.fromEntries(Object.entries(USUAL).map(([word, all]) => [word, all.split('|').map(stressed).join('|')])),
 });
