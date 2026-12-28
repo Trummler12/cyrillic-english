@@ -1,8 +1,8 @@
 // Function words make up about half of running text and differ sharply between
 // languages, so short lists of them tell sentences apart without a model.
 const lists: Record<string, string> = {
-  en: "a the of and to in is was that for it with as his he be on by at have are not this but had they you which from she or an were we their been has when who will more no if out so what up its about into than them can only other time some could these two may then do any my now such like our over me even most after also did many before must through years where much your way down should because each just those how too good very make world still see own work long here get both between life being under never day same another know while last might us great year off come since against go came right used take three i i'm it's don't didn't doesn't isn't i've you're he's she's that's there's can't won't let's",
-  de: 'der die das und ist nicht ein eine einen einem einer zu den dem des mit auf für von im sich auch es ich du er sie wir ihr war sind hat haben wird werden als wie bei nach aus nur noch aber oder wenn dass kann mein dein sein hast bin was wo hier so in an am um man mir mich',
+  en: "a the of and to in is was that for it with as his he be on by at have are not this but had they you which from she or an were we their been has when who will more no if out so what up its about into than them can only other time some could these two may then do any my now such like our over me even most after also did many before must through years where much your way down should because each just those how too good very make world still see own work long here get both between life being under never day same another know while last might us great year off come since against go came right used take three i i'm it's don't didn't doesn't isn't i've you're he's she's that's there's can't won't let's her",
+  de: 'der die das und ist nicht ein eine einen einem einer zu den dem des mit auf für von im sich auch es ich du er sie wir ihr war sind hat haben wird werden als wie bei nach aus nur noch aber oder wenn dass kann mein dein sein hast bin was wo hier so in an am um man mir mich ab bis pro',
   nl: 'de of het een en van is dat niet te zijn op aan met voor er maar om hem ze hij ik je was in die ook als wat bij naar uit nog wel geen heeft hebben deze dit mijn jij wij we kan',
   af: 'die nie het en van is in n vir te sy hy ek jy ons hulle wat met op aan was om dit sal kan my moet',
   fr: "le la les de des du et est un une que qui dans pour pas sur au aux il elle je tu nous vous ce cette ces se sa son ses ne en avec par plus sont a ont été mais ou où c'est j'ai qu'il d'un d'une l'a n'est mon ma mes on l' d' c' j' n' s' m' t' qu' lui leur leurs cet entre aussi sous depuis être était",
@@ -46,6 +46,12 @@ const ALPHABETS: Readonly<Record<string, string>> = {
 };
 const LETTERS = new Map(Object.entries(ALPHABETS).map(([language, letters]) => [language, new RegExp(`^[${letters}']+$`, 'u')]));
 
+/** Function words elsewhere that are names or other words here, such as "Vitamin K", "Health care" and "Bio". One alone does not make a sentence foreign. */
+const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
+  en: new Set('s k v pro sin volt mint ben biz ya mai care bio sam pa hi dan bet jo ex mis pat ali'.split(' ')),
+  de: new Set('s k v volt ben mai bio ali dan dia hi ex oma'.split(' ')),
+};
+
 /** The short word in front of an apostrophe: "l'" in "l'amico". */
 const elided = (word: string): string => word.slice(0, word.indexOf("'") + 1);
 /** How many of the words are in one list, and not in another. */
@@ -72,7 +78,7 @@ export function judgeSentence(sentence: string, language: string): Verdict {
     if (id === language || foreignTo(id) > foreign + 1) continue;
     // Words both languages have, such as "a" or "on", say nothing about which one it is.
     const [forOwn, forRival] = [only(words, own, rival), only(words, rival, own)];
-    if (forRival > forOwn) return 'no';
+    if (forRival > forOwn && !(forRival === 1 && words.some((w) => rival.has(w) && ALSO_HERE[language]?.has(w)))) return 'no';
     const needed = forRival === 0 ? 1 : Math.max(2, forRival * 1.5);
     // Languages with many endings have few such words, which will do if no other language could be meant.
     if (forOwn < needed || (forRival > 0 && share < 0.2)) clear = false;

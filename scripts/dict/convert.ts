@@ -8,6 +8,7 @@ const GENERAL: Changes = [
   // Parts of a diphthong and long sounds.
   [/[iɪ]\u032f/g, 'j'], [/[uʊ]\u032f/g, 'w'], [/y\u032f/g, 'ɥ'], [/\u02d1/g, ''],
   // Details that no script could show: where exactly the tongue is, breath, and tones. The one below an r is the Czech ř.
+  // A small w is among them as well: a language that has it in words such as "aqua" makes it a full one in its own changes.
   [/(?<!r)\u031d/g, ''], [/[\u031e\u031f\u0320\u0318\u0319\u031c\u0339\u0308\u032a\u033a\u033b\u0325\u030a\u032c\u0329\u030d\u0324\u0330\u0334\u032f\u033d\u031a\u030b\u0301\u0304\u0300\u030f\u030c\u0302\u02b0\u02b7\u02e0\u02e4\u207f\u02bc\u02de\u203f˥˦˧˨˩↗↘ʔ]/g, ''],
   [/ɱ/g, 'm'], [/ɫ/g, 'l'], [/ʀ|ʁ|ʁ̞/g, 'ʁ'], [/χ/g, 'x'], [/ʝ/g, 'j'], [/ʋ|β/g, 'v'], [/ŋ(?=[td])/g, 'n'],
 ];
@@ -46,11 +47,8 @@ export function toPhonemes(ipa: string, changes: Changes): string | null {
     phonemes.push(found.normalize('NFC'));
     at = end;
   }
-  return isDoubled(phonemes) ? null : change(phonemes.join(' '), LONG);
+  return change(phonemes.join(' '), LONG);
 }
-
-/** Two of the same vowel without a stress would be taken for a long consonant. */
-const isDoubled = (phonemes: readonly string[]): boolean => phonemes.some((one, i) => one === phonemes[i + 1] && isVowel(one) && false);
 
 /** Moves nothing, but marks the only vowel of a short word, for which Wiktionary mostly leaves out the stress. */
 export function withStress(phonemes: string): string {
