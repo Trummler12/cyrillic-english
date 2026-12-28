@@ -41,12 +41,17 @@ const scripts = {
   georgian: ['georgian-mkhedruli'],
   greek: ['greek-modern'],
   gujarati: ['gujarati-standard'],
+  gurmukhi: ['gurmukhi-standard'],
   hangul: ['hangul-korean'],
   kana: [
     'kana-hiragana',
     'kana-katakana',
   ],
   kannada: ['kannada-standard'],
+  khmer: ['khmer-standard'],
+  lao: ['lao-standard'],
+  malayalam: ['malayalam-standard'],
+  sinhala: ['sinhala-standard'],
   telugu: ['telugu-standard'],
   thai: ['thai-standard'],
 } as const;
@@ -153,6 +158,8 @@ export const LOOKALIKES: readonly Lookalikes[] = [
   { scripts: ['kannada', 'telugu'], degree: 'close' },
   { scripts: ['bengali', 'devanagari'], degree: 'some' },
   { scripts: ['devanagari', 'gujarati'], degree: 'some' },
+  { scripts: ['devanagari', 'gurmukhi'], degree: 'some' },
+  { scripts: ['lao', 'thai'], degree: 'some' },
 ];
 
 /** The entry in a list that a script is most easily mistaken for. */

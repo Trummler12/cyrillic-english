@@ -4,24 +4,24 @@ import { type Grapheme, ONSET, type Position, type ScriptPack } from '../script-
 // them, and at most one consonant after it. More are written in loanwords, but get a mark that makes them silent.
 
 /** Consonants that wait for their vowel. */
-const FIRST: Position = '~first';
+export const FIRST: Position = '~first';
 /** A short vowel in a form that needs a consonant after it. */
-const NEEDS: Position = '~needs';
+export const NEEDS: Position = '~needs';
 /** The same after ั, where a ว would make another vowel: ัว is "ua". */
-const NEEDS_A: Position = '~needs-a';
+export const NEEDS_A: Position = '~needs-a';
 /** A vowel that can end the syllable or have a consonant after it. */
-const OPEN: Position = '~open';
+export const OPEN: Position = '~open';
 /** After a consonant, or a vowel that takes none, such as ไ. */
-const CLOSED: Position = '~closed';
+export const CLOSED: Position = '~closed';
 /** After a ส or ช that stands before other consonants: "สเปน". */
 const HISS: Position = '~hiss';
 /** Where the next syllable can begin. */
-const DONE: Position[] = ['start', OPEN, CLOSED];
+export const DONE: Position[] = ['start', OPEN, CLOSED];
 
 const first = (text: string, sounds: string, penalty = 0): Grapheme =>
   ({ text: ONSET + text, sounds, after: /^[ptk]/.test(sounds) && !sounds.includes('͡') ? DONE : [...DONE, HISS], leaves: FIRST, notAtEnd: true, strict: true, penalty });
 
-const firsts: Grapheme[] = [
+export const firsts: Grapheme[] = [
   ...Object.entries({
     บ: 'b', ด: 'd', ก: 'ɡ', พ: 'p', ท: 't', ค: 'k', ฟ: 'f', ซ: 's', ฮ: 'h', จ: 'd͡ ʒ', ม: 'm', น: 'n', ล: 'l', ร: 'r', ย: 'j', ว: 'w',
   }).map(([text, sounds]) => first(text, sounds)),
@@ -42,7 +42,7 @@ const firsts: Grapheme[] = [
 ];
 
 /** A vowel after a first consonant and by itself, where อ holds its place. */
-const vowel = (text: string, sounds: string, leaves: Position = OPEN, limits: Partial<Grapheme> = {}): Grapheme[] => [
+export const vowel = (text: string, sounds: string, leaves: Position = OPEN, limits: Partial<Grapheme> = {}): Grapheme[] => [
   { text, sounds, after: [FIRST], leaves, full: true, strict: true, ...limits },
   { text: `${ONSET}อ${text}`, sounds, after: DONE, leaves, full: true, strict: true, ...limits },
 ];
@@ -68,6 +68,8 @@ const vowels: Grapheme[] = [
   ...vowel('แ', 'æ'),
   ...vowel('โ', 'o'), ...vowel('โ', 'o w', OPEN, glide), ...vowel('โ', 'ɞ w', OPEN, { ...glide, penalty: 0.1 }),
   ...short('็อ', 'อ', 'ɔ'), ...vowel('อ', 'ɔ', OPEN, { length: 'long' }),
+  // As in "ฟลอริดา". British has the same sound for "-er".
+  ...vowel('า', 'ə', OPEN, { only: ['en-us'], atEnd: true, penalty: 0.08 }).slice(0, 1),
   // ิ and อ together with เ, as in "เบิร์ด" and "เทอม".
   ...short('เิ', 'เอ', 'ɤ'), ...vowel('เิ', 'ɤ', NEEDS, { length: 'long', notAtEnd: true }), ...vowel('เอ', 'ɤ', CLOSED, { length: 'long' }),
   ...vowel('เิ', 'ø', NEEDS, { notAtEnd: true, penalty: 0.2 }), ...vowel('เอ', 'ø', CLOSED, { penalty: 0.2 }),
@@ -93,7 +95,7 @@ const LASTS: readonly (readonly [string, string, number])[] = [
   ['บ', 'b', 0.1], ['ด', 'd', 0.1], ['ก', 'ɡ', 0.1], ['ฟ', 'f', 0.25], ['ฟ', 'v', 0.3], ['ส', 's', 0.25], ['ซ', 'z', 0.3], ['ธ', 'θ', 0.25], ['ด', 'ð', 0.3],
   ['ช', 't͡ ʃ', 0.25], ['ช', 'ʃ', 0.25], ['จ', 'd͡ ʒ', 0.25], ['ช', 'ʒ', 0.3], ['ล', 'l', 0.2], ['ค', 'x', 0.25], ['ซ', 't͡ s', 0.25],
 ];
-const lasts: Grapheme[] = [...['r', 'ɾ'].map((sounds): Grapheme => ({ text: 'ร์', sounds, after: [OPEN], leaves: CLOSED, except: ['en-gb'], penalty: 0.25 })), ...LASTS.flatMap(([text, sounds, penalty]): Grapheme[] => [
+export const lasts: Grapheme[] = [...['r', 'ɾ'].flatMap((sounds) => ([[OPEN, 0.25], [CLOSED, 0.34]] as const).map(([after, penalty]): Grapheme => ({ text: 'ร์', sounds, after: [after], leaves: CLOSED, except: ['en-gb'], penalty }))), ...LASTS.flatMap(([text, sounds, penalty]): Grapheme[] => [
   { text, sounds, after: text === 'ว' ? [NEEDS, OPEN] : [NEEDS, NEEDS_A, OPEN], leaves: CLOSED, strict: true, penalty },
   // "ไทม์", "แบงก์". Those who know the word may still say them.
   { text: `${text}์`, sounds, after: [CLOSED], leaves: CLOSED, strict: true, penalty: 0.34 },

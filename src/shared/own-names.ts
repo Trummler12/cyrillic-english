@@ -39,10 +39,15 @@ export const OWN_SCRIPT_NAMES: Record<Script, OwnName> = {
   georgian: { text: 'ქართული', lang: 'ka' },
   greek: { text: 'Ελληνικά', lang: 'el' },
   gujarati: { text: 'ગુજરાતી', lang: 'gu' },
+  gurmukhi: { text: 'ਗੁਰਮੁਖੀ', lang: 'pa' },
   hangul: { text: '한글', lang: 'ko' },
   // The usual name, 仮名, is not written in kana. This one shows both kinds.
   kana: { text: 'かな・カナ', lang: 'ja' },
   kannada: { text: 'ಕನ್ನಡ', lang: 'kn' },
+  khmer: { text: 'ខ្មែរ', lang: 'km' },
+  lao: { text: 'ລາວ', lang: 'lo' },
+  malayalam: { text: 'മലയാളം', lang: 'ml' },
+  sinhala: { text: 'සිංහල', lang: 'si' },
   telugu: { text: 'తెలుగు', lang: 'te' },
   thai: { text: 'ไทย', lang: 'th' },
 };

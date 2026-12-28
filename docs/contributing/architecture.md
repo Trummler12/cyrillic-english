@@ -91,7 +91,9 @@ The match of a word is 1 minus the root mean square of its distances. Squaring m
 
 **Vowels as signs:** in most scripts of India, a consonant is read with a vowel of its own, and other vowels are signs on it. A mark takes the vowel away, and joins the consonant to the next one. `abugida.ts` has what these scripts share, and each pack says which letters are joined, as habits differ: "website" is joined nowhere, "school" everywhere. Gujarati is worked out from Hindi, and Kannada from Telugu, as their letters come in the same order in Unicode.
 
-**Vowels before their consonant:** Thai writes some vowels before the consonants they follow in speech: "เก" is read "ke". The pack lists them in the order of speech and names them in `leading`, and the engine moves them.
+**Vowels before their consonant:** Thai and Lao write some vowels before the consonants they follow in speech: "เก" is read "ke". Their packs list them in the order of speech and name them in `leading`, and the engine moves them.
+
+**Vowels that go by the consonant:** In Khmer, a sign for a vowel is read in one of two ways, by the series of the consonant before it, and most sounds have a letter in each series. The pack needs nothing from the engine for that: it lists both letters, each leaves a position of its own behind, and every vowel follows the one it is read right after.
 
 **Habits by language:** a script can treat languages differently: Korean writes "Stadt" as 슈타트, but "cat" as 캣. `only` and `except` limit a letter to languages or dialects, and `packFor` gives the letters for a dialect. The usual habit is the one without a limit or with `except`, so that a new language works before anyone has looked at it. `strict` keeps ㅊ, which stands for ts, from being used for a t and an s of two syllables, as in "outside".
 
@@ -106,7 +108,7 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 ## Known limits
 
 - Text that a page hides by giving it the colour of its background shines through faintly once a script has a colour.
-- In lines as low as the font size, on elements that cut off what sticks out, signs above and below the letters of Devanagari, Bengali, Telugu or Thai can be cut off.
+- In lines as low as the font size, on elements that cut off what sticks out, signs above and below the letters of Devanagari, Bengali, Telugu, Thai and others can be cut off.
 - Bold words of a page that loads its bold letters as a font of another name look thin where that font lacks the script: the font that steps in is not told to be bold.
 - Closed shadow roots are not respelled, nor are those that an element without a hyphen in its name gets after it was read.
 - A frame that is running already does not notice when the element around it is marked `translate="no"` later. A frame without an address is respelled if only the page that made it is excluded and not its site, or if it is sandboxed.
