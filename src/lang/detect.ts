@@ -15,8 +15,8 @@ const lists: Record<string, string> = {
   da: 'og at det som en et på er af for med den til ikke har de jeg han hun vi du om var men sig fra så kan når man skal min mig i',
   no: 'og at det som en et på er av for med den til ikke har de jeg han hun vi du om var men seg fra så kan når man skal min meg i ei hva',
   pl: 'i to a go by w na z się nie to do że jest o jak po co za od tak dla był ma są ale czy mnie mi ja ty on ona już tylko przez są jego oraz lub przy być został która który które ci tu ze nas no ich te je ta sam was u my im ile nad pan',
-  cs: 'a je v na se že to s z do o k i ve za by ale jako po jsou byl byla bylo si jeho nebo pro od které který která při tak jsem není být má co jen už až také podle ne já mi jak ty tu ho ji ta sem u on ze ona ke nad velmi když protože jsme jste jejich mezi ještě pouze mohou',
-  sk: 'a je v na sa že to s z do o k aj vo za by ale ako po sú bol bola bolo si jeho alebo pre od ktoré ktorý ktorá pri tak som nie byť má čo len už až tiež podľa',
+  cs: 'a je v na se že to s z do o k i ve za by ale jako po jsou byl byla bylo si jeho nebo pro od které který která při tak jsem není být má co jen už až také podle ne já mi jak ty tu ho ji ta sem u on ze ona ke nad velmi když protože jsme jste jejich mezi ještě pouze mohou tohle jít ven než čas nemám nechce',
+  sk: 'a je v na sa že to s z do o k aj vo za by ale ako po sú bol bola bolo si jeho alebo pre od ktoré ktorý ktorá pri tak som nie byť má čo len už až tiež podľa mi tu ja ma ho ty ti so my tú nad im ona pretože keď veľmi toto čas iba nemám nechce ísť',
   hu: 'a az és hogy nem is egy van volt meg ez de ha csak már mint el még ki vagy én te ő mi azt ezt akkor lehet kell után között által pedig sem ne mit most be le ma na más se este ja hat há',
   fi: 'ja on ei se että hän oli ovat mutta kuin niin tai jos myös sen joka mitä minä sinä me te he en ole olla kun vain nyt mukaan sekä jotka hänen et ne jo no oma alla koska eikä minulla sinulla hänellä tämä todella',
   tr: 've bir bu da de için ile ne o ama çok gibi daha var ben sen biz mi mı değil olarak olan en ya kadar sonra her ki tarafından ise evet hayır şimdi burada şey neden nasıl benim senin bana sana onu ona onun bunu şu yok hiç çünkü diye kim nerede bunun beni seni zaman iyi böyle bütün hem az su bin hasta',
@@ -66,6 +66,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   tr: new Set('son iki a in et e para al an un ha kes on at ses ek kan el la den u be le ta dans te der bil er van'.split(' ')),
   bg: new Set('а о й все била у то що та кои из кон'.split(' ')),
   ro: new Set('e ar meu in ta dat jos i as las an pa ci pat plus n tem des bei est me han mit lei'.split(' ')),
+  sk: new Set('no ich on sem ne ta i u och von'.split(' ')),
 };
 
 /** The short word in front of an apostrophe: "l'" in "l'amico". */
