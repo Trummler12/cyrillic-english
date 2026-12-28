@@ -1,4 +1,4 @@
-import { type Grapheme, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
+import { type Grapheme, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 /** After й, where an э would only spell out what е says by itself. */
 const AFTER_J: Position = '~after-j';
@@ -109,7 +109,7 @@ export const cyrillicRussian: ScriptPack = {
   lang: 'ru-Cyrl',
   // As in "де Голль" and "Рено".
   additions: {
-    ...SPANISH_Z, ru: [{ text: 'щ', sounds: 'ɕ' }],
+    ...SPANISH_Z, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],
     fr: [{ text: 'е', sounds: 'ə', after: [...PAIRED, 'soft', 'hard'], penalty: 0.1 }],
   },
   graphemes: graphemes.flatMap((one) => (one.text.startsWith('э') && one.after?.includes(AFTER_J)

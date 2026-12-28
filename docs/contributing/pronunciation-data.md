@@ -59,7 +59,7 @@ How much of the running words in the list each language covers, and what is spec
 - **Hungarian:** 92 %. The rules read 99 % of the words as Wiktionary has them, and fill the gaps (9 %). The short "a" is written as /ɑ/ instead of the /ɒ/ of Wiktionary, as every script on offer writes it with its a
 - **Russian:** 95 %. Forms are read by rules from the marks for stress that Wiktionary gives them. The sounds are broader than there: an o without the stress is an a, and an e there an i, but the finer shades of both are left out, as no script shows them. Texts mostly write "е" for "ё", so that both spellings are in the dictionary
 - **Ukrainian:** 66 %, because a third of the word list is Russian. All words are read by rules of spelling from the marks for stress that Wiktionary gives them. The word list cuts words with an apostrophe in two, so those are taken from Wiktionary directly (`also` in the recipe)
-- **Greek:** 92 %. The spelling shows the stress and nearly every sound, so the rules fill what Wiktionary has no pronunciation for. An i that is no syllable of its own ("σπίτια") is a glide. Other scripts write the two th sounds as they do in Greek names (`GREEK_NAMES` in `src/engine/packs/index.ts`)
+- **Greek:** 96 %. The spelling shows the stress and nearly every sound, so the rules fill what Wiktionary has no pronunciation for. An i that is no syllable of its own ("σπίτια") is a glide. Other scripts write the two th sounds as they do in Greek names (`GREEK_NAMES` in `src/engine/packs/index.ts`)
 
 ## Sample
 
