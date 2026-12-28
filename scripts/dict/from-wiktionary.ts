@@ -27,7 +27,7 @@ export interface Recipe {
   derive?: (word: string, formsOf: (word: string) => string[]) => string[];
   /** Prefers the rules to Wiktionary, which then only tells which words there are. */
   rulesFirst?: boolean;
-  /** Words with several readings, of which nearly always one is meant, and those that Wiktionary lacks. */
+  /** Words with several readings, of which nearly always one is meant, and those that Wiktionary lacks. Divided by "|" if there are more. */
   usual?: Readonly<Record<string, string>>;
   /** Words that are left out, such as abbreviations. */
   without?: readonly string[];
@@ -117,7 +117,7 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     if (own.length === 0 && spelled.length === 0) spelled.push(...(recipe.derive?.(word, (one) => [...forms.get(one) ?? []]) ?? []).flatMap((form) => complete(read!(form, dialect), word) ?? []));
     const [first, second] = recipe.rulesFirst ? [spelled, own] : [own, spelled];
     const chosen = Object.hasOwn(usual, word) ? usual[word]! : null;
-    const all = chosen !== null ? [chosen] : first.length > 0 ? first : second;
+    const all = chosen !== null ? chosen.split('|') : first.length > 0 ? first : second;
     if (all.length === 0) {
       report.missing.push(word);
       continue;

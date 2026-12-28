@@ -172,9 +172,16 @@ const graphemes = [...katakana, ...nasals];
 const inHiragana = (text: string): string =>
   text.replaceAll(/[ァ-ヶ]/g, (letter) => String.fromCodePoint(letter.codePointAt(0)! - 0x60));
 
-export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true };
+/** The schwa of French is written with u, as in "ルノワール": it is the vowel that is heard least. */
+const schwas: readonly Grapheme[] = [...ROWS, ...V_ROWS].flatMap(([onset, letters]) => {
+  const text = letters.split(' ')[2]!;
+  return onset && text !== '-' ? syllable(text, `${onset} ə`, true, 0.13) : [];
+});
+
+export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true, additions: { fr: schwas } };
 export const kanaHiragana: ScriptPack = {
   lang: 'ja-Hira',
   distinct: true,
   graphemes: graphemes.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) })),
+  additions: { fr: schwas.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) })) },
 };

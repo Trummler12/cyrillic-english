@@ -178,6 +178,8 @@ export const hangulKorean: ScriptPack = {
   doubled: 'nasals',
   distinct: true,
   example: '가나다',
+  // The schwa of French, as in "르누아르" for "Renoir".
+  additions: { fr: vowel('ᅳ', 'ə', 0.13, [...PLAIN, FIRST_S]).map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })) },
   graphemes: ([
     ...firsts, ...vowels, ...lasts, ...alone,
     // "플래시", but "슈러브"; in German always "슈": "멘슈".
