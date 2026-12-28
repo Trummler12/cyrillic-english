@@ -5,7 +5,7 @@ import { lower, STRESS_MARK } from './words.ts';
 const lists: Record<string, string> = {
   en: "a the of and to in is was that for it with as his he be on by at have are not this but had they you which from she or an were we their been has when who will more no if out so what up its about into than them can only other time some could these two may then do any my now such like our over me even most after also did many before must through years where much your way down should because each just those how too good very make world still see own work long here get both between life being under never day same another know while last might us great year off come since against go came right used take three i i'm it's don't didn't doesn't isn't i've you're he's she's that's there's can't won't let's her",
   de: 'der die das und ist nicht ein eine einen einem einer zu den dem des mit auf für von im sich auch es ich du er sie wir ihr war sind hat haben wird werden als wie bei nach aus nur noch aber oder wenn dass kann mein dein sein hast bin was wo hier so in an am um man mir mich ab bis pro ja da will also los nie na her je tu',
-  nl: 'de of het een en van is dat niet te zijn op aan met voor er maar om hem ze hij ik je was in die ook als wat bij naar uit nog wel geen heeft hebben deze dit mijn jij wij we kan me ben u dan hier ja moet nu over al ons had wie even hun na kun af',
+  nl: 'de of het een en van is dat niet te zijn op aan met voor er maar om hem ze hij ik je was in die ook als wat bij naar uit nog wel geen heeft hebben deze dit mijn jij wij we kan me ben u dan hier ja moet nu over al ons had wie even hun na kun af tot ter',
   af: 'die nie het en van is in n vir te sy hy ek jy ons hulle wat met op aan was om dit sal kan my moet',
   fr: "le la les de des du et est un une que qui dans pour pas sur au aux il elle je tu nous vous ce cette ces se sa son ses ne en avec par plus sont a ont été mais ou où c'est j'ai qu'il d'un d'une l'a n'est mon ma mes on l' d' c' j' n' s' m' t' qu' lui leur leurs cet entre aussi sous depuis être était à me si y non te as es eu nos",
   es: 'el he a la los las de del y es un una que en por para con no se su sus lo al como más pero este esta yo tú él ella ha han son está fue muy me mi te le qué si entre también cuando desde sobre donde hasta sin uno ser era tu ya nos ti ni o os e has les ve u',
@@ -14,7 +14,7 @@ const lists: Record<string, string> = {
   sv: 'och att det som en ett på är av för med den till inte har de jag han hon vi du om var men sig från så kan när man ska min mig i',
   da: 'og at det som en et på er af for med den til ikke har de jeg han hun vi du om var men sig fra så kan når man skal min mig i',
   no: 'og at det som en et på er av for med den til ikke har de jeg han hun vi du om var men seg fra så kan når man skal min meg i ei hva',
-  pl: 'i to a go by w na z się nie to do że jest o jak po co za od tak dla był ma są ale czy mnie mi ja ty on ona już tylko przez są jego oraz lub przy być został która który które ci tu ze nas no ich te je ta sam was u my im ile nad pan',
+  pl: 'i to a go by w na z się nie to do że jest o jak po co za od tak dla był ma są ale czy mnie mi ja ty on ona już tylko przez są jego oraz lub przy być został która który które ci tu ze nas no ich te je ta sam was u my im ile nad pan we',
   cs: 'a je v na se že to s z do o k i ve za by ale jako po jsou byl byla bylo si jeho nebo pro od které který která při tak jsem není být má co jen už až také podle ne já mi jak ty tu ho ji ta sem u on ze ona ke nad velmi když protože jsme jste jejich mezi ještě pouze mohou tohle jít ven než čas nemám nechce',
   sk: 'a je v na sa že to s z do o k aj vo za by ale ako po sú bol bola bolo si jeho alebo pre od ktoré ktorý ktorá pri tak som nie byť má čo len už až tiež podľa mi tu ja ma ho ty ti so my tú nad im ona pretože keď veľmi toto čas iba nemám nechce ísť',
   hu: 'a az és hogy nem is egy van volt meg ez de ha csak már mint el még ki vagy én te ő mi azt ezt akkor lehet kell után között által pedig sem ne mit most be le ma na más se este ja hat há',
@@ -74,8 +74,8 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
 /** A single consonant is mostly a name or a sign, as in "Vitamin K" and "Arsenal v Chelsea", although a few languages have such words. */
 const isSign = (word: string): boolean => /^[^aeiouyаеиоуыэюяіаεηιουω]$/u.test(word);
 
-/** The ending of a number is no word: "1930-е" has nothing to do with the Bulgarian "е". */
-const ENDING = /\d+-\p{L}+/gu;
+/** The ending of a number is no word: "1930-е" has nothing to do with the Bulgarian "е", nor the French "6e" with a Portuguese one. */
+const ENDING = /\d+-?\p{L}+/gu;
 
 /** The short word in front of an apostrophe: "l'" in "l'amico". */
 const elided = (word: string): string => word.slice(0, word.indexOf("'") + 1);
