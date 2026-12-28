@@ -8,6 +8,9 @@ export interface Word {
 
 const patterns = new Map<string, RegExp>();
 
+/** Marks the stress in dictionaries and encyclopedias of languages whose own letters have no accents: "Ко́шка". */
+export const STRESS_MARK = '\u0301';
+
 /** Combining accents, soft hyphens and zero-width characters sit inside words. */
 function patternFor(letters: string): RegExp {
   let pattern = patterns.get(letters);
@@ -23,9 +26,10 @@ function patternFor(letters: string): RegExp {
 
 /** Finds the words that are made of certain letters only, given as in a character class. */
 export function findWords(text: string, letters: string): Word[] {
+  const marked = letters.includes(STRESS_MARK);
   return Array.from(text.matchAll(patternFor(letters)), (m) => ({
     text: m[0],
-    key: m[0].toLowerCase().replaceAll('’', "'"),
+    key: (marked ? m[0].replaceAll(STRESS_MARK, '') : m[0]).toLowerCase().replaceAll('’', "'"),
     start: m.index,
     end: m.index + m[0].length,
   }));

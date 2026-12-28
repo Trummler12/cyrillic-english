@@ -106,7 +106,7 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicRussian: ScriptPack = {
   lang: 'ru-Cyrl',
-  additions: SPANISH_Z,
+  additions: { ...SPANISH_Z, ru: [{ text: 'щ', sounds: 'ɕ' }] },
   graphemes: graphemes.flatMap((one) => (one.text.startsWith('э') && one.after?.includes(AFTER_J)
     ? [{ ...one, notAfter: [AFTER_J] }, { ...one, after: [AFTER_J], penalty: (one.penalty ?? 0) + 0.2 }]
     : [one])),

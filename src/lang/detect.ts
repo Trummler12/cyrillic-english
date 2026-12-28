@@ -1,3 +1,5 @@
+import { STRESS_MARK } from './words.ts';
+
 // Function words make up about half of running text and differ sharply between
 // languages, so short lists of them tell sentences apart without a model.
 const lists: Record<string, string> = {
@@ -26,7 +28,7 @@ const lists: Record<string, string> = {
   et: 'ja on ei see et ta oli kui ka aga või mis kes ma sa me te nad oma ning selle seda mille olid nagu',
   lt: 'ir yra į iš kad su ne tai o kaip bet buvo jo jos aš tu jis ji mes jie ar per nuo dėl iki apie taip pat',
   la: 'et in est non ad cum ut sed qui quae quod ex ab de per sunt esse enim hoc si aut atque',
-  ru: 'и в не на что с он как это по но я к у из за а то все она так его от о же был для бы мы ты вы они или её их быть при также была было были который которые',
+  ru: 'и в не на что с он как это по но я к у из за а то все она так его от о же был для бы мы ты вы они или её их быть при также была было были который которые да до со во про без если уже еще ещё когда только очень этот эта эти этого нет есть может чтобы себя меня мне нас вас им',
   uk: 'і в у не на що з він як це по але я до та за а то все вона так його від про же був для би ми ти ви вони або її їх бути при також була було були який які є й із зі',
   be: 'і ў у не на што з ён як гэта па але я да за а то усё яна так яго ад аб жа быў для бы мы ты вы яны або яе іх пры таксама была было былі які якія',
   bg: 'и в на не се да от за са е с по но като че той тя това аз ти ние вие те или си от към при го му ги през беше бе които който която ще също след',
@@ -58,6 +60,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   pl: new Set('jako wie sie we och da s pa and de um nos but'.split(' ')),
   cs: new Set('jo ti no my den ses dal pan ni um and och au nos'.split(' ')),
   hu: new Set('mit most nos ad al ti s'.split(' ')),
+  ru: new Set('те той яна'.split(' ')),
 };
 
 /** The short word in front of an apostrophe: "l'" in "l'amico". */
@@ -70,7 +73,7 @@ export type Verdict = 'yes' | 'no' | 'unsure';
 
 /** Judges whether one sentence is in a language, on its own. Short or name-heavy ones come out "unsure". */
 export function judgeSentence(sentence: string, language: string): Verdict {
-  const words = sentence.toLowerCase().replaceAll('’', "'").match(/\p{L}+(?:'\p{L}+)*/gu) ?? [];
+  const words = sentence.normalize('NFC').replaceAll(STRESS_MARK, '').toLowerCase().replaceAll('’', "'").match(/\p{L}+(?:'\p{L}+)*/gu) ?? [];
   if (words.length === 0) return 'unsure';
 
   const foreignTo = (id: string): number => words.filter((w) => !LETTERS.get(id)!.test(w)).length;

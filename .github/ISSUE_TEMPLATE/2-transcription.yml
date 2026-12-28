@@ -34,6 +34,7 @@ body:
         - Polish (Standard)
         - Czech (Standard)
         - Hungarian (Standard)
+        - Russian (Standard)
     validations:
       required: true
   - type: dropdown
