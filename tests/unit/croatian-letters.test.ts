@@ -22,7 +22,8 @@ it('spells nearly every word letter by letter', () => {
   const spellIpa = createTransliterator(packFor('cyrillic-serbian', 'hr-hr'));
   const other = [...dictionary].filter(([word, ipa]) => spellIpa(ipa)!.text !== word.replaceAll(/lj|nj|dž|./gu, (one) => PAIRS[one] ?? one));
   expect(other.length).toBeLessThan(50);
-});
+  // All 150,000 words, which takes long while other tests run.
+}, 120_000);
 
 it('has the same order in words from other languages', () => {
   expect(speakerOf('ru-ru').spell('cyrillic-serbian', 'крайней')).toBe('крајниј');
