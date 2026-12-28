@@ -1,4 +1,5 @@
 // Runs the built extension; needs `npm run build` first.
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { type BrowserContext, chromium, expect, type Page, test as base } from '@playwright/test';
 import { SCRIPTS } from '../../src/shared/catalog.ts';
@@ -12,6 +13,7 @@ const PAGE = 'http://localhost/';
 /** The few parts of the extension API that the tests call themselves. */
 declare const chrome: {
   storage: { sync: { get(): Promise<Record<string, any>>; set(items: object): Promise<void> }; local: { get(): Promise<object>; set(items: object): Promise<void>; remove(key: string): Promise<void> } };
+  i18n: { getMessage(key: string, values?: string | string[]): string };
   action: { getTitle(details: object): Promise<string>; setIcon(details: object): Promise<void> };
 };
 
@@ -731,6 +733,39 @@ test('keeps the pronunciation and match from before there were lists', async ({ 
   await popup.reload();
   await expect(popup.locator('#languages .choice select')).toHaveValue('en-gb');
   await expect(popup.locator('#scripts .settings')).toHaveAttribute('aria-label', /≥ 72 %/);
+});
+
+test('the texts of every language fit into the popup', async ({ context, extensionId }) => {
+  test.setTimeout(120_000);
+  const popup = await context.newPage();
+  // As wide as the popup.
+  await popup.setViewportSize({ width: 352, height: 600 });
+  // The language of the browser cannot be changed while it runs, and not in the same way on every system.
+  await popup.addInitScript(() => {
+    const texts = JSON.parse(localStorage.getItem('texts') ?? '{}') as Record<string, { message: string }>;
+    chrome.i18n.getMessage = (key, values = []) => (texts[key]?.message ?? '').replace(/\$(\d)/g, (_, n) => [values].flat()[n - 1] ?? '');
+  });
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.evaluate(async () => {
+    await chrome.storage.local.set({ hints: true });
+    await chrome.storage.sync.set({
+      languages: [{ id: 'en', variant: 'en-us', on: true }, { id: 'es', variant: 'es-419', on: true }],
+      scripts: [{ id: 'cyrillic', variant: 'cyrillic-macedonian', on: true }, { id: 'armenian', variant: 'armenian-eastern', on: true }],
+    });
+  });
+  for (const locale of readdirSync('public/_locales')) {
+    const texts = readFileSync(`public/_locales/${locale}/messages.json`, 'utf8');
+    await popup.evaluate((all) => localStorage.setItem('texts', all), texts);
+    await popup.reload();
+    await expect(popup.locator('#languages .add')).toHaveText(JSON.parse(texts).addLanguage.message);
+    await popup.locator('#scripts .settings').first().click();
+    await popup.locator('#scripts .add').click();
+    const cut = await popup.evaluate(() => [document.documentElement, ...document.querySelectorAll<HTMLElement>('button, .hint, .row, .tools, .offers, h1, h2, label')]
+      .filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && e.clientWidth > 0)
+      .map((e) => `${e.tagName}.${e.className}: ${e.textContent!.slice(0, 60)}`));
+    expect.soft(cut, locale).toEqual([]);
+    if (process.env.SHOTS) await popup.screenshot({ path: `${process.env.SHOTS}/${locale}.png`, fullPage: true });
+  }
 });
 
 test('colours can be chosen in the popup and show on the page', async ({ context, extensionId }) => {

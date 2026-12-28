@@ -14,6 +14,7 @@ Twenty languages can be respelled: Bulgarian, Croatian, Czech, Dutch, English, F
 - Headings, links, buttons, menus, form labels, tables and code can each be switched on or off.
 - Single pages or whole sites can be left out, with a list to manage them.
 - Everything runs in the browser; no text is sent anywhere.
+- The popup itself is available in the same twenty languages, with a version of its own for Brazil and for Portugal.
 
 It pairs well with [Read Aloud](https://addons.mozilla.org/firefox/addon/read-aloud/), which speaks the text while the respelled words are read along.
 

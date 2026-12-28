@@ -57,6 +57,14 @@ it.each(readdirSync('public/_locales'))('the texts in "%s" are complete', (local
   expect(Object.keys(messages(locale))).toEqual(expect.arrayContaining([...names, ...Object.keys(messages('en'))]));
 });
 
+it.each(readdirSync('public/_locales'))('the texts in "%s" fill in the same values and suit the stores', (locale) => {
+  const values = (texts: Record<string, { message: string }>) =>
+    Object.fromEntries(Object.entries(texts).map(([id, { message }]) => [id, (message.match(/\$\d/g) ?? []).sort()]));
+  expect(values(messages(locale))).toEqual(values(messages('en')));
+  // Chrome refuses a longer one.
+  expect(messages(locale).extDescription!.message.length).toBeLessThanOrEqual(132);
+});
+
 it('the form for wrong respellings offers every script and dialect', () => {
   const form = readFileSync('.github/ISSUE_TEMPLATE/2-transcription.yml', 'utf8');
   const texts = messages('en');
