@@ -1,4 +1,4 @@
-import { type Grapheme, type Position, type ScriptPack, MALAY_W, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
+import { type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 const APART: Position[] = ['start', 'vowel'];
 /** After й, the letters ю and я stand for it and the vowel together. */
@@ -86,7 +86,7 @@ const graphemes: Grapheme[] = [
 export const cyrillicBulgarian: ScriptPack = {
   lang: 'bg-Cyrl',
   // As in "Льо Монд" and "дьо Гол".
-  additions: { ...SPANISH_Z, id: MALAY_W, fi: [{ text: 'я', sounds: 'æ', after: CONSONANT, penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], uk: UKRAINIAN, fr: [{ text: 'ьо', sounds: 'ə', after: CONSONANT, atEnd: true, penalty: 0.1 }] },
+  additions: { ...SPANISH_Z, pl: POLISH_L, id: MALAY_W, fi: [{ text: 'я', sounds: 'æ', after: CONSONANT, penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], uk: UKRAINIAN, fr: [{ text: 'ьо', sounds: 'ə', after: CONSONANT, atEnd: true, penalty: 0.1 }] },
   doubled: 'none',
   graphemes,
 };

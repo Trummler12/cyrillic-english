@@ -1,4 +1,4 @@
-import { type Grapheme, type Position, type ScriptPack, MALAY_W, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
+import { type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 /** After и, Serbian writes a ј before а, е and у, and Macedonian only before а: "пијано", but "радио". */
 const AFTER_I: Position = 'open';
@@ -79,9 +79,12 @@ export const CROATIAN: readonly Grapheme[] = [
   { text: 'у', sounds: 'u', after: [AFTER_I] },
 ];
 
+/** Bulgarian names with "ъ" have an а, as in "Сарнев". */
+export const BULGARIAN_A: Grapheme[] = [{ text: 'а', sounds: 'ɤ', penalty: 0.1 }];
+
 export const cyrillicSerbian: ScriptPack = {
   lang: 'sr-Cyrl',
-  additions: { ...SPANISH_Z, hr: CROATIAN, id: MALAY_W, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
+  additions: { ...SPANISH_Z, bg: BULGARIAN_A, pl: POLISH_L, hr: CROATIAN, id: MALAY_W, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
   doubled: 'none',
   graphemes: [
     ...southSlavic('је', 'ју'),

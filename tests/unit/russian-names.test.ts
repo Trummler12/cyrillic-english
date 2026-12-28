@@ -14,3 +14,10 @@ it('leaves out the last sound of "-ий" and "-ый"', () => {
   // But not after another vowel.
   expect(say('мой')).toBe('mˈoj');
 });
+
+it('reads a name by itself, not as the simpler spelling of another word', () => {
+  // "Киёв" is a form of "кий", and "Федор" one of "Федора".
+  expect(say('киев загреб петр федор')).toBe('kʲˈijif zˈaɡrʲip pʲˈotr fʲˈodar');
+  // Unless the other word is far more usual than the family name.
+  expect(say('черных')).toBe('tɕˈornɨx');
+});

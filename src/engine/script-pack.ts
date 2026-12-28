@@ -89,5 +89,8 @@ export const DROPS_R: Grapheme['only'] = ['en', 'de'];
 export const MALAY_W: Grapheme[] = [{ text: 'в', sounds: 'w', notAtEnd: true }, { text: 'у', sounds: 'w', atEnd: true }];
 export const UKRAINIAN: Grapheme[] = [{ text: 'в', sounds: 'w' }, { text: 'г', sounds: 'h' }];
 
+/** For Cyrillic, as in "Лукаш": a Polish ł sounds like the w, which would be the same letter as the u after it. */
+export const POLISH_L: Grapheme[] = [{ text: 'лу', sounds: 'w u' }];
+
 /** For Cyrillic, as in "Сарагоса": Spanish z is always given by its other pronunciation. */
 export const SPANISH_Z: ScriptPack['additions'] = { es: [{ text: 'с', sounds: 'θ', penalty: 0.15 }] };

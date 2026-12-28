@@ -36,7 +36,7 @@ export interface Recipe {
   usual?: Readonly<Record<string, string>>;
   /** How texts may write a word more simply than dictionaries: "еще" for "ещё". Where that is another word as well, that one counts. */
   alike?: (word: string) => string;
-  /** Words that the list of counts lacks, as it cuts them in two, such as those with an apostrophe in Ukrainian. */
+  /** Words that are taken in although the list of counts lacks them. */
   also?: RegExp;
   /** Words that are left out, such as abbreviations. */
   without?: readonly string[];
@@ -62,7 +62,9 @@ export async function fromWiktionary(recipe: Recipe): Promise<Dictionaries> {
   const wanted = new Set(listed.map(([word]) => word));
   const entries = await wiktionary(recipe.language, wanted, { alike, also });
   const more = also ? [...new Set(entries.flatMap(({ word, forms }) => [word, ...forms].map((form) => plain(form, recipe.letters))))].filter((word) => also.test(word) && !wanted.has(word)) : [];
-  const counts = [...listed, ...more.map((word) => [word, 1] as const)];
+  // The counts come from subtitles, which hardly ever have the cities and people that texts about a country are full of.
+  const properNames = [...new Set(entries.flatMap(({ word, pos, ipa }) => (pos === 'name' && ipa.length > 0 ? [lower(word, recipe.letters.source)] : [])))].filter((word) => !wanted.has(word));
+  const counts = [...listed, ...more.map((word) => [word, 1] as const), ...properNames.map((word) => [word, 0] as const)];
   const names = Object.keys(recipe.dialects);
   const dicts = Object.fromEntries(names.map((dialect) => [dialect, dictionary(recipe, dialect, entries, counts)]));
   return { dicts, counts };
@@ -101,16 +103,20 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     }
   }
 
+  const { alike } = recipe;
+  // A name with a pronunciation of its own is no simpler spelling of another word: "Киев" is not "киёв", a form of "кий".
+  const own = new Set(found.capital.keys());
+  const spreadAlike = (all: Map<string, unknown>): void => {
+    if (alike) for (const [word, value] of [...all]) if (!all.has(alike(word)) && !own.has(alike(word))) all.set(alike(word), value);
+  };
+  spreadAlike(found.capital);
+
   // What Wiktionary says of a name comes first, as with the stress of "İstanbul".
   const unread = names.filter(([key]) => !forms.has(key) && !found.capital.has(key));
   for (const [key, form] of unread) add(forms, key, form);
 
-  const { alike } = recipe;
-  if (alike) {
-    for (const all of [found.small, found.capital, forms] as Map<string, unknown>[]) {
-      for (const [word, value] of [...all]) if (!all.has(alike(word))) all.set(alike(word), value);
-    }
-  }
+  spreadAlike(found.small);
+  spreadAlike(forms);
 
   if (recipe.marks && read) {
     const { marks } = recipe;

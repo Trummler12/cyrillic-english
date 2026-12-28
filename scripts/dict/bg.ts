@@ -22,6 +22,9 @@ function read(form: string): string | null {
   return phonemes && assimilated(phonemes, { weak: 'v' });
 }
 
+/** Places and people that Wiktionary has no pronunciation for, with their stress. */
+const PLACES = Object.fromEntries('тъ́рново ле́вски сре́дец се́рдика несе́бър ба́нско къ́рджали гео́рги'.split(' ').map((form) => [form.replace('\u0301', ''), read(form)!]));
+
 export const bulgarian = (): Promise<Dictionaries> => fromWiktionary({
   language: 'Bulgarian', code: 'bg', letters: /^[а-ъьюяѝ]+$/,
   dialects: { 'bg-bg': (tags) => (tags.length === 0 ? 0.5 : null) },
@@ -35,5 +38,5 @@ export const bulgarian = (): Promise<Dictionaries> => fromWiktionary({
   read,
   // The spelling tells all but the stress, which hardly any script shows. Shorter ones are mostly abbreviations.
   derive: (word) => (word.length > 3 && /[аеиоуъюя]/.test(word) ? [word] : []),
-  usual: { в: 'v', с: 's', ѝ: 'i', и: 'i', а: 'a', е: 'e', о: 'o', я: 'j a', във: 'v ɤ f', със: 's ɤ s' },
+  usual: { в: 'v', с: 's', ѝ: 'i', и: 'i', а: 'a', е: 'e', о: 'o', я: 'j a', във: 'v ɤ f', със: 's ɤ s', ...PLACES },
 });

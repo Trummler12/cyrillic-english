@@ -88,7 +88,7 @@ const USUAL: Readonly<Record<string, string>> = {
   ...Object.fromEntries(MEANT.split(/\s+/).map((form) => [form.replace('\u0301', '').replace(/^щита/, 'счита').replace('шно', 'чно'), read(form)!])),
   // Short words lean on the next one, so that their vowel is that of the syllable before the stress.
   в: 'v', с: 's', к: 'k', б: 'p', ж: 'ʂ', а: 'a', на: 'n a', за: 'z a', как: 'k a k', о: 'ɐ', по: 'p ɐ', до: 'd ɐ', со: 's ɐ', во: 'v ɐ', ко: 'k ɐ', от: 'ɐ t', об: 'ɐ p', про: 'p r ɐ', под: 'p ɐ t', над: 'n ɐ t',
-  из: 'ɪ s', без: 'bʲ ɪ s', для: 'dʲ lʲ ə', же: 'ʐ ɨ', ни: 'nʲ ɪ', не: 'nʲ ɪ', при: 'pʲ rʲ ɪ', уже: 'ʊ ʐ ˈɛ', то: 't o', ага: 'ɐ ɡ ˈa', чем: 'tɕ ˈe m', ленин: 'lʲ ˈe nʲ ɪ n', казань: 'k a z ˈa nʲ', чайковский: 'tɕ a j k ˈo f sʲ kʲ i', м: 'mʲ ˈe t r', хм: 'x m',
+  из: 'ɪ s', без: 'bʲ ɪ s', для: 'dʲ lʲ ə', же: 'ʐ ɨ', ни: 'nʲ ɪ', не: 'nʲ ɪ', при: 'pʲ rʲ ɪ', уже: 'ʊ ʐ ˈɛ', то: 't o', ага: 'ɐ ɡ ˈa', чем: 'tɕ ˈe m', черных: 'tɕ ˈo r n ɨ x', ленин: 'lʲ ˈe nʲ ɪ n', казань: 'k a z ˈa nʲ', чайковский: 'tɕ a j k ˈo f sʲ kʲ i', м: 'mʲ ˈe t r', хм: 'x m',
 };
 
 /**
@@ -111,5 +111,6 @@ export const russian = (): Promise<Dictionaries> => fromWiktionary({
   finish: (phonemes, word) => (/[иы]й$/.test(word) ? broad(phonemes).replace(/(?<=(?:^| )[iɨ]) j$/, '') : broad(phonemes)),
   alike: (word) => word.replaceAll('ё', 'е'),
   read,
+  readsNames: true,
   usual: Object.fromEntries(Object.entries(USUAL).map(([word, phonemes]) => [word, broad(phonemes)])),
 });
