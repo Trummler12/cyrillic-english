@@ -1,6 +1,8 @@
 // What every script and language on offer needs. A new one is covered as soon as it is in the catalog.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { parseSample } from '../../src/engine/coverage.ts';
+import { parseLevels } from '../../src/engine/levels.ts';
 import { BONUSES, PACKS } from '../../src/engine/packs/index.ts';
 import { isSound } from '../../src/engine/phonetics.ts';
 import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
@@ -38,12 +40,18 @@ it.each(variants)('the letters of %s are rated by the current sounds and words',
   expect(JSON.parse(readFileSync(`src/engine/packs/rarity/${variant}.json`, 'utf8')).inputs).toEqual(Object.fromEntries(current));
 });
 
+const levelsFor = (variant: string) => parseLevels(readFileSync(`public/sample/levels/${variant}.tsv`, 'utf8'));
+it.each(variants)('%s has a level for every word of the samples', (variant) => {
+  const words = (dialect: string): number => parseSample(readFileSync(`public/sample/${dialect}.tsv`, 'utf8')).ipa.length;
+  expect([...levelsFor(variant)].map(([dialect, levels]) => [dialect, levels.length])).toEqual(dialects.map((dialect) => [dialect, words(dialect)]));
+});
+
 // All of them would take minutes.
 it('the stored letter values are what the script works out', async () => {
   const pairs = [{ dialect: 'de-de', variant: 'cyrillic-russian' }, { dialect: 'en-us', variant: 'greek-modern' }] as const;
   const current = await letterValues(pairs);
   const named = (values: Values[]) => Object.fromEntries(pairs.map(({ dialect, variant }, i) => [`${dialect}/${variant}`, values[i]]));
-  expect(named(pairs.map(({ dialect, variant }) => ({ match: defaultMatchOf(dialect, variant), bonuses: BONUSES[variant][dialect] })))).toEqual(named(current));
+  expect(named(pairs.map(({ dialect, variant }) => ({ match: defaultMatchOf(dialect, variant), levels: levelsFor(variant).get(dialect)!, bonuses: BONUSES[variant][dialect] })))).toEqual(named(current));
 }, 180_000);
 
 it.each(dialects)('%s has a dictionary', (dialect) => expect(existsSync(`public/dict/${dialect}.tsv`)).toBe(true));

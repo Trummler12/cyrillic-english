@@ -1,5 +1,6 @@
 import { availableParallelism } from 'node:os';
 import { Worker } from 'node:worker_threads';
+import type { Levels } from '../src/engine/levels.ts';
 import type { Dialect, ScriptVariant } from '../src/shared/catalog.ts';
 
 export interface Pair {
@@ -10,6 +11,8 @@ export interface Pair {
 export interface Values {
   /** The minimum match that the pair starts with. */
   match: number;
+  /** How well the script suits each word of the sample. */
+  levels: Levels;
   /** What the letters of the script are worth in the dialect. */
   bonuses: Record<string, number>;
 }

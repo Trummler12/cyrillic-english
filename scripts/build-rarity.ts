@@ -1,11 +1,13 @@
 // Builds src/engine/packs/rarity/: what each letter of a script is worth for being rare in a dialect,
-// and src/shared/default-matches.json: the minimum match that each pair of script and dialect starts with.
+// src/shared/default-matches.json: the minimum match that each pair of script and dialect starts with,
+// and public/sample/levels/: how well the script suits each word of the sample, for the marks on the sliders.
 // To be run after a change to a script pack, to the sound distances or to the word sample; a unit test notices if it is due.
 // Only the pairs whose values are out of date are worked out, so that a new dialect leaves the others alone.
 // Names of variants after "--" do so for all dialects of those in any case.
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { defaultMatchOf, type Dialect, LANGUAGES, SCRIPTS } from '../src/shared/catalog.ts';
 import defaultMatches from '../src/shared/default-matches.json' with { type: 'json' };
+import { type Levels, parseLevels } from '../src/engine/levels.ts';
 import { letterValues } from './letter-values.ts';
 import { rarityInputs } from './rarity-inputs.ts';
 
@@ -42,16 +44,18 @@ const file = (variant: string): URL => new URL(`../src/engine/packs/rarity/${var
 interface Stored {
   inputs: Partial<Record<Dialect, string>>;
 }
-type Row = { dialect: Dialect; inputs: string; bonuses: Record<string, number>; match: number; stale: boolean };
+type Row = { dialect: Dialect; inputs: string; bonuses: Record<string, number>; match: number; levels: Levels; stale: boolean };
 // Without its own value, a pair would get the usual one, which would then be stored as if it had been worked out.
 const hasMatch = (variant: string, dialect: Dialect): boolean =>
   (defaultMatches as Partial<Record<string, Partial<Record<Dialect, number>>>>)[variant]?.[dialect] !== undefined;
+const levelsFile = (variant: string): URL => new URL(`../public/sample/levels/${variant}.tsv`, import.meta.url);
 const rows = new Map(await Promise.all(all.map(async (variant) => {
   const stored = JSON.parse(await readFile(file(variant), 'utf8')) as Stored & Partial<Record<Dialect, Record<string, number>>>;
+  const levels = parseLevels(await readFile(levelsFile(variant), 'utf8').catch(() => ''));
   return [variant, await Promise.all(dialects.map(async (dialect): Promise<Row> => {
     const inputs = await rarityInputs(variant, dialect);
-    const stale = !hasMatch(variant, dialect) || (wanted.length === 0 ? stored.inputs?.[dialect] !== inputs : wanted.includes(variant));
-    return { dialect, inputs, bonuses: stored[dialect] ?? {}, match: defaultMatchOf(dialect, variant), stale };
+    const stale = !hasMatch(variant, dialect) || !levels.has(dialect) || (wanted.length === 0 ? stored.inputs?.[dialect] !== inputs : wanted.includes(variant));
+    return { dialect, inputs, bonuses: stored[dialect] ?? {}, match: defaultMatchOf(dialect, variant), levels: levels.get(dialect) ?? '', stale };
   }))] as const;
 })));
 const pairs = [...rows].flatMap(([variant, all]) => all.filter(({ stale }) => stale).map((row) => ({ variant, row })));
@@ -62,8 +66,10 @@ const widest = Math.max(...all.map((variant) => variant.length));
 const matches = all.map((variant) =>
   `  ${`"${variant}":`.padEnd(widest + 3)} { ${rows.get(variant)!.map(({ dialect, match }) => `"${dialect}": ${match}`).join(', ')} }`);
 await writeFile(new URL('../src/shared/default-matches.json', import.meta.url), `{\n${matches.join(',\n')}\n}\n`);
-await Promise.all([...new Set(pairs.map(({ variant }) => variant))].map((variant) => {
+await mkdir(new URL('../public/sample/levels/', import.meta.url), { recursive: true });
+await Promise.all([...new Set(pairs.map(({ variant }) => variant))].map(async (variant) => {
   const all = rows.get(variant)!;
+  await writeFile(levelsFile(variant), all.map(({ dialect, levels }) => `${dialect}\t${levels}\n`).join(''));
   const inputs = all.map((row) => `    "${row.dialect}": "${row.inputs}"`).join(',\n');
   return writeFile(file(variant),
     `{\n  "description": ${JSON.stringify(DESCRIPTION)},\n  "inputs": {\n${inputs}\n  },\n${table(all, nameWidth)}\n}\n`);

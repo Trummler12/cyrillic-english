@@ -1,41 +1,24 @@
 import { browser } from 'wxt/browser';
-import { matchesOf, parseSample, type Sample } from '../../src/engine/coverage.ts';
+import { parseSample } from '../../src/engine/coverage.ts';
+import { matchesIn, parseLevels } from '../../src/engine/levels.ts';
 import { packFor } from '../../src/engine/packs/index.ts';
 import type { ScriptPack } from '../../src/engine/script-pack.ts';
-import { cached, createSpeller, createTransliterator, type Speller, type Worth } from '../../src/engine/transliterate.ts';
+import { cached, createSpeller, type Speller, type Worth } from '../../src/engine/transliterate.ts';
 import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
 import type { Dialect, LanguageChoice, ScriptChoice, ScriptVariant } from '../../src/shared/catalog.ts';
 import type { LookupRequest, Pronunciations } from '../../src/shared/messages.ts';
 import type { Estimate } from '../../src/ui/match-settings.ts';
 
-const samples = new Map<Dialect, Promise<Sample>>();
-const estimates = new Map<string, Promise<Estimate>>();
-/** Words handled in one go. */
-const ESTIMATE_STEP = 50;
-function sampleOf(dialect: Dialect): Promise<Sample> {
-  let sample = samples.get(dialect);
-  if (!sample) samples.set(dialect, (sample = fetch(`/sample/${dialect}.tsv`).then((res) => res.text()).then(parseSample)));
-  return sample;
-}
+const read = (path: string): Promise<string> => fetch(path).then((res) => res.text());
+const weights = cached((dialect) => read(`/sample/${dialect}.tsv`).then((tsv) => parseSample(tsv).weights));
+const levels = cached((variant) => read(`/sample/levels/${variant}.tsv`).then(parseLevels));
+const estimates = cached(async (_key, dialect: Dialect, variant: ScriptVariant): Promise<Estimate> => {
+  const [all, own] = await Promise.all([weights(dialect), levels(variant)]);
+  return { weights: all, matches: matchesIn(own.get(dialect) ?? '') };
+});
 /** How well each word of the sample matches in a script. */
-export function estimate({ variant: dialect }: LanguageChoice, { variant }: ScriptChoice): Promise<Estimate> {
-  const key = `${dialect}/${variant}`;
-  let result = estimates.get(key);
-  if (!result) {
-    result = sampleOf(dialect).then(async ({ weights, ipa }) => {
-      const transliterate = createTransliterator(packFor(variant, dialect));
-      const matches: number[] = [];
-      while (matches.length < ipa.length) {
-        matches.push(...matchesOf({ ipa: ipa.slice(matches.length, matches.length + ESTIMATE_STEP) }, transliterate));
-        // Going through all words at once would freeze the popup.
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      }
-      return { weights, matches };
-    });
-    estimates.set(key, result);
-  }
-  return result;
-}
+export const estimate = ({ variant: dialect }: LanguageChoice, { variant }: ScriptChoice): Promise<Estimate> =>
+  estimates(`${dialect}/${variant}`, dialect, variant);
 
 const spellers = new Map<ScriptPack, Speller>();
 export function spellerOf(variant: ScriptVariant, dialect: Dialect): Speller {
