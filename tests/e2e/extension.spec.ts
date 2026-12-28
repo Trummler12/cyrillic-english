@@ -675,6 +675,7 @@ test('Greek can be added and takes the words that Cyrillic leaves', async ({ con
   await popup.getByRole('button', { name: '+ Add language' }).click();
   await popup.locator('#languages .offers [data-id="fr"]').click();
   await expect(greek.locator('.rare-letters')).toBeVisible();
+  await greek.locator('.rare').fill('0.1');
   await expect(greek.locator('.examples')).toHaveText('None of the example words changes at this setting.');
   await greek.locator('.rare').fill('1');
   await expect(greek.locator('.examples')).toContainText('fille');
