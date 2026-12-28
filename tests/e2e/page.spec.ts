@@ -251,6 +251,21 @@ test('kinds of elements can be left out', async ({ page }) => {
   }
 });
 
+test('teasers and headings that are links do not count as links', async ({ page }) => {
+  await page.locator('#live').evaluate((e) => {
+    e.innerHTML = `<div id="teaser"><a href="#x"><h3>We like the lake</h3><p>This is a big line.</p></a></div>
+      <h2><a href="#x">This is a good name</a></h2><p id="text">This is a <a href="#x">simple link</a> in the text.</p>`;
+  });
+  await expect(page.locator('#text a cyren-w').first()).toBeAttached();
+  const count = (selector: string) => page.locator(`#live ${selector} cyren-w`).count();
+  await page.evaluate(() => window.chooseParts({ links: false }));
+  await expect(page.locator('#text a cyren-w')).toHaveCount(0);
+  for (const selector of ['#teaser h3', '#teaser p', 'h2 a', '#text']) expect(await count(selector), selector).toBeGreaterThan(0);
+  await page.evaluate(() => window.chooseParts({ links: false, headings: false }));
+  await expect(page.locator('#live :is(h2, h3) cyren-w')).toHaveCount(0);
+  expect(await count('#teaser p')).toBeGreaterThan(0);
+});
+
 test('text that comes to a left out element later', async ({ page }) => {
   await page.evaluate(() => window.chooseParts({ headings: false }));
   await page.locator('#live').evaluate((e) => {

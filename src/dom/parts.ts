@@ -1,9 +1,13 @@
 import { closestAcross } from './trees.ts';
 
+const HEADINGS = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
+
 /** Kinds of page elements that can be left out, in the order the popup lists them. */
 const SELECTORS = {
-  headings: 'h1, h2, h3, h4, h5, h6, [role="heading"]',
-  links: 'a[href], [role="link"]',
+  headings: HEADINGS,
+  // On news sites, a link often holds a whole teaser with a heading and a text, or is the heading. These do not read
+  // as links, and are most of the text there.
+  links: `:is(a[href], [role="link"]):not(:has(${HEADINGS}, p), :is(${HEADINGS}) *)`,
   buttons: 'button, summary, [role="button"]',
   menus: 'nav, menu, [role="navigation"], [role="menu"], [role="menubar"], [role="tablist"], [role="toolbar"], [role="listbox"], [role="tree"]',
   labels: 'label, legend, [role="checkbox"], [role="radio"], [role="switch"]',
