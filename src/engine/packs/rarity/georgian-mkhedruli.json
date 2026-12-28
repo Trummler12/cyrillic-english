@@ -1,12 +1,12 @@
 {
   "description": "What each letter is worth for being rare, by dialect; higher is rarer. A gap means that the letter is common enough there to be worth nothing. No letters at all mean that no word would change. Built by `npm run build:rarity`.",
   "inputs": {
-    "en-us": "ad64afc8f867864e",
-    "en-gb": "cda6c00cb5f90979",
-    "de-de": "ffaab4eee88e5823",
-    "it-it": "81e8962467d53c5e",
-    "es-es": "0876ddcd3f152777",
-    "es-419": "4c4d73f21fe13d2e"
+    "en-us": "c720ce8e6ad000ea",
+    "en-gb": "a336b02c8787fe52",
+    "de-de": "8cf7b6fa5da2f7eb",
+    "it-it": "9d55d7bcb1ce05ac",
+    "es-es": "658875263bbd5bf4",
+    "es-419": "9673971b4dbaa78e"
   },
   "en-us":  {"ბ": 0.68, "გ": 0.51,            "ვ": 0.78, "ზ": 0.63, "თ": 2.21, "კ": 0.12,            "მ": 0.21,            "პ": 0.81, "ჟ": 4.27,                       "ფ": 0.79, "შ": 1.67, "ჩ": 2.11, "ც": 3.06, "ძ": 3.68, "ხ": 4.27, "ჯ": 1.86, "ჰ": 0.64},
   "en-gb":  {"ბ": 0.63, "გ": 0.46,            "ვ": 0.76, "ზ": 0.58, "თ": 2.33, "კ": 0.04,            "მ": 0.21,            "პ": 0.73, "ჟ": 4.27, "რ": 0.40,            "ფ": 0.80, "შ": 1.70, "ჩ": 2.08, "ც": 3.17, "ძ": 3.50, "ხ": 4.27, "ჯ": 1.97, "ჰ": 0.62},

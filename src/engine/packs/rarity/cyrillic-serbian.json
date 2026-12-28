@@ -1,12 +1,12 @@
 {
   "description": "What each letter is worth for being rare, by dialect; higher is rarer. A gap means that the letter is common enough there to be worth nothing. No letters at all mean that no word would change. Built by `npm run build:rarity`.",
   "inputs": {
-    "en-us": "08301884da5ad706",
-    "en-gb": "4745be70d8bec5cc",
-    "de-de": "a5cb8206a04377f9",
-    "it-it": "e9e06fc15f36a9d9",
-    "es-es": "b8b80472944391d0",
-    "es-419": "9dc71f9f57e35a1b"
+    "en-us": "1bf83f0ab097173d",
+    "en-gb": "696631ecf72a79fd",
+    "de-de": "7a862fb7ccf0549f",
+    "it-it": "c9e4aaf23cc2e2f2",
+    "es-es": "0f34912aab1080bb",
+    "es-419": "1effb4120a12b1c3"
   },
   "en-us":  {"б": 0.61,            "г": 0.45, "ж": 4.20, "з": 0.51, "к": 0.08,            "м": 0.13,            "п": 0.72,                       "ф": 0.71, "х": 0.57, "ц": 2.97, "ч": 2.83, "ш": 1.58, "ђ": 2.36,            "љ": 4.20, "њ": 4.20, "ћ": 2.61, "џ": 2.58},
   "en-gb":  {"б": 0.55,            "г": 0.39, "ж": 4.20, "з": 0.45,                       "м": 0.13,            "п": 0.64, "р": 0.35,            "ф": 0.72, "х": 0.69, "ц": 3.05, "ч": 2.80, "ш": 1.61, "ђ": 2.46,            "љ": 4.20, "њ": 3.62, "ћ": 2.57, "џ": 2.69},
