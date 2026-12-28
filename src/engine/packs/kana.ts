@@ -177,11 +177,16 @@ const schwas: readonly Grapheme[] = [...ROWS, ...V_ROWS].flatMap(([onset, letter
   const text = letters.split(' ')[2]!;
   return onset && text !== '-' ? syllable(text, `${onset} ə`, true, 0.13) : [];
 });
+/** With a full u, as names have it: "ブエノスアイレス" for "Buenos Aires" and "フアン" for "Juan". */
+const fullU: Grapheme[] = ([['p', 'プ'], ['b', 'ブ'], ['t', 'トゥ'], ['d', 'ドゥ'], ['s', 'ス'], ['m', 'ム'], ['ɾ', 'ル'], ['ɸ', 'フ'], ['x', 'フ'], ['v', 'ヴ']] as const)
+  .flatMap(([onset, u]) => rows([[`${onset} w`, `${u}ア ${u}イ - ${u}エ ${u}オ`]], onset === 'v' ? 0.15 : 0));
 
-export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true, additions: { fr: schwas } };
+const additions: ScriptPack['additions'] = { es: fullU, fr: schwas, it: fullU, pt: fullU };
+
+export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true, additions };
 export const kanaHiragana: ScriptPack = {
   lang: 'ja-Hira',
   distinct: true,
   graphemes: graphemes.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) })),
-  additions: { fr: schwas.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) })) },
+  additions: Object.fromEntries(Object.entries(additions).map(([language, more]) => [language, more.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) }))])),
 };

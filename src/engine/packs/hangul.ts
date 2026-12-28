@@ -173,13 +173,20 @@ const alone: Grapheme[] = ([
   ['츠', 't s', 0.18], ['즈', 'd z', HEARD],
 ] as const).map(([text, sounds, penalty]) => ({ text, sounds, after: DONE, leaves: ADDED, penalty, strict: true }));
 
+/** An r before a consonant or at the end must not become an l: "바르셀로나" for "Barcelona". */
+const rolledR = ['ɾ', 'r'].map((sounds): Grapheme => ({ text: '르'.normalize('NFD'), sounds, after: NOT_STOPPED, leaves: ROLLED, penalty: 0.14 }));
+
 export const hangulKorean: ScriptPack = {
   lang: 'ko',
   doubled: 'nasals',
   distinct: true,
   example: '가나다',
-  // The schwa of French, as in "르누아르" for "Renoir".
-  additions: { fr: vowel('ᅳ', 'ə', 0.13, [...PLAIN, FIRST_S]).map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })) },
+  additions: {
+    // The schwa of French, as in "르누아르" for "Renoir".
+    fr: vowel('ᅳ', 'ə', 0.13, [...PLAIN, FIRST_S]).map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })),
+    es: rolledR,
+    pt: rolledR,
+  },
   graphemes: ([
     ...firsts, ...vowels, ...lasts, ...alone,
     // "플래시", but "슈러브"; in German always "슈": "멘슈".
