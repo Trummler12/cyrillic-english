@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { defaultLanguages, isPaired, known, LANGUAGES, lookalikeOf, matchOf, newScript, SCRIPTS, startsPaired, withMatch, withPair } from '../../src/shared/catalog.ts';
+import { defaultLanguages, defaultMatchOf, isPaired, known, LANGUAGES, lookalikeOf, matchOf, newScript, SCRIPTS, startsPaired, withMatch, withPair } from '../../src/shared/catalog.ts';
 
 test.each([
   ['en-US', 'en-us'], ['en', 'en-us'], ['en-CA', 'en-us'], ['en-GB', 'en-gb'], ['en-AU', 'en-gb'],
@@ -22,7 +22,13 @@ test('entries from a later version are dropped', () => {
 test('a minimum match belongs to one dialect and one variant', () => {
   const matches = withMatch({}, 'en-gb', 'cyrillic-russian', 72);
   expect(matchOf(matches, 'en-gb', 'cyrillic-russian')).toBe(72);
-  expect(matchOf(matches, 'en-us', 'cyrillic-russian')).toBe(85);
+  expect(matchOf(matches, 'en-us', 'cyrillic-russian')).toBe(defaultMatchOf('en-us', 'cyrillic-russian'));
+});
+
+test('a slider set back to its start leaves nothing behind', () => {
+  const start = defaultMatchOf('en-gb', 'cyrillic-russian');
+  const others = withMatch({}, 'en-us', 'cyrillic-russian', 72);
+  expect(withMatch(withMatch(others, 'en-gb', 'cyrillic-russian', 72), 'en-gb', 'cyrillic-russian', start)).toEqual(others);
 });
 
 test('a warning names the script that is mistaken most easily', () => {

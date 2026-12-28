@@ -5,8 +5,9 @@ import { BONUSES, PACKS } from '../../src/engine/packs/index.ts';
 import { isSound } from '../../src/engine/phonetics.ts';
 import { EXAMPLE_WORDS } from '../../src/lang/examples.ts';
 import { defaultMatchOf, LANGUAGES, LOOKALIKES, SCRIPTS } from '../../src/shared/catalog.ts';
-import { HIGHEST_MATCH, LOWEST_DEFAULT } from '../../src/shared/config.ts';
-import { letterValues } from '../../scripts/letter-values.ts';
+import { ENOUGH_WORDS, HIGHEST_MATCH } from '../../src/shared/config.ts';
+import defaultMatches from '../../src/shared/default-matches.json' with { type: 'json' };
+import { letterValues, type Values } from '../../scripts/letter-values.ts';
 import { rarityInputs } from '../../scripts/rarity-inputs.ts';
 
 const dialects = Object.values(LANGUAGES).flat();
@@ -21,12 +22,17 @@ describe.each(variants)('%s', (variant) => {
   });
 
   it.each(dialects)('starts with a match that is of use, within the slider, for %s', (dialect) => {
-    expect(defaultMatchOf(dialect, variant)).toBeGreaterThanOrEqual(LOWEST_DEFAULT);
+    expect(defaultMatchOf(dialect, variant)).toBeGreaterThanOrEqual(ENOUGH_WORDS[0]![0]);
     expect(defaultMatchOf(dialect, variant)).toBeLessThanOrEqual(HIGHEST_MATCH);
   });
 });
 
-// If this fails, `npm run build:rarity` is due.
+// If one of these fails, `npm run build:rarity` is due.
+it('every pair of script and dialect has a start that was worked out', () => {
+  expect(Object.fromEntries(Object.entries(defaultMatches).map(([variant, all]) => [variant, Object.keys(all)])))
+    .toEqual(Object.fromEntries(variants.map((variant) => [variant, [...dialects]])));
+});
+
 it.each(variants)('the letters of %s are rated by the current sounds and words', async (variant) => {
   const current = await Promise.all(dialects.map(async (dialect) => [dialect, await rarityInputs(variant, dialect)] as const));
   expect(JSON.parse(readFileSync(`src/engine/packs/rarity/${variant}.json`, 'utf8')).inputs).toEqual(Object.fromEntries(current));
@@ -36,8 +42,8 @@ it.each(variants)('the letters of %s are rated by the current sounds and words',
 it('the stored letter values are what the script works out', async () => {
   const pairs = [{ dialect: 'de-de', variant: 'cyrillic-russian' }, { dialect: 'en-us', variant: 'greek-modern' }] as const;
   const current = await letterValues(pairs);
-  const named = (values: Record<string, number>[]) => Object.fromEntries(pairs.map(({ dialect, variant }, i) => [`${dialect}/${variant}`, values[i]]));
-  expect(named(pairs.map(({ dialect, variant }) => BONUSES[variant][dialect]))).toEqual(named(current));
+  const named = (values: Values[]) => Object.fromEntries(pairs.map(({ dialect, variant }, i) => [`${dialect}/${variant}`, values[i]]));
+  expect(named(pairs.map(({ dialect, variant }) => ({ match: defaultMatchOf(dialect, variant), bonuses: BONUSES[variant][dialect] })))).toEqual(named(current));
 }, 180_000);
 
 it.each(dialects)('%s has a dictionary', (dialect) => expect(existsSync(`public/dict/${dialect}.tsv`)).toBe(true));

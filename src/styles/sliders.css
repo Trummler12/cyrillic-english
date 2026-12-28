@@ -18,9 +18,9 @@
   padding: 0.2rem 0 0;
 }
 /* Clear of the line for the default, which can stand above the text. */
-.panel .ends {
+.panel .row.ends {
   margin: 0;
-  padding: 0.15rem 0 0;
+  padding: 0.3rem 0 0;
 }
 .marks {
   position: relative;
@@ -29,6 +29,8 @@
 /* Where the slider was before anyone moved it. */
 .default {
   position: absolute;
+  /* It reaches into the row of the next language, which would take the clicks. */
+  z-index: 1;
   top: 0;
   left: calc(0.55rem + (100% - 1.1rem) * var(--at));
   width: 1.4rem;

@@ -1,3 +1,4 @@
+import { ENOUGH_WORDS } from '../shared/config.ts';
 import type { Transliterator } from './transliterate.ts';
 
 /**
@@ -36,6 +37,18 @@ export function shares(weights: readonly number[], layers: readonly Layer[]): nu
     if (first >= 0) taken[first]! += weight;
   });
   return taken.map((weight) => weight / total);
+}
+
+/** The highest minimum match, in percent, at which enough words are left; see `ENOUGH_WORDS`. */
+export function startMatch(weights: readonly number[], matches: readonly number[]): number {
+  for (let i = ENOUGH_WORDS.length - 1; i > 0; i--) {
+    const [[from, few], [to, many]] = [ENOUGH_WORDS[i - 1]!, ENOUGH_WORDS[i]!];
+    for (let min = to; min > from; min--) {
+      const enough = few + ((many - few) * (min - from)) / (to - from);
+      if (100 * shares(weights, [{ matches, min }])[0]! >= enough) return min;
+    }
+  }
+  return ENOUGH_WORDS[0]![0];
 }
 
 /**

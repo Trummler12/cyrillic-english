@@ -1,4 +1,5 @@
-import { DEFAULT_MATCH, DEFAULT_MATCHES } from './config.ts';
+import { DEFAULT_MATCH } from './config.ts';
+import defaultMatches from './default-matches.json' with { type: 'json' };
 
 // One entry per line, so that branches which add different ones are easy to merge.
 const languages = {
@@ -90,13 +91,17 @@ export interface ScriptChoice extends Choice<ScriptVariant> {
 export type Matches = Record<string, number>;
 
 const pair = (dialect: Dialect, variant: ScriptVariant): string => `${dialect}/${variant}`;
+const DEFAULTS: Partial<Record<ScriptVariant, Partial<Record<Dialect, number>>>> = defaultMatches;
 export const languageOf = (dialect: Dialect): Language => Object.keys(languages).find((id) => LANGUAGES[id]!.includes(dialect)) as Language;
 export const defaultMatchOf = (dialect: Dialect, variant: ScriptVariant): number =>
-  DEFAULT_MATCHES[variant]?.[languageOf(dialect)] ?? DEFAULT_MATCH;
+  DEFAULTS[variant]?.[dialect] ?? DEFAULT_MATCH;
 export const matchOf = (matches: Matches, dialect: Dialect, variant: ScriptVariant): number =>
   matches[pair(dialect, variant)] ?? defaultMatchOf(dialect, variant);
-export const withMatch = (matches: Matches, dialect: Dialect, variant: ScriptVariant, value: number): Matches =>
-  ({ ...matches, [pair(dialect, variant)]: value });
+/** A slider that is set back to its start follows it from then on, also where a later version starts elsewhere. */
+export function withMatch(matches: Matches, dialect: Dialect, variant: ScriptVariant, value: number): Matches {
+  const { [pair(dialect, variant)]: _, ...others } = matches;
+  return value === defaultMatchOf(dialect, variant) ? others : { ...others, [pair(dialect, variant)]: value };
+}
 
 /** The script each language is written in, by its id among the scripts; "latin" is not on offer. */
 const WRITTEN_IN: Readonly<Record<Language, string>> = {
