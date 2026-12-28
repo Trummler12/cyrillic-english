@@ -37,10 +37,10 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   // As in Hindi, "the" and "a" are just above 80.
   'gujarati-standard': { en: 80, it: 83, es: 83, fr: 80, pt: 83, nl: 83, pl: 83, cs: 80, hu: 83, ru: 83, uk: 80, ro: 83 },
   // Korean has no f, v, z or th, so even the usual spellings of such words are far from the original.
-  'hangul-korean': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80, uk: 80, el: 80, fi: 80, tr: 80, bg: 80, ro: 83, sk: 80, hr: 80 },
+  'hangul-korean': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80, uk: 80, el: 80, fi: 80, tr: 80, bg: 80, ro: 83, sk: 80, hr: 80, id: 83 },
   // Every consonant without a vowel gets one, so even the usual spellings of loanwords are far from the English sound.
-  'kana-hiragana': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80, uk: 80, el: 83, fi: 82, tr: 80, bg: 80, ro: 80, sk: 80, hr: 80 },
-  'kana-katakana': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80, uk: 80, el: 83, fi: 82, tr: 80, bg: 80, ro: 80, sk: 80, hr: 80 },
+  'kana-hiragana': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80, uk: 80, el: 83, fi: 82, tr: 80, bg: 80, ro: 80, sk: 80, hr: 80, id: 80 },
+  'kana-katakana': { en: 80, de: 80, it: 80, es: 80, fr: 80, pt: 80, nl: 80, pl: 80, cs: 80, hu: 80, ru: 80, uk: 80, el: 83, fi: 82, tr: 80, bg: 80, ro: 80, sk: 80, hr: 80, id: 80 },
   // For the same reason as Telugu.
   'kannada-standard': { en: 80, fr: 80, pt: 83, nl: 80, pl: 83, cs: 80, hu: 80, ru: 83, uk: 80, ro: 83 },
   // As in Bengali, "the" and "a" are just above 80.

@@ -43,6 +43,7 @@ body:
         - Romanian (Standard)
         - Slovak (Standard)
         - Croatian (Standard)
+        - Indonesian (Standard)
     validations:
       required: true
   - type: dropdown

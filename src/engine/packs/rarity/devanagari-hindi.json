@@ -22,7 +22,8 @@
     "bg-bg": "d365ac78e917ceb0",
     "ro-ro": "a90d0297e730f125",
     "sk-sk": "b1f8db71dc27be3e",
-    "hr-hr": "f4e46490a1afe5ca"
+    "hr-hr": "f4e46490a1afe5ca",
+    "id-id": "0674c1e2867523a3"
   },
   "en-us":  {},
   "en-gb":  {},
@@ -45,5 +46,6 @@
   "bg-bg":  {},
   "ro-ro":  {},
   "sk-sk":  {},
-  "hr-hr":  {}
+  "hr-hr":  {},
+  "id-id":  {}
 }

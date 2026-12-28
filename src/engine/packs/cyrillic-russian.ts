@@ -1,4 +1,4 @@
-import { type Grapheme, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
+import { type Grapheme, type Position, type ScriptPack, MALAY_W, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 /** After й, where an э would only spell out what е says by itself. */
 const AFTER_J: Position = '~after-j';
@@ -39,7 +39,7 @@ const graphemes: Grapheme[] = [
 
   { text: 'а', sounds: 'a' },
   // The one of French is an е, as in "Рено".
-  { text: 'а', sounds: 'ə', unstressed: true, except: ['fr'] },
+  { text: 'а', sounds: 'ə', unstressed: true, except: ['fr', 'id'] },
   { text: 'э', sounds: 'ɛ', after: [...APART, ...PAIRED] },
   { text: 'эй', sounds: 'e j', after: [...APART, ...PAIRED] },
   // Loanwords spell a foreign i with и, so ы is the last to win for being rare.
@@ -111,11 +111,14 @@ const FINNISH_A: Grapheme[] = [{ text: 'я', sounds: 'æ', after: PAIRED, penalt
 /** As in "Кошице". */
 const SLAVIC_E: Grapheme[] = [{ text: 'е', sounds: 'e', after: ['hard'] }];
 
+/** As in "Семаранг". */
+const MALAY_SCHWA: Grapheme[] = [{ text: 'е', sounds: 'ə', after: [...PAIRED, 'soft', 'hard'], penalty: 0.1 }, { text: 'э', sounds: 'ə', after: APART, penalty: 0.1 }];
+
 export const cyrillicRussian: ScriptPack = {
   lang: 'ru-Cyrl',
   // As in "де Голль" and "Рено".
   additions: {
-    ...SPANISH_Z, hr: SLAVIC_E, sk: SLAVIC_E, bg: [{ text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED] }], fi: FINNISH_A, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],
+    ...SPANISH_Z, id: [...MALAY_SCHWA, ...MALAY_W.map((one): Grapheme => (one.text === 'в' ? { ...one, leaves: 'hard' } : one)), ...SLAVIC_E], hr: SLAVIC_E, sk: SLAVIC_E, bg: [{ text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED] }], fi: FINNISH_A, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],
     fr: [{ text: 'е', sounds: 'ə', after: [...PAIRED, 'soft', 'hard'], penalty: 0.1 }],
   },
   graphemes: graphemes.flatMap((one) => (one.text.startsWith('э') && one.after?.includes(AFTER_J)

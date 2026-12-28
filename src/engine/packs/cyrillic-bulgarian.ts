@@ -1,4 +1,4 @@
-import { type Grapheme, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
+import { type Grapheme, type Position, type ScriptPack, MALAY_W, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 const APART: Position[] = ['start', 'vowel'];
 /** After й, the letters ю and я stand for it and the vowel together. */
@@ -53,7 +53,7 @@ const graphemes: Grapheme[] = [
   { text: 'а', sounds: 'ə', notAfter: [AFTER_J], atEnd: true, penalty: 0.15 },
 
   // An English w is у, as in "уикенд" and "шоу".
-  { text: 'у', sounds: 'w', except: ['uk'] },
+  { text: 'у', sounds: 'w', except: ['uk', 'id'] },
   { text: 'у', sounds: 'w u', penalty: 0.08 },
 
   { text: 'й', sounds: 'j', after: ['vowel'], leaves: AFTER_J },
@@ -86,7 +86,7 @@ const graphemes: Grapheme[] = [
 export const cyrillicBulgarian: ScriptPack = {
   lang: 'bg-Cyrl',
   // As in "Льо Монд" and "дьо Гол".
-  additions: { ...SPANISH_Z, fi: [{ text: 'я', sounds: 'æ', after: CONSONANT, penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], uk: UKRAINIAN, fr: [{ text: 'ьо', sounds: 'ə', after: CONSONANT, atEnd: true, penalty: 0.1 }] },
+  additions: { ...SPANISH_Z, id: MALAY_W, fi: [{ text: 'я', sounds: 'æ', after: CONSONANT, penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], uk: UKRAINIAN, fr: [{ text: 'ьо', sounds: 'ə', after: CONSONANT, atEnd: true, penalty: 0.1 }] },
   doubled: 'none',
   graphemes,
 };

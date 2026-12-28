@@ -1,4 +1,4 @@
-import { type Grapheme, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
+import { type Grapheme, type Position, type ScriptPack, MALAY_W, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 /** After и, Serbian writes a ј before а, е and у, and Macedonian only before а: "пијано", but "радио". */
 const AFTER_I: Position = 'open';
@@ -30,7 +30,7 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
 
   // A w is в, as in "викенд", but у at the end of a diphthong, as in "шоу".
   { text: 'в', sounds: 'w', notAfter: ['vowel'], penalty: 0.1 },
-  { text: 'у', sounds: 'w', after: ['vowel'], leaves: AFTER_W },
+  { text: 'у', sounds: 'w', after: ['vowel'], leaves: AFTER_W, except: ['id'] },
   { text: 'ев', sounds: 'ə w', notAfter: [AFTER_I], penalty: 0.19 },
 
   { text: 'а', sounds: 'a', notAfter: [AFTER_I] },
@@ -81,7 +81,7 @@ export const CROATIAN: readonly Grapheme[] = [
 
 export const cyrillicSerbian: ScriptPack = {
   lang: 'sr-Cyrl',
-  additions: { ...SPANISH_Z, hr: CROATIAN, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
+  additions: { ...SPANISH_Z, hr: CROATIAN, id: MALAY_W, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
   doubled: 'none',
   graphemes: [
     ...southSlavic('је', 'ју'),

@@ -24,7 +24,7 @@ const lists: Record<string, string> = {
   hr: 'je i u na se da su za od s a kao iz ne to o koji koja koje ili bio bila sam si što ali po do nije bi će te sa ti mi ja ako kad nas ona vi tu ni dan im jako ta nisam nemam vremena ovo vrlo sve želi kako samo',
   sl: 'je in na se da so za v od s z kot iz ne to o ki ali bil bila sem si kaj pa po do ni bi tudi lahko pri ter',
   ca: "el la els les de del dels i a que en un una per amb no és es al als més com va són ha han o però aquest aquesta seva seu l' d' s' n' hi ser són també",
-  id: 'yang dan di ke dari ini itu untuk dengan tidak dalam pada adalah akan saya kamu dia mereka kami kita juga oleh ada bisa atau sebagai telah lebih karena',
+  id: 'yang dan di ke dari ini itu untuk dengan tidak dalam pada adalah akan saya kamu dia mereka kami kita juga oleh ada bisa atau sebagai telah lebih karena tak ya sudah belum mau apa bukan jika kalau sangat bagus buku punya waktu tapi keluar rumah',
   et: 'ja on ei see et ta oli kui ka aga või mis kes ma sa me te nad oma ning selle seda mille olid nagu',
   lt: 'ir yra į iš kad su ne tai o kaip bet buvo jo jos aš tu jis ji mes jie ar per nuo dėl iki apie taip pat',
   la: 'et in est non ad cum ut sed qui quae quod ex ab de per sunt esse enim hoc si aut atque',
@@ -68,6 +68,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   ro: new Set('e ar meu in ta dat jos i as las an pa ci pat plus n tem des bei est me han mit lei'.split(' ')),
   sk: new Set('no ich on sem ne ta i u och von'.split(' ')),
   hr: new Set('me pa on no ma par van sin jest ha e k kim um dat nad bol mir para kaj at dal co'.split(' ')),
+  id: new Set('sana kan para i si to um bu no bila ha man bola hi on kim up ma yo as na tu but se n ve pas ki po her era bin ta sal'.split(' ')),
 };
 
 /** A single consonant is mostly a name or a sign, as in "Vitamin K" and "Arsenal v Chelsea", although a few languages have such words. */
