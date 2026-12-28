@@ -173,6 +173,9 @@ const alone: Grapheme[] = ([
   ['츠', 't s', 0.18], ['즈', 'd z', HEARD],
 ] as const).map(([text, sounds, penalty]) => ({ text, sounds, after: DONE, leaves: ADDED, penalty, strict: true }));
 
+/** An r before a consonant or at the end must not become an l: "바르셀로나" for "Barcelona". */
+const rolledR = ['ɾ', 'r'].map((sounds): Grapheme => ({ text: '르'.normalize('NFD'), sounds, after: NOT_STOPPED, leaves: ROLLED, penalty: 0.14 }));
+
 export const hangulKorean: ScriptPack = {
   lang: 'ko',
   doubled: 'nasals',
@@ -182,8 +185,9 @@ export const hangulKorean: ScriptPack = {
     // The schwa of French, as in "르누아르" for "Renoir".
     // And "oi", as in "트루아" for "trois" and "부아" for "voir".
     fr: [...vowel('ᅳ', 'ə', 0.13, [...PLAIN, FIRST_S]), ...vowel('루아', 'ʁ w a', 0.1, NOT_STOPPED), ...vowel('부아', 'v w a', FAR, DONE)].map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })),
-    // An r before a consonant or at the end must not become an l: "바르셀로나" for "Barcelona".
-    es: ['ɾ', 'r'].map((sounds): Grapheme => ({ text: '르'.normalize('NFD'), sounds, after: NOT_STOPPED, leaves: ROLLED, penalty: 0.14 })),
+    es: rolledR,
+    // An ㅏ even without stress: "마리아" for "Maria".
+    pt: [...rolledR, ...[...vowel('ᅡ', 'ɐ', 0, [...PLAIN, FIRST_S]), ...vowel('아', 'ɐ', 0, OPEN), ...vowel('ᅪ', 'w ɐ', 0, PLAIN)].map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') }))],
   },
   graphemes: ([
     ...firsts, ...vowels, ...lasts, ...alone,

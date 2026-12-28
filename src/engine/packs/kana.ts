@@ -187,7 +187,7 @@ const oi: readonly Grapheme[] = [...ROWS, ...V_ROWS].flatMap(([onset, letters]) 
   return onset && !/[jw]$/.test(onset) && text !== '-' ? syllable(`${text}ワ`, `${onset} w a`, false, onset === 'v' ? 0.15 : 0) : [];
 });
 
-const additions: ScriptPack['additions'] = { es: fullU, fr: [...schwas, ...oi], it: fullU };
+const additions: ScriptPack['additions'] = { es: fullU, fr: [...schwas, ...oi], it: fullU, pt: fullU };
 
 export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true, additions };
 export const kanaHiragana: ScriptPack = {

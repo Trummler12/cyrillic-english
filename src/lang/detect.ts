@@ -7,7 +7,7 @@ const lists: Record<string, string> = {
   af: 'die nie het en van is in n vir te sy hy ek jy ons hulle wat met op aan was om dit sal kan my moet',
   fr: "le la les de des du et est un une que qui dans pour pas sur au aux il elle je tu nous vous ce cette ces se sa son ses ne en avec par plus sont a ont été mais ou où c'est j'ai qu'il d'un d'une l'a n'est mon ma mes on l' d' c' j' n' s' m' t' qu' lui leur leurs cet entre aussi sous depuis être était à me si y non te as es eu nos",
   es: 'el he a la los las de del y es un una que en por para con no se su sus lo al como más pero este esta yo tú él ella ha han son está fue muy me mi te le qué si entre también cuando desde sobre donde hasta sin uno ser era tu ya nos ti ni o os e has les ve u',
-  pt: 'o a os as de do da dos das e é um uma que em no na nos nas por para com não se seu sua mais mas como eu ele ela você está foi são muito me meu minha isso tem pelo pela também ao aos à às entre quando até são ser foram num numa',
+  pt: 'o a os as de do da dos das e é um uma que em no na nos nas por para com não se seu sua mais mas como eu ele ela você está foi são muito me meu minha isso tem pelo pela também ao aos à às entre quando até são ser foram num numa te era ou ter sobre esse essa este esta sem nem desde pro tu ti lhe seus suas há já',
   it: "il lo la i gli le di del della dei delle nel nella e è è un una che in per con non si su al alla da come più ma questo questa io tu lui lei sono ha ho hanno era mi ti ci se mio mia l' un' d' c' dell' all' nell' dall' sull' anche alla dal dalla sul essere stato era tra a no qui me te quando ne va mai o sua ad vi ce però fra ve do",
   sv: 'och att det som en ett på är av för med den till inte har de jag han hon vi du om var men sig från så kan när man ska min mig i',
   da: 'og at det som en et på er af for med den til ikke har de jeg han hun vi du om var men sig fra så kan når man skal min mig i',
@@ -53,6 +53,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   it: new Set('so po uno sa ben pero mille bei'.split(' ')),
   es: new Set('dos va ir mis van da mas dar di come sal ex ja as vi'.split(' ')),
   fr: new Set('va dit ta mis hier ben an long dos con ha bu van ca ni s'.split(' ')),
+  pt: new Set('ir dia ei dar vi for ali vir si ama us time sul la má van los ha és sono sal man ar lei som par come in der go u he more bi'.split(' ')),
 };
 
 /** A single consonant is mostly a name or a sign, as in "Vitamin K" and "Arsenal v Chelsea", although a few languages have such words. */

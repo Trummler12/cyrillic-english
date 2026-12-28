@@ -7,6 +7,7 @@ const languages = {
   it: ['it-it'],
   es: ['es-es', 'es-419'],
   fr: ['fr-fr'],
+  pt: ['pt-br', 'pt-pt'],
 } as const;
 const scripts = {
   armenian: ['armenian-eastern'],
@@ -90,6 +91,7 @@ const WRITTEN_IN: Readonly<Record<Language, string>> = {
   it: 'latin',
   es: 'latin',
   fr: 'latin',
+  pt: 'latin',
 };
 
 /**
@@ -135,6 +137,7 @@ export function lookalikeOf(
 const REGIONS: Partial<Record<Dialect, RegExp>> = {
   'en-gb': /^en-(AU|GB|IE|IN|NZ|ZA)\b/i,
   'es-419': /^es-(?!ES\b)/i,
+  'pt-pt': /^pt-(?!BR\b)/i,
 };
 
 /** Follows the language of the system, as far as it says something about the new entry. */
