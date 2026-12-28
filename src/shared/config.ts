@@ -26,11 +26,13 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   'cyrillic-russian': { de: 83, it: 83 },
   // Words with ng, such as "кинг" and "динг", are just below 85.
   'cyrillic-serbian': { en: 83, de: 83, it: 83 },
+  // The Italian word "e" is just below 85 in most scripts.
+  'cyrillic-ukrainian': { it: 83 },
   // As in Bengali, "the" and "a" are just above 80.
   'devanagari-hindi': { en: 80, it: 83 },
   // Words with ng or th, such as "კინგ" and "თინკ", are just below 85.
   'georgian-mkhedruli': { en: 83, de: 83, it: 83 },
-  // Many good spellings are just below 85, such as "δε" for "the".
+  // Many good spellings are just below 85, such as "δε" for "the", or just above 80, such as "τσάο" for "ciao".
   'greek-modern': { en: 83, it: 80 },
   // As in Hindi, "the" and "a" are just above 80.
   'gujarati-standard': { en: 80, it: 83 },
@@ -45,7 +47,6 @@ export const DEFAULT_MATCHES: Readonly<Partial<Record<ScriptVariant, Readonly<Pa
   'telugu-standard': { en: 80 },
   // A Thai syllable has one consonant at its end, so even the usual spellings of words with more, such as "ไทม์", are far from the original.
   'thai-standard': { en: 80, de: 80, it: 80 },
-  'cyrillic-ukrainian': { it: 83 },
 };
 /** No pair starts below this, however little is respelled then: too much would be of no use to read. */
 export const LOWEST_DEFAULT = 80;
