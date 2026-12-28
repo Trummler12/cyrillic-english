@@ -1014,6 +1014,8 @@ test('settings can be saved to a file, reset and loaded again', async ({ context
   await options.locator('#reset').click();
   await expect(options.locator('#entries li')).toHaveCount(0);
   await expect.poll(stored).toEqual({ excluded: [] });
+  // Once more changes nothing, so that the settings before the first time are still the ones to go back to.
+  await options.locator('#reset').dblclick();
   await options.locator('#undo').click();
   await expect(options.locator('#entries li')).toHaveCount(2);
   await expect.poll(stored).toEqual({ ...chosen, excluded });
