@@ -196,7 +196,9 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     const present = shown().map((entry) => entry.id);
     const name = nameOf(id);
     const own = options.ownNameOf?.(id);
-    const offer = make('button', { type: 'button', disabled: present.includes(id) }, make('span', { textContent: name }));
+    const count = catalog[id]!.length;
+    const label = count > 1 ? `${name} (${count})` : name;
+    const offer = make('button', { type: 'button', disabled: present.includes(id) }, make('span', { textContent: label }));
     // Twice the same would say nothing.
     if (own && own.text !== name) offer.append(make('span', { className: 'own', lang: own.lang, textContent: own.text }));
     offer.dataset.id = id;
