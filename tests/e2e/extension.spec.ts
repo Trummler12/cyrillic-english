@@ -591,6 +591,30 @@ test('German can be added next to English, sentence by sentence', async ({ conte
   await expect(page.locator('#de cyren-w')).toHaveCount(0);
 });
 
+test('a script that suits few words is added at the top, others at the end', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const rows = popup.locator('#scripts .choices li');
+  const order = () => rows.evaluateAll((all) => all.map((row) => (row as HTMLElement).dataset.id));
+  const add = async (id: string) => {
+    await popup.locator('#scripts .add').click();
+    await popup.locator(`#scripts .offers [data-id="${id}"]`).click();
+    // The focus is taken to the new one, wherever it is.
+    await expect(popup.locator(`#scripts li[data-id="${id}"] input`).first()).toBeFocused();
+  };
+  await add('kana');
+  expect(await order()).toEqual(['kana', 'cyrillic']);
+  await add('greek');
+  expect(await order()).toEqual(['kana', 'cyrillic', 'greek']);
+  // What the user arranges stays, also when another one is added.
+  await popup.getByRole('button', { name: 'Rearrange' }).click();
+  await popup.locator('#scripts li[data-id="kana"] .down').click();
+  await add('georgian');
+  expect(await order()).toEqual(['cyrillic', 'kana', 'greek', 'georgian']);
+  await popup.reload();
+  await expect.poll(order).toEqual(['cyrillic', 'kana', 'greek', 'georgian']);
+});
+
 test('kana can be added, and its words do not break', async ({ context, extensionId }) => {
   await chooseMatches(context, { 'en-us/kana-hiragana': 80, 'en-us/kana-katakana': 80 });
   const popup = await context.newPage();
