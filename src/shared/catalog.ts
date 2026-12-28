@@ -41,6 +41,7 @@ const scripts = {
   georgian: ['georgian-mkhedruli'],
   greek: ['greek-modern'],
   gujarati: ['gujarati-standard'],
+  gurmukhi: ['gurmukhi-standard'],
   hangul: ['hangul-korean'],
   kana: [
     'kana-hiragana',
