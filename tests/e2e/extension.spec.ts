@@ -155,20 +155,6 @@ test('leaves out a page or a whole site', async ({ context, extensionId }) => {
   await expect(words.first()).toBeAttached();
 });
 
-test('keeps hosts that were paused before pages could be left out', async ({ context, extensionId }) => {
-  const page = await context.newPage();
-  await page.goto(PAGE);
-  await expect(page.locator('cyren-w').first()).toBeAttached();
-  const popup = await popupFor(page, extensionId);
-  await popup.evaluate(() => chrome.storage.local.set({ pausedHosts: ['localhost', 'www.example.com', 'www.com'] }));
-  await expect(page.locator('cyren-w')).toHaveCount(0);
-  await popup.reload();
-  await expect(popup.locator('#here')).toHaveValue('site');
-  await popup.locator('#here').selectOption('');
-  await expect(page.locator('cyren-w').first()).toBeAttached();
-  expect(await stored(popup)).toEqual({ excluded: ['example.com', 'www.com'] });
-});
-
 test('an entry for a parent domain can only be changed in the list', async ({ context, extensionId }) => {
   await context.route('http://docs.localhost/**', (route) => route.fulfill({ contentType: 'text/html', body: FIXTURE }));
   const page = await context.newPage();
@@ -747,15 +733,6 @@ test('languages and scripts can be switched off, removed and added again', async
     await expect(languages.locator('.choices > li')).toHaveCount(added + 1);
   }
   await expect(languages.locator('.add')).toBeHidden();
-});
-
-test('keeps the pronunciation and match from before there were lists', async ({ context, extensionId }) => {
-  const popup = await context.newPage();
-  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-  await popup.evaluate(() => chrome.storage.sync.set({ dialect: 'en-gb', minMatch: 72 }));
-  await popup.reload();
-  await expect(popup.locator('#languages .choice select')).toHaveValue('en-gb');
-  await expect(popup.locator('#scripts .settings')).toHaveAttribute('aria-label', /≥ 72 %/);
 });
 
 test('the texts of every language fit into the popup', async ({ context, extensionId }) => {

@@ -1,9 +1,9 @@
 import { browser } from 'wxt/browser';
 import { DEFAULT_PARTS, type Parts } from '../dom/parts.ts';
 import {
-  defaultLanguages, type Dialect, isPaired, known, type LanguageChoice, LANGUAGES, type Matches, newScript, type Pairs, type ScriptChoice, SCRIPTS, withMatch,
+  defaultLanguages, isPaired, known, type LanguageChoice, LANGUAGES, type Matches, newScript, type Pairs, type ScriptChoice, SCRIPTS,
 } from './catalog.ts';
-import { type Exclusion, siteOf } from './exclusions.ts';
+import type { Exclusion } from './exclusions.ts';
 
 export interface Settings {
   enabled: boolean;
@@ -25,13 +25,10 @@ const SYNCED = {
   enabled: true,
   languages: null as LanguageChoice[] | null,
   scripts: null as ScriptChoice[] | null,
-  matches: null as Matches | null,
+  matches: {} as Matches,
   pairs: {} as Pairs,
   showIpa: true,
   parts: DEFAULT_PARTS,
-  // From before there were lists of languages and scripts.
-  dialect: null as Dialect | null,
-  minMatch: null as number | null,
 };
 
 export async function loadSettings(): Promise<Settings> {
@@ -39,16 +36,12 @@ export async function loadSettings(): Promise<Settings> {
     browser.storage.sync.get(SYNCED) as unknown as Promise<typeof SYNCED>,
     loadExcluded(),
   ]);
-  const { enabled, showIpa, pairs, dialect, minMatch } = stored;
-  const languages = stored.languages ??
-    defaultLanguages(browser.i18n.getUILanguage()).map((entry) => (entry.id === 'en' && dialect ? { ...entry, variant: dialect } : entry));
-  const matches = stored.matches ??
-    (minMatch === null ? {} : LANGUAGES.en!.reduce<Matches>((all, d) => withMatch(all, d, 'cyrillic-russian', minMatch), {}));
+  const { enabled, showIpa, matches, pairs } = stored;
   return {
     enabled,
     showIpa,
     excluded,
-    languages,
+    languages: stored.languages ?? defaultLanguages(browser.i18n.getUILanguage()),
     scripts: stored.scripts ?? [newScript('cyrillic')],
     matches,
     pairs,
@@ -73,9 +66,8 @@ export async function loadHints(): Promise<boolean | null> {
 export const saveHints = (hints: boolean): Promise<void> => browser.storage.local.set({ hints });
 
 async function loadExcluded(): Promise<Exclusion[]> {
-  // "pausedHosts" is the name from before single pages could be left out.
-  const stored = await browser.storage.local.get({ excluded: [], pausedHosts: [] }) as Record<'excluded' | 'pausedHosts', string[]>;
-  return [...new Set([...stored.excluded, ...stored.pausedHosts.map((host) => siteOf(new URL(`http://${host}`)))])];
+  const { excluded } = await browser.storage.local.get({ excluded: [] }) as { excluded: Exclusion[] };
+  return excluded;
 }
 
 let lastChange: Promise<unknown> = Promise.resolve();
@@ -90,7 +82,6 @@ export function changeExcluded(change: (entries: Exclusion[]) => Exclusion[]): P
 async function writeExcluded(change: (entries: Exclusion[]) => Exclusion[]): Promise<Exclusion[]> {
   const excluded = [...new Set(change(await loadExcluded()))];
   await browser.storage.local.set({ excluded });
-  await browser.storage.local.remove('pausedHosts');
   return excluded;
 }
 
