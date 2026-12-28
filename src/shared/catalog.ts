@@ -48,6 +48,7 @@ const scripts = {
     'kana-katakana',
   ],
   kannada: ['kannada-standard'],
+  lao: ['lao-standard'],
   malayalam: ['malayalam-standard'],
   sinhala: ['sinhala-standard'],
   telugu: ['telugu-standard'],
@@ -156,6 +157,7 @@ export const LOOKALIKES: readonly Lookalikes[] = [
   { scripts: ['kannada', 'telugu'], degree: 'close' },
   { scripts: ['bengali', 'devanagari'], degree: 'some' },
   { scripts: ['devanagari', 'gujarati'], degree: 'some' },
+  { scripts: ['lao', 'thai'], degree: 'some' },
 ];
 
 /** The entry in a list that a script is most easily mistaken for. */

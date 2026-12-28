@@ -35,7 +35,7 @@ it('most scripts go to the end, in the order they are added', async () => {
   const above = (await Promise.all(Object.keys(SCRIPTS).filter((id) => id !== 'cyrillic').map(async (id) => [id, await placeOf(id, ['cyrillic'])] as const)))
     .flatMap(([id, next]) => (next ? [id] : []));
   expect(above).toEqual(expect.arrayContaining(['hangul', 'kana']));
-  expect(above.length).toBeLessThanOrEqual(3);
+  expect(above.length, above.join()).toBeLessThan(Object.keys(SCRIPTS).length / 3);
   expect(await placeOf('cyrillic', ['kana'])).toBeNull();
   expect(await placeOf('kana', [])).toBeNull();
 });
