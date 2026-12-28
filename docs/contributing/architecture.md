@@ -93,6 +93,8 @@ The match of a word is 1 minus the root mean square of its distances. Squaring m
 
 **Vowels before their consonant:** Thai and Lao write some vowels before the consonants they follow in speech: "เก" is read "ke". Their packs list them in the order of speech and name them in `leading`, and the engine moves them.
 
+**Vowels that go by the consonant:** In Khmer, a sign for a vowel is read in one of two ways, by the series of the consonant before it, and most sounds have a letter in each series. The pack needs nothing from the engine for that: it lists both letters, each leaves a position of its own behind, and every vowel follows the one it is read right after.
+
 **Habits by language:** a script can treat languages differently: Korean writes "Stadt" as 슈타트, but "cat" as 캣. `only` and `except` limit a letter to languages or dialects, and `packFor` gives the letters for a dialect. The usual habit is the one without a limit or with `except`, so that a new language works before anyone has looked at it. `strict` keeps ㅊ, which stands for ts, from being used for a t and an s of two syllables, as in "outside".
 
 **Letters that change each other:** in Greek, two letters often stand for one sound: "ντ" is read as d, "ου" as u, "αι" as e. The pack therefore says after which letters another one may not follow, or is read differently (`after`, `notAfter`, `leaves`). "Want" ends in "ντ" for lack of another way to write it, and is rated as if it ended in d. After α, ε and ο, an ι that is read by itself gets two dots (ϊ).
