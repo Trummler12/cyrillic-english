@@ -15,6 +15,33 @@ test('takes the space of the respelling, not of the original', async ({ page }) 
   expect((await word.locator('cyren-o').boundingBox())?.width ?? 0).toBe(0);
 });
 
+test('keeps the lines as high as they were, however the page gives their height', async ({ page }) => {
+  for (const height of ['normal', '1.4', '1.4em', '22px', '16px']) {
+    const [before, after] = await page.evaluate((lineHeight) => {
+      const p = document.querySelector<HTMLElement>('#en')!;
+      p.style.lineHeight = lineHeight;
+      const one = document.createElement('p');
+      one.style.cssText = p.style.cssText;
+      one.translate = false;
+      one.textContent = 'x';
+      p.after(one);
+      const heights = [one.offsetHeight, p.offsetHeight];
+      one.remove();
+      return heights;
+    }, height);
+    expect(after, height).toBe(before);
+  }
+});
+
+test('rules of the page for any element leave respelled text alone', async ({ page }) => {
+  await page.addStyleTag({ content: '* { color: green; font-size: 14px } #inline a { color: red; font-size: 30px } #inline a > * { display: block; margin: 9px; padding: 9px }' });
+  const styles = await page.locator('#inline a cyren-w').first().evaluate((word) => {
+    const { color, fontSize } = getComputedStyle(word, '::before');
+    return [color, fontSize, getComputedStyle(word.parentElement!).display];
+  });
+  expect(styles).toEqual(['rgb(255, 0, 0)', '30px', 'inline']);
+});
+
 test('selection, innerText and textContent give the original', async ({ page }) => {
   const texts = await page.evaluate(() => {
     const p = document.querySelector<HTMLElement>('#en')!;

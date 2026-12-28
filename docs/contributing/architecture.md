@@ -107,6 +107,7 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 
 - Text that a page hides by giving it the colour of its background shines through faintly once a script has a colour.
 - In lines as low as the font size, on elements that cut off what sticks out, signs above and below the letters of Devanagari, Bengali, Telugu or Thai can be cut off.
+- Bold words of a page that loads its bold letters as a font of another name look thin where that font lacks the script: the font that steps in is not told to be bold.
 - Closed shadow roots are not respelled, nor are those that an element without a hyphen in its name gets after it was read.
 - A frame that is running already does not notice when the element around it is marked `translate="no"` later. A frame without an address is respelled if only the page that made it is excluded and not its site, or if it is sandboxed.
 - Text that a component shows through a slot does not follow what the component puts around the slot, such as a button or `translate="no"`.

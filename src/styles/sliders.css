@@ -89,11 +89,16 @@
   border: 0;
   background: none;
 }
-/* The parts meet at the tip, so that all have the same area. */
+/* The parts meet at the tip, so that all have the same area. The gap between them shows how many there are of one colour. */
 .mark span {
   position: absolute;
   inset: 0 0.1rem;
-  clip-path: polygon(calc(100% * var(--part) / var(--parts)) 0, calc(100% * (var(--part) + 1) / var(--parts)) 0, 50% 100%);
+  --gap: 0.03rem;
+  clip-path: polygon(
+    calc(100% * var(--part) / var(--parts) + var(--gap) * min(var(--part), 1)) 0,
+    calc(100% * (var(--part) + 1) / var(--parts) - var(--gap) * min(var(--parts) - 1 - var(--part), 1)) 0,
+    50% 100%
+  );
   /* Like text that has no colour of its own. */
   background: currentColor;
 }
