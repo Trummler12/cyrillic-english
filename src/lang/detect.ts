@@ -74,6 +74,9 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
 /** A single consonant is mostly a name or a sign, as in "Vitamin K" and "Arsenal v Chelsea", although a few languages have such words. */
 const isSign = (word: string): boolean => /^[^aeiouyаеиоуыэюяіаεηιουω]$/u.test(word);
 
+/** The ending of a number is no word: "1930-е" has nothing to do with the Bulgarian "е". */
+const ENDING = /\d+-\p{L}+/gu;
+
 /** The short word in front of an apostrophe: "l'" in "l'amico". */
 const elided = (word: string): string => word.slice(0, word.indexOf("'") + 1);
 /** How many of the words are in one list, and not in another. */
@@ -84,7 +87,7 @@ export type Verdict = 'yes' | 'no' | 'unsure';
 
 /** Judges whether one sentence is in a language, on its own. Short or name-heavy ones come out "unsure". */
 export function judgeSentence(sentence: string, language: string): Verdict {
-  const words = lower(sentence.normalize('NFC').replaceAll(STRESS_MARK, '')).replaceAll(/[’ʼ]/g, "'").match(/\p{L}+(?:'\p{L}+)*/gu) ?? [];
+  const words = lower(sentence.normalize('NFC').replaceAll(STRESS_MARK, '').replaceAll(ENDING, '')).replaceAll(/[’ʼ]/g, "'").match(/\p{L}+(?:'\p{L}+)*/gu) ?? [];
   if (words.length === 0) return 'unsure';
 
   const foreignTo = (id: string): number => words.filter((w) => !LETTERS.get(id)!.test(w)).length;
