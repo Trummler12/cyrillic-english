@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { evenPoint, type Layer, matchesOf, parseSample, shares, startMatch } from '../../src/engine/coverage.ts';
+import { type Layer, matchesOf, parseSample, shares, startMatch } from '../../src/engine/coverage.ts';
 import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
 import { createTransliterator, spellInFirst } from '../../src/engine/transliterate.ts';
+import { evenPoint } from '../../src/ui/marks.ts';
 import { ENOUGH_WORDS, HIGHEST_MATCH } from '../../src/shared/config.ts';
 import { greek, hiragana } from '../e2e/trial-packs.ts';
 
@@ -38,27 +39,6 @@ describe('the minimum match that a pair starts with', () => {
 
   it('is the lowest one where hardly any words suit the script', () => {
     expect(startMatch([1, 99], [0.95, 0.5])).toBe(ENOUGH_WORDS[0]![0]);
-  });
-});
-
-describe('the point of equal shares', () => {
-  const even = (own: (min: number) => number, other: (min: number) => number) => evenPoint(own, other, 70, 95);
-
-  it('is where the difference is smallest', () => {
-    expect(even((min) => (100 - min) / 100, () => 0.196)).toBe(80);
-  });
-  it('does not exist where one side always has more', () => {
-    expect(even(() => 0.6, () => 0.5)).toBeNull();
-    expect(even(() => 0.4, () => 0.5)).toBeNull();
-  });
-  it('does not exist where the shares jump past each other', () => {
-    expect(even((min) => (min < 80 ? 0.5 : 0.3), () => 0.4)).toBeNull();
-  });
-  it('exists for a side that always stays slightly behind', () => {
-    expect(even((min) => (100 - min) / 100, () => 0.31)).toBe(70);
-  });
-  it('does not exist where hardly any words are left', () => {
-    expect(even((min) => (min < 80 ? 0.5 : 0.001), () => 0.002)).toBeNull();
   });
 });
 

@@ -154,7 +154,7 @@ test('marks stay, whatever the slider is on, and nothing moves', async ({ page }
 test('a mark has the colour of the script it stands for', async ({ page }) => {
   await row(page, 'Greek').locator('.settings').click();
   const mark = row(page, 'Greek').locator('.mark');
-  const colours = () => mark.evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e.closest('.panel')!).color]);
+  const colours = () => mark.locator('span').evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e.closest('.panel')!).color]);
   await expect(mark).toHaveCount(1);
   const [plain, text] = await colours();
   expect(plain).toBe(text);
@@ -165,6 +165,27 @@ test('a mark has the colour of the script it stands for', async ({ page }) => {
   // Without strength, the words have no colour either.
   await row(page, 'Kana').locator('.strength').fill('0');
   await expect.poll(async () => (await colours())[0]).toBe(text);
+});
+
+test('marks at the same place are one with a part for each', async ({ page }) => {
+  // Both speak the same dialect here, so what they compare to is the same.
+  await add(page, '#languages', 'Scots');
+  await add(page, '#languages', 'Welsh');
+  const cyrillic = row(page, 'Cyrillic');
+  await cyrillic.locator('.settings').click();
+  const mark = cyrillic.locator('.control').first().locator('.mark', { has: page.locator('span:nth-child(2)') });
+  await expect(mark).toHaveCount(1);
+  await expect(mark).toHaveAttribute('title', /Scots.*, Welsh/);
+  await expect(mark.locator('span')).toHaveCount(2);
+  // Each part takes a click.
+  const box = (await mark.boundingBox())!;
+  const slider = cyrillic.locator('[type="range"]').first();
+  const at = /^\d+/.exec((await mark.getAttribute('title'))!)![0];
+  for (const side of [0.3, 0.7]) {
+    await slider.fill('70');
+    await page.mouse.click(box.x + side * box.width, box.y + 2);
+    await expect(slider).toHaveValue(at);
+  }
 });
 
 test('an explanation is given once, by the first script that is open', async ({ page }) => {
