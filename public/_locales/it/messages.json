@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "it" },
   "extDescription": { "message": "Riscrive le parole delle pagine web secondo il suono in altre scritture, come il cirillico, per esercitarsi a leggerle." },
   "notHere": { "message": "Non attiva in questa scheda. Se era già aperta prima dell'installazione, ricaricala." },
   "showIpa": { "message": "Mostra l'IPA nel fumetto" },

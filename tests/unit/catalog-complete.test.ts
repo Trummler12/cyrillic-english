@@ -62,6 +62,8 @@ it('scripts that look alike are in the catalog', () => {
   expect(LOOKALIKES.flatMap(({ scripts }) => scripts).filter((id) => !Object.hasOwn(SCRIPTS, id))).toEqual([]);
 });
 
+it.each(readdirSync('public/_locales'))('the texts in "%s" name their language', (locale) => expect(messages(locale).locale!.message).toBe(locale.replace('_', '-')));
+
 it.each(readdirSync('public/_locales'))('the texts in "%s" are complete', (locale) => {
   const names = [
     ...Object.keys(LANGUAGES).map((id) => key('language', id)),
