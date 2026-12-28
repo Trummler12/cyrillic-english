@@ -10,6 +10,7 @@ import type { Settings } from '../../src/shared/settings.ts';
 import { showChoices } from '../../src/ui/choices.ts';
 import { byId, translate } from '../../src/ui/dom.ts';
 import { matchSettings } from '../../src/ui/match-settings.ts';
+import { placeAbove } from '../../src/ui/place.ts';
 import { rareSettings } from '../../src/ui/rare-settings.ts';
 import { huesOf, tintSettings } from '../../src/ui/tint-settings.ts';
 import { estimate, exampleWordsOf, spellerOf } from './samples.ts';
@@ -149,6 +150,13 @@ export function showLists(settings: Settings): void {
       }
       return added;
     },
+    placeAbove: (added) => placeAbove(added, {
+      languages: known(languages, LANGUAGES),
+      scripts: known(scripts, SCRIPTS),
+      estimate,
+      minOf: (language, script) => match.minOf(language, script),
+      isPaired: (language, script) => isPaired(pairs, language.id, script.id),
+    }),
     save: (entries) => {
       scripts = entries;
       saveScripts();

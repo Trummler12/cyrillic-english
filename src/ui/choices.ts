@@ -9,6 +9,8 @@ export interface ChoicesOptions<T extends Choice> {
   /** Everything on offer, with its variants. */
   catalog: Record<string, readonly string[]>;
   create: (id: string) => T;
+  /** The entry that a new one goes above; null for the end of the list. */
+  placeAbove?: (added: T) => Promise<T | null>;
   save: (entries: T[]) => void;
   nameOf: (id: string) => string;
   /** Its name in its own language and script, shown where it can be added. */
@@ -208,14 +210,21 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
       offer.title = texts.looksLike!(nameOf(lookalike.id));
       offer.setAttribute('aria-description', offer.title);
     }
-    offer.addEventListener('click', () => {
-      entries = [...entries.filter((entry) => entry.id !== id), options.create(id)];
-      // The new entry is the last one, which would be folded away.
+    offer.addEventListener('click', async () => {
+      // A second click must not add it twice while its place is worked out.
+      offer.disabled = true;
+      const added = options.create(id);
+      // Without its place, it can still be added.
+      const next = await options.placeAbove?.(added).catch(() => null) ?? null;
+      const others = entries.filter((entry) => entry.id !== id);
+      const at = next ? others.indexOf(next) : -1;
+      entries = at < 0 ? [...others, added] : others.toSpliced(at, 0, added);
+      // At the end of the list, it would be folded away.
       unfolded = true;
       showOffers(false);
       save();
       draw();
-      list.querySelector<HTMLElement>('li:last-child input')!.focus();
+      list.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"] input`)!.focus();
     });
     const item = make('li', {}, offer);
     if (lookalike) item.append(make('p', { className: 'hint help', ariaHidden: 'true', textContent: offer.title }));
