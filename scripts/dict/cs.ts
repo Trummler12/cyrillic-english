@@ -17,7 +17,8 @@ const letters = reader([
 
 /** The stress is always on the first syllable. */
 function read(form: string): string | null {
-  const phonemes = letters(form);
+  // Without a vowel, only an l or r can make a syllable. Others are abbreviations.
+  const phonemes = /[aeiouyáéěíóúůýlr]/.test(form) ? letters(form) : null;
   return phonemes && stressedAt(assimilated(phonemes, { weak: 'v', h: 'x' }), 0);
 }
 

@@ -6,22 +6,24 @@ const { say, spell, faulty, detect } = speakerOf('nl-nl');
 it('every entry works', () => expect(faulty()).toEqual([]));
 
 it.each([
-  ['huis deur vrouw schrijven', 'hˈœjs dˈøːr vrˈɑw sxrˈɛjvən'],
+  ['huis deur vrouw schrijven', 'hˈœjs dˈøːr vrˈɑw sxrˈɛjvɘn'],
   // g and ch are the same sound in most of the Netherlands.
   ['goed gracht dag', 'xˈut xrˈɑxt dˈɑx'],
   // An open syllable has a long vowel, a closed one a short vowel.
-  ['maken bakken boom bom', 'mˈaːkən bˈɑkən bˈoːm bˈɔm'],
+  ['maken bakken boom bom', 'mˈaːkɘn bˈɑkɘn bˈoːm bˈɔm'],
   // d and b are voiceless at the end.
   ['heb hond', 'hˈɛp hˈɔnt'],
-  ['politie natuurlijk een', 'poːlˈitsi naːtˈyrlək ˈən'],
+  ['politie natuurlijk een', 'poːlˈitsi naːtˈyrlɘk ˈɘn'],
   // Not in Wiktionary with a pronunciation; the rules read them.
-  ['veranderen verhaal', 'vərˈɑndərən vərhˈaːl'],
+  ['veranderen verhaal', 'vɘrˈɑndɘrɘn vɘrhˈaːl'],
 ])('%s', (words, expected) => expect(say(words)).toBe(expected));
 
 it('has the letters that Dutch names have', () => {
   expect(spell('cyrillic-russian', 'gracht')).toBe('храхт');
+  // The weak e is an e, as in names.
+  expect(spell('cyrillic-russian', 'water kinderen')).toBe('ватер киндерен');
   expect(spell('cyrillic-kazakh', 'huis deur')).toBe('һөйс дөр');
-  expect(spell('hangul-korean', 'schrijven')).toBe('스흐레이번');
+  expect(spell('hangul-korean', 'schrijven')).toBe('스흐레이벤');
 });
 
 it('is told from other languages', () => {
