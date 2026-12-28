@@ -53,6 +53,13 @@ const letter = (text: string, sounds: string, penalty = 0): Grapheme[] => {
   ].flatMap(both);
 };
 
+/** At the end of a word, the ത for th is double too: "സ്മിത്ത്". */
+const doubleAtEnd = (one: Grapheme): Grapheme[] => {
+  if (!one.atEnd || one.text !== `ത${MARK}`) return [one];
+  const twice: Position[] = [...CLOSE, LIQUID];
+  return [{ ...one, after: one.after!.filter((position) => !twice.includes(position)) }, { ...one, text: `ത${MARK}ത${MARK}`, after: twice }];
+};
+
 /** p, k, "ch" and t. */
 const doubled = (text: string, sounds: string, single: Position): Grapheme[] => {
   const isT = text === 'ട';
@@ -103,7 +110,7 @@ const graphemes: Grapheme[] = [
   ...Object.entries({ ബ: 'b', ഡ: 'd', ഗ: 'ɡ', ഫ: 'f', സ: 's', ഷ: 'ʃ', ഖ: 'x', ഹ: 'h', ജ: 'd͡ ʒ', വ: 'v' }).flatMap(([text, sounds]) => letter(text, sounds)),
   ...letter('വ', 'w').filter(({ atEnd }) => !atEnd).map((one) => ({ ...one, leaves: GLIDE })),
   // There is no z or zh: "മ്യൂസിക്", "ടെലിവിഷൻ".
-  ...letter('സ', 'z', 0.2), ...letter('ഷ', 'ʒ', 0.2), ...letter('ത', 'θ', 0.2), ...letter('ദ', 'ð', 0.2),
+  ...letter('സ', 'z', 0.2), ...letter('ഷ', 'ʒ', 0.2), ...letter('ത', 'θ', 0.2).flatMap(doubleAtEnd), ...letter('ദ', 'ð', 0.2),
   ...doubled('പ', 'p', SINGLE_P), ...doubled('ക', 'k', SINGLE), ...doubled('ച', 't͡ ʃ', SINGLE), ...doubled('ട', 't', SINGLE_T),
   // As in "പിത്സ".
   ...pair('ത്സ', 't͡ s', ['start', ...CLOSE, ...ENDED], BARE_S),
