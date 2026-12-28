@@ -48,6 +48,7 @@ const scripts = {
     'kana-katakana',
   ],
   kannada: ['kannada-standard'],
+  malayalam: ['malayalam-standard'],
   sinhala: ['sinhala-standard'],
   telugu: ['telugu-standard'],
   thai: ['thai-standard'],
