@@ -49,6 +49,7 @@ header {
   right: -5rem;
   width: max-content;
   padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
   border-radius: 0.6rem;
   background: #1f2430;
   color: #fff;
@@ -63,10 +64,12 @@ header {
 #support-tip::before {
   content: '';
   position: absolute;
-  top: -0.3rem;
+  top: calc(-0.35rem - 1px);
   right: 5.6rem;
   width: 0.7rem;
   height: 0.7rem;
+  border: solid var(--line);
+  border-width: 1px 0 0 1px;
   background: inherit;
   transform: rotate(45deg);
 }
