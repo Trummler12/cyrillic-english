@@ -21,7 +21,7 @@ const lists: Record<string, string> = {
   fi: 'ja on ei se että hän oli ovat mutta kuin niin tai jos myös sen joka mitä minä sinä me te he en ole olla kun vain nyt mukaan sekä jotka hänen et ne jo no oma alla koska eikä minulla sinulla hänellä tämä todella',
   tr: 've bir bu da de için ile ne o ama çok gibi daha var ben sen biz mi mı değil olarak olan en ya kadar sonra her ki tarafından ise evet hayır şimdi burada şey neden nasıl benim senin bana sana onu ona onun bunu şu yok hiç çünkü diye kim nerede bunun beni seni zaman iyi böyle bütün hem az su bin hasta',
   ro: 'și în de a la cu nu este o un din pe că ce mai care pentru sunt să se au fost sau ca dar eu tu el ea al ale lui prin după fi am te da sa va cum si ei ne era are le ma om una mi sus ele uit foarte vreau acum aici unde când bine nimic numai despre asta',
-  hr: 'je i u na se da su za od s a kao iz ne to o koji koja koje ili bio bila sam si što ali po do nije bi će te sa',
+  hr: 'je i u na se da su za od s a kao iz ne to o koji koja koje ili bio bila sam si što ali po do nije bi će te sa ti mi ja ako kad nas ona vi tu ni dan im jako ta nisam nemam vremena ovo vrlo sve želi kako samo',
   sl: 'je in na se da so za v od s z kot iz ne to o ki ali bil bila sem si kaj pa po do ni bi tudi lahko pri ter',
   ca: "el la els les de del dels i a que en un una per amb no és es al als més com va són ha han o però aquest aquesta seva seu l' d' s' n' hi ser són també",
   id: 'yang dan di ke dari ini itu untuk dengan tidak dalam pada adalah akan saya kamu dia mereka kami kita juga oleh ada bisa atau sebagai telah lebih karena',
@@ -67,6 +67,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   bg: new Set('а о й все била у то що та кои из кон'.split(' ')),
   ro: new Set('e ar meu in ta dat jos i as las an pa ci pat plus n tem des bei est me han mit lei'.split(' ')),
   sk: new Set('no ich on sem ne ta i u och von'.split(' ')),
+  hr: new Set('me pa on no ma par van sin jest ha e k kim um dat nad bol mir para kaj at dal co'.split(' ')),
 };
 
 /** The short word in front of an apostrophe: "l'" in "l'amico". */

@@ -112,7 +112,7 @@ const SLAVIC_E: Grapheme[] = [{ text: 'е', sounds: 'e', after: ['hard'] }];
 
 export const cyrillicRussian: ScriptPack = {
   lang: 'ru-Cyrl',
-  additions: { ...SPANISH_Z, sk: SLAVIC_E, ru: [{ text: 'щ', sounds: 'ɕ' }], fi: FINNISH_A },
+  additions: { ...SPANISH_Z, hr: SLAVIC_E, sk: SLAVIC_E, ru: [{ text: 'щ', sounds: 'ɕ' }], fi: FINNISH_A },
   graphemes: graphemes.flatMap((one) => (one.text.startsWith('э') && one.after?.includes(AFTER_J)
     ? [{ ...one, notAfter: [AFTER_J] }, { ...one, after: [AFTER_J], penalty: (one.penalty ?? 0) + 0.2 }]
     : [one])),

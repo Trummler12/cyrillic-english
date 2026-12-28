@@ -65,6 +65,7 @@ How much of the running words in the list each language covers, and what is spec
 - **Bulgarian:** 90 %. Forms are read by rules from their marks for the stress. Where Wiktionary only has the sounds, the stress is taken from them and the rest from the spelling, as it does not tell a weak "ъ" from "а"
 - **Romanian:** 89 %. Forms without a pronunciation are read by the rules of spelling. The word list mostly has the older letters "ş" and "ţ", so that words are looked up with either hook
 - **Slovak:** 94 %. Wiktionary only has about 10,000 words, but the spelling tells nearly every sound. Words with a letter or an ending that hardly any other language has are read by the rules as well
+- **Croatian:** 96 %. Every letter has one sound, so the rules come first. Words that Wiktionary lacks are read as well if a letter or an ending shows that they are Croatian. The stress is only given for words with one or two syllables
 
 ## Sample
 
