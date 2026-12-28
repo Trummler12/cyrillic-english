@@ -181,7 +181,13 @@ const schwas: readonly Grapheme[] = [...ROWS, ...V_ROWS].flatMap(([onset, letter
 const fullU: Grapheme[] = ([['p', 'プ'], ['b', 'ブ'], ['t', 'トゥ'], ['d', 'ドゥ'], ['s', 'ス'], ['m', 'ム'], ['ɾ', 'ル'], ['ɸ', 'フ'], ['x', 'フ'], ['v', 'ヴ']] as const)
   .flatMap(([onset, u]) => rows([[`${onset} w`, `${u}ア ${u}イ - ${u}エ ${u}オ`]], onset === 'v' ? 0.15 : 0));
 
-const additions: ScriptPack['additions'] = { es: fullU, fr: schwas, it: fullU };
+/** And its "oi" with o, as in "トロワ" for "trois" and "クロワッサン" for "croissant". */
+const oi: readonly Grapheme[] = [...ROWS, ...V_ROWS].flatMap(([onset, letters]) => {
+  const text = letters.split(' ')[4]!;
+  return onset && !/[jw]$/.test(onset) && text !== '-' ? syllable(`${text}ワ`, `${onset} w a`, false, onset === 'v' ? 0.15 : 0) : [];
+});
+
+const additions: ScriptPack['additions'] = { es: fullU, fr: [...schwas, ...oi], it: fullU };
 
 export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true, additions };
 export const kanaHiragana: ScriptPack = {
