@@ -3,7 +3,7 @@
 const lists: Record<string, string> = {
   en: "a the of and to in is was that for it with as his he be on by at have are not this but had they you which from she or an were we their been has when who will more no if out so what up its about into than them can only other time some could these two may then do any my now such like our over me even most after also did many before must through years where much your way down should because each just those how too good very make world still see own work long here get both between life being under never day same another know while last might us great year off come since against go came right used take three i i'm it's don't didn't doesn't isn't i've you're he's she's that's there's can't won't let's her",
   de: 'der die das und ist nicht ein eine einen einem einer zu den dem des mit auf für von im sich auch es ich du er sie wir ihr war sind hat haben wird werden als wie bei nach aus nur noch aber oder wenn dass kann mein dein sein hast bin was wo hier so in an am um man mir mich ab bis pro ja da will also los nie na her je tu',
-  nl: 'de of het een en van is dat niet te zijn op aan met voor er maar om hem ze hij ik je was in die ook als wat bij naar uit nog wel geen heeft hebben deze dit mijn jij wij we kan',
+  nl: 'de of het een en van is dat niet te zijn op aan met voor er maar om hem ze hij ik je was in die ook als wat bij naar uit nog wel geen heeft hebben deze dit mijn jij wij we kan me ben u dan hier ja moet nu over al ons had wie even hun na kun af',
   af: 'die nie het en van is in n vir te sy hy ek jy ons hulle wat met op aan was om dit sal kan my moet',
   fr: "le la les de des du et est un une que qui dans pour pas sur au aux il elle je tu nous vous ce cette ces se sa son ses ne en avec par plus sont a ont été mais ou où c'est j'ai qu'il d'un d'une l'a n'est mon ma mes on l' d' c' j' n' s' m' t' qu' lui leur leurs cet entre aussi sous depuis être était à me si y non te as es eu nos",
   es: 'el he a la los las de del y es un una que en por para con no se su sus lo al como más pero este esta yo tú él ella ha han son está fue muy me mi te le qué si entre también cuando desde sobre donde hasta sin uno ser era tu ya nos ti ni o os e has les ve u',
@@ -54,6 +54,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   es: new Set('dos va ir mis van da mas dar di come sal ex ja as vi'.split(' ')),
   fr: new Set('va dit ta mis hier ben an long dos con ha bu van ca ni s'.split(' ')),
   pt: new Set('ir dia ei dar vi for ali vir si ama us time sul la má van los ha és sono sal man ar lei som par come in der go u he more bi'.split(' ')),
+  nl: new Set('man o pas mis los per werden sam pa he ter men oma a been la hi el on tak ella'.split(' ')),
 };
 
 /** A single consonant is mostly a name or a sign, as in "Vitamin K" and "Arsenal v Chelsea", although a few languages have such words. */

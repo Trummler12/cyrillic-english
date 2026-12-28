@@ -9,7 +9,8 @@
     "es-419": "054c9f84d209c81c",
     "fr-fr": "aa0a027b6ec76915",
     "pt-br": "3cbae37d9d42afcb",
-    "pt-pt": "785d54839cf1776f"
+    "pt-pt": "785d54839cf1776f",
+    "nl-nl": "8003c36ae1b169ae"
   },
   "en-us":  {},
   "en-gb":  {},
@@ -19,5 +20,6 @@
   "es-419": {},
   "fr-fr":  {},
   "pt-br":  {},
-  "pt-pt":  {}
+  "pt-pt":  {},
+  "nl-nl":  {}
 }

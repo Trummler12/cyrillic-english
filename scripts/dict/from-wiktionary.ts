@@ -111,7 +111,10 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     // A name has no say where the same letters are a word.
     let own = found.small.get(word) ?? (read && forms.has(word) ? [] : found.capital.get(word)) ?? [];
     if (own.length === 0) own = found.small.get(recipe.soundsLike?.(word) ?? '') ?? [];
-    const spelled = read ? [...new Set([...forms.get(word) ?? []].flatMap((form) => complete(read(form, dialect), word) ?? []))] : [];
+    // A form whose stress is known says more than the bare spelling.
+    const written = [...forms.get(word) ?? []];
+    const known = recipe.marks && written.some(isMarked) ? written.filter(isMarked) : written;
+    const spelled = read ? [...new Set(known.flatMap((form) => complete(read(form, dialect), word) ?? []))] : [];
     if (own.length > 0 && spelled.length > 0) {
       report.compared += count;
       if (own.some((one) => spelled.some((two) => withoutStress(rough(one)) === withoutStress(rough(two))))) report.agree += count;
@@ -120,7 +123,7 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     if (own.length === 0 && spelled.length === 0) spelled.push(...(recipe.derive?.(word, (one) => [...forms.get(one) ?? []]) ?? []).flatMap((form) => complete(read!(form, dialect), word) ?? []));
     const [first, second] = recipe.rulesFirst ? [spelled, own] : [own, spelled];
     const chosen = Object.hasOwn(usual, word) ? usual[word]! : null;
-    const all = chosen !== null ? chosen.split('|') : first.length > 0 ? first : second;
+    const all = chosen !== null ? chosen.split('|').map(withStress) : first.length > 0 ? first : second;
     if (all.length === 0) {
       report.missing.push(word);
       continue;
