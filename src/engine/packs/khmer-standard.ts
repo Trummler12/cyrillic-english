@@ -91,6 +91,8 @@ const vowels: Grapheme[] = [
   ...one('ូ', 'o'), ...one('ូ', 'o w', OPEN, GLIDE), ...one('ូ', 'ɞ w', OPEN, { ...GLIDE, penalty: 0.1 }),
   // The vowel that a consonant of the first series has by itself: "ហត់". At the end of a syllable, it could be taken for the last consonant of the one before.
   ...one('', 'ɔ', SHORT, { length: 'short' }), ...one('', 'ɔ', NEEDS, { length: 'long' }), ...one('ោ', 'ɔ', OPEN, { penalty: 0.1 }),
+  // As in "កាណាដា". British has the same sound for "-er".
+  ...one('ា', 'ə', OPEN, { only: ['en-us'], atEnd: true, penalty: 0.08 }).filter(({ after }) => !after!.includes('start')),
   ...two('ើ', 'ɤ'), ...two('ើ', 'ø', OPEN, { penalty: 0.2 }), ...two('ឹ', 'ɯ', NEEDS), ...two('ឺ', 'ɯ', OPEN, { penalty: 0.01 }), ...two('ុយ', 'y', CLOSED, { penalty: 0.2 }),
   ...one('ៃ', 'a j', CLOSED, GLIDE), ...one('ៅ', 'a w', CLOSED, GLIDE),
   ...two('ៀ', 'i ə', OPEN, { penalty: 0.1 }), ...two('ួ', 'u ə', OPEN, { penalty: 0.1 }),
@@ -98,7 +100,9 @@ const vowels: Grapheme[] = [
   // The usual form of "-er", as in "កុំព្យូទ័រ".
   ...two('័រ', 'ə ɹ', CLOSED, { atEnd: true, penalty: 0.2, except: ['en-gb'] }),
   ...withR(one, 'ា', ['ɑ ɹ', 'a r']), ...withR(one, '', ['ɔ ɹ', 'ɔ r']), ...withR(two, 'ើ', ['ɜ ɹ']), ...two('ើ', 'ə ɹ', OPEN, { notAtEnd: true, penalty: 0.2, except: ['en-gb'] }),
-  ...withR(two, 'ែ', ['ɛ ɹ', 'ɛ r']), ...withR(two, 'ៀ', ['i ɹ', 'ɪ ɹ']), ...withR(two, 'ួ', ['u ɹ', 'ʊ ɹ']),
+  ...withR(two, 'ែ', ['ɛ ɹ', 'ɛ r']),
+  // Not after another vowel, where it would swallow the l of "child".
+  ...withR(two, 'ៀ', ['i ɹ', 'ɪ ɹ']).filter(({ after }) => !after!.includes(OPEN)), ...withR(two, 'ួ', ['u ɹ', 'ʊ ɹ']),
   ...one('ៃ', 'a j ɹ', CLOSED, { ...GLIDE, penalty: 0.2, except: ['en-gb'] }),
 ];
 
@@ -112,7 +116,7 @@ const lasts: Grapheme[] = LASTS.flatMap(([text, sounds, penalty]): Grapheme[] =>
   // "ុយ" and "ូវ" would be read as other vowels.
   return [
     { text, sounds, after: [NEEDS, OPEN], ...rest }, ...('យវរហ្វ'.includes(text) ? [{ text, sounds, after: [SHORT], ...rest }] : [{ text: `${text}់`, sounds, after: [SHORT], ...rest }]),
-    ...(text === 'រ' || text.includes(UNDER) ? [] : [{ text: text + SILENT, sounds, after: [CLOSED], ...rest, penalty: 0.34 }]),
+    ...(text.includes(UNDER) ? [] : [{ text: text + SILENT, sounds, after: [CLOSED], ...rest, penalty: 0.34 }]),
   ];
 });
 

@@ -68,6 +68,8 @@ const vowels: Grapheme[] = [
   ...vowel('แ', 'æ'),
   ...vowel('โ', 'o'), ...vowel('โ', 'o w', OPEN, glide), ...vowel('โ', 'ɞ w', OPEN, { ...glide, penalty: 0.1 }),
   ...short('็อ', 'อ', 'ɔ'), ...vowel('อ', 'ɔ', OPEN, { length: 'long' }),
+  // As in "ฟลอริดา". British has the same sound for "-er".
+  ...vowel('า', 'ə', OPEN, { only: ['en-us'], atEnd: true, penalty: 0.08 }).slice(0, 1),
   // ิ and อ together with เ, as in "เบิร์ด" and "เทอม".
   ...short('เิ', 'เอ', 'ɤ'), ...vowel('เิ', 'ɤ', NEEDS, { length: 'long', notAtEnd: true }), ...vowel('เอ', 'ɤ', CLOSED, { length: 'long' }),
   ...vowel('เิ', 'ø', NEEDS, { notAtEnd: true, penalty: 0.2 }), ...vowel('เอ', 'ø', CLOSED, { penalty: 0.2 }),
@@ -93,7 +95,7 @@ const LASTS: readonly (readonly [string, string, number])[] = [
   ['บ', 'b', 0.1], ['ด', 'd', 0.1], ['ก', 'ɡ', 0.1], ['ฟ', 'f', 0.25], ['ฟ', 'v', 0.3], ['ส', 's', 0.25], ['ซ', 'z', 0.3], ['ธ', 'θ', 0.25], ['ด', 'ð', 0.3],
   ['ช', 't͡ ʃ', 0.25], ['ช', 'ʃ', 0.25], ['จ', 'd͡ ʒ', 0.25], ['ช', 'ʒ', 0.3], ['ล', 'l', 0.2], ['ค', 'x', 0.25], ['ซ', 't͡ s', 0.25],
 ];
-export const lasts: Grapheme[] = [...['r', 'ɾ'].map((sounds): Grapheme => ({ text: 'ร์', sounds, after: [OPEN], leaves: CLOSED, except: ['en-gb'], penalty: 0.25 })), ...LASTS.flatMap(([text, sounds, penalty]): Grapheme[] => [
+export const lasts: Grapheme[] = [...['r', 'ɾ'].flatMap((sounds) => ([[OPEN, 0.25], [CLOSED, 0.34]] as const).map(([after, penalty]): Grapheme => ({ text: 'ร์', sounds, after: [after], leaves: CLOSED, except: ['en-gb'], penalty }))), ...LASTS.flatMap(([text, sounds, penalty]): Grapheme[] => [
   { text, sounds, after: text === 'ว' ? [NEEDS, OPEN] : [NEEDS, NEEDS_A, OPEN], leaves: CLOSED, strict: true, penalty },
   // "ไทม์", "แบงก์". Those who know the word may still say them.
   { text: `${text}์`, sounds, after: [CLOSED], leaves: CLOSED, strict: true, penalty: 0.34 },

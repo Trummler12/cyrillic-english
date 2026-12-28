@@ -27,6 +27,7 @@ describe('Thai', () => {
     ['อะ at the start', 'ə ɡ ˈɛ n', 'อะเก็น'],
     ['but a long vowel in "early"', 'ˈɜː ɹ l i', 'เออร์ลี'],
     ['an r that is heard', 'w ˈɜː ɹ i', 'เวอร์รี'],
+    ['า for the last a', 'd ˈeɪ t ə', 'เดทา'],
     ['เ-า in German', 'f ɛ ɐ k ˈaʊ f ɘ n', 'เฟอะเคาเฟน', 'de-de'],
     ['เ-ิ for ö', 'k ˈœ l n', 'เคิลน์'],
     ['the zw of German', 'ts v ˈaɪ', 'ไซว'],
