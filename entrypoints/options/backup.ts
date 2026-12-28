@@ -6,6 +6,7 @@ const file = byId<HTMLInputElement>('file');
 const undo = byId<HTMLButtonElement>('undo');
 /** The settings before the last file or reset. */
 let before: Stored | undefined;
+let isBusy = false;
 
 function tell(message: string, failed = false): void {
   byId('backup-status').textContent = message;
@@ -14,15 +15,23 @@ function tell(message: string, failed = false): void {
 
 /** Without a question first, as one click takes it back. */
 async function replace(settings: Stored, message: string, undoable = true): Promise<void> {
+  // The second click of a double one would find settings that are half replaced.
+  if (isBusy) return;
+  isBusy = true;
   try {
     const last = await loadStored();
     await replaceStored(settings);
-    before = undoable ? last : undefined;
-    undo.hidden = !undoable;
+    // A second reset changes nothing, and must not take the place of what the first one replaced.
+    if (!undoable || JSON.stringify(await loadStored()) !== JSON.stringify(last)) {
+      before = undoable ? last : undefined;
+      byId('undo-row').hidden = !undoable;
+    }
     tell(message);
   } catch (error) {
     console.warn('Cyrillic English: saving failed', error);
     tell(translate('unsavedList'), true);
+  } finally {
+    isBusy = false;
   }
 }
 
