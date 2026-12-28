@@ -25,6 +25,8 @@ export interface Recipe {
   marks?: RegExp;
   /** Forms with a mark for a word that no entry has, given those of other words. */
   derive?: (word: string, formsOf: (word: string) => string[]) => string[];
+  /** The word that one without a pronunciation sounds like, such as the singular of a French plural. */
+  soundsLike?: (word: string) => string | null;
   /** Prefers the rules to Wiktionary, which then only tells which words there are. */
   rulesFirst?: boolean;
   /** Words with several readings, of which nearly always one is meant, and those that Wiktionary lacks. Divided by "|" if there are more. */
@@ -116,7 +118,8 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     report.total += count;
     if (without.includes(word) || !letters.test(word)) continue;
     // A name has no say where the same letters are a word.
-    const own = found.small.get(word) ?? (read && forms.has(word) ? [] : found.capital.get(word)) ?? [];
+    let own = found.small.get(word) ?? (read && forms.has(word) ? [] : found.capital.get(word)) ?? [];
+    if (own.length === 0) own = found.small.get(recipe.soundsLike?.(word) ?? '') ?? [];
     const spelled = read ? [...new Set([...forms.get(word) ?? []].flatMap((form) => complete(read(form, dialect), word) ?? []))] : [];
     if (own.length > 0 && spelled.length > 0) {
       report.compared += count;

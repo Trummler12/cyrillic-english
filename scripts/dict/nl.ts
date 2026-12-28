@@ -8,12 +8,12 @@ const OPEN = '(?=[bcdfghjklmnpqrstvwz]ˈ?[aeiouyéë]|$)';
 
 const letters = reader([
   // Prefixes and endings. An e after the stressed syllable is hardly heard.
-  [/(?<=^[bghv]?)e(?=.+ˈ)(?=[nr][^e]|[^aeiouyˈ]+ˈ)/, 'ə'], [/(?<=ˈ[aeiouyéë].*[^aeiouˈ])e(?![eiu])/, 'ə'], [/isch(?=e?$)/, 'i s'], [/(?<=l)ij(?=k(?:e|en|er|ere|s|st|ste|heid)?$)/, 'ə'], [/i(?=g(?:e|en|er|ere|s|st|ste|heid)?$)/, 'ə'],
+  [/(?<=^[bghv]?)e(?=.+ˈ)(?=[nr][^e]|[^aeiouyˈ]+ˈ)/, 'ɘ'], [/(?<=ˈ[aeiouyéë].*[^aeiouˈ])e(?![eiu])/, 'ɘ'], [/isch(?=e?$)/, 'i s'], [/(?<=l)ij(?=k(?:e|en|er|ere|s|st|ste|heid)?$)/, 'ɘ'], [/i(?=g(?:e|en|er|ere|s|st|ste|heid)?$)/, 'ɘ'],
   [/tie(?=s?$)/, 't s i'], [/t(?=ˈion)/, 't ʃ'], [/i(?=ˈon)/, 'j'],
   // Vowels of several letters.
   [/aai/, 'aː j'], [/ooi/, 'oː j'], [/oei/, 'u j'], [/eeuw/, 'eː w'], [/ieuw/, 'i w'], [/uw(?![aeiou])/, 'y w'], [/ij|ei/, 'ɛ j'], [/ui/, 'œ j'], [/[oa]uw?/, 'ɑ w'],
   [/oe/, 'u'], [/ie/, 'i'], [/eu/, 'øː'], [/aa/, 'aː'], [/ee|éé|é/, 'eː'], [/oo/, 'oː'], [/uu/, 'y'],
-  [at(`a${OPEN}`), 'aː'], [at(`e${OPEN}`), 'eː'], [at(`i${OPEN}|y`), 'i'], [at(`o${OPEN}`), 'oː'], [at(`u${OPEN}`), 'y'], [/ë/, 'ə'], [/ï/, 'i'], [/ö/, 'oː'], [/ü/, 'y'], [/è|ê/, 'ɛ'],
+  [at(`a${OPEN}`), 'aː'], [at(`e${OPEN}`), 'eː'], [at(`i${OPEN}|y`), 'i'], [at(`o${OPEN}`), 'oː'], [at(`u${OPEN}`), 'y'], [/ë/, 'ɘ'], [/ï/, 'i'], [/ö/, 'oː'], [/ü/, 'y'], [/è|ê/, 'ɛ'],
   [/a/, 'ɑ'], [/e/, 'ɛ'], [/i(?=[aeo])/, 'i'], [/i/, 'ɪ'], [/o/, 'ɔ'], [/u/, 'ʏ'],
   // Consonants.
   [/sch(?=ˈ?[aeiouyr])/, 's x'], [/sch/, 's'], [/chts?$/, 'x t'], [/ch|gg|g(?!$)(?<!ng)/, 'x'], [/ng(?=[^aou]|$)/, 'ŋ'], [/n(?=k)/, 'ŋ'], [/g/, 'x'], [/sj/, 'ʃ'],
@@ -33,10 +33,10 @@ function read(form: string): string | null {
 }
 
 const USUAL: Readonly<Record<string, string>> = {
-  een: 'ə n', het: 'h ə t', ik: 'ɪ k', jij: 'j ɛ j', zij: 'z ɛ j', wij: 'v ɛ j', mij: 'm ɛ j', niet: 'n i t',
+  een: 'ɘ n', het: 'h ɘ t', ik: 'ɪ k', jij: 'j ɛ j', zij: 'z ɛ j', wij: 'v ɛ j', mij: 'm ɛ j', niet: 'n i t',
   // Not the rarer readings, many of them from English.
-  doet: 'd u t', band: 'b ɑ n t', ramp: 'r ɑ m p', stand: 's t ɑ n t', slang: 's l ɑ ŋ', plant: 'p l ɑ n t', boom: 'b oː m', regent: 'r ə x ˈɛ n t', luxe: 'l ˈy k s ə', appel: 'ˈɑ p ə l', blanken: 'b l ˈɑ ŋ k ə n', handelen: 'h ˈɑ n d ə l ə n',
-  passen: 'p ˈɑ s ə n', raven: 'r ˈaː v ə n', look: 'l oː k', ban: 'b ɑ n', file: 'f ˈi l ə', record: 'r ə k ˈoː r', kartel: 'k ɑ r t ˈɛ l', achterlijk: 'ˈɑ x t ə r l ə k', tablet: 't ˈɛ b l ə t', oh: 'oː', mr: 'm ə n ˈeː r', dr: 'd ˈɔ k t ə r',
+  doet: 'd u t', band: 'b ɑ n t', ramp: 'r ɑ m p', stand: 's t ɑ n t', slang: 's l ɑ ŋ', plant: 'p l ɑ n t', boom: 'b oː m', regent: 'r ɘ x ˈɛ n t', luxe: 'l ˈy k s ɘ', appel: 'ˈɑ p ɘ l', blanken: 'b l ˈɑ ŋ k ɘ n', handelen: 'h ˈɑ n d ɘ l ɘ n',
+  passen: 'p ˈɑ s ɘ n', raven: 'r ˈaː v ɘ n', look: 'l oː k', ban: 'b ɑ n', file: 'f ˈi l ɘ', record: 'r ɘ k ˈoː r', kartel: 'k ɑ r t ˈɛ l', achterlijk: 'ˈɑ x t ɘ r l ɘ k', tablet: 't ˈɛ b l ɘ t', oh: 'oː', mr: 'm ɘ n ˈeː r', dr: 'd ˈɔ k t ɘ r',
 };
 
 export const dutch = (): Promise<Dictionaries> => fromWiktionary({
@@ -44,7 +44,8 @@ export const dutch = (): Promise<Dictionaries> => fromWiktionary({
   code: 'nl',
   letters: /^[a-zéëïöüèêç]+$/,
   dialects: { 'nl-nl': (tags) => (tags.length === 0 ? 0.5 : /Belgium|Southern|Suriname|Limburg|Brabant|North|informal|colloquial|dated|uncommon|Guelders|Leiden/.test(tags.join()) ? null : 1) },
-  changes: [[/ɣ/g, 'x'], [/ɦ/g, 'h'], [/yː/g, 'y'], [/eɪ\u032f/g, 'eː'], [/oʊ\u032f/g, 'oː'], [/œy\u032f/g, 'œi\u032f']],
+  // The weak e is that of German, which every script writes as an e: "Van der" => "ван дер".
+  changes: [[/ə/g, 'ɘ'], [/ɣ/g, 'x'], [/ɦ/g, 'h'], [/yː/g, 'y'], [/eɪ\u032f/g, 'eː'], [/oʊ\u032f/g, 'oː'], [/œy\u032f/g, 'œi\u032f']],
   read,
   usual: USUAL,
 });
