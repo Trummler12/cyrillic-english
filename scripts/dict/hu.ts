@@ -34,5 +34,13 @@ export const hungarian = (): Promise<Dictionaries> => fromWiktionary({
   // The short "a" is said between "a" and "o". Other scripts all write it as their a: "мадьяр", "マジャル".
   changes: [[/ɒ/g, 'ɑ'], [/ɦ/g, 'h'], [/ʝ/g, 'j']],
   read,
-  usual: { mr: 'm ˈi s t ɛ r', mrs: 'm ˈi s i s', miss: 'm i s', oh: 'o', ah: 'ɑ', halló: 'h ˈɑ lː oː', tag: 't ɑ ɡ' },
+  // No other language has these two letters.
+  derive: (word) => (/[őű]/.test(word) ? [word] : []),
+  usual: {
+    // The long consonant is only heard before a vowel.
+    egy: 'ˈɛ ɟ',
+    // Names that are rare in the subtitles the word list is from.
+    győr: 'ɟ øː r', debrecen: 'd ˈɛ b r ɛ ts ɛ n', pécs: 'p eː tʃ', tisza: 't ˈi s ɑ', balaton: 'b ˈɑ l ɑ t o n', petőfi: 'p ˈɛ t øː f i', bartók: 'b ˈɑ r t oː k', orbán: 'ˈo r b aː n', buda: 'b ˈu d ɑ', óbuda: 'ˈoː b u d ɑ',
+    mr: 'm ˈi s t ɛ r', mrs: 'm ˈi s i s', miss: 'm i s', oh: 'o', ah: 'ɑ', halló: 'h ˈɑ lː oː', tag: 't ɑ ɡ',
+  },
 });
