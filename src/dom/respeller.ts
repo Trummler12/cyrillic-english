@@ -93,6 +93,8 @@ export class Respeller {
   readonly #renderer: Renderer;
   readonly #observer: MutationObserver;
   readonly #doc: Document;
+  /** Any letter that a word of the wanted languages can have. Text without one is not worth judging. */
+  readonly #letters: RegExp;
   readonly #abort = new AbortController();
   /** Elements that may still get a shadow root. */
   readonly #possibleHosts = new Set<Element>();
@@ -133,6 +135,7 @@ export class Respeller {
   constructor(doc: Document, options: RespellerOptions) {
     this.#doc = doc;
     this.#options = options;
+    this.#letters = new RegExp(`[${options.languages.map((language) => RULES[language].letters).join('')}]`, 'u');
     noteLanguage(doc);
     this.#renderer = new Renderer(doc, options.styles, (change) => this.#quietly(change));
     this.#observer = new MutationObserver((records) => {
@@ -219,7 +222,7 @@ export class Respeller {
         this.#hostChecks = 0;
         this.#checkHostsLater();
       },
-    });
+    }).filter(({ text }) => this.#letters.test(text));
   }
 
   /** Components often get their shadow root only once their script has loaded, and nothing reports it. */

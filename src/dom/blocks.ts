@@ -91,7 +91,7 @@ export function collectBlocks(changed: Iterable<Node>, textOf: (node: Text) => s
     else walk(root, isInline(root) ? null : root, true);
   }
   for (const root of own) if (!isSkipped(root, scope) && !covered(root)) walk(root, root, false);
-  return blocks.filter(({ text }) => /\p{Script=Latin}/u.test(text));
+  return blocks;
 
   function enter(root: ShadowRoot): void {
     findings.shadow(root);
