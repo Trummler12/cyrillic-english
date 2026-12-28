@@ -18,7 +18,8 @@
     "uk-ua": "8fd0310ce39f228d",
     "el-gr": "4b066dd688628b41",
     "fi-fi": "f13c11af9b181ab8",
-    "tr-tr": "49cee9b65801f7a3"
+    "tr-tr": "49cee9b65801f7a3",
+    "bg-bg": "15e29d493e632f34"
   },
   "en-us":  {},
   "en-gb":  {},
@@ -37,5 +38,6 @@
   "uk-ua":  {},
   "el-gr":  {},
   "fi-fi":  {},
-  "tr-tr":  {}
+  "tr-tr":  {},
+  "bg-bg":  {}
 }

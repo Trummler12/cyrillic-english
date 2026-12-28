@@ -39,6 +39,7 @@ body:
         - Greek (Standard)
         - Finnish (Standard)
         - Turkish (Standard)
+        - Bulgarian (Standard)
     validations:
       required: true
   - type: dropdown
