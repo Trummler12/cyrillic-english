@@ -1,6 +1,7 @@
 // Runs the built extension; needs `npm run build` first.
 import { resolve } from 'node:path';
 import { type BrowserContext, chromium, expect, type Page, test as base } from '@playwright/test';
+import { SCRIPTS } from '../../src/shared/catalog.ts';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
 import { tooClose } from './targets.ts';
 
@@ -324,8 +325,9 @@ test('languages and scripts on offer show their own names', async ({ context, ex
   expect(await popup.locator('#scripts .offers').evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
   await popup.locator('#languages .add').click();
   await expect(offer('#languages', 'de').locator('span')).toHaveText(['German', 'Deutsch']);
-  // The same name twice would say nothing.
-  await expect(offer('#languages', 'en').locator('span')).toHaveText(['English']);
+  // The same name twice would say nothing. The number of variants shows where there is a choice.
+  await expect(offer('#languages', 'en').locator('span')).toHaveText(['English (2)']);
+  await expect(offer('#scripts', 'cyrillic').locator('span')).toHaveText([`Cyrillic (${SCRIPTS.cyrillic!.length})`, 'Кириллица']);
 });
 
 test('capitals of a page leave Georgian alone, as its capitals are other letters', async ({ context, extensionId }) => {
