@@ -25,6 +25,8 @@ export interface Recipe {
   marks?: RegExp;
   /** Forms with a mark for a word that no entry has, given those of other words. */
   derive?: (word: string, formsOf: (word: string) => string[]) => string[];
+  /** The word that one without a pronunciation sounds like, such as the singular of a French plural. */
+  soundsLike?: (word: string) => string | null;
   /** Prefers the rules to Wiktionary, which then only tells which words there are. */
   rulesFirst?: boolean;
   /** Words with several readings, of which nearly always one is meant, and those that Wiktionary lacks. Divided by "|" if there are more. */
@@ -122,8 +124,14 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     report.total += count;
     if (without.includes(word) || !letters.test(word)) continue;
     // A name has no say where the same letters are a word.
-    const own = found.small.get(word) ?? (read && forms.has(word) ? [] : found.capital.get(word)) ?? [];
-    const spelled = read ? [...new Set([...forms.get(word) ?? []].flatMap((form) => complete(read(form, dialect), word) ?? []))] : [];
+    let own = found.small.get(word) ?? (read && forms.has(word) ? [] : found.capital.get(word)) ?? [];
+    if (own.length === 0) own = found.small.get(recipe.soundsLike?.(word) ?? '') ?? [];
+    // A form whose stress is known says more than the bare spelling.
+    const written = [...forms.get(word) ?? []];
+    const known = recipe.marks && written.some(isMarked) ? written.filter(isMarked) : written;
+    const spelled = read ? [...new Set(known.flatMap((form) => complete(read(form, dialect), word) ?? []))] : [];
+    // "Россия" also has an entry as a common noun, but one that tells nothing. Short ones are mostly abbreviations.
+    if (word.length > 3 && own.length === 0 && spelled.length === 0) own = found.capital.get(word) ?? [];
     if (own.length > 0 && spelled.length > 0) {
       report.compared += count;
       if (own.some((one) => spelled.some((two) => withoutStress(rough(one)) === withoutStress(rough(two))))) report.agree += count;
@@ -148,6 +156,8 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
     if (first.length === 0 && chosen === null) report.read += count;
     report.known += count;
   }
+  // Names that the word list has too rarely or not at all.
+  for (const [word, all] of Object.entries(usual)) if (!dict.has(word)) dict.set(word, all.split('|').map(withStress));
   const percent = (part: number, whole = report.total): string => `${((100 * part) / whole).toFixed(1)} %`;
   console.log(`${dialect}: ${dict.size} words, ${percent(report.known)} of running text, ${percent(report.read)} by the second source, ${percent(report.open)} with several readings`);
   if (report.compared) console.log(`  rules agree for ${percent(report.agree, report.compared)}; not for ${report.differ.slice(0, SHOWN).join(' | ')}`);

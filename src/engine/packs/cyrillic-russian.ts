@@ -1,4 +1,4 @@
-import { type Grapheme, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
+import { type Grapheme, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 /** After й, where an э would only spell out what е says by itself. */
 const AFTER_J: Position = '~after-j';
@@ -38,7 +38,8 @@ const graphemes: Grapheme[] = [
   { text: 'нг', sounds: 'ŋ', penalty: 0.2 },
 
   { text: 'а', sounds: 'a' },
-  { text: 'а', sounds: 'ə', unstressed: true },
+  // The one of French is an е, as in "Рено".
+  { text: 'а', sounds: 'ə', unstressed: true, except: ['fr'] },
   { text: 'э', sounds: 'ɛ', after: [...APART, ...PAIRED] },
   { text: 'эй', sounds: 'e j', after: [...APART, ...PAIRED] },
   // Loanwords spell a foreign i with и, so ы is the last to win for being rare.
@@ -109,7 +110,11 @@ const FINNISH_A: Grapheme[] = [{ text: 'я', sounds: 'æ', after: PAIRED, penalt
 
 export const cyrillicRussian: ScriptPack = {
   lang: 'ru-Cyrl',
-  additions: { ...SPANISH_Z, ru: [{ text: 'щ', sounds: 'ɕ' }], fi: FINNISH_A },
+  // As in "де Голль" and "Рено".
+  additions: {
+    ...SPANISH_Z, fi: FINNISH_A, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],
+    fr: [{ text: 'е', sounds: 'ə', after: [...PAIRED, 'soft', 'hard'], penalty: 0.1 }],
+  },
   graphemes: graphemes.flatMap((one) => (one.text.startsWith('э') && one.after?.includes(AFTER_J)
     ? [{ ...one, notAfter: [AFTER_J] }, { ...one, after: [AFTER_J], penalty: (one.penalty ?? 0) + 0.2 }]
     : [one])),
