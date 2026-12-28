@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "tr" },
   "extDescription": { "message": "Web sayfalarındaki sözcükleri seslerine göre Kiril gibi başka yazılarla yazar; bu yazıları okuma alıştırması içindir." },
   "notHere": { "message": "Bu sekmede etkin değil. Kurulumdan önce açıksa yeniden yükleyin." },
   "showIpa": { "message": "Balonda IPA göster" },

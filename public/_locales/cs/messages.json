@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "cs" },
   "extDescription": { "message": "Přepisuje slova na webových stránkách podle zvuku do jiných písem, například do cyrilice, k procvičení jejich čtení." },
   "notHere": { "message": "Na této kartě není aktivní. Pokud byla otevřená už před instalací, načtěte ji znovu." },
   "showIpa": { "message": "Zobrazovat IPA v bublině" },
