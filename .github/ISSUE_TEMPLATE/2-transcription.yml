@@ -24,6 +24,7 @@ body:
         - English (American)
         - English (British)
         - German (Standard)
+        - Italian (Standard)
     validations:
       required: true
   - type: dropdown

@@ -6,11 +6,13 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import type { Language } from '../src/shared/catalog.ts';
 import { german } from './dict/de.ts';
 import { english } from './dict/en.ts';
+import { italian } from './dict/it.ts';
 import type { Dictionaries } from './dict/sources.ts';
 
 const BUILDERS: Record<Language, () => Promise<Dictionaries>> = {
   en: english,
   de: german,
+  it: italian,
 };
 
 // The most frequent words as they are, then evenly spaced picks that stand for the words around them.

@@ -5,6 +5,7 @@
 | `public/dict/en-us.tsv` | [CMUdict](https://github.com/cmusphinx/cmudict) | BSD 2-Clause |
 | `public/dict/en-gb.tsv` | [Britfone](https://github.com/JoseLlarena/Britfone); words it lacks are derived from CMUdict | MIT, BSD 2-Clause |
 | `public/dict/de-de.tsv` | [German Wiktionary](https://de.wiktionary.org), as extracted by [german-ipa-dict](https://github.com/devio-at/german-ipa-dict); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
+| All others in `public/dict/` | [English Wiktionary](https://en.wiktionary.org), as extracted by [kaikki.org](https://kaikki.org/dictionary/); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
 | `public/sample/*.tsv` | Word counts of [FrequencyWords](https://github.com/hermitdave/FrequencyWords) with the pronunciations from above | CC BY-SA 4.0 |
 
 All files are generated: change the files of the language in `scripts/dict/` and run `npm run build:dict` (`-- en` limits it to one language). Notices are in `public/dict/LICENSES.txt`.
@@ -45,6 +46,10 @@ The English [Wiktionary](https://en.wiktionary.org) has pronunciations for words
 - **Notation:** `convert.ts` leaves out details that no script could show, and writes two consonants of one kind as a long one
 - **Inflected forms** mostly have no pronunciation, but in some languages a mark for the stress. With it, rules of spelling can read them, where a language is regular enough. The build measures how many words the rules read as Wiktionary has them
 - **Several pronunciations:** if they are different words, all are kept. The page then only respells the word if all come out the same in the script, as nothing tells which one is meant
+
+How much of the running words in the list each language covers, and what is special about it:
+
+- **Italian:** 93 %; extract of 30 October 2026. Wiktionary gives the stress of all forms of a verb, and the rules read more than 99 % of the words as it has them. Where the source has several readings, the standard one comes first, and an s between vowels is voiced, as in the north: "casa" like "rosa". Verbs with pronouns, such as "aiutarmi", are put together by the build, and words with an apostrophe, such as "dell'acqua", on the page. "Ancora" and some imperatives have two readings. English names are mostly missing
 
 ## Sample
 
