@@ -52,6 +52,8 @@ export interface MatchSettingsOptions {
 export interface MatchSettings {
   /** The button for the row of a script, and the sliders it unfolds. */
   of: (script: ScriptChoice) => { button: HTMLButtonElement; panel: HTMLElement; onOpen: () => Promise<void> };
+  /** The minimum as the slider has it now. */
+  minOf: (language: LanguageChoice, script: ScriptChoice) => number;
   /** To be called when a list changed. */
   update: () => void;
 }
@@ -227,6 +229,7 @@ export function matchSettings(options: MatchSettingsOptions): MatchSettings {
 
   return {
     of,
+    minOf: (language, script) => matchOf(matches, language.variant, script.variant),
     update: () => {
       const present = new Set(options.scripts().map(({ id }) => id));
       for (const [id, { update }] of parts) {
