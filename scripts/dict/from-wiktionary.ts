@@ -31,6 +31,8 @@ export interface Recipe {
   usual?: Readonly<Record<string, string>>;
   /** How texts may write a word more simply than dictionaries: "еще" for "ещё". Where that is another word as well, that one counts. */
   alike?: (word: string) => string;
+  /** Words that the list of counts lacks, as it cuts them in two, such as those with an apostrophe in Ukrainian. */
+  also?: RegExp;
   /** Words that are left out, such as abbreviations. */
   without?: readonly string[];
 }
@@ -44,8 +46,12 @@ const NO_WORDS = new Set(['character', 'letter', 'symbol', 'abbrev', 'prefix', '
 const rough = (ipa: string): string => ipa.replaceAll(/[ ˌ]/g, '').replaceAll('j', 'i').replaceAll('w', 'u').replaceAll('ɛ', 'e').replaceAll('ɔ', 'o').replaceAll('z', 's').replaceAll('ː', '');
 
 export async function fromWiktionary(recipe: Recipe): Promise<Dictionaries> {
-  const counts = (await wordCounts(recipe.code)).slice(0, MOST);
-  const entries = await wiktionary(recipe.language, new Set(counts.map(([word]) => word)), recipe.alike);
+  const { also, alike } = recipe;
+  const listed = (await wordCounts(recipe.code)).slice(0, MOST);
+  const wanted = new Set(listed.map(([word]) => word));
+  const entries = await wiktionary(recipe.language, wanted, { alike, also });
+  const more = also ? [...new Set(entries.flatMap(({ word, forms }) => [word, ...forms].map((form) => plain(form, recipe.letters))))].filter((word) => also.test(word) && !wanted.has(word)) : [];
+  const counts = [...listed, ...more.map((word) => [word, 1] as const)];
   const names = Object.keys(recipe.dialects);
   const dicts = Object.fromEntries(names.map((dialect) => [dialect, dictionary(recipe, dialect, entries, counts)]));
   return { dicts, counts };

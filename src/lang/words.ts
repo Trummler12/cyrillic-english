@@ -17,7 +17,7 @@ function patternFor(letters: string): RegExp {
   if (!pattern) {
     const inside = String.raw`\p{L}\p{N}\p{M}\u00AD\u200B-\u200D_@/\\`;
     pattern = new RegExp(
-      String.raw`(?<![${inside}#]|\p{L}\.)[${letters}]+(?:['’][${letters}]+)*(?![${inside}]|\.\p{L})`, 'gu',
+      String.raw`(?<![${inside}#]|\p{L}\.)[${letters}]+(?:['’ʼ][${letters}]+)*(?![${inside}]|\.\p{L})`, 'gu',
     );
     patterns.set(letters, pattern);
   }
@@ -29,7 +29,7 @@ export function findWords(text: string, letters: string): Word[] {
   const marked = letters.includes(STRESS_MARK);
   return Array.from(text.matchAll(patternFor(letters)), (m) => ({
     text: m[0],
-    key: (marked ? m[0].replaceAll(STRESS_MARK, '') : m[0]).toLowerCase().replaceAll('’', "'"),
+    key: (marked ? m[0].replaceAll(STRESS_MARK, '') : m[0]).toLowerCase().replaceAll(/[’ʼ]/g, "'"),
     start: m.index,
     end: m.index + m[0].length,
   }));
