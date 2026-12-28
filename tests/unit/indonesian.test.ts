@@ -21,6 +21,8 @@ it('has letters for its sounds in other scripts', () => {
   expect(spell('kana-katakana', 'bandung selamat')).toBe('バンドゥン スラマット');
 });
 
+it('knows places and people', () => expect(spell('cyrillic-russian', 'papua majapahit soekarno')).toBe('папуа маджапахит сукарно'));
+
 it('is told from other languages', () => {
   expect(detect('Kucing itu tidur di sofa dan tidak mau keluar dari rumah.')).toEqual(['id']);
   expect(detect('The cat sleeps on the sofa.')).not.toContain('id');

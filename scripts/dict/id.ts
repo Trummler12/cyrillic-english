@@ -67,6 +67,7 @@ export const indonesian = (): Promise<Dictionaries> => fromWiktionary({
   read,
   derive,
   usual: {
+    ...Object.fromEntries('sumatra papua suharto majapahit borobudur prambanan'.split(' ').map((word) => [word, read(word)!])), soekarno: read('sukarno')!,
     besok: 'b ˈe s o k', raja: 'r ˈa dʒ a', perang: 'p ə r ˈa ŋ', bebas: 'b ˈe b a s', merah: 'm ˈe r a h', jerman: 'dʒ ˈe r m a n', keren: 'k ə r ˈe n', beri: 'b ə r ˈi', berikan: 'b ə r ˈi k a n', deh: 'd e h', per: 'p ə r', ada: 'ˈa d a',
     email: 'ˈi m e l', mental: 'm ˈe n t a l', beres: 'b ˈe r e s', respon: 'r ˈe s p o n', elang: 'ə l ˈa ŋ', bela: 'b ˈe l a', letak: 'l ə t ˈa k', les: 'l e s', bel: 'b e l', real: 'r ˈe a l',
   },
