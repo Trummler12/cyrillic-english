@@ -11,7 +11,7 @@ export const HIGHEST_MATCH = 95;
  * are still respelled. How many are enough is given here for some minimums, both in percent, and lies on a
  * straight line in between. The more demanding the minimum, the more words have to be left; the first one is
  * always good enough, as too much would be of no use to read below it. With fewer words, whole letters
- * vanish: in Russian Cyrillic, "ich", "nicht" and with them most of х. `npm run build:rarity` works out the values.
+ * vanish: in Russian Cyrillic, "nicht" and with it most of х. `npm run build:rarity` works out the values.
  */
 export const ENOUGH_WORDS: readonly (readonly [min: number, share: number])[] = [[80, 0], [85, 75], [HIGHEST_MATCH, 90]];
 /** Only for a pair whose value is not worked out yet. */
@@ -19,8 +19,8 @@ export const DEFAULT_MATCH = 85;
 
 /**
  * How much rare letters are favoured: the start value and the end of the slider. Swaps come in one
- * after the other as it rises. For English in Russian Cyrillic: ья for "иа" from 0.3, ц for "тс"
- * from 0.5, ей for "эй" from 0.6 or 0.7, щи for "ши" from 0.8, ы for "и" from 0.9.
+ * after the other as it rises. For English in Russian Cyrillic: ц for "тс" and ья for "иа"
+ * from 0.4 or 0.5, ей for "эй" from 0.6, щи for "ши" from 0.7, ы for "и" from 0.9.
  */
 export const DEFAULT_RARE = 0.5;
 export const MOST_RARE = 1;

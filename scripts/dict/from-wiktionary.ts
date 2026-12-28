@@ -1,7 +1,7 @@
 import { lower } from '../../src/lang/words.ts';
 import { withoutStress } from '../../src/lang/dictionary.ts';
 import { type Changes, toPhonemes, withStress } from './convert.ts';
-import { type Dict, type Dictionaries, wordCounts } from './sources.ts';
+import { type Counts, type Dict, type Dictionaries, wordCounts } from './sources.ts';
 import { carryOver, marked } from './spelling.ts';
 import { type Entry, wiktionary } from './wiktionary.ts';
 
@@ -66,11 +66,10 @@ export async function fromWiktionary(recipe: Recipe): Promise<Dictionaries> {
   const properNames = [...new Set(entries.flatMap(({ word, pos, ipa }) => (pos === 'name' && ipa.length > 0 ? [lower(word, recipe.letters.source)] : [])))].filter((word) => !wanted.has(word));
   const counts = [...listed, ...more.map((word) => [word, 1] as const), ...properNames.map((word) => [word, 0] as const)];
   const names = Object.keys(recipe.dialects);
-  const dicts = Object.fromEntries(names.map((dialect) => [dialect, dictionary(recipe, dialect, entries, counts)]));
-  return { dicts, counts };
+  return Object.fromEntries(names.map((dialect) => [dialect, dictionary(recipe, dialect, entries, counts)]));
 }
 
-function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], counts: Dictionaries['counts']): Dict {
+function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], counts: Counts): Dict {
   const { letters, changes, finish, read, usual = {}, without = [] } = recipe;
   const rank = recipe.dialects[dialect]!;
   const small = (text: string): string => lower(text, letters.source);

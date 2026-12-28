@@ -3,10 +3,6 @@ import { type Dict, type Dictionaries, download } from './sources.ts';
 
 const CMUDICT = 'https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict';
 const BRITFONE = 'https://raw.githubusercontent.com/JoseLlarena/Britfone/1062be14adc96c358f2087ac5449d72130c7a6f4/britfone.main.3.0.1.csv';
-const FREQUENCIES = 'https://raw.githubusercontent.com/hermitdave/FrequencyWords/072bbed282316a23651aa7068c7173aa7898cf80/content/2018/en/en_50k.txt';
-
-// The list splits "don't" into "don" and "'t". The other halves, such as "can" and "won", are words too.
-const HALVES = new Set(['ain', 'aren', 'couldn', 'didn', 'doesn', 'don', 'hadn', 'hasn', 'isn', 'shouldn', 'wasn', 'weren', 'wouldn']);
 
 function add(dict: Dict, key: string, ipa: string): void {
   const word = key.replace(/\(\d+\)$/, '').toLowerCase();
@@ -69,8 +65,5 @@ export async function english(): Promise<Dictionaries> {
   }
   console.log(`en-gb: ${native.size} native, the rest derived from en-us`);
 
-  const counts = (await download(FREQUENCIES))
-    .map((line) => line.split(' '))
-    .map(([word, count]) => [HALVES.has(word!) ? `${word}'t` : word!, Number(count)] as const);
-  return { dicts: { 'en-us': us, 'en-gb': gb }, counts };
+  return { 'en-us': us, 'en-gb': gb };
 }

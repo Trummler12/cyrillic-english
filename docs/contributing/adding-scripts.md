@@ -13,7 +13,7 @@ The type check and `tests/unit/catalog-complete.test.ts` name whatever is missin
 ## A dialect or language
 
 1. **Catalog:** add it to `languages`, and the script it is written in to `WRITTEN_IN`.
-2. **Data:** let `scripts/dict/<language>.ts` provide the words, their pronunciations and how often they occur, and list it in `scripts/build-dict.ts`. `npm run build:dict -- <language>` writes `public/dict/<dialect>.tsv` and `public/sample/<dialect>.tsv`; see [Pronunciation data](pronunciation-data.md). Check the licences. For a language of the English Wiktionary, a recipe for `scripts/dict/from-wiktionary.ts` is enough; the report of the build names what is missing or unclear.
+2. **Data:** let `scripts/dict/<language>.ts` provide the words and their pronunciations, and list it in `scripts/build-dict.ts`. `npm run build:dict -- <language>` writes `public/dict/<dialect>.tsv`, and `npm run build:sample -- <language>` then `public/sample/<dialect>.tsv`; see [Pronunciation data](pronunciation-data.md). Check the licences. For a language of the English Wiktionary, a recipe for `scripts/dict/from-wiktionary.ts` is enough; the report of the build names what is missing or unclear.
 3. **Rules:** describe the letters, abbreviations and readings in `src/lang/<language>/` and list them in `src/lang/rules.ts`. If words are read the same wherever they stand, `commonRules` does it. `src/lang/detect.ts` needs its function words and its alphabet, if it lacks them.
 4. **Sounds:** add sounds that no language had before to `src/engine/phonemes.ts` and `phonetics.ts`.
 5. **Names, rare letters and tests** as above, and words for `src/lang/examples.ts`.
@@ -22,6 +22,6 @@ The type check and `tests/unit/catalog-complete.test.ts` name whatever is missin
 
 Both sides of a conflict in a list are kept. `messages.json` has one text per line; if both sides added one at the end, a comma is missing between them.
 
-Branches that add different languages also clash in every file of `src/engine/packs/rarity/` in `public/sample/levels/` and in `src/shared/default-matches.json`. Merge `src/shared/catalog.ts` by hand, then take either side of the rest and work out what it lacks: `git checkout --ours src/engine/packs/rarity public/sample/levels src/shared/default-matches.json && npm run build:rarity`.
+Branches that add different languages also clash in every file of `src/engine/packs/rarity/`, in `public/sample/levels/` and in `src/shared/default-matches.json`. Merge `src/shared/catalog.ts` by hand, then take either side of the rest and work out what it lacks: `git checkout --ours src/engine/packs/rarity public/sample/levels src/shared/default-matches.json && npm run build:rarity`.
 
 The files that scripts write are not merged by hand: `npm run build:rarity` and `npm run rate:coverage` bring them up to date afterwards. That is also needed without a conflict if one branch added a language and the other a script, as they lack the values for each other.
