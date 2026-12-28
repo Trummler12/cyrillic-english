@@ -19,11 +19,15 @@ const letters = reader([
   [/sch(?=ˈ?[aeiouyr])/, 's x'], [/sch/, 's'], [/chts?$/, 'x t'], [/ch|gg|g(?!$)(?<!ng)/, 'x'], [/ng(?=[^aou]|$)/, 'ŋ'], [/n(?=k)/, 'ŋ'], [/g/, 'x'], [/sj/, 'ʃ'],
   [/bb/, 'b'], [/dd/, 'd'], [/ff|ph/, 'f'], [/kk|ck|c?k/, 'k'], [/ll?/, 'l'], [/mm?/, 'm'], [/nn?/, 'n'], [/pp?/, 'p'], [/^rh|rr?/, 'r'], [/ss?/, 's'], [/dt|tt?h?/, 't'],
   [/b(?=[st]?$)/, 'p'], [/d(?=s?$)/, 't'], [/b/, 'b'], [/d/, 'd'], [/f/, 'f'], [/[vw]/, 'v'], [/zz?/, 'z'], [/h/, 'h'], [/j/, 'j'],
-  [/c(?=[eiy])|ç/, 's'], [/c/, 'k'], [/qu/, 'k v'], [/q/, 'k'], [/x/, 'k s'], [/ˈ/, 'ˈ'],
+  [/c(?=ˈ?[eiy])|ç/, 's'], [/c/, 'k'], [/qu/, 'k v'], [/q/, 'k'], [/x/, 'k s'], [/ˈ/, 'ˈ'],
 ]);
 
 /** The first syllable has the stress, except for prefixes. Endings from other languages take it. */
 function read(form: string): string | null {
+  // A mark tells the stress that the word has in other forms: "problèmen" like "problèem".
+  const text = form.normalize('NFD');
+  const mark = text.indexOf('\u0300');
+  if (mark > 0) return letters((text.slice(0, mark - 1) + 'ˈ' + text.slice(mark - 1, mark) + text.slice(mark + 1)).normalize('NFC'));
   // Not "beter" and "geven".
   const start = /^(?:be|ge|ver|ont|her|er)(?=[^aeiouy]*(?:[aiouyé]|e(?![nrl]?$)))/.exec(form)?.[0].length ?? 0;
   const vowels = [...form.matchAll(/aai|ooi|oei|eeu|ieu|[aeiou]+|ij|y|[éëïöüèê]/g)].filter(({ index }) => index >= start);
@@ -33,10 +37,12 @@ function read(form: string): string | null {
 }
 
 const USUAL: Readonly<Record<string, string>> = {
-  een: 'ɘ n', het: 'h ɘ t', ik: 'ɪ k', jij: 'j ɛ j', zij: 'z ɛ j', wij: 'v ɛ j', mij: 'm ɛ j', niet: 'n i t',
+  betere: 'b ˈeː t ɘ r ɘ', een: 'ɘ n', het: 'h ɘ t', ik: 'ɪ k', jij: 'j ɛ j', zij: 'z ɛ j', wij: 'v ɛ j', mij: 'm ɛ j', niet: 'n i t',
   // Not the rarer readings, many of them from English.
   doet: 'd u t', band: 'b ɑ n t', ramp: 'r ɑ m p', stand: 's t ɑ n t', slang: 's l ɑ ŋ', plant: 'p l ɑ n t', boom: 'b oː m', regent: 'r ɘ x ˈɛ n t', luxe: 'l ˈy k s ɘ', appel: 'ˈɑ p ɘ l', blanken: 'b l ˈɑ ŋ k ɘ n', handelen: 'h ˈɑ n d ɘ l ɘ n',
   passen: 'p ˈɑ s ɘ n', raven: 'r ˈaː v ɘ n', look: 'l oː k', ban: 'b ɑ n', file: 'f ˈi l ɘ', record: 'r ɘ k ˈoː r', kartel: 'k ɑ r t ˈɛ l', achterlijk: 'ˈɑ x t ɘ r l ɘ k', tablet: 't ˈɛ b l ɘ t', oh: 'oː', mr: 'm ɘ n ˈeː r', dr: 'd ˈɔ k t ɘ r',
+  // Names that Wiktionary lacks.
+  gogh: 'x ɔ x', rembrandt: 'r ˈɛ m b r ɑ n t', cruijff: 'k r œ j f',
 };
 
 export const dutch = (): Promise<Dictionaries> => fromWiktionary({
@@ -47,5 +53,6 @@ export const dutch = (): Promise<Dictionaries> => fromWiktionary({
   // The weak e is that of German, which every script writes as an e: "Van der" => "ван дер".
   changes: [[/ə/g, 'ɘ'], [/ɣ/g, 'x'], [/ɦ/g, 'h'], [/yː/g, 'y'], [/eɪ\u032f/g, 'eː'], [/oʊ\u032f/g, 'oː'], [/œy\u032f/g, 'œi\u032f']],
   read,
+  marks: /[aeiouy]/,
   usual: USUAL,
 });
