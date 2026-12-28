@@ -112,8 +112,13 @@ export function createSpeller(pack: ScriptPack): Speller {
   const leading = pack.leading ?? '';
   const moved = leading && new RegExp(`\\${ONSET}([^${ONSET}${leading}]*)([${leading}]?)`, 'g');
 
+  // Where a long sound is written with two letters, the same one before or after it would make three, as in the German "Unterart".
+  const long = new Set(pack.graphemes.flatMap(({ text, length }) => (length === 'long' && /^(\p{L})\1$/u.exec(text)?.[1]) || []));
+  const tripled = long.size > 0 && new RegExp(`([${[...long].join('')}])\\1{2,}`, 'gu');
+
   /** The spelling as it is written: with the mark for stress only where there is a choice, the letters for the end of a word, and those of a Korean syllable as one. */
   function finish(text: string, vowels: number): string {
+    if (tripled) text = text.replace(tripled, '$1$1');
     let result = (moved ? text.replace(moved, '$2$1') : text).normalize('NFC');
     if (pack.accented) {
       result = vowels < 2 ? text.replaceAll(ACUTE, '')

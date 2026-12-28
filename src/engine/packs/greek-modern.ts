@@ -75,11 +75,11 @@ const graphemes: Grapheme[] = [
 
   { text: 'ϊ', sounds: 'j', after: [OPEN] },
   { text: 'ι', sounds: 'j', after: [...CONSONANTS, 'vowel'], joins: true },
-  // γ is only close to j before ε and ι.
-  { text: 'γε', sounds: 'j e̞', leaves: OPEN, penalty: 0.05 },
+  // γ is only close to j before ε and ι. After a consonant, ι is j by itself, as in "μιούζικ".
+  { text: 'γε', sounds: 'j e̞', notAfter: CONSONANTS, leaves: OPEN, penalty: 0.05 },
   { text: 'γι', sounds: 'j i', length: 'short', penalty: 0.05 },
   { text: 'γη', sounds: 'j i', length: 'long', penalty: 0.05 },
-  { text: 'γι', sounds: 'j', penalty: 0.05, joins: true },
+  { text: 'γι', sounds: 'j', notAfter: CONSONANTS, penalty: 0.05, joins: true },
 ];
 
 export const greekModern: ScriptPack = {
