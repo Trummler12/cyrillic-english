@@ -172,9 +172,14 @@ const graphemes = [...katakana, ...nasals];
 const inHiragana = (text: string): string =>
   text.replaceAll(/[ァ-ヶ]/g, (letter) => String.fromCodePoint(letter.codePointAt(0)! - 0x60));
 
-export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true };
+/** With a full u, as names have it: "ブエノスアイレス" for "Buenos Aires" and "フアン" for "Juan". */
+const fullU: Grapheme[] = ([['p', 'プ'], ['b', 'ブ'], ['t', 'トゥ'], ['d', 'ドゥ'], ['s', 'ス'], ['m', 'ム'], ['ɾ', 'ル'], ['ɸ', 'フ'], ['x', 'フ'], ['v', 'ヴ']] as const)
+  .flatMap(([onset, u]) => rows([[`${onset} w`, `${u}ア ${u}イ - ${u}エ ${u}オ`]], onset === 'v' ? 0.15 : 0));
+
+export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true, additions: { es: fullU, it: fullU } };
 export const kanaHiragana: ScriptPack = {
   lang: 'ja-Hira',
   distinct: true,
   graphemes: graphemes.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) })),
+  additions: Object.fromEntries(['es', 'it'].map((language) => [language, fullU.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) }))])),
 };
