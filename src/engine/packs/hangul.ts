@@ -183,7 +183,8 @@ export const hangulKorean: ScriptPack = {
   example: '가나다',
   additions: {
     // The schwa of French, as in "르누아르" for "Renoir".
-    fr: vowel('ᅳ', 'ə', 0.13, [...PLAIN, FIRST_S]).map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })),
+    // And "oi", as in "트루아" for "trois" and "부아" for "voir".
+    fr: [...vowel('ᅳ', 'ə', 0.13, [...PLAIN, FIRST_S]), ...vowel('루아', 'ʁ w a', 0.1, NOT_STOPPED), ...vowel('부아', 'v w a', FAR, DONE)].map((grapheme) => ({ ...grapheme, text: grapheme.text.normalize('NFD') })),
     es: rolledR,
     pt: rolledR,
   },
