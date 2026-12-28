@@ -16,6 +16,9 @@ const GENERAL: Changes = [
 /** Two of the same are one long consonant, and a stop before an affricate is its longer beginning. */
 const LONG: Changes = [[/(?<=^| )(?![aeiouyɑɒæɐɛɔøœəɘɪʊʏɨɤɯʉɵ])([^ː ˈˌ]+) \1(?= |$)/g, '$1ː'], [/\bt (t[sʃʂɕ])(?= |$)/g, '$1ː'], [/\bd (d[zʒʐʑ])(?= |$)/g, '$1ː']];
 
+/** Two of the same consonant are a long one. */
+export const lengthened = (phonemes: string): string => change(phonemes, LONG);
+
 const change = (text: string, changes: Changes): string => changes.reduce((result, [from, to]) => result.replace(from, to), text);
 
 /** The pronunciation as the dictionaries have it, or null if it has a sound that is not known. */

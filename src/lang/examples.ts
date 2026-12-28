@@ -10,4 +10,5 @@ export const EXAMPLE_WORDS: Readonly<Record<string, readonly string[]>> = {
   fr: ['pays', 'lien', 'mes', 'fille', 'bonjour', 'bien'],
   pt: ['reunião', 'venha', 'até', 'tio', 'melhor', 'bom'],
   nl: ['rechts', 'miljoen', 'jullie', 'goed', 'huis', 'water'],
+  pl: ['powiesz', 'miłość', 'jej', 'rzeka', 'dzień', 'książka'],
 };

@@ -12,7 +12,7 @@ const lists: Record<string, string> = {
   sv: 'och att det som en ett på är av för med den till inte har de jag han hon vi du om var men sig från så kan när man ska min mig i',
   da: 'og at det som en et på er af for med den til ikke har de jeg han hun vi du om var men sig fra så kan når man skal min mig i',
   no: 'og at det som en et på er av for med den til ikke har de jeg han hun vi du om var men seg fra så kan når man skal min meg i ei hva',
-  pl: 'i to a go by w na z się nie to do że jest o jak po co za od tak dla był ma są ale czy mnie mi ja ty on ona już tylko przez są jego oraz lub przy być został która który które',
+  pl: 'i to a go by w na z się nie to do że jest o jak po co za od tak dla był ma są ale czy mnie mi ja ty on ona już tylko przez są jego oraz lub przy być został która który które ci tu ze nas no ich te je ta sam was u my im ile nad pan',
   cs: 'a je v na se že to s z do o k i ve za by ale jako po jsou byl byla bylo si jeho nebo pro od které který která při tak jsem není být má co jen už až také podle',
   sk: 'a je v na sa že to s z do o k aj vo za by ale ako po sú bol bola bolo si jeho alebo pre od ktoré ktorý ktorá pri tak som nie byť má čo len už až tiež podľa',
   hu: 'a az és hogy nem is egy van volt meg ez de ha csak már mint el még ki vagy én te ő mi azt ezt akkor lehet kell után között által pedig sem',
@@ -55,6 +55,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   fr: new Set('va dit ta mis hier ben an long dos con ha bu van ca ni s'.split(' ')),
   pt: new Set('ir dia ei dar vi for ali vir si ama us time sul la má van los ha és sono sal man ar lei som par come in der go u he more bi'.split(' ')),
   nl: new Set('man o pas mis los per werden sam pa he ter men oma a been la hi el on tak ella'.split(' ')),
+  pl: new Set('jako wie sie we och da s pa and de um nos but'.split(' ')),
 };
 
 /** The short word in front of an apostrophe: "l'" in "l'amico". */

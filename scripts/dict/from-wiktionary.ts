@@ -29,6 +29,8 @@ export interface Recipe {
   rulesFirst?: boolean;
   /** Words with several readings, of which nearly always one is meant, and those that Wiktionary lacks. Divided by "|" if there are more. */
   usual?: Readonly<Record<string, string>>;
+  /** How texts may write a word more simply than dictionaries: "еще" for "ещё". Where that is another word as well, that one counts. */
+  alike?: (word: string) => string;
   /** Words that are left out, such as abbreviations. */
   without?: readonly string[];
 }
@@ -43,7 +45,7 @@ const rough = (ipa: string): string => ipa.replaceAll(/[ ˌ]/g, '').replaceAll('
 
 export async function fromWiktionary(recipe: Recipe): Promise<Dictionaries> {
   const counts = (await wordCounts(recipe.code)).slice(0, MOST);
-  const entries = await wiktionary(recipe.language, new Set(counts.map(([word]) => word)));
+  const entries = await wiktionary(recipe.language, new Set(counts.map(([word]) => word)), recipe.alike);
   const names = Object.keys(recipe.dialects);
   const dicts = Object.fromEntries(names.map((dialect) => [dialect, dictionary(recipe, dialect, entries, counts)]));
   return { dicts, counts };
@@ -76,6 +78,13 @@ function dictionary(recipe: Recipe, dialect: string, entries: readonly Entry[], 
       const known = all.get(key) ?? [];
       if (!known.includes(phonemes)) all.set(key, [...known, phonemes]);
       break;
+    }
+  }
+
+  const { alike } = recipe;
+  if (alike) {
+    for (const all of [found.small, found.capital, forms] as Map<string, unknown>[]) {
+      for (const [word, value] of [...all]) if (!all.has(alike(word))) all.set(alike(word), value);
     }
   }
 
