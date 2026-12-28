@@ -170,7 +170,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | greek-modern | pt-br | 96 % (80 %) | 100 % | 100 % | 96 % | 90 % | 86 % | 40 % |
 | greek-modern | pt-pt | 92 % (80 %) | 100 % | 99 % | 92 % | 82 % | 77 % | 16 % |
 | greek-modern | nl-nl | 100 % (80 %) | 100 % | 100 % | 100 % | 99 % | 78 % | 33 % |
-| greek-modern | pl-pl | 86 % (80 %) | 100 % | 95 % | 86 % | 71 % | 65 % | 44 % |
+| greek-modern | pl-pl | 86 % (80 %) | 100 % | 95 % | 86 % | 71 % | 64 % | 44 % |
 | greek-modern | cs-cz | 94 % (80 %) | 100 % | 98 % | 94 % | 85 % | 71 % | 45 % |
 | greek-modern | hu-hu | 93 % (80 %) | 100 % | 97 % | 93 % | 87 % | 66 % | 20 % |
 | gujarati-standard | en-us | 100 % (80 %) | 100 % | 100 % | 100 % | 96 % | 82 % | 61 % |
@@ -196,7 +196,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | hangul-korean | pt-br | 91 % (80 %) | 100 % | 98 % | 91 % | 88 % | 74 % | 46 % |
 | hangul-korean | pt-pt | 91 % (80 %) | 100 % | 98 % | 91 % | 87 % | 73 % | 33 % |
 | hangul-korean | nl-nl | 84 % (80 %) | 98 % | 90 % | 84 % | 66 % | 31 % | 6 % |
-| hangul-korean | pl-pl | 88 % (80 %) | 97 % | 96 % | 88 % | 77 % | 53 % | 21 % |
+| hangul-korean | pl-pl | 88 % (80 %) | 97 % | 96 % | 88 % | 77 % | 54 % | 20 % |
 | hangul-korean | cs-cz | 87 % (80 %) | 97 % | 95 % | 87 % | 74 % | 46 % | 22 % |
 | hangul-korean | hu-hu | 87 % (80 %) | 99 % | 97 % | 87 % | 74 % | 36 % | 10 % |
 | kana-hiragana | en-us | 73 % (80 %) | 95 % | 87 % | 73 % | 43 % | 27 % | 15 % |
@@ -209,7 +209,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | kana-hiragana | pt-br | 100 % (80 %) | 100 % | 100 % | 100 % | 96 % | 74 % | 30 % |
 | kana-hiragana | pt-pt | 100 % (80 %) | 100 % | 100 % | 100 % | 81 % | 52 % | 13 % |
 | kana-hiragana | nl-nl | 88 % (80 %) | 100 % | 100 % | 88 % | 50 % | 31 % | 6 % |
-| kana-hiragana | pl-pl | 95 % (80 %) | 97 % | 97 % | 95 % | 79 % | 44 % | 14 % |
+| kana-hiragana | pl-pl | 95 % (80 %) | 97 % | 97 % | 95 % | 79 % | 45 % | 14 % |
 | kana-hiragana | cs-cz | 94 % (80 %) | 99 % | 98 % | 94 % | 71 % | 39 % | 19 % |
 | kana-hiragana | hu-hu | 86 % (80 %) | 100 % | 100 % | 86 % | 55 % | 22 % | 5 % |
 | kana-katakana | en-us | 73 % (80 %) | 95 % | 87 % | 73 % | 43 % | 27 % | 15 % |
@@ -222,7 +222,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | kana-katakana | pt-br | 100 % (80 %) | 100 % | 100 % | 100 % | 96 % | 74 % | 30 % |
 | kana-katakana | pt-pt | 100 % (80 %) | 100 % | 100 % | 100 % | 81 % | 52 % | 13 % |
 | kana-katakana | nl-nl | 88 % (80 %) | 100 % | 100 % | 88 % | 50 % | 31 % | 6 % |
-| kana-katakana | pl-pl | 95 % (80 %) | 97 % | 97 % | 95 % | 79 % | 44 % | 14 % |
+| kana-katakana | pl-pl | 95 % (80 %) | 97 % | 97 % | 95 % | 79 % | 45 % | 14 % |
 | kana-katakana | cs-cz | 94 % (80 %) | 99 % | 98 % | 94 % | 71 % | 39 % | 19 % |
 | kana-katakana | hu-hu | 86 % (80 %) | 100 % | 100 % | 86 % | 55 % | 22 % | 5 % |
 | kannada-standard | en-us | 100 % (80 %) | 100 % | 100 % | 100 % | 96 % | 75 % | 55 % |
@@ -235,7 +235,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | kannada-standard | pt-br | 100 % (83 %) | 100 % | 100 % | 100 % | 100 % | 98 % | 70 % |
 | kannada-standard | pt-pt | 100 % (83 %) | 100 % | 100 % | 100 % | 92 % | 76 % | 37 % |
 | kannada-standard | nl-nl | 100 % (80 %) | 100 % | 100 % | 100 % | 99 % | 90 % | 50 % |
-| kannada-standard | pl-pl | 98 % (83 %) | 100 % | 100 % | 99 % | 97 % | 82 % | 49 % |
+| kannada-standard | pl-pl | 98 % (83 %) | 100 % | 100 % | 99 % | 97 % | 82 % | 48 % |
 | kannada-standard | cs-cz | 99 % (80 %) | 100 % | 100 % | 99 % | 99 % | 90 % | 71 % |
 | kannada-standard | hu-hu | 100 % (80 %) | 100 % | 100 % | 100 % | 96 % | 83 % | 55 % |
 | telugu-standard | en-us | 100 % (80 %) | 100 % | 100 % | 100 % | 96 % | 75 % | 55 % |
@@ -248,7 +248,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | telugu-standard | pt-br | 100 % (83 %) | 100 % | 100 % | 100 % | 100 % | 98 % | 70 % |
 | telugu-standard | pt-pt | 100 % (83 %) | 100 % | 100 % | 100 % | 92 % | 76 % | 37 % |
 | telugu-standard | nl-nl | 100 % (80 %) | 100 % | 100 % | 100 % | 99 % | 90 % | 50 % |
-| telugu-standard | pl-pl | 98 % (83 %) | 100 % | 100 % | 99 % | 97 % | 82 % | 49 % |
+| telugu-standard | pl-pl | 98 % (83 %) | 100 % | 100 % | 99 % | 97 % | 82 % | 48 % |
 | telugu-standard | cs-cz | 99 % (80 %) | 100 % | 100 % | 99 % | 99 % | 90 % | 71 % |
 | telugu-standard | hu-hu | 100 % (80 %) | 100 % | 100 % | 100 % | 96 % | 83 % | 55 % |
 | thai-standard | en-us | 93 % (80 %) | 100 % | 100 % | 93 % | 74 % | 54 % | 37 % |

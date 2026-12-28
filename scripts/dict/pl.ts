@@ -8,7 +8,7 @@ const VOWEL = '(?=[aeiouyąęó])';
 const letters = reader([
   // An i before a vowel only softens the consonant before it.
   [at(`dzi${VOWEL}|dź`), 'dʑ'], [/dz(?=i)/, 'dʑ'], [/dż/, 'dʐ'], [/dz/, 'dz'], [at(`ci${VOWEL}|ć`), 'tɕ'], [/c(?=i)/, 'tɕ'], [at(`si${VOWEL}|ś`), 'ɕ'], [/s(?=i)/, 'ɕ'],
-  [at(`zi${VOWEL}|ź`), 'ʑ'], [/z(?=i)/, 'ʑ'], [at(`ni${VOWEL}|ń`), 'ɲ'], [/n(?=i)/, 'ɲ'], [/ch|h/, 'x'], [/cz/, 'tʂ'], [/sz/, 'ʂ'], [/(?<=[ptk]|ch)rz/, 'ʂ'], [/rz|ż/, 'ʐ'],
+  [at(`zi${VOWEL}|ź`), 'ʑ'], [/z(?=i)/, 'ʑ'], [at(`ni${VOWEL}|ń`), 'ɲ'], [/n(?=i)/, 'ɲ'], [/ch|h/, 'x'], [/cz/, 'tʂ'], [/sz/, 'ʂ'], [/(?<=[ptk]|ch)rz/, 'ʂ'], [/(?<=ma)rz(?=n)/, 'r z'], [/rz|ż/, 'ʐ'],
   // The nasal vowels end in the consonant that suits the next one.
   [/ą(?=[pb])/, 'ɔ m'], [/ą(?=dź|dzi|ci|ć)/, 'ɔ ɲ'], [/ą(?=[tdc](?!h))/, 'ɔ n'], [/ą(?=[kg])/, 'ɔ ŋ'], [/ą(?=[lł])/, 'ɔ'], [/ą/, 'ɔ̃'],
   [/ę(?=[pb])/, 'ɛ m'], [/ę(?=dź|dzi|ci|ć)/, 'ɛ ɲ'], [/ę(?=[tdc](?!h))/, 'ɛ n'], [/ę(?=[kg])/, 'ɛ ŋ'], [/ę(?=[lł]|$)/, 'ɛ'], [/ę/, 'ɛ̃'],
@@ -29,7 +29,9 @@ function read(form: string): string | null {
 const USUAL: Readonly<Record<string, string>> = {
   // Short words, of which some are mere consonants: "w" and "z" are said together with the next word.
   i: 'i', a: 'a', o: 'ɔ', u: 'u', w: 'v', z: 'z',
-  ale: 'ˈa l ɛ', pas: 'p a s', menu: 'm ˈɛ n u', won: 'v ɔ n', dr: 'd ˈɔ k t ɔ r', nr: 'n ˈu m ɛ r', band: 'b ɛ n t', chat: 'tʂ a t', psi: 'p ɕ i', gros: 'ɡ r ɔ s', cis: 'tɕ i s',
+  ale: 'ˈa l ɛ', pas: 'p a s', menu: 'm ˈɛ n u', won: 'v ɔ n', dr: 'd ˈɔ k t ɔ r', nr: 'n ˈu m ɛ r', band: 'b ɛ n t', chat: 'tʂ a t', psi: 'p ɕ i', gros: 'ɡ r ɔ s', cis: 'tɕ i s', drze: 'd ʐ ɛ',
+  // Names that the word list has too rarely.
+  wrocław: 'v r ˈɔ ts w a f', tatry: 't ˈa t r ɨ', chopin: 'ʂ ˈɔ p ɛ n', mickiewicz: 'm i ts k j ˈɛ v i tʂ', szczecin: 'ʂ tʂ ˈɛ tɕ i n', sopot: 's ˈɔ p ɔ t',
 };
 
 export const polish = (): Promise<Dictionaries> => fromWiktionary({
