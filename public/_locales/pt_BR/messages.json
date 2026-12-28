@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "pt-BR" },
   "extDescription": { "message": "Reescreve palavras de páginas da web pelo som em outras escritas, como a cirílica, para praticar a leitura delas." },
   "notHere": { "message": "Não está ativa nesta aba. Se ela já estava aberta antes da instalação, recarregue-a." },
   "showIpa": { "message": "Mostrar o AFI no balão" },

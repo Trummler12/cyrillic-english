@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "es" },
   "extDescription": { "message": "Reescribe palabras de páginas web según su sonido en otras escrituras, como la cirílica, para practicar su lectura." },
   "notHere": { "message": "No está activa en esta pestaña. Si ya estaba abierta antes de la instalación, recárgala." },
   "showIpa": { "message": "Mostrar el AFI en el globo" },

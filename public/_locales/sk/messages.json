@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "sk" },
   "extDescription": { "message": "Prepisuje slová na webových stránkach podľa zvuku do iných písiem, napríklad do cyriliky, na precvičenie ich čítania." },
   "notHere": { "message": "Na tejto karte nie je aktívne. Ak bola otvorená už pred inštaláciou, načítajte ju znova." },
   "showIpa": { "message": "Zobrazovať IPA v bubline" },

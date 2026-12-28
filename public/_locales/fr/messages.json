@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "fr" },
   "extDescription": { "message": "Réécrit les mots des pages web selon leur son dans d'autres écritures, comme le cyrillique, pour s'exercer à les lire." },
   "notHere": { "message": "Inactive dans cet onglet. S'il était déjà ouvert avant l'installation, rechargez-le." },
   "showIpa": { "message": "Afficher l'API dans la bulle" },

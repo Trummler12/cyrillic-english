@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "en", "description": "The language of these texts, as an IETF tag. Not shown." },
   "extDescription": { "message": "Respells words on web pages by sound in other scripts, such as Cyrillic, to practise reading them." },
   "notHere": { "message": "Not active in this tab. If it was open before the installation, reload it." },
   "showIpa": { "message": "Show IPA in the bubble" },
