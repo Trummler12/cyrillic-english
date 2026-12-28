@@ -174,8 +174,9 @@
   "backupLoad": { "message": "Betöltés fájlból" },
   "resetAll": { "message": "Minden visszaállítása" },
   "undo": { "message": "Visszavonás" },
+  "undoHint": { "message": "Amíg ez az oldal nyitva van." },
   "backupLoaded": { "message": "A beállítások betöltve." },
-  "backupBad": { "message": "Ez a fájl nem tartalmazza ennek a bővítménynek a beállításait." },
+  "backupBad": { "message": "A bővítménynek ez a verziója nem talál beállításokat ebben a fájlban." },
   "resetDone": { "message": "Minden beállítás ismét a kezdőértékén áll, és a szűrőlista üres." },
   "undone": { "message": "Az előző beállítások ismét érvényesek." },
   "manageBackup": { "message": "Beállítások mentése és visszaállítása" }

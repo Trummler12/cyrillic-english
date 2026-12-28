@@ -174,8 +174,9 @@
   "backupLoad": { "message": "Carica da un file" },
   "resetAll": { "message": "Reimposta tutto" },
   "undo": { "message": "Annulla" },
+  "undoHint": { "message": "Finché questa pagina resta aperta." },
   "backupLoaded": { "message": "Le impostazioni sono state caricate." },
-  "backupBad": { "message": "Questo file non contiene impostazioni di questa estensione." },
+  "backupBad": { "message": "Questa versione dell’estensione non trova impostazioni in questo file." },
   "resetDone": { "message": "Tutte le impostazioni sono tornate ai valori iniziali e l’elenco dei filtri è vuoto." },
   "undone": { "message": "Le impostazioni precedenti sono di nuovo attive." },
   "manageBackup": { "message": "Backup e ripristino delle impostazioni" }

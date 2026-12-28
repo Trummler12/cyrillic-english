@@ -24,7 +24,7 @@ async function replace(settings: Stored, message: string, undoable = true): Prom
     // A second reset changes nothing, and must not take the place of what the first one replaced.
     if (!undoable || JSON.stringify(await loadStored()) !== JSON.stringify(last)) {
       before = undoable ? last : undefined;
-      undo.hidden = !undoable;
+      byId('undo-row').hidden = !undoable;
     }
     tell(message);
   } catch (error) {

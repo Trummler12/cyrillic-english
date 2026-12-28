@@ -174,8 +174,9 @@
   "backupLoad": { "message": "Carregar de um ficheiro" },
   "resetAll": { "message": "Repor tudo" },
   "undo": { "message": "Anular" },
+  "undoHint": { "message": "Enquanto esta página ficar aberta." },
   "backupLoaded": { "message": "As definições foram carregadas." },
-  "backupBad": { "message": "Este ficheiro não contém definições desta extensão." },
+  "backupBad": { "message": "Esta versão da extensão não encontra definições neste ficheiro." },
   "resetDone": { "message": "Todas as definições voltaram aos valores iniciais e a lista de filtros está vazia." },
   "undone": { "message": "As definições anteriores estão de volta." },
   "manageBackup": { "message": "Guardar e repor as definições" }

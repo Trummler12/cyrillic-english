@@ -174,8 +174,9 @@
   "backupLoad": { "message": "Încarcă dintr-un fișier" },
   "resetAll": { "message": "Resetează tot" },
   "undo": { "message": "Anulează" },
+  "undoHint": { "message": "Cât timp această pagină rămâne deschisă." },
   "backupLoaded": { "message": "Setările au fost încărcate." },
-  "backupBad": { "message": "Acest fișier nu conține setări ale acestei extensii." },
+  "backupBad": { "message": "Această versiune a extensiei nu găsește setări în acest fișier." },
   "resetDone": { "message": "Toate setările au revenit la valorile inițiale, iar lista de filtre este goală." },
   "undone": { "message": "Setările anterioare au fost restabilite." },
   "manageBackup": { "message": "Copie de rezervă și resetarea setărilor" }

@@ -174,8 +174,9 @@
   "backupLoad": { "message": "Muat dari file" },
   "resetAll": { "message": "Atur ulang semua" },
   "undo": { "message": "Urungkan" },
+  "undoHint": { "message": "Selama halaman ini tetap terbuka." },
   "backupLoaded": { "message": "Setelan telah dimuat." },
-  "backupBad": { "message": "File ini tidak berisi setelan ekstensi ini." },
+  "backupBad": { "message": "Versi ekstensi ini tidak menemukan setelan dalam file ini." },
   "resetDone": { "message": "Semua setelan kembali ke nilai awal, dan daftar filter kosong." },
   "undone": { "message": "Setelan sebelumnya telah kembali." },
   "manageBackup": { "message": "Cadangkan & atur ulang setelan" }

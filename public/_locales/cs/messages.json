@@ -174,8 +174,9 @@
   "backupLoad": { "message": "Načíst ze souboru" },
   "resetAll": { "message": "Vše obnovit na výchozí" },
   "undo": { "message": "Vrátit zpět" },
+  "undoHint": { "message": "Dokud je tato stránka otevřená." },
   "backupLoaded": { "message": "Nastavení bylo načteno." },
-  "backupBad": { "message": "Tento soubor neobsahuje nastavení tohoto rozšíření." },
+  "backupBad": { "message": "Tato verze rozšíření v souboru nenachází žádné nastavení." },
   "resetDone": { "message": "Všechna nastavení mají opět výchozí hodnoty a seznam filtrů je prázdný." },
   "undone": { "message": "Předchozí nastavení je zpět." },
   "manageBackup": { "message": "Záloha a obnovení nastavení" }

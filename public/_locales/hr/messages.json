@@ -174,8 +174,9 @@
   "backupLoad": { "message": "Učitaj iz datoteke" },
   "resetAll": { "message": "Vrati sve na početno" },
   "undo": { "message": "Poništi" },
+  "undoHint": { "message": "Dok je ova stranica otvorena." },
   "backupLoaded": { "message": "Postavke su učitane." },
-  "backupBad": { "message": "Ova datoteka ne sadrži postavke ovog proširenja." },
+  "backupBad": { "message": "Ova verzija proširenja ne pronalazi postavke u toj datoteci." },
   "resetDone": { "message": "Sve postavke opet imaju početne vrijednosti, a popis filtara je prazan." },
   "undone": { "message": "Prethodne postavke su vraćene." },
   "manageBackup": { "message": "Sigurnosna kopija i vraćanje postavki" }

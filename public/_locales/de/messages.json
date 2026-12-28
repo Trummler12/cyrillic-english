@@ -174,8 +174,9 @@
   "backupLoad": { "message": "Aus Datei laden" },
   "resetAll": { "message": "Alles zurücksetzen" },
   "undo": { "message": "Rückgängig" },
+  "undoHint": { "message": "Solange diese Seite offen bleibt." },
   "backupLoaded": { "message": "Die Einstellungen wurden geladen." },
-  "backupBad": { "message": "Diese Datei enthält keine Einstellungen dieser Erweiterung." },
+  "backupBad": { "message": "Diese Version der Erweiterung findet in der Datei keine Einstellungen." },
   "resetDone": { "message": "Alle Einstellungen haben wieder ihre Startwerte, und die Liste der Filter ist leer." },
   "undone": { "message": "Die vorherigen Einstellungen sind wieder da." },
   "manageBackup": { "message": "Einstellungen sichern & zurücksetzen" }

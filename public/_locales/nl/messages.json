@@ -174,8 +174,9 @@
   "backupLoad": { "message": "Laden uit een bestand" },
   "resetAll": { "message": "Alles terugzetten" },
   "undo": { "message": "Ongedaan maken" },
+  "undoHint": { "message": "Zolang deze pagina open blijft." },
   "backupLoaded": { "message": "De instellingen zijn geladen." },
-  "backupBad": { "message": "Dit bestand bevat geen instellingen van deze extensie." },
+  "backupBad": { "message": "Deze versie van de extensie vindt geen instellingen in dit bestand." },
   "resetDone": { "message": "Alle instellingen hebben weer hun beginwaarde en de lijst met filters is leeg." },
   "undone": { "message": "De vorige instellingen zijn terug." },
   "manageBackup": { "message": "Back-up en herstel van instellingen" }

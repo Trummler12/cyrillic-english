@@ -174,8 +174,9 @@
   "backupLoad": { "message": "Dosyadan yükle" },
   "resetAll": { "message": "Her şeyi sıfırla" },
   "undo": { "message": "Geri al" },
+  "undoHint": { "message": "Bu sayfa açık kaldığı sürece." },
   "backupLoaded": { "message": "Ayarlar yüklendi." },
-  "backupBad": { "message": "Bu dosyada bu uzantının ayarları yok." },
+  "backupBad": { "message": "Uzantının bu sürümü bu dosyada ayar bulamıyor." },
   "resetDone": { "message": "Tüm ayarlar başlangıç değerlerine döndü ve filtre listesi boş." },
   "undone": { "message": "Önceki ayarlar geri geldi." },
   "manageBackup": { "message": "Ayarları yedekle ve sıfırla" }
