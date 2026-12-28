@@ -112,7 +112,8 @@ const LASTS: readonly (readonly [string, string, number])[] = [
   ['ស', 'z', 0.25], ['ស', 'ʃ', 0.25], ['ស', 'ʒ', 0.3], ['ត', 'θ', 0.25], ['ដ', 'ð', 0.3], ['ក', 'x', 0.25], ['ស', 't͡ s', 0.25], ['រ', 'r', 0.25], ['រ', 'ɾ', 0.25],
 ];
 const lasts: Grapheme[] = LASTS.flatMap(([text, sounds, penalty]): Grapheme[] => {
-  const rest: Limits = { leaves: CLOSED, strict: true, penalty, ...(text === 'រ' ? { except: ['en-gb'] as const } : {}) };
+  // Where a consonant could begin the next syllable as well, it does: "ប្រា".
+  const rest: Limits = { leaves: CLOSED, strict: true, penalty, unusual: 1, ...(text === 'រ' ? { except: ['en-gb'] as const } : {}) };
   // "ុយ" and "ូវ" would be read as other vowels.
   return [
     { text, sounds, after: [NEEDS, OPEN], ...rest }, ...('យវរហ្វ'.includes(text) ? [{ text, sounds, after: [SHORT], ...rest }] : [{ text: `${text}់`, sounds, after: [SHORT], ...rest }]),

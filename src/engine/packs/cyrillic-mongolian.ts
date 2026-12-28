@@ -53,7 +53,7 @@ const graphemes: Grapheme[] = [
   // The end of a diphthong: "тайм", "хаус".
   ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'ы', sounds, after: CONSONANT })),
   { text: 'й', sounds: 'j', after: AFTER_VOWEL, leaves: AFTER_J }, { text: 'у', sounds: 'w', after: AFTER_VOWEL, notAfter: [AFTER_FRONT, ...[...'эиү'].map(after)] },
-  { text: 'эй', sounds: 'e j' }, { text: 'оу', sounds: 'o w' },
+  { text: 'эй', sounds: 'e j' }, { text: 'оу', sounds: 'o w', strict: true },
 
   { text: 'ю', sounds: 'j u' }, { text: 'ю', sounds: 'j ʊ' }, { text: 'я', sounds: 'j a' }, { text: 'ё', sounds: 'j ɔ', after: APART }, { text: 'ё', sounds: 'j o', after: APART, penalty: 0.1 },
   { text: 'е', sounds: 'j ɛ', after: APART }, { text: 'е', sounds: 'j e', after: APART }, { text: 'е', sounds: 'j ə', after: APART, penalty: 0.05 },

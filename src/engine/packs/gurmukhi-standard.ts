@@ -15,12 +15,10 @@ const GLIDE: Position = '~glide';
 const OPEN: Position[] = [BARE, BARE_STOP, GLIDE];
 const APART: Position[] = ['start', VOWEL, SHORT, ROUND];
 
-/** Too little to change a match. It only decides for the sign of a nasal where a letter would do as well: "ਅਕਾਊਂਟ". */
-const LAST_RESORT = 1e-6;
-
 const leaves = (text: string): Position => ('ਪਬਕਗ'.includes(text) ? BARE_STOP : BARE);
 const letter = (text: string, sounds: string, penalty = 0): Grapheme[] => {
-  const own = { text, sounds, penalty, leaves: leaves(text) };
+  // The sign of a nasal is the usual one where a letter would do as well: "ਅਕਾਊਂਟ".
+  const own = { text, sounds, penalty, unusual: penalty === 0 && 'ਨਮ'.includes(text) ? 1 : 0, leaves: leaves(text) };
   return [
     { ...own, after: ['start', VOWEL, ROUND, AFTER_W, BARE, ...(text === 'ਰ' ? [] : [BARE_STOP])] },
     // As in "ਕ੍ਰਿਕਟ" and "ਬ੍ਰਾਜ਼ੀਲ", but "ਟਰੰਪ".
@@ -51,7 +49,7 @@ const short = (alone: string, sign: string, sounds: string, unstressed: Position
 const graphemes: Grapheme[] = [
   ...Object.entries({
     ਪ: 'p', ਬ: 'b', ਟ: 't', ਡ: 'd', ਕ: 'k', ਗ: 'ɡ', ਫ਼: 'f', ਸ: 's', ਜ਼: 'z', ਸ਼: 'ʃ', ਖ਼: 'x', ਹ: 'h', ਚ: 't͡ ʃ', ਜ: 'd͡ ʒ', ਮ: 'm', ਨ: 'n', ਲ: 'l', ਰ: 'r', ਵ: 'v',
-  }).flatMap(([text, sounds]) => letter(text, sounds, 'ਨਮ'.includes(text) ? LAST_RESORT : 0)),
+  }).flatMap(([text, sounds]) => letter(text, sounds)),
   ...letter('ਵ', 'w').map((one) => ({ ...one, notAtEnd: true, leaves: GLIDE })),
   // As in "ਟੈਲੀਵਿਜ਼ਨ", "ਬਲੂਟੁੱਥ" and "ਮਦਰ".
   ...letter('ਜ਼', 'ʒ', 0.2), ...letter('ਥ', 'θ', 0.2), ...letter('ਦ', 'ð', 0.2),
@@ -73,7 +71,7 @@ const graphemes: Grapheme[] = [
 
   // The end of a diphthong: "ਟਾਈਮ", "ਹਾਊਸ". Another weak vowel after it needs no letter, as in "ਫ਼ਾਇਰ" and "ਸਾਇੰਸ".
   { text: 'ਈ', sounds: 'j', after: [VOWEL], leaves: VOWEL, penalty: RATHER_NOT }, ...['j ə', 'j ɪ'].map((sounds): Grapheme => ({ text: 'ਇ', sounds, after: [VOWEL], leaves: ROUND, notAtEnd: true })),
-  { text: 'ਔਇ', sounds: 'ɔ j', after: APART, leaves: ROUND, notAtEnd: true }, { text: 'ੌਇ', sounds: 'ɔ j', after: OPEN, leaves: ROUND, notAtEnd: true },
+  { text: 'ਔਇ', sounds: 'ɔ j', after: APART, leaves: ROUND, notAtEnd: true, unusual: 1 }, { text: 'ੌਇ', sounds: 'ɔ j', after: OPEN, leaves: ROUND, notAtEnd: true, unusual: 1 },
   { text: 'ਊ', sounds: 'w', after: [VOWEL], leaves: VOWEL },
   { text: 'ਯ', sounds: 'j', after: ['start', VOWEL, ROUND, SHORT], leaves: GLIDE, notAtEnd: true },
   // As in "ਕੰਪਿਊਟਰ" and "ਮਿਲੀਅਨ".
