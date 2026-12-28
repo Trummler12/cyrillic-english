@@ -1,4 +1,5 @@
 {
+  "locale": { "message": "hr" },
   "extDescription": { "message": "Zapisuje riječi na web-stranicama prema zvuku drugim pismima, primjerice ćirilicom, za vježbanje njihova čitanja." },
   "notHere": { "message": "Nije aktivno na ovoj kartici. Ako je bila otvorena prije instalacije, ponovno je učitajte." },
   "showIpa": { "message": "Prikaži IPA u oblačiću" },
