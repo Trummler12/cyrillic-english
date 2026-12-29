@@ -180,5 +180,13 @@
   "backupBad": { "message": "Diese Version der Erweiterung findet in der Datei keine Einstellungen." },
   "resetDone": { "message": "Alle Einstellungen haben wieder ihre Startwerte, und die Liste der Filter ist leer." },
   "undone": { "message": "Die vorherigen Einstellungen sind wieder da." },
-  "manageBackup": { "message": "Einstellungen sichern & zurücksetzen" }
+  "manageBackup": { "message": "Einstellungen sichern & zurücksetzen" },
+  "welcomeIntro": { "message": "Beim Surfen eine andere Schrift lesen lernen: Wörter auf Webseiten werden nach ihrem Klang umgeschrieben. Wörter, die sich in der Schrift nicht gut ausdrücken lassen, bleiben, wie sie sind." },
+  "welcomePick": { "message": "Welche Schrift soll geübt werden?" },
+  "welcomeSample": { "message": "Neue Buchstaben lernt man am besten, wenn man sie jeden Tag liest, immer nur ein paar Wörter auf einmal." },
+  "welcomeHover": { "message": "Der Mauszeiger auf einem umgeschriebenen Wort zeigt das Original und seine Aussprache." },
+  "welcomeToolbar": { "message": "Das Symbol der Erweiterung in der Symbolleiste öffnet die Einstellungen, etwa für Sprachen, weitere Schriften und die nötige Übereinstimmung der Laute. Vielleicht ist es hinter dem Puzzleteil versteckt." },
+  "welcomeReload": { "message": "Seiten, die schon vorher offen waren, müssen einmal neu geladen werden." },
+  "welcomePrivate": { "message": "Alles läuft im Browser. Kein Text wird irgendwohin gesendet." },
+  "welcomeTry": { "message": "Auf Wikipedia ausprobieren" }
 }

@@ -24,6 +24,10 @@ const test = base.extend<{ context: BrowserContext; extensionId: string }>({
       args: ['--lang=en', `--disable-extensions-except=${path}`, `--load-extension=${path}`],
     });
     await context.route(`${PAGE}**`, (route) => route.fulfill({ contentType: 'text/html', body: FIXTURE }));
+    // The introduction opens once the extension is installed, and would come in between.
+    const introduction = () => context.pages().find((page) => page.url().endsWith('/welcome.html'));
+    await expect.poll(introduction, { timeout: 15_000 }).toBeTruthy();
+    await introduction()!.close();
     await use(context);
     await context.close();
   },
@@ -986,6 +990,31 @@ test('controls in the popup react only to the pointer on themselves', async ({ c
   }
   await popup.locator('#languages .choice select').hover();
   await expect(popup.locator('select:hover')).toHaveCount(1);
+});
+
+test('the introduction respells its example in the script that is picked', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/welcome.html`);
+  const words = page.locator('#sample cyren-w');
+  await expect(words.first()).toHaveAttribute('data-script', 'cyrillic');
+  await expect(page.locator('cyren-w')).toHaveCount(await words.count());
+  // Looking at the page alone chooses nothing.
+  expect(await page.evaluate(() => chrome.storage.sync.get())).toEqual({});
+
+  await page.locator('input[value="greek"]').check();
+  await expect(words.first()).toHaveAttribute('data-script', 'greek');
+  await expect.poll(() => page.evaluate(() => chrome.storage.sync.get())).toEqual({ scripts: [{ id: 'greek', on: true, variant: 'greek-modern' }] });
+  await page.bringToFront();
+  await words.first().hover({ force: true });
+  await expect(page.locator('cyren-tip')).toBeVisible();
+  expect(await tooClose(page)).toEqual([]);
+
+  // Several scripts, as synced from another device, are not to be lost by a click.
+  await page.evaluate(() => chrome.storage.sync.set({ scripts: [{ id: 'greek', on: true, variant: 'greek-modern' }, { id: 'thai', on: true, variant: 'thai-standard' }] }));
+  await expect(page.locator('#pick')).toBeHidden();
+  await page.reload();
+  await expect(words.first()).toBeAttached();
+  await expect(page.locator('#pick')).toBeHidden();
 });
 
 test('settings can be saved to a file, reset and loaded again', async ({ context, extensionId }) => {

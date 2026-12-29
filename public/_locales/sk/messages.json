@@ -180,5 +180,13 @@
   "backupBad": { "message": "Táto verzia rozšírenia v súbore nenachádza žiadne nastavenia." },
   "resetDone": { "message": "Všetky nastavenia majú opäť predvolené hodnoty a zoznam filtrov je prázdny." },
   "undone": { "message": "Predchádzajúce nastavenia sú späť." },
-  "manageBackup": { "message": "Záloha a obnovenie nastavení" }
+  "manageBackup": { "message": "Záloha a obnovenie nastavení" },
+  "welcomeIntro": { "message": "Naučiť sa čítať iné písmo pri prehliadaní: slová na stránkach sa prepisujú podľa zvuku. Slová, ktoré písmo dobre nevyjadrí, zostávajú bez zmeny." },
+  "welcomePick": { "message": "Ktoré písmo precvičovať?" },
+  "welcomeSample": { "message": "Nové písmená sa najlepšie naučíte, keď ich budete čítať každý deň, vždy len niekoľko slov." },
+  "welcomeHover": { "message": "Ukázaním na prepísané slovo sa zobrazí originál a výslovnosť." },
+  "welcomeToolbar": { "message": "Ikona rozšírenia na lište otvára nastavenia, napríklad jazyky, ďalšie písma a požadovanú zhodu hlások. Môže byť skrytá za dielikom puzzle." },
+  "welcomeReload": { "message": "Stránky otvorené už predtým treba raz znova načítať." },
+  "welcomePrivate": { "message": "Všetko prebieha v prehliadači. Žiadny text sa nikam neposiela." },
+  "welcomeTry": { "message": "Vyskúšať na Wikipédii" }
 }

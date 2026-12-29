@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cyrillic English</title>
+    <link rel="icon" href="/icon/32.png" />
+    <link rel="stylesheet" href="../../src/styles/base.css" />
+    <link rel="stylesheet" href="../../src/styles/page.css" />
+    <link rel="stylesheet" href="../../src/styles/welcome.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Cyrillic English</h1>
+      <p data-i18n="welcomeIntro"></p>
+      <fieldset id="pick" hidden>
+        <legend data-i18n="welcomePick"></legend>
+        <div id="scripts"></div>
+      </fieldset>
+      <section class="card">
+        <p id="sample"></p>
+        <p class="hint" data-i18n="welcomeHover"></p>
+      </section>
+      <ul>
+        <li data-i18n="welcomeToolbar"></li>
+        <li data-i18n="welcomeReload"></li>
+        <li data-i18n="welcomePrivate"></li>
+      </ul>
+      <p><a id="try" data-i18n="welcomeTry"></a></p>
+      <p id="unsaved" role="alert"></p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
