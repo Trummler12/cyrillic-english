@@ -4,9 +4,13 @@ To be copied into the forms of the [Chrome Web Store](https://chrome.google.com/
 
 ## Description
 
-> Learn to read another script while browsing.
+> Cyrillic English (Сарилик Инглиш) is the idea of respelling English words with the letters of the Cyrillic alphabet: "large" becomes "лардж", and "simple" becomes "симпал".
 >
-> Cyrillic English respells words on web pages by their sound, in a script of your choice: "large" becomes "лардж" in Cyrillic, and "this" becomes "δις" in Greek. As you know the words already, you can guess the letters, and after a while you simply read them.
+> You know the words already, so you can read new letters from the first minute, without lists to memorise. Only words that the script can express closely enough are respelled, so every letter comes with a sound it really stands for. There is hardly an easier way to learn to read Cyrillic.
+>
+> This extension does that on the websites you visit anyway, and with many more languages and scripts, including local variants such as Ukrainian or Serbian Cyrillic.
+>
+> It does not teach you Russian or any other language, as the words stay those of the page. But being able to read is a solid foundation: you can make out names, signs and many international words at once, and the letters are no longer in your way when you learn the language itself.
 >
 > • 17 scripts: Armenian, Bengali, Cyrillic (Russian, Ukrainian, Bulgarian, Serbian and more), Devanagari, Georgian, Greek, Gujarati, Gurmukhi, Hangul, Kana, Kannada, Khmer, Lao, Malayalam, Sinhala, Telugu and Thai
 > • 20 languages can be respelled, also mixed on one page: English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Slovak, Hungarian, Romanian, Croatian, Finnish, Turkish, Indonesian, Russian, Ukrainian, Bulgarian and Greek
@@ -19,7 +23,7 @@ To be copied into the forms of the [Chrome Web Store](https://chrome.google.com/
 >
 > Everything runs in your browser. No text is sent anywhere, and nothing is collected.
 >
-> The extension practises reading letters, not a language: the words stay those of the page. The source code is open, and wrong spellings can be reported there.
+> The source code is open, and wrong spellings can be reported there.
 
 ## Chrome Web Store: privacy tab
 
