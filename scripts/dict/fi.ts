@@ -11,10 +11,10 @@ const letters = reader([
   ...['b', 'd', 'f', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v'].map((one) => [new RegExp(one), one] as const),
 ]);
 
-/** Every letter has one sound, and the stress is always on the first syllable. */
+/** Every letter has one sound, but for an i that closes a syllable ("Heikki"). The stress is always on the first one. */
 function read(form: string): string | null {
   const phonemes = letters(form);
-  return phonemes && stressedAt(lengthened(phonemes), 0);
+  return phonemes && stressedAt(lengthened(phonemes).replaceAll(/(?<=(?:^| )[ɑeouyæø] )i(?= |$)/g, 'j'), 0);
 }
 
 /** Names that subtitles have too rarely, with the forms that texts about them need. */

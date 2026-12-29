@@ -1,4 +1,4 @@
-import { type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
+import { ALL_LETTERS, ENGLISH_TH, type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 /** After и, Serbian writes a ј before а, е and у, and Macedonian only before а: "пијано", but "радио". */
 const AFTER_I: Position = 'open';
@@ -16,6 +16,7 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   ...letters({
     п: 'p', б: 'b', т: 't', д: 'd', к: 'k', г: 'ɡ', ф: 'f', в: 'v', с: 's', з: 'z', х: 'x', ц: 't͡ s', м: 'm', н: 'n', л: 'l', р: 'r',
   }),
+  ...ENGLISH_TH,
   { text: 'љ', sounds: 'l j', strict: true, penalty: 0.05 },
   { text: 'њ', sounds: 'n j', strict: true, penalty: 0.05 },
   // The same before no vowel, as in "Коњ". Other consonants are never soft.
@@ -84,6 +85,7 @@ export const BULGARIAN_A: Grapheme[] = [{ text: 'а', sounds: 'ɤ', penalty: 0.1
 
 export const cyrillicSerbian: ScriptPack = {
   lang: 'sr-Cyrl',
+  follows: ALL_LETTERS,
   additions: { ...SPANISH_Z, bg: BULGARIAN_A, pl: POLISH_L, hr: CROATIAN, id: MALAY_W, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
   doubled: 'none',
   graphemes: [

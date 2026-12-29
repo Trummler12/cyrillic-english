@@ -1,4 +1,4 @@
-import { type Dialect, languageOf, type ScriptVariant } from '../../shared/catalog.ts';
+import { type Dialect, type Language, languageOf, type ScriptVariant } from '../../shared/catalog.ts';
 import type { Grapheme, ScriptPack } from '../script-pack.ts';
 // The imports of a script stay together, so that branches which add different ones are easy to merge.
 import { armenianEastern } from './armenian-eastern.ts';
@@ -87,7 +87,7 @@ function softBeforeE({ graphemes }: ScriptPack): Grapheme[] {
 
 /**
  * The two th sounds as Greek names have them, in scripts without a letter for them: "Димитрис", and "Афины" but "Атина".
- * For the few of English, the closest letters are chosen by their sound.
+ * Those of English are in the packs, as names in English have them.
  */
 const GREEK_NAMES: Partial<Record<ScriptVariant, Readonly<Record<string, string>>>> = {
   ...Object.fromEntries((['cyrillic-kazakh', 'cyrillic-kyrgyz', 'cyrillic-mongolian', 'cyrillic-russian', 'cyrillic-ukrainian'] as const).map((variant) => [variant, { ð: 'd', θ: 'f' }])),
@@ -102,6 +102,9 @@ const asInNames = (variant: ScriptVariant): Grapheme[] => Object.entries(GREEK_N
 /** Accents that scripts treat like another one where it matters to them, as those without an r before a consonant. */
 const LIKE: Partial<Record<Dialect, Dialect>> = { 'en-au': 'en-gb', 'en-nz': 'en-gb' };
 
+/** Languages with a single e and a single o. Others tell é from è, or have a third one that is neither. */
+const ONE_MID: ReadonlySet<Language> = new Set<Language>(['bg', 'cs', 'el', 'es', 'fi', 'hr', 'id', 'pl', 'ro', 'ru', 'sk', 'tr', 'uk']);
+
 const used = new Map<string, ScriptPack>();
 /** The script as it is used for a dialect. Always the same object for the same letters, so that results can be kept by it. */
 export function packFor(variant: ScriptVariant, dialect: Dialect): ScriptPack {
@@ -109,10 +112,11 @@ export function packFor(variant: ScriptVariant, dialect: Dialect): ScriptPack {
   const covers = (list: Grapheme['only']): boolean => [dialect, LIKE[dialect], languageOf(dialect)].some((one) => one && list!.includes(one));
   const wanted = pack.graphemes.map(({ only, except }) => (!only || covers(only)) && !(except && covers(except)));
   const added = [...(pack.additions?.[languageOf(dialect)] ?? []), ...(pack.additions?.[dialect] ?? []), ...(languageOf(dialect) === 'ru' ? softBeforeE(pack) : []), ...(languageOf(dialect) === 'el' ? asInNames(variant) : [])];
-  if (!wanted.includes(false) && !added.length) return pack;
-  const key = `${variant} ${wanted.map(Number).join('')} ${added.map(({ text, sounds }) => text + sounds).join()}`;
+  const oneMid = ONE_MID.has(languageOf(dialect));
+  if (!wanted.includes(false) && !added.length && !oneMid) return pack;
+  const key = `${variant} ${oneMid} ${wanted.map(Number).join('')} ${added.map(({ text, sounds }) => text + sounds).join()}`;
   let result = used.get(key);
-  if (!result) used.set(key, (result = { ...pack, graphemes: [...pack.graphemes.filter((_, i) => wanted[i]), ...added] }));
+  if (!result) used.set(key, (result = { ...pack, ...(oneMid && { oneMid }), graphemes: [...pack.graphemes.filter((_, i) => wanted[i]), ...added] }));
   return result;
 }
 

@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { ALL_LETTERS, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
 
 /** Letters that would melt with a following ι into another sound. */
 const OPEN: Position = 'open';
@@ -84,6 +84,7 @@ const graphemes: Grapheme[] = [
 
 export const greekModern: ScriptPack = {
   lang: 'el-Grek',
+  follows: ALL_LETTERS.filter((letter) => !letter.startsWith('u')),
   doubled: 'none',
   graphemes,
   finals: { σ: 'ς' },

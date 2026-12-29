@@ -9,14 +9,14 @@ const cases: [ScriptVariant, Dialect, ipa: string, text: string][] = [
   // A j between two vowels begins a syllable, but the one of an English diphthong ends it.
   ['thai-standard', 'es-es', 'm ˈaj o', 'มะโย'], ['thai-standard', 'en-us', 'oʊ h ˈaɪ oʊ', 'โอไฮโอ'], ['thai-standard', 'en-us', 'f ˈaɪ ə ɹ', 'ไฟเออร์'],
   ['lao-standard', 'es-es', 'm a j ˈo ɾ', 'ມະໂຢລ'], ['lao-standard', 'en-us', 'oʊ h ˈaɪ oʊ', 'ໂອໄຮໂອ'],
-  ['telugu-standard', 'hr-hr', 's a r a j e v u', 'సారాయేవూ'], ['gurmukhi-standard', 'uk-ua', 'n ˈa z v ɔ j u', 'ਨਾਜ਼ਵੌਯੂ'],
+  ['telugu-standard', 'hr-hr', 's a r a j e v u', 'సారాయెవూ'], ['gurmukhi-standard', 'uk-ua', 'n ˈa z v ɔ j u', 'ਨਾਜ਼ਵੋਯੂ'],
   // Consonants that can begin a syllable together do so.
-  ['khmer-standard', 'pl-pl', 'd ˈɔ b r a', 'ដោប្រា'], ['khmer-standard', 'ro-ro', 'a s ˈu p r a', 'អាស៊ូប្រា'],
+  ['khmer-standard', 'pl-pl', 'd ˈɔ b r a', 'ដូប្រា'], ['khmer-standard', 'ro-ro', 'a s ˈu p r a', 'អាស៊ូប្រា'],
   // One letter below the other, as for a consonant and a y.
   ['telugu-standard', 'es-es', 'ˈa ɲ o', 'ఆన్యో'], ['kannada-standard', 'it-it', 'm i ʎ ˈo r', 'ಮೀಲ್ಯೋರ್'],
   ['cyrillic-kyrgyz', 'el-gr', 'm a ɾ ˈi a', 'мария'], ['cyrillic-kyrgyz', 'bg-bg', 'i n i ts i a t i v a', 'инициатива'],
   ['cyrillic-russian', 'bg-bg', 'n a ts i o n ˈa l e n', 'национален'],
-  ['cyrillic-mongolian', 'fi-fi', 't ˈo u k o k uː t ɑ', 'төүкөкүүта'],
+  ['cyrillic-mongolian', 'fi-fi', 't ˈo u k o k uː t ɑ', 'тоүкокүүта'],
   ['cyrillic-serbian', 'pl-pl', 'a r t ɨ k ˈu w u', 'артикулу'],
   ['armenian-eastern', 'pl-pl', 'i n t ˈɛ r n ɛ t', 'ինտեռնետ'],
   ['kana-katakana', 'id-id', 't ˈo k o h', 'トコッホ'],

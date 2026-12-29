@@ -1,4 +1,5 @@
 import { stripStress } from './phonemes.ts';
+import type { ScriptPack, Written } from './script-pack.ts';
 
 /** A single sound. Diphthongs and affricates are split, so that scripts can spell their parts. */
 export interface Segment {
@@ -92,6 +93,16 @@ const SOUNDS: Record<string, Vowel | Consonant> = {
   ɴ: consonant('body', 0.8, 'nasal', true),
 };
 
+/** Weak vowels that are spelled by their letter, and the full vowel that readers know it by. */
+const FULL: Readonly<Record<string, string>> = { '~a': 'a', '~e': 'ɛ', '~i': 'ɪ', '~o': 'o̞', '~u': 'ʊ' };
+for (const [weak, full] of Object.entries(FULL)) SOUNDS[weak] = { ...SOUNDS[full]! };
+
+/** The e and the o of languages that have only one each, from close to open. */
+const ONE_MID: Readonly<Record<string, string>> = { e: 'E', ɛ: 'E', o: 'O', ɔ: 'O' };
+[SOUNDS.E, SOUNDS.O] = [{ ...SOUNDS['e̞']! }, { ...SOUNDS['o̞']! }];
+/** Any letter for an e is right there. Where a script has two, the closer one is the usual one, unless it has one for just this case. */
+const WITHIN_MID: Readonly<Record<string, Readonly<Record<string, number>>>> = { E: { e: 0.01, 'e̞': 0.01, ɛ: 0.02 }, O: { o: 0.01, 'o̞': 0.01, ɔ: 0.02 } };
+
 const SPLIT: Record<string, string> = {
   eɪ: 'e j', aɪ: 'a j', ɔɪ: 'ɔ j', aʊ: 'a w', oʊ: 'o w', əʊ: 'ɞ w', ɪə: 'ɪ ə', ɛə: 'ɛ ə', ʊə: 'ʊ ə',
   tʃ: 't͡ ʃ', dʒ: 'd͡ ʒ', ts: 't͡ s', dz: 'd͡ z', tʂ: 't͡ ʂ', dʐ: 'd͡ ʐ', tɕ: 't͡ ɕ', dʑ: 'd͡ ʑ', pf: 'p f',
@@ -109,7 +120,7 @@ function soundsOf(plain: string, next: string, softBeforeI?: ReadonlySet<string>
   if (plain.normalize('NFD').includes(NASAL)) return `${soundsOf(plain.normalize('NFD').replaceAll(NASAL, ''), next)} ɴ`;
   const beforeVowel = isVowelLike(next);
   // An i is soft by itself.
-  const beforeI = next === 'i' || next === 'ɪ';
+  const beforeI = next === 'i' || next === 'ɪ' || next === '~i';
   // As in "сеньор" and "фамилья", "セニョール" and "ファミリア".
   if (plain === 'ɲ' || plain === 'ʎ' || plain === 'c' || plain === 'ɟ') {
     const hard = { ɲ: 'n', ʎ: 'l', c: 't', ɟ: 'd' }[plain];
@@ -123,16 +134,27 @@ function soundsOf(plain: string, next: string, softBeforeI?: ReadonlySet<string>
   return SPLIT[plain] ?? plain;
 }
 
-/** Turns dictionary phonemes into segments. */
-export function toSegments(phonemes: readonly string[], softBeforeI?: ReadonlySet<string>): Segment[] {
+/** Whether a weak vowel is spelled by its letter: "ə/e". */
+function followsLetter(phonemes: readonly string[], at: number, follows: ScriptPack['follows']): boolean {
+  const [sound, letter] = phonemes[at]!.split('/');
+  if (!letter) return false;
+  if (sound !== 'ə') return true;
+  const next = phonemes[at + 1];
+  return follows?.includes(`${letter}${next === undefined ? '$' : /^[ɹr]/.test(next) ? 'r' : ''}` as Written) ?? false;
+}
+
+/** Turns dictionary phonemes into segments, for a script as described by the others. */
+export function toSegments(all: readonly string[], softBeforeI?: ReadonlySet<string>, { follows, oneMid }: Pick<ScriptPack, 'follows' | 'oneMid'> = {}): Segment[] {
+  const phonemes = all.map((phoneme, at) => phoneme.replace(/^(.*)\/(.)$/, followsLetter(all, at, follows) ? '~$2' : '$1'));
   const first = phonemes.findIndex((phoneme) => phoneme.startsWith('ˈ'));
   const stress = first >= 0 ? first : phonemes.findIndex((phoneme) => phoneme.startsWith('ˌ'));
   return phonemes.flatMap((phoneme, at) => {
     const plain = stripStress(phoneme).replace('ː', '');
     const stressed = /^[ˈˌ]/.test(phoneme);
     const long = phoneme.endsWith('ː');
-    const next = phonemes[at + 1] ? stripStress(phonemes[at + 1]!).normalize('NFD')[0]! : '';
-    const sounds = soundsOf(plain, next, softBeforeI).split(' ');
+    const following = stripStress(phonemes[at + 1] ?? '');
+    const next = following in FULL ? following : following.normalize('NFD')[0] ?? '';
+    const sounds = soundsOf(plain, next, softBeforeI).split(' ').map((sound) => (oneMid && ONE_MID[sound]) || sound);
     const segments = sounds.map((sound, i): Segment => ({ sound, stressed, main: at === stress && i === 0, long }));
     // Many scripts write a long consonant twice.
     if (!long || isVowelLike(sounds[0]!)) return segments;
@@ -163,12 +185,13 @@ const NEAR_MANNERS: Record<string, number> = {
 
 function compute(a: Vowel | Consonant, b: Vowel | Consonant): number {
   if (a.kind === 'vowel' && b.kind === 'vowel') {
-    return (
+    return Math.min(
+      1,
       0.6 * Math.abs(a.height - b.height) +
       0.45 * Math.abs(a.back - b.back) +
       // Rounding a front vowel makes it another one, as in "Tier" and "Tür". Back vowels are hardly ever told apart by it.
       (a.rounded === b.rounded ? 0 : Math.max(a.back, b.back) < 0.3 ? 0.3 : 0.1) +
-      (a.glide === b.glide ? 0 : 0.1)
+      (a.glide === b.glide ? 0 : 0.1),
     );
   }
   if (a.kind === 'vowel' || b.kind === 'vowel') return 1;
@@ -194,6 +217,13 @@ const AFTER_NASAL_VOWEL: Readonly<Record<string, number>> = { ŋ: 0.05, n: 0.1, 
 /** Tells a soft consonant from one with a j of its own, as in "семя" and "семья", for scripts that write both. */
 const SOFT_OR_J = 0.05;
 
+/** No letter says exactly how a weak vowel sounds, not even the usual one. */
+const WEAK = 0.15;
+/** How much less it matters there which vowel a letter has. Has to be enough that no letter wins only for being rare. */
+const PULL = 0.3;
+/** A letter for the schwa itself is not the one that is written. */
+const NOT_WRITTEN = 0.5;
+
 const cache = new Map<string, number>();
 
 /** How different two sounds are, from 0 (the same) to 1 (nothing in common). */
@@ -204,7 +234,11 @@ export function distance(a: string, b: string): number {
   if (value === undefined) {
     const [first, second] = [SOUNDS[a], SOUNDS[b]];
     if (!first || !second) throw new Error(`Unknown sound in ${key}`);
-    value = compute(first, second);
+    const [weak, other] = a in FULL ? [a, b] : [b, a];
+    if (!(weak in FULL)) value = compute(first, second);
+    else if (other === 'ə') value = NOT_WRITTEN;
+    else value = first.kind === 'vowel' && second.kind === 'vowel' && !isGlide(other) ? WEAK + PULL * compute(SOUNDS[FULL[weak]!]!, SOUNDS[other]!) : 1;
+    value = WITHIN_MID[a]?.[b] ?? WITHIN_MID[b]?.[a] ?? value;
     if (a === 'ɴ' || b === 'ɴ') value = AFTER_NASAL_VOWEL[a === 'ɴ' ? b : a] ?? value;
     if (first !== second && (a === 'ʲ' || b === 'ʲ')) value = Math.max(value, SOFT_OR_J);
     cache.set(key, value);

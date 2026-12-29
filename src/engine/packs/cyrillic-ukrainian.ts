@@ -1,4 +1,4 @@
-import { type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
+import { ALL_LETTERS, ENGLISH_TH, type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z } from '../script-pack.ts';
 
 /** и does not stand before another vowel, where і does. */
 const OPEN: Position = 'open';
@@ -16,6 +16,7 @@ const graphemes: Grapheme[] = [
   { text: 'б', sounds: 'b', leaves: 'hard' },
   { text: 'т', sounds: 't' },
   { text: 'д', sounds: 'd' },
+  ...ENGLISH_TH,
   { text: 'к', sounds: 'k', leaves: 'hard' },
   { text: 'ґ', sounds: 'ɡ', leaves: 'hard' },
   { text: 'ф', sounds: 'f', leaves: 'hard' },
@@ -83,7 +84,7 @@ const graphemes: Grapheme[] = [
   // As in "каньйон" and "район".
   { text: 'ьйо', sounds: 'j ɔ', after: PAIRED },
   ...['ʝ ɔ', 'ʝ o'].map((sounds): Grapheme => ({ text: 'ьйо', sounds, after: PAIRED })),
-  { text: 'йо', sounds: 'j ɔ', after: HARD },
+  { text: 'йо', sounds: 'j ɔ', after: HARD, except: ['es', 'ro'] },
   ...([
     ['є', 'j ɛ', false], ['є', 'j e', true], ['ї', 'j i', false],
     ['ю', 'j u', false], ['ю', 'j ʊ', true], ['я', 'j a', false], ['я', 'j ɐ', true],
@@ -95,9 +96,13 @@ const graphemes: Grapheme[] = [
   ]),
 ];
 
+/** As in "Антоніо". Elsewhere, a j tells that it is one syllable. */
+const ROMANCE_IO: Grapheme[] = [{ text: 'іо', sounds: 'j ɔ', after: [...PAIRED, ...HARD] }];
+
 export const cyrillicUkrainian: ScriptPack = {
   lang: 'uk-Cyrl',
+  follows: ALL_LETTERS,
   // As in "де Голль" and "Рено".
-  additions: { ...SPANISH_Z, bg: [{ text: 'и', sounds: 'ɤ', after: [...PAIRED, ...HARD], leaves: OPEN, penalty: 0.1 }], tr: [{ text: 'і', sounds: 'ɯ', after: ['start'], penalty: 0.1 }], pl: POLISH_L, id: MALAY_W, fi: [{ text: 'я', sounds: 'æ', after: [...PAIRED, 'hard'], penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], fr: [{ text: 'е', sounds: 'ə', notAfter: NO_VOWEL, penalty: 0.1 }] },
+  additions: { es: [...SPANISH_Z.es!, ...ROMANCE_IO], ro: ROMANCE_IO, bg: [{ text: 'и', sounds: 'ɤ', after: [...PAIRED, ...HARD], leaves: OPEN, penalty: 0.1 }], tr: [{ text: 'і', sounds: 'ɯ', after: ['start'], penalty: 0.1 }], pl: POLISH_L, id: MALAY_W, fi: [{ text: 'я', sounds: 'æ', after: [...PAIRED, 'hard'], penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], fr: [{ text: 'е', sounds: 'ə', notAfter: NO_VOWEL, penalty: 0.1 }] },
   graphemes,
 };

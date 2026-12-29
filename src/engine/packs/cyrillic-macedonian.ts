@@ -1,8 +1,9 @@
-import { MALAY_W, POLISH_L, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
+import { ALL_LETTERS, MALAY_W, POLISH_L, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 import { BULGARIAN_A, southSlavic } from './cyrillic-serbian.ts';
 
 export const cyrillicMacedonian: ScriptPack = {
   lang: 'mk-Cyrl',
+  follows: ALL_LETTERS,
   additions: { ...SPANISH_Z, bg: BULGARIAN_A, pl: POLISH_L, id: MALAY_W, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
   doubled: 'none',
   graphemes: [

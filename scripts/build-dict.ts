@@ -25,6 +25,7 @@ import { croatian } from './dict/hr.ts';
 import { indonesian } from './dict/id.ts';
 import { catalan } from './dict/ca.ts';
 import type { Dictionaries } from './dict/sources.ts';
+import { WEAK, withWritten } from './dict/written.ts';
 
 const BUILDERS: Record<Language, () => Promise<Dictionaries>> = {
   en: english,
@@ -57,7 +58,8 @@ if (unknown.length > 0) throw new Error(`Not in the catalog: ${unknown.join(', '
 for (const [language, build] of Object.entries(BUILDERS)) {
   if (wanted.length > 0 && !wanted.includes(language)) continue;
   for (const [name, dict] of Object.entries(await build())) {
-    const body = [...dict]
+    const weak = WEAK[language as Language];
+    const body = [...(weak ? withWritten(dict, weak) : dict)]
       .sort(([a], [b]) => (a < b ? -1 : 1))
       .map(([word, list]) => `${word}\t${list.join('|')}`)
       .join('\n');

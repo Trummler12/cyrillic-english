@@ -67,13 +67,12 @@ describe.each(['en-us', 'en-gb'] as const)('rare letters in %s', (dialect) => {
     it('show the latest change first', () => {
       expect(at(0)).toEqual([]);
       expect(at(0.1).map(({ word }) => word)).toEqual(['shirt']);
-      // In British, both come in at the same strength, so that one stands for them.
-      expect(at(DEFAULT_RARE)[0]).toEqual(dialect === 'en-gb' ? { word: 'make', text: 'мейк', closest: 'мэйк' } : { word: 'lights', text: 'лайц', closest: 'лайтс' });
-      expect(at(MOST_RARE).slice(0, 3).map(({ word }) => word)).toEqual(['city', 'she', 'make']);
+      expect(at(DEFAULT_RARE)[0]).toEqual({ word: 'lights', text: 'лайц', closest: 'лайтс' });
+      expect(at(MOST_RARE).slice(0, 3).map(({ word }) => word)).toEqual(dialect === 'en-gb' ? ['city', 'album', 'local'] : ['nature', 'local', 'album']);
     });
 
     it('leave out words below the minimum', () => {
-      expect(at(MOST_RARE, 95).map(({ word }) => word)).not.toContain('city');
+      expect(at(MOST_RARE, 95).map(({ word }) => word)).not.toContain('shirt');
     });
 
     it('cover every step that changes more than a few words', () => {

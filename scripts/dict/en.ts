@@ -2,6 +2,8 @@ import { arpabetToIpa, americanToBritish, britfoneToIpa, isSpelledOut, withBothR
 import { australian, inAccent, newZealand, scottish } from './en-accents.ts';
 import { accentWiktionary, type ACCENTS, britishWiktionary, likeItsBase } from './en-wiktionary.ts';
 import { type Dict, type Dictionaries, download } from './sources.ts';
+import { WEAK, withWritten } from './written.ts';
+import { withoutWritten } from '../../src/engine/phonemes.ts';
 
 const CMUDICT = 'https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict';
 const BRITFONE = 'https://raw.githubusercontent.com/JoseLlarena/Britfone/1062be14adc96c358f2087ac5449d72130c7a6f4/britfone.main.3.0.1.csv';
@@ -13,6 +15,12 @@ function add(dict: Dict, key: string, ipa: string): void {
   if (!list.includes(ipa)) list.push(ipa);
   dict.set(word, list);
 }
+
+/**
+ * British keeps the sound of a weak i, where Americans have a schwa: "cyrillic", "university". Britfone does so in 95 % of all
+ * words. An l or r that ends the syllable takes it away, as in "pencil".
+ */
+const withBritishI = (ipa: string): string => withoutWritten(ipa.replaceAll(/ə\/i(?! [lɹ](?: [^ˈˌaeiouæɑɒɔəɛɜɪʊʌ]|$))/g, 'ɪ'));
 
 const unstressed = (ipa: string): string => ipa.replace(/[ˈˌ]/g, '');
 
@@ -63,6 +71,7 @@ export async function english(): Promise<Dictionaries> {
 
   for (const dict of [us, native]) for (const word of dropped) dict.delete(word);
 
+  const written = withWritten(us, WEAK.en!);
   const wiktionary = await britishWiktionary(new Set(us.keys()));
   const gb: Dict = new Map(native);
   let read = 0;
@@ -72,7 +81,7 @@ export async function english(): Promise<Dictionaries> {
     const single = list.length === 1;
     const form = single ? likeItsBase(word, list[0]!, us, (base) => native.get(base)) : null;
     const known = single ? form ?? wiktionary.get(word)?.[0] ?? likeItsBase(word, list[0]!, us, (base) => wiktionary.get(base)) : null;
-    const derived = [...new Set(list.map(americanToBritish))];
+    const derived = [...new Set(written.get(word)!.map(withBritishI).map(americanToBritish))];
     // Few mark a weaker stress, which is no reason to give it up.
     const better = known !== null && known.replaceAll('ˌ', '') !== derived[0]!.replaceAll('ˌ', '');
     if (better) read++;

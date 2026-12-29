@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { ALL_LETTERS, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
 
 /** After a უ, also one for a w, no second one follows: "ვუდი" for "wood". */
 const AFTER_U: Position = '~u';
@@ -48,6 +48,7 @@ const graphemes: Grapheme[] = [
 
 export const georgianMkhedruli: ScriptPack = {
   lang: 'ka',
+  follows: ALL_LETTERS,
   // As in "ბრაშოვი".
   additions: { ro: [{ text: 'ა', sounds: 'ə', penalty: 0.1 }] },
   doubled: 'none',

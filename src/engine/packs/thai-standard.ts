@@ -66,10 +66,10 @@ const vowels: Grapheme[] = [
   ...short('ั', 'ะ', 'ʌ', 0.15),
   ...short('ึ', 'ือ', 'ɯ'),
   ...vowel('ิ', 'ɪ'), ...vowel('ี', 'i'), ...vowel('ุ', 'ʊ'), ...vowel('ู', 'u'),
-  ...short('เ็', 'เ', 'ɛ'), ...vowel('เ', 'ɛ', OPEN, { length: 'long' }), ...vowel('เ', 'e'), ...vowel('เ', 'e j', OPEN, glide),
+  ...short('เ็', 'เ', 'ɛ'), ...vowel('เ', 'ɛ', OPEN, { length: 'long' }), ...vowel('เ', 'e'), ...vowel('เ', 'e j', OPEN, { ...glide, only: ['en'] }),
   // As in "แฟน" and "แท็กซี่".
   ...vowel('แ', 'æ'),
-  ...vowel('โ', 'o'), ...vowel('โ', 'o w', OPEN, glide), ...vowel('โ', 'ɞ w', OPEN, { ...glide, penalty: 0.1 }),
+  ...vowel('โ', 'o'), ...vowel('โ', 'o w', OPEN, { ...glide, only: ['en', 'pt'] }), ...vowel('โ', 'ɞ w', OPEN, { ...glide, penalty: 0.1 }),
   ...short('็อ', 'อ', 'ɔ'), ...vowel('อ', 'ɔ', OPEN, { length: 'long' }),
   // As in "ฟลอริดา". British has the same sound for "-er".
   ...vowel('า', 'ə', OPEN, { only: ['en-us'], atEnd: true, penalty: 0.08 }).slice(0, 1),
@@ -106,6 +106,7 @@ export const lasts: Grapheme[] = [...['r', 'ɾ'].flatMap((sounds) => ([[OPEN, 0.
 
 export const thaiStandard: ScriptPack = {
   lang: 'th',
+  follows: ['a', 'e', 'i', 'ir', 'i$', 'o', 'or'],
   doubled: 'none',
   graphemes: [...firsts, ...vowels, ...lasts],
   leading: 'เแโไ',

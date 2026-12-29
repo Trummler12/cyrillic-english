@@ -118,12 +118,17 @@ test('a mark sets the slider to where both scripts get as many words', async ({ 
   const { matches, scripts } = await page.evaluate(() => window.state);
   const sample = parseSample(read('public/sample/en-us.tsv'));
   const graphemes: Record<string, Grapheme[]> = { russian: cyrillicRussian.graphemes, modern: greek, hiragana };
-  const [, first, second] = shares(sample.weights, scripts.map(({ variant }) => ({
-    matches: matchesOf(sample, createTransliterator({ ...cyrillicRussian, graphemes: graphemes[variant]! })),
+  const layers = scripts.map(({ variant }) => ({
+    matches: matchesOf(sample, createTransliterator({ ...cyrillicRussian, follows: [], graphemes: graphemes[variant]! })),
     min: matches[`en-us/${variant}`] ?? 85,
-  })));
+  }));
+  const sharesAt = (min: number) => shares(sample.weights, layers.map((layer, i) => (i === 1 ? { ...layer, min } : layer)));
+  const [, first, second] = sharesAt(layers[1]!.min);
   expect(first).toBeGreaterThan(0.01);
-  expect(Math.abs(first! - second!)).toBeLessThan(0.02);
+  // Of the points that are as good as the best one, give or take 1 %, it is the highest.
+  const gaps = Array.from({ length: 26 }, (_, i) => sharesAt(70 + i)).map(([, greeks, kanas]) => Math.abs(greeks! - kanas!));
+  expect(Math.abs(first! - second!)).toBeLessThanOrEqual(Math.min(...gaps) + 0.01);
+  expect(Math.abs(first! - second!)).toBeLessThan(0.03);
   // A script that is off takes no words and has nothing to compare.
   await row(page, 'Greek').locator('[type="checkbox"]').uncheck();
   await expect(row(page, 'Greek').locator('.mark')).toHaveCount(0);

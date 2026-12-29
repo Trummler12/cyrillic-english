@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { ALL_LETTERS, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
 
 /** After a ու, also one for a w, no second one follows. */
 const AFTER_U: Position = '~u';
@@ -78,5 +78,6 @@ const graphemes: Grapheme[] = [
 
 export const armenianEastern: ScriptPack = {
   lang: 'hy',
+  follows: ALL_LETTERS,
   graphemes,
 };

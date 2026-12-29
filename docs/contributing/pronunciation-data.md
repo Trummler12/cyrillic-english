@@ -15,6 +15,8 @@ All files are generated: change the files of the language in `scripts/dict/` and
 
 Each line holds a word, a tab, and its pronunciations separated by `|`. Phonemes are separated by spaces and the stress mark sits on the vowel. Full forms come before weak ones, so "you" is "yoo" and not "yə"; only "a", "an" and "the" keep the weak form first.
 
+A weak vowel is followed by the letter it is written with: "season" is `s ˈiː z ə/o n`, and the Russian "Москва" `m a/o s k v ˈa`. No source has that. `scripts/dict/written.ts` works out which letters stand for which sounds, from nothing but all words and their pronunciations, and adds the letter where a vowel is weak in the language (`WEAK`): in English every schwa, in Russian an a or i without stress, in Catalan also a u. What the letters are for is told in [Matching sounds](architecture.md#matching-sounds); the bubble does not show them.
+
 ## Corrections to the sources
 
 The build changes a few things that the sources handle differently from a reader:
@@ -90,7 +92,7 @@ How much of the running words in the list each language covers, and what is spec
 - **Russian:** 95 %. Forms are read by rules from the marks for stress that Wiktionary gives them. The sounds are broader than there: an o without the stress is an a, and an e there an i, but the finer shades of both are left out, as no script shows them. Texts mostly write "е" for "ё", so that both spellings are in the dictionary
 - **Ukrainian:** 68 %, because a third of the word list is Russian. For the same reason the list lacks many forms, so all forms of all words are taken from Wiktionary, 360,000 of them. Of articles in Wikipedia they make up 90 % of the words. All words are read by rules of spelling from the marks for stress that Wiktionary gives them. `also` in the recipe asks for them, which also brings back words with an apostrophe, as the list cuts those in two
 - **Greek:** 96 %. The spelling shows the stress and nearly every sound, so the rules fill what Wiktionary has no pronunciation for. An i that is no syllable of its own ("σπίτια") is a glide. Other scripts write the two th sounds as they do in Greek names (`GREEK_NAMES` in `src/engine/packs/index.ts`)
-- **Finnish:** 95 %. Every letter has one sound and the stress is on the first syllable, so all words are read by rules. Joined words that are missing are put together from their parts on the page
+- **Finnish:** 95 %. Every letter has one sound and the stress is on the first syllable, so all words are read by rules. An i after another vowel closes the syllable and is stored as a j, as in "Heikki". Joined words that are missing are put together from their parts on the page
 - **Turkish:** 91 %. Every letter has one sound, so all words are read by rules, also those with one more ending than Wiktionary lists. "I" and "İ" are different letters, which `lower` in `src/lang/words.ts` takes care of
 - **Bulgarian:** 98 %. Forms are read by rules from their marks for the stress. Where Wiktionary only has the sounds, the stress is taken from them and the rest from the spelling, as it does not tell a weak "ъ" from "а"
 - **Romanian:** 89 %. Forms without a pronunciation are read by the rules of spelling. The word list mostly has the older letters "ş" and "ţ", so that words are looked up with either hook

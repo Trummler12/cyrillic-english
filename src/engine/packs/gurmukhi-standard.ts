@@ -64,10 +64,10 @@ const graphemes: Grapheme[] = [
   ...vowel('ਆ', 'ਾ', 'ə', { ...FULL, atEnd: true, penalty: 0.15 }), ...vowel('ਆ', 'ਾ', 'a', FULL),
   ...short('ਇ', 'ਿ', 'ɪ', ROUND), ...vowel('ਈ', 'ੀ', 'i', FULL),
   ...short('ਉ', 'ੁ', 'ʊ', ROUND), { text: 'ਊ', sounds: 'u', ...FULL, after: APART, leaves: VOWEL }, { text: 'ੂ', sounds: 'u', ...FULL, after: OPEN, leaves: ROUND },
-  ...vowel('ਏ', 'ੇ', 'e', FULL), ...vowel('ਏ', 'ੇ', 'e j'),
+  ...vowel('ਏ', 'ੇ', 'e', FULL), ...vowel('ਏ', 'ੇ', 'e j', { only: ['en'] }),
   // The same letter as in "ਬੈਂਕ" and "ਪੈਰਿਸ".
   ...short('ਐ', 'ੈ', 'ɛ', VOWEL), ...vowel('ਐ', 'ੈ', 'ɛ', { ...FULL, atEnd: true }), ...vowel('ਐ', 'ੈ', 'æ', { ...FULL, penalty: 0.05 }),
-  ...vowel('ਓ', 'ੋ', 'o', FULL), ...vowel('ਓ', 'ੋ', 'o w'), ...vowel('ਔ', 'ੌ', 'ɔ', FULL),
+  ...vowel('ਓ', 'ੋ', 'o', FULL), ...vowel('ਓ', 'ੋ', 'o w', { only: ['en', 'pt'] }), ...vowel('ਔ', 'ੌ', 'ɔ', FULL),
 
   // The end of a diphthong: "ਟਾਈਮ", "ਹਾਊਸ". Another weak vowel after it needs no letter, as in "ਫ਼ਾਇਰ" and "ਸਾਇੰਸ".
   { text: 'ਈ', sounds: 'j', after: [VOWEL], leaves: VOWEL, penalty: RATHER_NOT }, ...['j ə', 'j ɪ'].map((sounds): Grapheme => ({ text: 'ਇ', sounds, after: [VOWEL], leaves: ROUND, notAtEnd: true })),
@@ -87,6 +87,7 @@ const graphemes: Grapheme[] = [
 
 export const gurmukhiStandard: ScriptPack = {
   lang: 'pa',
+  follows: ['e', 'i', 'ir', 'i$'],
   doubled: 'none',
   // What can follow a short vowel can also follow one with a dot for its nasal, except for the round sign.
   graphemes: graphemes.map((one) => (one.after?.includes(SHORT) && !one.text.startsWith('ੰ') ? { ...one, after: [...one.after, HELD] }

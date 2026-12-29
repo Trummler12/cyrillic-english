@@ -147,7 +147,7 @@ export function createSpeller(pack: ScriptPack): Speller {
     });
 
     return (ipa) => {
-      const segments = toSegments(parseIpa(ipa), softBeforeI).filter(({ twin }) => !twin || staysDouble(twin));
+      const segments = toSegments(parseIpa(ipa), softBeforeI, pack).filter(({ twin }) => !twin || staysDouble(twin));
       const names = segments.map(({ sound, stressed, main, long, twin }) => sound + (twin ? '+' : '') + (main ? "'" : stressed ? ',' : '') + (long ? ':' : ''));
       // The best way to each point, one for every kind of letter that can precede it.
       const best = Array.from({ length: segments.length + 1 }, () => new Map<Position, Way>());

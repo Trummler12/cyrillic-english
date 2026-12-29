@@ -55,8 +55,9 @@ const graphemes: Grapheme[] = [
   ...vowel('ఆ', 'ా', 'ɔ', { ...NOT_I, penalty: 0.12 }),
   ...vowel('ఇ', 'ి', 'ɪ', { ...FULL, notAtEnd: true, leaves: AFTER_I }), ...vowel('ఈ', 'ీ', 'i', { ...FULL, leaves: AFTER_I }),
   ...vowel('ఉ', 'ు', 'ʊ', { ...FULL, notAtEnd: true }), ...vowel('ఊ', 'ూ', 'u', FULL),
-  ...vowel('ఎ', 'ె', 'ɛ', { ...NOT_I, length: 'short', notAtEnd: true }), ...vowel('ఏ', 'ే', 'ɛ', { ...NOT_I, penalty: 0.01 }), ...vowel('ఏ', 'ే', 'e', NOT_I), ...vowel('ఏ', 'ే', 'e j', { notAfter: [AFTER_I] }),
-  ...vowel('ఓ', 'ో', 'o', NOT_I), ...vowel('ఓ', 'ో', 'o w', { notAfter: [AFTER_I] }),
+  // The long letter is for the e of languages that have an ɛ besides. An only e is as short as it sounds: "పెడ్రో".
+  ...['ɛ', 'E'].flatMap((sounds) => vowel('ఎ', 'ె', sounds, { ...NOT_I, length: 'short', notAtEnd: true })), ...vowel('ఏ', 'ే', 'ɛ', { ...NOT_I, penalty: 0.01 }), ...vowel('ఏ', 'ే', 'e', NOT_I), ...vowel('ఏ', 'ే', 'e j', { only: ['en'], notAfter: [AFTER_I] }),
+  ...vowel('ఓ', 'ో', 'o', NOT_I), ...vowel('ఓ', 'ో', 'o w', { only: ['en', 'pt'], notAfter: [AFTER_I] }),
   // As in "బ్యాంక్" and "యాప్".
   { text: 'యా', sounds: 'æ', ...FULL, after: ['start', VOWEL], leaves: VOWEL, penalty: 0.05 }, { text: '్యా', sounds: 'æ', ...FULL, after: ANY_BARE, leaves: VOWEL, penalty: 0.05 }, { text: 'ా', sounds: 'æ', ...FULL, after: [BARE_JOINED], leaves: VOWEL, penalty: 0.05 },
   // Diphthongs with a letter of their own: "టైమ్", "హౌస్"; and "బాయ్", "పాయింట్".
@@ -92,6 +93,7 @@ const afterVowel = (one: Grapheme): Grapheme[] => (WITH_Y[one.text] && one.after
 
 export const teluguStandard: ScriptPack = {
   lang: 'te',
+  follows: ['e', 'i', 'ir', 'i$'],
   doubled: 'single',
   graphemes: graphemes.flatMap(afterVowel).map((one) => {
     const { text, after = [], atEnd } = one;
