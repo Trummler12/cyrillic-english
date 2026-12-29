@@ -9,6 +9,10 @@ const CHANGES: Changes = [
   [/\([ɹr]\)/g, ''], [/[()\u0361\u200d]/g, ''],
   // Few tie the two halves of "ch", but a dot between them tells that they are apart, as in "nutshell".
   [/t(?=ʃ)/g, 't\u2060'], [/d(?=ʒ)/g, 'd\u2060'],
+  // The two are apart in "Warrington", unlike in the languages where a t brings an n to it.
+  [/ŋ(?=\.?[td])/g, 'ŋ\u2060'],
+  // Newer dictionaries write the vowel of "nurse" as a long schwa, see below.
+  [/əː/g, 'ɜː'],
   [/r/g, 'ɹ'], [/ɾ/g, 't'], [/ʍ/g, 'w'], [/[ʉɵ]/g, 'u'], [/ɒː/g, 'ɑː'], [/([mnl])\u0329/g, 'ə$1'], [/ɚ/g, 'əɹ'], [/ɝː?/g, 'ɜːɹ'], [/[ᵻɨ]/g, 'ɪ'],
   [/[iɪj]\u032f/g, 'ɪ'], [/[uʊw]\u032f/g, 'ʊ'], [/[iɪ]j/g, 'iː'], [/[uʊ]w/g, 'uː'], [/(?<=[eɛaɔʌɑ])j/g, 'ɪ'], [/(?<=[əaæo])w/g, 'ʊ'],
   [/[ʌɑæ]ɪ/g, 'aɪ'], [/[æɑ]ʊ/g, 'aʊ'], [/[ɛe]ɪ/g, 'eɪ'], [/[oɔ]ʊ/g, 'oʊ'], [/[ɛe]ː/g, 'ɛə'], [/ɪː/g, 'ɪə'],
@@ -21,10 +25,11 @@ const BRITISH = /^(?:UK|Received-Pronunciation|British|Southern-England)$/;
 
 /**
  * What many write as two vowels is one in Britfone, as in "museum". English has no long consonants within a word.
- * Older entries end "happy" in the vowel of "hip", and some leave out how long a vowel is.
+ * Older entries end "happy" in the vowel of "hip", and some leave out how long a vowel is or the schwa in "nation" and "prism".
  */
 const evened = (phonemes: string): string => phonemes.replaceAll(/([ˈˌ]?)iː? ə(?!ʊ)/g, '$1ɪə')
-  .replaceAll(/([^aeiouɑɔɜɒæɪʊ])ː/g, '$1').replace(/ ɪ$/, ' i').replaceAll(/ˈ([iu])(?= |$)/g, 'ˈ$1ː').replaceAll(/oʊ/g, 'əʊ');
+  .replaceAll(/([^aeiouɑɔɜɒæɪʊ])ː/g, '$1').replace(/ ɪ$/, ' i').replaceAll(/ˈ([iu])(?= |$)/g, 'ˈ$1ː').replaceAll(/oʊ/g, 'əʊ')
+  .replace(/(?<= (?:[ʃʒszdtvf]|tʃ|dʒ)) n(?=(?: [zst])*$)/, ' ə n').replace(/(?<= [zð]) m(?=(?: z)?$)/, ' ə m');
 
 /** The first pronunciation of an entry that is for all of these tags. */
 function read({ ipa }: Pick<Entry, 'ipa'>, fits: (tags: readonly string[]) => boolean): string | null {
@@ -32,6 +37,8 @@ function read({ ipa }: Pick<Entry, 'ipa'>, fits: (tags: readonly string[]) => bo
     // What is written in square brackets has details that differ from speaker to speaker.
     if (!text.startsWith('/') || !fits(tags)) continue;
     const phonemes = toPhonemes(text, CHANGES);
+    // Some write the weak vowel of "blunder" with a long schwa as well, so only a stressed one is sure to be the vowel of "nurse".
+    if (text.includes('əː') && phonemes && / ɜː/.test(withStress(phonemes))) continue;
     // Without the stress of a longer word, less is known than by deriving it.
     if (phonemes && withStress(phonemes).includes('ˈ')) return evened(withStress(phonemes));
   }
@@ -39,7 +46,9 @@ function read({ ipa }: Pick<Entry, 'ipa'>, fits: (tags: readonly string[]) => bo
 }
 
 /** The British pronunciation of an entry, in the notation of Britfone. */
-export const readBritish = (entry: Pick<Entry, 'ipa'>): string | null => read(entry, (tags) => tags.some((tag) => BRITISH.test(tag)));
+export const readBritish = (entry: Pick<Entry, 'ipa'>): string | null => read(entry, (tags) => tags.some((tag) => BRITISH.test(tag)))
+  // Some write an r that is silent.
+  ?.replaceAll(/ ɹ(?! [ˈˌ]?[jaeiouæɑɒɔəɛɜɪʊʌ])/g, '') ?? null;
 
 /** British pronunciations of the English Wiktionary. Those without an accent are said to be the same in all of them, except for what is regular. */
 export async function britishWiktionary(wanted: ReadonlySet<string>): Promise<Dict> {
@@ -66,7 +75,7 @@ export async function britishWiktionary(wanted: ReadonlySet<string>): Promise<Di
 }
 
 /** The notations of other accents, brought to the one of `en-accents.ts`. */
-const COMMON: Changes = [...CHANGES.slice(0, 4), [/[rɾɻ]/g, 'ɹ'], [/ʍ/g, 'w'], [/([mnl])\u0329/g, 'ə$1'], [/[\u0308\u031c-\u0320\u0339]/g, ''], [/ŋ(?=\.?[ˈˌ][kɡg])/g, 'n'], [/n(?=[kɡg](?:\/|$|[^ˈˌ.aeiouæɑɒɔəɛɜɪʊʌɐʉø]))/g, 'ŋ']];
+const COMMON: Changes = [...CHANGES.slice(0, 5), [/[rɾɻ]/g, 'ɹ'], [/ʍ/g, 'w'], [/([mnl])\u0329/g, 'ə$1'], [/[\u0308\u031c-\u0320\u0339]/g, ''], [/ŋ(?=\.?[ˈˌ][kɡg])/g, 'n'], [/n(?=[kɡg](?:\/|$|[^ˈˌ.aeiouæɑɒɔəɛɜɪʊʌɐʉø]))/g, 'ŋ']];
 export const ACCENTS = {
   Scotland: [...COMMON, [/[æɑ]/g, 'a'], [/ɒ/g, 'ɔ'], [/([eoaiɔʉuɛ])ː/g, '$1'], [/[ʌə][iɪ]\u032f?|a[ɪie]\u032f?/g, 'ʌ\u2060j'], [/[ʌəa][ʉʊu]\u032f?/g, 'ʌ\u2060w'], [/[uʊ]/g, 'ʉ'], [/ɔ[ɪi]\u032f?/g, 'ɔj'], [/[iɪ](?=\/?$)/g, 'e']],
   'New-Zealand': [...COMMON, [/[æɛe][ɪi]\u032f?/g, 'æ\u2060j'], [/[ɑa][ɪie]\u032f?/g, 'ɑ\u2060j'], [/[ɐəʌa][ʉʊu]\u032f?/g, 'ɐ\u2060w'], [/æ[ʊuoɔ]\u032f?/g, 'æ\u2060w'], [/[oɔ][ɪi]\u032f?/g, 'oj'],
@@ -105,6 +114,8 @@ export function likeItsBase(word: string, american: string, us: Dict, british: (
   for (const base of basesOf(word)) {
     const [ours, theirs] = [us.get(base), british(base)];
     if (ours?.length !== 1 || theirs?.length !== 1 || !american.startsWith(`${ours[0]!} `)) continue;
+    // Some words of Britfone lack the main stress, which the American form has.
+    if (!theirs[0]!.includes('ˈ')) continue;
     const ending = convert(american.slice(ours[0]!.length + 1));
     // An r that the word itself is silent about is heard before a vowel: "colour", "colouring".
     const link = ours[0]!.endsWith(' ɹ') && /^[əɪi]/.test(ending) ? ' ɹ' : '';

@@ -8,7 +8,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | armenian-eastern | en-gb | 83 % (86 %) | 100 % | 92 % | 90 % | 88 % | 60 % | 25 % |
 | armenian-eastern | en-au | 81 % (87 %) | 100 % | 92 % | 90 % | 88 % | 67 % | 26 % |
 | armenian-eastern | en-nz | 82 % (87 %) | 100 % | 92 % | 90 % | 89 % | 71 % | 37 % |
-| armenian-eastern | en-sct | 81 % (87 %) | 100 % | 92 % | 90 % | 88 % | 62 % | 26 % |
+| armenian-eastern | en-sct | 81 % (87 %) | 100 % | 92 % | 90 % | 88 % | 61 % | 26 % |
 | armenian-eastern | de-de | 89 % (88 %) | 100 % | 100 % | 100 % | 100 % | 70 % | 33 % |
 | armenian-eastern | it-it | 92 % (90 %) | 100 % | 100 % | 100 % | 97 % | 92 % | 45 % |
 | armenian-eastern | es-es | 96 % (88 %) | 100 % | 100 % | 100 % | 100 % | 65 % | 24 % |
@@ -33,8 +33,8 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | bengali-standard | en-us | 82 % (88 %) | 100 % | 100 % | 100 % | 89 % | 69 % | 33 % |
 | bengali-standard | en-gb | 80 % (86 %) | 100 % | 100 % | 100 % | 87 % | 62 % | 32 % |
 | bengali-standard | en-au | 79 % (87 %) | 100 % | 100 % | 100 % | 85 % | 64 % | 34 % |
-| bengali-standard | en-nz | 79 % (85 %) | 100 % | 100 % | 100 % | 79 % | 43 % | 17 % |
-| bengali-standard | en-sct | 80 % (87 %) | 100 % | 100 % | 100 % | 86 % | 64 % | 33 % |
+| bengali-standard | en-nz | 79 % (85 %) | 100 % | 100 % | 100 % | 79 % | 42 % | 17 % |
+| bengali-standard | en-sct | 80 % (87 %) | 100 % | 100 % | 100 % | 85 % | 64 % | 33 % |
 | bengali-standard | de-de | 89 % (91 %) | 100 % | 100 % | 100 % | 100 % | 91 % | 54 % |
 | bengali-standard | it-it | 95 % (95 %) | 100 % | 100 % | 100 % | 100 % | 99 % | 95 % |
 | bengali-standard | es-es | 89 % (94 %) | 100 % | 100 % | 100 % | 100 % | 99 % | 82 % |
@@ -60,7 +60,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-russian | en-gb | 76 % (85 %) | 100 % | 91 % | 83 % | 76 % | 51 % | 21 % |
 | cyrillic-russian | en-au | 83 % (86 %) | 100 % | 91 % | 88 % | 85 % | 61 % | 19 % |
 | cyrillic-russian | en-nz | 73 % (84 %) | 100 % | 91 % | 83 % | 71 % | 58 % | 29 % |
-| cyrillic-russian | en-sct | 78 % (87 %) | 100 % | 91 % | 89 % | 87 % | 60 % | 20 % |
+| cyrillic-russian | en-sct | 79 % (87 %) | 100 % | 91 % | 89 % | 87 % | 60 % | 20 % |
 | cyrillic-russian | de-de | 87 % (88 %) | 100 % | 100 % | 100 % | 99 % | 70 % | 24 % |
 | cyrillic-russian | it-it | 90 % (94 %) | 100 % | 100 % | 100 % | 97 % | 97 % | 84 % |
 | cyrillic-russian | es-es | 86 % (92 %) | 100 % | 100 % | 100 % | 100 % | 90 % | 49 % |
@@ -86,7 +86,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-bulgarian | en-gb | 78 % (86 %) | 92 % | 91 % | 88 % | 84 % | 54 % | 16 % |
 | cyrillic-bulgarian | en-au | 83 % (86 %) | 92 % | 90 % | 88 % | 84 % | 58 % | 14 % |
 | cyrillic-bulgarian | en-nz | 78 % (87 %) | 92 % | 91 % | 88 % | 84 % | 63 % | 13 % |
-| cyrillic-bulgarian | en-sct | 83 % (86 %) | 92 % | 91 % | 88 % | 85 % | 58 % | 19 % |
+| cyrillic-bulgarian | en-sct | 83 % (86 %) | 92 % | 91 % | 89 % | 85 % | 58 % | 19 % |
 | cyrillic-bulgarian | de-de | 90 % (88 %) | 100 % | 100 % | 100 % | 100 % | 70 % | 31 % |
 | cyrillic-bulgarian | it-it | 91 % (90 %) | 100 % | 100 % | 100 % | 97 % | 91 % | 44 % |
 | cyrillic-bulgarian | es-es | 99 % (88 %) | 100 % | 100 % | 100 % | 100 % | 70 % | 24 % |
@@ -112,7 +112,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-kazakh | en-gb | 83 % (88 %) | 100 % | 100 % | 100 % | 95 % | 78 % | 55 % |
 | cyrillic-kazakh | en-au | 85 % (91 %) | 100 % | 100 % | 100 % | 100 % | 85 % | 59 % |
 | cyrillic-kazakh | en-nz | 84 % (88 %) | 100 % | 100 % | 100 % | 95 % | 77 % | 57 % |
-| cyrillic-kazakh | en-sct | 85 % (89 %) | 100 % | 100 % | 100 % | 100 % | 82 % | 44 % |
+| cyrillic-kazakh | en-sct | 86 % (89 %) | 100 % | 100 % | 100 % | 100 % | 81 % | 43 % |
 | cyrillic-kazakh | de-de | 93 % (92 %) | 100 % | 100 % | 100 % | 100 % | 99 % | 58 % |
 | cyrillic-kazakh | it-it | 98 % (95 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 98 % |
 | cyrillic-kazakh | es-es | 89 % (94 %) | 100 % | 100 % | 100 % | 100 % | 99 % | 82 % |
@@ -138,7 +138,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-kyrgyz | en-gb | 85 % (88 %) | 100 % | 100 % | 100 % | 100 % | 78 % | 47 % |
 | cyrillic-kyrgyz | en-au | 85 % (91 %) | 100 % | 100 % | 100 % | 100 % | 85 % | 54 % |
 | cyrillic-kyrgyz | en-nz | 81 % (89 %) | 100 % | 100 % | 100 % | 100 % | 77 % | 49 % |
-| cyrillic-kyrgyz | en-sct | 86 % (89 %) | 100 % | 100 % | 100 % | 100 % | 82 % | 48 % |
+| cyrillic-kyrgyz | en-sct | 86 % (89 %) | 100 % | 100 % | 100 % | 100 % | 81 % | 48 % |
 | cyrillic-kyrgyz | de-de | 87 % (93 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 62 % |
 | cyrillic-kyrgyz | it-it | 100 % (95 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
 | cyrillic-kyrgyz | es-es | 89 % (94 %) | 100 % | 100 % | 100 % | 100 % | 99 % | 82 % |
@@ -164,7 +164,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-macedonian | en-gb | 83 % (85 %) | 92 % | 91 % | 86 % | 83 % | 39 % | 13 % |
 | cyrillic-macedonian | en-au | 81 % (86 %) | 92 % | 90 % | 86 % | 83 % | 42 % | 12 % |
 | cyrillic-macedonian | en-nz | 82 % (85 %) | 92 % | 90 % | 86 % | 82 % | 34 % | 12 % |
-| cyrillic-macedonian | en-sct | 81 % (86 %) | 92 % | 90 % | 86 % | 84 % | 41 % | 16 % |
+| cyrillic-macedonian | en-sct | 81 % (86 %) | 92 % | 90 % | 86 % | 84 % | 42 % | 16 % |
 | cyrillic-macedonian | de-de | 88 % (88 %) | 100 % | 100 % | 100 % | 100 % | 69 % | 32 % |
 | cyrillic-macedonian | it-it | 91 % (90 %) | 100 % | 100 % | 100 % | 97 % | 91 % | 43 % |
 | cyrillic-macedonian | es-es | 99 % (88 %) | 100 % | 100 % | 100 % | 100 % | 69 % | 23 % |
@@ -216,7 +216,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-serbian | en-gb | 83 % (85 %) | 92 % | 91 % | 86 % | 83 % | 39 % | 13 % |
 | cyrillic-serbian | en-au | 81 % (86 %) | 92 % | 90 % | 86 % | 83 % | 42 % | 12 % |
 | cyrillic-serbian | en-nz | 82 % (85 %) | 92 % | 90 % | 86 % | 82 % | 34 % | 12 % |
-| cyrillic-serbian | en-sct | 81 % (86 %) | 92 % | 90 % | 86 % | 84 % | 41 % | 16 % |
+| cyrillic-serbian | en-sct | 81 % (86 %) | 92 % | 90 % | 86 % | 84 % | 42 % | 16 % |
 | cyrillic-serbian | de-de | 88 % (88 %) | 100 % | 100 % | 100 % | 100 % | 69 % | 32 % |
 | cyrillic-serbian | it-it | 91 % (90 %) | 100 % | 100 % | 100 % | 97 % | 91 % | 43 % |
 | cyrillic-serbian | es-es | 99 % (88 %) | 100 % | 100 % | 100 % | 100 % | 69 % | 23 % |
@@ -242,7 +242,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-ukrainian | en-gb | 77 % (86 %) | 92 % | 92 % | 88 % | 84 % | 54 % | 18 % |
 | cyrillic-ukrainian | en-au | 82 % (86 %) | 92 % | 91 % | 88 % | 84 % | 58 % | 18 % |
 | cyrillic-ukrainian | en-nz | 77 % (85 %) | 92 % | 90 % | 88 % | 77 % | 41 % | 13 % |
-| cyrillic-ukrainian | en-sct | 83 % (86 %) | 92 % | 91 % | 88 % | 85 % | 60 % | 23 % |
+| cyrillic-ukrainian | en-sct | 84 % (86 %) | 92 % | 91 % | 88 % | 85 % | 60 % | 23 % |
 | cyrillic-ukrainian | de-de | 83 % (90 %) | 100 % | 100 % | 100 % | 100 % | 83 % | 39 % |
 | cyrillic-ukrainian | it-it | 89 % (92 %) | 100 % | 100 % | 100 % | 97 % | 94 % | 77 % |
 | cyrillic-ukrainian | es-es | 99 % (88 %) | 100 % | 100 % | 100 % | 100 % | 76 % | 40 % |
@@ -268,7 +268,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | devanagari-hindi | en-gb | 84 % (88 %) | 100 % | 100 % | 100 % | 91 % | 75 % | 53 % |
 | devanagari-hindi | en-au | 83 % (89 %) | 100 % | 100 % | 100 % | 91 % | 81 % | 54 % |
 | devanagari-hindi | en-nz | 80 % (88 %) | 100 % | 100 % | 100 % | 91 % | 70 % | 43 % |
-| devanagari-hindi | en-sct | 87 % (88 %) | 100 % | 100 % | 100 % | 91 % | 77 % | 44 % |
+| devanagari-hindi | en-sct | 87 % (88 %) | 100 % | 100 % | 100 % | 91 % | 76 % | 44 % |
 | devanagari-hindi | de-de | 86 % (91 %) | 100 % | 100 % | 100 % | 100 % | 91 % | 52 % |
 | devanagari-hindi | it-it | 88 % (91 %) | 100 % | 100 % | 100 % | 97 % | 93 % | 59 % |
 | devanagari-hindi | es-es | 99 % (88 %) | 100 % | 100 % | 100 % | 100 % | 73 % | 37 % |
@@ -294,7 +294,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | georgian-mkhedruli | en-gb | 77 % (86 %) | 100 % | 92 % | 87 % | 84 % | 41 % | 15 % |
 | georgian-mkhedruli | en-au | 79 % (86 %) | 100 % | 92 % | 87 % | 85 % | 44 % | 14 % |
 | georgian-mkhedruli | en-nz | 83 % (85 %) | 100 % | 92 % | 87 % | 83 % | 36 % | 14 % |
-| georgian-mkhedruli | en-sct | 80 % (86 %) | 100 % | 92 % | 87 % | 85 % | 43 % | 19 % |
+| georgian-mkhedruli | en-sct | 81 % (86 %) | 100 % | 92 % | 87 % | 85 % | 43 % | 19 % |
 | georgian-mkhedruli | de-de | 88 % (88 %) | 100 % | 100 % | 100 % | 100 % | 70 % | 33 % |
 | georgian-mkhedruli | it-it | 91 % (90 %) | 100 % | 100 % | 100 % | 97 % | 91 % | 44 % |
 | georgian-mkhedruli | es-es | 96 % (88 %) | 100 % | 100 % | 100 % | 100 % | 65 % | 24 % |
@@ -346,7 +346,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | gujarati-standard | en-gb | 84 % (88 %) | 100 % | 100 % | 100 % | 91 % | 75 % | 53 % |
 | gujarati-standard | en-au | 83 % (89 %) | 100 % | 100 % | 100 % | 91 % | 81 % | 54 % |
 | gujarati-standard | en-nz | 80 % (88 %) | 100 % | 100 % | 100 % | 91 % | 70 % | 43 % |
-| gujarati-standard | en-sct | 87 % (88 %) | 100 % | 100 % | 100 % | 91 % | 77 % | 44 % |
+| gujarati-standard | en-sct | 87 % (88 %) | 100 % | 100 % | 100 % | 91 % | 76 % | 44 % |
 | gujarati-standard | de-de | 86 % (91 %) | 100 % | 100 % | 100 % | 100 % | 91 % | 52 % |
 | gujarati-standard | it-it | 88 % (91 %) | 100 % | 100 % | 100 % | 97 % | 93 % | 59 % |
 | gujarati-standard | es-es | 99 % (88 %) | 100 % | 100 % | 100 % | 100 % | 73 % | 37 % |
@@ -398,7 +398,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | hangul-korean | en-gb | 65 % (83 %) | 87 % | 80 % | 71 % | 53 % | 21 % | 8 % |
 | hangul-korean | en-au | 64 % (83 %) | 87 % | 81 % | 70 % | 52 % | 16 % | 4 % |
 | hangul-korean | en-nz | 63 % (84 %) | 87 % | 81 % | 71 % | 57 % | 20 % | 4 % |
-| hangul-korean | en-sct | 60 % (84 %) | 87 % | 81 % | 71 % | 54 % | 17 % | 7 % |
+| hangul-korean | en-sct | 61 % (84 %) | 87 % | 81 % | 71 % | 54 % | 16 % | 7 % |
 | hangul-korean | de-de | 68 % (84 %) | 100 % | 94 % | 85 % | 64 % | 34 % | 11 % |
 | hangul-korean | it-it | 81 % (88 %) | 99 % | 99 % | 95 % | 88 % | 70 % | 40 % |
 | hangul-korean | es-es | 82 % (88 %) | 100 % | 99 % | 97 % | 88 % | 69 % | 24 % |
@@ -424,7 +424,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | kana-hiragana | en-gb | 53 % (83 %) | 92 % | 84 % | 71 % | 37 % | 13 % | 6 % |
 | kana-hiragana | en-au | 54 % (83 %) | 91 % | 87 % | 73 % | 36 % | 12 % | 4 % |
 | kana-hiragana | en-nz | 54 % (83 %) | 92 % | 85 % | 72 % | 36 % | 12 % | 4 % |
-| kana-hiragana | en-sct | 50 % (83 %) | 92 % | 87 % | 71 % | 30 % | 7 % | 3 % |
+| kana-hiragana | en-sct | 49 % (83 %) | 92 % | 87 % | 72 % | 30 % | 7 % | 3 % |
 | kana-hiragana | de-de | 69 % (84 %) | 100 % | 98 % | 86 % | 64 % | 35 % | 14 % |
 | kana-hiragana | it-it | 82 % (87 %) | 100 % | 100 % | 93 % | 87 % | 65 % | 32 % |
 | kana-hiragana | es-es | 79 % (85 %) | 100 % | 100 % | 92 % | 79 % | 54 % | 23 % |
@@ -450,7 +450,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | kana-katakana | en-gb | 53 % (83 %) | 92 % | 84 % | 71 % | 37 % | 13 % | 6 % |
 | kana-katakana | en-au | 54 % (83 %) | 91 % | 87 % | 73 % | 36 % | 12 % | 4 % |
 | kana-katakana | en-nz | 54 % (83 %) | 92 % | 85 % | 72 % | 36 % | 12 % | 4 % |
-| kana-katakana | en-sct | 50 % (83 %) | 92 % | 87 % | 71 % | 30 % | 7 % | 3 % |
+| kana-katakana | en-sct | 49 % (83 %) | 92 % | 87 % | 72 % | 30 % | 7 % | 3 % |
 | kana-katakana | de-de | 69 % (84 %) | 100 % | 98 % | 86 % | 64 % | 35 % | 14 % |
 | kana-katakana | it-it | 82 % (87 %) | 100 % | 100 % | 93 % | 87 % | 65 % | 32 % |
 | kana-katakana | es-es | 79 % (85 %) | 100 % | 100 % | 92 % | 79 % | 54 % | 23 % |
@@ -502,7 +502,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | khmer-standard | en-gb | 70 % (84 %) | 100 % | 100 % | 98 % | 68 % | 48 % | 21 % |
 | khmer-standard | en-au | 71 % (84 %) | 100 % | 100 % | 97 % | 69 % | 45 % | 19 % |
 | khmer-standard | en-nz | 64 % (84 %) | 100 % | 100 % | 97 % | 62 % | 39 % | 9 % |
-| khmer-standard | en-sct | 71 % (84 %) | 100 % | 100 % | 98 % | 69 % | 40 % | 18 % |
+| khmer-standard | en-sct | 71 % (84 %) | 100 % | 100 % | 98 % | 68 % | 40 % | 18 % |
 | khmer-standard | de-de | 77 % (86 %) | 100 % | 100 % | 96 % | 83 % | 60 % | 25 % |
 | khmer-standard | it-it | 88 % (93 %) | 100 % | 100 % | 100 % | 99 % | 95 % | 85 % |
 | khmer-standard | es-es | 86 % (92 %) | 100 % | 100 % | 100 % | 99 % | 96 % | 64 % |
@@ -580,7 +580,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | sinhala-standard | en-gb | 82 % (88 %) | 100 % | 100 % | 100 % | 91 % | 72 % | 48 % |
 | sinhala-standard | en-au | 86 % (88 %) | 100 % | 100 % | 100 % | 92 % | 77 % | 55 % |
 | sinhala-standard | en-nz | 79 % (87 %) | 100 % | 100 % | 100 % | 90 % | 68 % | 44 % |
-| sinhala-standard | en-sct | 85 % (88 %) | 100 % | 100 % | 100 % | 92 % | 73 % | 45 % |
+| sinhala-standard | en-sct | 85 % (88 %) | 100 % | 100 % | 100 % | 92 % | 72 % | 45 % |
 | sinhala-standard | de-de | 90 % (91 %) | 100 % | 100 % | 100 % | 100 % | 93 % | 51 % |
 | sinhala-standard | it-it | 96 % (95 %) | 100 % | 100 % | 100 % | 100 % | 99 % | 96 % |
 | sinhala-standard | es-es | 89 % (94 %) | 100 % | 100 % | 100 % | 100 % | 99 % | 83 % |
