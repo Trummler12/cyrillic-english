@@ -99,6 +99,13 @@ const asInNames = (variant: ScriptVariant): Grapheme[] => Object.entries(GREEK_N
   .filter(({ sounds }) => sounds.split(' ').includes(like))
   .map((one) => ({ ...one, sounds: one.sounds.split(' ').map((part) => (part === like ? sound : part)).join(' '), penalty: Math.max(one.penalty ?? 0, 0.13) })));
 
+/** The soft k of Swedish as names have it: "Линчёпинг". In other scripts, it is the letter for sh, which it sounds like: "リンシェーピング". */
+const SWEDISH_K: Partial<Record<ScriptVariant, string>> = {
+  'cyrillic-kazakh': 'ч', 'cyrillic-kyrgyz': 'ч', 'cyrillic-macedonian': 'ч', 'cyrillic-mongolian': 'ч', 'cyrillic-russian': 'ч', 'cyrillic-serbian': 'ћ', 'cyrillic-ukrainian': 'ч',
+  'armenian-eastern': 'չ', 'georgian-mkhedruli': 'ჩ',
+};
+const asSoftK = (variant: ScriptVariant): Grapheme[] => PACKS[variant].graphemes.filter(({ text }) => text === SWEDISH_K[variant]).map((one) => ({ ...one, sounds: 'ɕ' }));
+
 /** Accents that scripts treat like another one where it matters to them, as those without an r before a consonant. */
 const LIKE: Partial<Record<Dialect, Dialect>> = { 'en-au': 'en-gb', 'en-nz': 'en-gb' };
 
@@ -111,7 +118,7 @@ export function packFor(variant: ScriptVariant, dialect: Dialect): ScriptPack {
   const pack = PACKS[variant];
   const covers = (list: Grapheme['only']): boolean => [dialect, LIKE[dialect], languageOf(dialect)].some((one) => one && list!.includes(one));
   const wanted = pack.graphemes.map(({ only, except }) => (!only || covers(only)) && !(except && covers(except)));
-  const added = [...(pack.additions?.[languageOf(dialect)] ?? []), ...(pack.additions?.[dialect] ?? []), ...(languageOf(dialect) === 'ru' ? softBeforeE(pack) : []), ...(languageOf(dialect) === 'el' ? asInNames(variant) : [])];
+  const added = [...(pack.additions?.[languageOf(dialect)] ?? []), ...(pack.additions?.[dialect] ?? []), ...(languageOf(dialect) === 'ru' ? softBeforeE(pack) : []), ...(languageOf(dialect) === 'sv' ? asSoftK(variant) : []), ...(languageOf(dialect) === 'el' ? asInNames(variant) : [])];
   const oneMid = ONE_MID.has(languageOf(dialect));
   if (!wanted.includes(false) && !added.length && !oneMid) return pack;
   const key = `${variant} ${oneMid} ${wanted.map(Number).join('')} ${added.map(({ text, sounds }) => text + sounds).join()}`;
