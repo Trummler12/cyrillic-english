@@ -49,6 +49,7 @@ body:
         - Indonesian (Standard)
         - Catalan (Central)
         - Catalan (Valencian)
+        - Swedish (Standard)
     validations:
       required: true
   - type: dropdown

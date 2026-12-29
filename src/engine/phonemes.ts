@@ -4,7 +4,7 @@ const VOWELS = new Set([
   // German only. Long vowels without stress are short, but keep their sound.
   'aː', 'a', 'eː', 'e', 'ɛː', 'oː', 'o', 'ɔ', 'yː', 'y', 'ʏ', 'øː', 'ø', 'œ', 'ɐ', 'ɘ',
   // Other languages.
-  'ɑ', 'ɨ', 'ɨː', 'ʉ', 'ʉː', 'ɵ', 'ɵː', 'ɤ', 'ɯ', 'ɯː', 'æː', 'œː', 'ɒː', 'aj', 'ej', 'ɛj', 'oj', 'ɔj', 'uj', 'aw', 'ew', 'ɛw', 'iw', 'ow', 'ɔw',
+  'ɑ', 'ɨ', 'ɨː', 'ʉ', 'ʉː', 'ʉ̞', 'ɵ', 'ɵː', 'ɤ', 'ɯ', 'ɯː', 'æː', 'œː', 'ɒː', 'aj', 'ej', 'ɛj', 'oj', 'ɔj', 'uj', 'aw', 'ew', 'ɛw', 'iw', 'ow', 'ɔw',
   // Through the nose, also as the first part of a diphthong.
   'ɑ̃', 'ɛ̃', 'ɔ̃', 'œ̃', 'ɐ̃', 'ẽ', 'ĩ', 'õ', 'ũ', 'ɐ̃w̃', 'ɐ̃j̃', 'ẽj̃', 'õj̃', 'ũj̃',
 ].map((sound) => sound.normalize('NFD')));

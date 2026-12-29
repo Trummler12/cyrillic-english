@@ -100,6 +100,7 @@ How much of the running words in the list each language covers, and what is spec
 - **Croatian:** 96 %. Every letter has one sound, so the rules come first. Words that Wiktionary lacks are read as well if a letter or an ending shows that they are Croatian. The stress is only given for words with one or two syllables
 - **Indonesian:** 91 %. The spelling tells all but whether an "e" is a schwa. Words with endings or beginnings that Wiktionary lacks have that from the word they come from
 - **Catalan:** 90 % for either accent. The rules read 85 % of the words as Wiktionary has them for the centre (Barcelona) and 95 % for Valencia, and fill the gaps (12 %). In the centre, weak vowels are a schwa or a u, and a last r is mostly silent; Valencia keeps both, and has a v of its own. A form takes the kind of its e or o from its base word, but the stress from the spelling. The Balearic Islands have too few entries for a variant of their own
+- **Swedish:** 96 %. The rules read 85 % of the words as Wiktionary has them and fill the gaps (26 %). They know which vowels are long, which endings of loanwords have the stress, and where k, g and sk are soft. The sound of "sju" is stored as ʂ, as it is said in the north and close to what other languages have; "rt" and "rn", which melt into one sound, stay two, and the e in front of an r, which is a little more open, stays an e, as every script writes them. The two melodies of Swedish are left out
 
 ## Sample
 

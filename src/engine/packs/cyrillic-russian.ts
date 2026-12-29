@@ -131,6 +131,10 @@ export const cyrillicRussian: ScriptPack = {
   // As in "де Голль" and "Рено".
   additions: {
     ...SPANISH_Z, pl: POLISH_L, id: [...MALAY_SCHWA, ...MALAY_W.map((one): Grapheme => (one.text === 'в' ? { ...one, leaves: 'hard' } : one)), ...SLAVIC_E], hr: SLAVIC_E, sk: SLAVIC_E, bg: [{ text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED] }], fi: FINNISH_A, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],
+    // As in "Шёвде", where a ч would only be there for its vowel.
+    sv: [{ text: 'ё', sounds: 'ø', after: ['hard', 'soft'], penalty: 0.1 }, { text: 'у', sounds: 'ʉ̞', after: ['hard'], penalty: 0.15 },
+      // As in "Бьёрн", "Йёнчёпинг" and "Истад".
+      { text: 'ьё', sounds: 'j œ', after: PAIRED, penalty: 0.1 }, { text: 'ё', sounds: 'j œ', after: APART, penalty: 0.1 }, { text: 'и', sounds: 'ʏ', after: ['start'], penalty: 0.15, leaves: AFTER_I }],
     // As in "Бэсеску".
     ro: [{ text: 'э', sounds: 'ə', after: [...APART, ...PAIRED, 'soft', 'hard'], penalty: 0.1 }],
     fr: [{ text: 'е', sounds: 'ə', after: [...PAIRED, 'soft', 'hard'], penalty: 0.1 }],
