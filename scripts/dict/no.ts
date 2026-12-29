@@ -15,6 +15,10 @@ const longBeforeOne = (vowel: string): RegExp => at(`${vowel}(?![-]?kt)${LONG}`)
 const SOFT = '(?=ˈ?(?:[iy]|ei|øy))';
 
 const letters = reader([
+  // "fore-" and "ut-" as in "foreslo" and "utvikling", and the g that is soft behind such a part: "utgivelse", "begynte".
+  [/(?<=^fˈ)o(?=re)/, 'oː'], [/(?<=^ˈ)u(?=t[bdfghjklmnprstv])/, 'ʉː'], [/(?<=^ˈa)n(?=gi(?:r|tt|v|$))/, 'n'], [/(?<=^(?:be|ˈan|ˈut|ˈopp|ˈinn|ˈtil|tˈil))g(?=ˈ?(?:yn|i(?:r|tt|v|$)))/, 'j'],
+  // French words: "regissør", "arrangert".
+  [/(?<=^re)g(?=iss)/, 'ʃ'], [/(?<=^arra)ng(?=ˈ?e)/, 'n ʃ'],
   // Endings from other languages.
   [/llion/, 'l j uː n'],   [/(?:s?sj|tj|ti)(?=ˈo[-+]?n)/, 'ʃ'], [/(?<=sj)ˈo[-+]?n(?=$|e|s)/, 'ˈuː n'], [/(?<=a)sje/, 'ʃ ɛ'], [/[-+]/, ''],
   // Endings that keep the full vowel of the word they once were.
@@ -33,9 +37,9 @@ const letters = reader([
 ]);
 
 /** Beginnings without the stress. */
-const PREFIX = /^(?!beste)(?:(?:be|ge|for)(?=[^aeiouyæøå]+(?:[aiouyæøå]|e(?!$|[nrlt]s?$)))|i(?=gjen$|dag$|går$|kveld$|morgen$|stedet$)|e(?=nn?å$))/;
+const PREFIX = /^(?!beste)(?:for(?=eld|en|ut)|(?:be|ge|for)(?=[^aeiouyæøå]+(?:[aiouyæøå]|e(?!$|[nrlt]s?$)))|i(?=gjen$|dag$|går$|kveld$|morgen$|stedet$)|e(?=nn?å$))/;
 /** Endings from other languages, which take the stress, and what can follow them. */
-const FOREIGN = /(?:(?<=[aeiouyæøå].*)[aeiouyæøå][^aeiouyæøå]*[^faeiouyæøå]isk|(?<=pr)oblem|(?<=yst|tr)em|(?<=fam)ilie|(?<=[aeiouyæøå].*[^aeiouyæøå])orie|(?<=tele|mikro|sakso)fon|(?<=[mb])illion|(?<=di|tri)ot|(?<=min)utt|(?<=sj|s)on|(?<=[aeiouyæøå].*[^aeiouyæøå])ør(?!n)|(?<=[aeiouyæøå].*)er(?=(?:e|es|er|t|te|ende|ing|ingen|inger|ingene)$)|(?<!^[^aeiouyæøå]*e)ist|(?<=[aeiouyæøå].*)ell|(?<=[aeiouyæøå].*)ent|ant|(?<=[aeiouyæøå].*)ur|(?<=[aeiouyæøå].*)ekt|(?<=[aeiouyæøå].*)ans|(?<=kv|ist|llig|lis|ref)ens|(?<=[aeiouyæøå].*[^aeiouyæøå])al|(?<=[aeiouyæøå].*[^aeiouyæøå])ær(?!t|l|i)|(?:i|jes)tet|(?<=[aeiouyæøå].*[^aeiouyæøå])an(?=sk|er)(?:sk|er)|ikk|(?<=[aeiouyæøå].*[^aeiouyæøå])i(?=$|en$|er$)|(?<=[aeiouyæøå].*[^aeiouyæøån])in|(?<=[aeiouyæøå].*[bpvt])il(?!l)|(?<=[aeiouyæøå].*)ade|(?<=[aeiouyæøå].*)ofe|(?<=ot)ek|(?<=[aeiouyæøå].*p)yr|(?<=av|pol)is(?!t)|at(?!t)|(?<=kontr)oll|(?<=kont)akt|(?<!l)øs|(?<=sek)und)(?:en|er|et|e|t|ene|te|ende|ing|ingen|inger|ingene|es|n|r|ne)?s?$/;
+const FOREIGN = /(?:(?<=[aeiouyæøå].*)[aeiouyæøå][^aeiouyæøå]*[^faeiouyæøå]isk|(?<=pr)oblem|(?<=regi)on|(?<=komm)un|(?<=yst|tr)em|(?<=fam)ilie|(?<=[aeiouyæøå].*[^aeiouyæøå])orie|(?<=tele|mikro|sakso)fon|(?<=[mb])illion|(?<=di|tri)ot|(?<=min)utt|(?<=sj|s)on|(?<=[aeiouyæøå].*[^aeiouyæøå])ør(?!n)|(?<=[aeiouyæøå].*)er(?=(?:e|es|er|t|te|ende|ing|ingen|inger|ingene)$)|(?<!^[^aeiouyæøå]*e)ist|(?<=[aeiouyæøå].*)ell|(?<=[aeiouyæøå].*)ent|ant|(?<=[aeiouyæøå].*)ur|(?<=[aeiouyæøå].*)ekt|(?<=[aeiouyæøå].*)ans|(?<=kv|ist|llig|lis|ref)ens|(?<=[aeiouyæøå].*[^aeiouyæøå])al|(?<=[aeiouyæøå].*[^aeiouyæøå])ær(?!t|l|i)|(?:i|jes)tet|(?<=[aeiouyæøå].*[^aeiouyæøå])an(?=sk|er)(?:sk|er)|ikk|(?<=[aeiouyæøå].*[^aeiouyæøå])i(?=$|en$|er$)|(?<=[aeiouyæøå].*[^aeiouyæøån])in|(?<=[aeiouyæøå].*[bpvt])il(?!l)|(?<=[aeiouyæøå].*)ade|(?<=[aeiouyæøå].*)ofe|(?<=ot)ek|(?<=[aeiouyæøå].*p)yr|(?<=av|pol)is(?!t)|at(?!t)|(?<=kontr)oll|(?<=kont)akt|(?<!l)øs|(?<=sek)und)(?:en|er|et|e|t|ene|te|ende|ing|ingen|inger|ingene|es|n|r|ne)?s?$/;
 
 /** Verbs like "vurdere", which are told by their other forms. */
 const verbs = new Set<string>();
@@ -62,6 +66,8 @@ function read(form: string): string | null {
 const WEAK = /(?<=ˈ.*)(?<= )ɛ(?=(?: [^ ː]+)?(?: s)?$|(?: [^ ]+)? [aeiouyɑɛæɪɔʊʏœøʉ]| [^ ]+ [^ ]+ [aɛ])/g;
 
 const finish = (phonemes: string, word: string): string => (/rs(?!j)/.test(word) && !/sj|sk(?=[ijy])|(?<!r)sk|sch|sh/.test(word) ? phonemes.replace(/(r )?ʃ/, 'r s') : /r[td]s/.test(word) ? phonemes.replace('ʃ', 's') : /sl/.test(word) ? phonemes.replace('ʃ l', 's l') : phonemes)
+  // The last of several stresses is the main one: "Europa".
+  .replaceAll(/ˈ(?=.*ˈ)/g, '')
   .replaceAll(/ʉ(?![ː\u031e])/g, 'ʉ̞').replaceAll(/(?<![ɑeiɛæɒœøoʉuy])ː/g, '')
   .replace(/^(?!.*ˈ)(.*?)(\S+ː)(?=.* )/, '$1ˈ$2').replace(/^(?!.*ˈ)([^aeiouyɛæɪɔʊʏœøʉɑ]*)(?=.*[aeiouyɛæɪɔʊʏœøʉɑ].*[aeiouyɛæɪɔʊʏœøʉɑ])/, '$1ˈ')
   // In front of an r, an e is a little more open. Names have the same letter for it in every script: "Bergen".
@@ -109,6 +115,8 @@ const USUAL: Readonly<Record<string, string>> = {
   frans: 'f r ˈa n s', frank: 'f r ˈa ŋ k', oscar: 'ˈɔ s k a r', leo: 'l ˈeː u', jerevan: 'j ˈɛ r ɛ v a n', sparta: 's p ˈa r t a', jakob: 'j ˈɑː k ɔ p', vålerenga: 'v ˈoː l ɘ r ɛ ŋ a', stortinget: 's t ˈuː r t ɪ ŋ ɘ',
   storting: 's t ˈuː r t ɪ ŋ', fylkeskommune: 'f ˈʏ l k ɘ s k ʊ m ʉː n ɘ', online: 'ˈɔ n l aj n', regjeringsledere: 'r ɛ j ˈeː r ɪ ŋ s l eː d ɘ r ɘ', statsledere: 's t ˈɑː t s l eː d ɘ r ɘ',
   // As they are said, not as they are written, or without an entry.
+  også: 'ˈɔ sː ɔ', løpet: 'l ˈøː p ɘ', deretter: 'd ɛ r ˈɛ tː ɘ r', dermed: 'd ɛ r m ˈeː', juni: 'j ˈʉː n ɪ', juli: 'j ˈʉː l ɪ', september: 's ɛ p t ˈɛ m b ɘ r', august: 'æ w ɡ ˈʉ̞ s t', inntil: 'ˈɪ n t ɪ l', inntekt: 'ˈɪ n t ɛ k t', inntekter: 'ˈɪ n t ɛ k t ɘ r', inntekten: 'ˈɪ n t ɛ k t ɘ n', oppført: 'ˈɔ p f øː r t', utført: 'ˈʉː t f øː r t', ifølge: 'ɪ f ˈœ l ɡ ɘ',
+  antenne: 'a n t ˈɛ nː ɘ', antenner: 'a n t ˈɛ nː ɘ r', antennene: 'a n t ˈɛ nː ɘ n ɘ', millioner: 'm ɪ l j ˈuː n ɘ r', ingeniør: 'ɪ n ʃ ɛ n j ˈøː r', ingeniøren: 'ɪ n ʃ ɛ n j ˈøː r ɘ n', ingeniører: 'ɪ n ʃ ɛ n j ˈøː r ɘ r', ingeniørene: 'ɪ n ʃ ɛ n j ˈøː r ɘ n ɘ',
   landet: 'l ˈa nː ɘ', arbeidet: 'ˈa r b æ j d ɘ', vannet: 'v ˈa nː ɘ', rådet: 'r ˈoː d ɘ', stedet: 's t ˈeː d ɘ', forslaget: 'f ˈɔ r s l ɑː ɡ ɘ',
   ok: 'ʊ k ˈeː', herregud: 'h ɛ rː ɘ ɡ ˈʉː d', dit: 'd iː t', jaså: 'j ˈa s ɔ', nødt: 'n œ t', innom: 'ˈɪ nː ɔ m', bortsett: 'b ˈʊ r t s ɛ t', jævlig: 'j ˈæː v l ɪ', overraskelse: 'ɔ v ɘ r ˈa s k ɘ l s ɘ', naturligvis: 'n a t ˈʉː r l ɪ v iː s', jævelen: 'j ˈæː v ɘ l ɘ n',
   huset: 'h ˈʉː s ɘ', skriftet: 's k r ˈɪ f t ɘ', universitet: 'ʉ̞ n ɪ v ɛ r s ɪ t ˈeː t', universitetet: 'ʉ̞ n ɪ v ɛ r s ɪ t ˈeː t ɘ', statsminister: 's t ˈɑː t s m ɪ n ɪ s t ɘ r', regjeringen: 'r ɛ j ˈeː r ɪ ŋ ɘ n', regjering: 'r ɛ j ˈeː r ɪ ŋ', kommune: 'k ʊ m ˈʉː n ɘ', dagens: 'd ˈɑː ɡ ɘ n s', bestemor: 'b ˈɛ s t ɘ m uː r', fjorden: 'f j ˈuː r ɘ n',
@@ -120,6 +128,9 @@ const USUAL: Readonly<Record<string, string>> = {
 const NAMES: Readonly<Record<string, string>> = {
   åse: 'ˈoː s ɘ', ingmar: 'ˈɪ ŋ m a r', ålesund: 'ˈoː l ɘ s ʉ̞ n', kjell: 'ç ɛ l', trondheim: 't r ˈɔ n h æ j m', bodø: 'b ˈuː d øː', tromsø: 't r ˈʊ m s øː', sandnes: 's ˈa n n eː s', haugesund: 'h ˈæ w ɡ ɘ s ʉ̞ n', arendal: 'ˈɑː r ɘ n d ɑː l', skien: 'ʃ ˈeː ɘ n', narvik: 'n ˈa r v iː k', kirkenes: 'ç ˈɪ r k ɘ n eː s', lofoten: 'l ˈuː f uː t ɘ n', trøndelag: 't r ˈœ n d ɘ l ɑː ɡ',
   nordland: 'n ˈuː r l a n', troms: 't r ʊ m s', finnmark: 'f ˈɪ n m a r k', hordaland: 'h ˈɔ r d a l a n', rogaland: 'r ˈuː ɡ a l a n', vestfold: 'v ˈɛ s t f ɔ l', telemark: 't ˈeː l ɘ m a r k', buskerud: 'b ˈʉ̞ s k ɘ r ʉː', hedmark: 'h ˈeː d m a r k', oppland: 'ˈɔ p l a n', akershus: 'ɑː k ɘ r s h ˈʉː s',
+  tønsberg: 't ˈœ n s b ɛ r ɡ', moss: 'm ɔ s', sandefjord: 's ˈa n ɘ f j uː r', larvik: 'l ˈa r v iː k', halden: 'h ˈa l d ɘ n', harstad: 'h ˈɑː r s t ɑː', kongsberg: 'k ˈɔ ŋ s b ɛ r ɡ', agder: 'ˈa ɡ d ɘ r', vestland: 'v ˈɛ s t l a n', romsdal: 'r ˈʊ m s d ɑː l', østfold: 'ˈœ s t f ɔ l',
+  hardanger: 'h a r d ˈa ŋ ɘ r', fjordane: 'f j ˈuː r a n ɘ', geiranger: 'ɡ ˈæ j r a ŋ ɘ r', spitsbergen: 's p ˈɪ t s b ɛ r ɡ ɘ n', færøyene: 'f ˈɛː r œ j ɘ n ɘ', bokmål: 'b ˈuː k m oː l', riksmål: 'r ˈɪ k s m oː l', fylkesting: 'f ˈʏ l k ɘ s t ɪ ŋ',
+  kari: 'k ˈɑː r ɪ', ole: 'ˈuː l ɘ', nils: 'n ɪ l s', odd: 'ɔ d', geir: 'ɡ æ j r', trond: 't r ɔ n', øystein: 'ˈœ j s t æ j n', sigrid: 's ˈɪ ɡ r ɪ', astrid: 'ˈa s t r ɪ', hamsun: 'h ˈa m s ʉ̞ n', undset: 'ˈʉ̞ n s ɛ t', heyerdahl: 'h ˈæ j ɘ r d ɑː l',
   ibsen: 'ˈɪ p s ɘ n', bjørnson: 'b j ˈøː r n s ɔ n', grieg: 'ɡ r ɪ ɡ', munch: 'm ʊ ŋ k', nansen: 'n ˈa n s ɘ n', amundsen: 'ˈɑː m ʉ̞ n s ɘ n', harald: 'h ˈɑː r a l', haakon: 'h ˈoː k ɔ n', håkon: 'h ˈoː k ɔ n', solberg: 's ˈuː l b ɛ r ɡ', støre: 's t ˈøː r ɘ', jens: 'j ɛ n s', hansen: 'h ˈa n s ɘ n', johansen: 'j ʊ h ˈa n s ɘ n', olsen: 'ˈuː l s ɘ n', larsen: 'l ˈɑː r s ɘ n', andersen: 'ˈa n ɘ r s ɘ n', nilsen: 'n ˈɪ l s ɘ n', kristiansen: 'k r ɪ s t ɪ ˈa n s ɘ n',
 };
 /** The case that places are used in the most: "Trondheims". */
@@ -153,7 +164,7 @@ export const norwegian = async (): Promise<Dictionaries> => {
   letters: /^[a-zæøåéèêóòôöäü]+$/,
   dialects: { 'nb-no': (tags) => (tags.length === 0 ? 0.5 : /unstressed|dialect|Bergen|Trøndelag|Stavanger|Fredrikstad/i.test(tags.join()) ? null : 1) },
   // A space in here would rule the word out. The marks for the two melodies stand where the stress is.
-  changes: [[/ʂː?ʈ/g, 'rst'], [/[²¹]ˈ?/g, 'ˈ'], [/[ˌ.]/g, ''], [/[\u0302\u030c\u0300\u0301]/g, ''], [/[ʂ]/g, 'ʃ'], [/ʈ/g, 'rt'], [/ɖ/g, 'rd'], [/ɳ/g, 'rn'], [/ɭ|ɽ/g, 'l'], [/œɥː?/g, 'œj'], [/œʉ\u032f?/g, 'æw'], [/(?<!ə)([nl])\u0329/g, 'ə$1'], [/ə/g, 'ɛ'], [/[ɹɾʁ]/g, 'r'], [/[æa]ʉ\u032f?/g, 'æw'], [/[æa][ɪi](?!ː)\u032f?/g, 'æj'], [/[œøɔ][ʏyɪ]\u032f?/g, 'œj'], [/ʔ/g, 't'], [/ɑ(?!ː)/g, 'a'], [/e(?!ː)/g, 'ɛ'], [/i(?!ː)/g, 'ɪ'], [/o(?!ː)/g, 'ɔ'], [/u(?!ː)/g, 'ʊ'], [/y(?!ː)/g, 'ʏ'], [/ø(?!ː)/g, 'œ']],
+  changes: [[/ʂː?ʈ/g, 'rst'], [/[²¹]ˈ?/g, 'ˈ'], [/[ˌ.]/g, ''], [/[\u0302\u030c\u0300\u0301]/g, ''], [/[ʂ]/g, 'ʃ'], [/ʈ/g, 'rt'], [/ɖ/g, 'rd'], [/ɳ/g, 'rn'], [/ɭ|ɽ/g, 'l'], [/œɥː?/g, 'œj'], [/œʉ\u032f?/g, 'æw'], [/(?<!ə)([nl])\u0329/g, 'ə$1'], [/ə/g, 'ɛ'], [/[ɹɾʁ]/g, 'r'], [/[æa][ʉʊu](?!ː)\u032f?/g, 'æw'], [/[æa][ɪi](?!ː)\u032f?/g, 'æj'], [/[œøɔ][ʏyɪ]\u032f?/g, 'œj'], [/ʔ/g, 't'], [/ɑ(?!ː)/g, 'a'], [/e(?!ː)/g, 'ɛ'], [/i(?!ː)/g, 'ɪ'], [/o(?!ː)/g, 'ɔ'], [/u(?!ː)/g, 'ʊ'], [/y(?!ː)/g, 'ʏ'], [/ø(?!ː)/g, 'œ']],
   finish: (phonemes, word) => (silent.has(word) ? finish(phonemes, word).replace(/(?<=ɘ) t$/, '') : finish(phonemes, word)),
   derive: (word, formsOf) => (word.endsWith('s') ? formsOf(word.slice(0, -1)).map((form) => `${form}s`) : []),
   read,
