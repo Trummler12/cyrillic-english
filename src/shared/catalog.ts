@@ -23,6 +23,7 @@ const languages = {
   sk: ['sk-sk'],
   hr: ['hr-hr'],
   id: ['id-id'],
+  ca: ['ca-es', 'ca-valencia'],
 } as const;
 const scripts = {
   armenian: ['armenian-eastern'],
@@ -130,6 +131,7 @@ const WRITTEN_IN: Readonly<Record<Language, string>> = {
   sk: 'latin',
   hr: 'latin',
   id: 'latin',
+  ca: 'latin',
 };
 
 /**

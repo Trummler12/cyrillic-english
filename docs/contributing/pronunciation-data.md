@@ -97,6 +97,7 @@ How much of the running words in the list each language covers, and what is spec
 - **Slovak:** 94 %. Wiktionary only has about 10,000 words, but the spelling tells nearly every sound. Words with a letter or an ending that hardly any other language has are read by the rules as well
 - **Croatian:** 96 %. Every letter has one sound, so the rules come first. Words that Wiktionary lacks are read as well if a letter or an ending shows that they are Croatian. The stress is only given for words with one or two syllables
 - **Indonesian:** 91 %. The spelling tells all but whether an "e" is a schwa. Words with endings or beginnings that Wiktionary lacks have that from the word they come from
+- **Catalan:** 90 % for either accent. The rules read 85 % of the words as Wiktionary has them for the centre (Barcelona) and 95 % for Valencia, and fill the gaps (12 %). In the centre, weak vowels are a schwa or a u, and a last r is mostly silent; Valencia keeps both, and has a v of its own. A form takes the kind of its e or o from its base word, but the stress from the spelling. The Balearic Islands have too few entries for a variant of their own
 
 ## Sample
 
