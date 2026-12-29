@@ -31,7 +31,8 @@
     "ca-valencia": "9dc0979dfc2f2e69",
     "sv-se": "55f605870a7ce972",
     "nb-no": "f8b9c71d2764aaf9",
-    "mk-mk": "6665ee5622f25045"
+    "mk-mk": "6665ee5622f25045",
+    "sr-rs": "fcdfd3d323afcc36"
   },
   "en-us":       {},
   "en-gb":       {},
@@ -63,5 +64,6 @@
   "ca-valencia": {},
   "sv-se":       {},
   "nb-no":       {},
-  "mk-mk":       {}
+  "mk-mk":       {},
+  "sr-rs":       {}
 }
