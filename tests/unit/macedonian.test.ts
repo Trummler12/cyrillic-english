@@ -15,6 +15,8 @@ it.each([
   ['град љубов', 'ɡrˈat ʎˈubof'],
   // An "р" can be a syllable of its own, and have the stress.
   ['држава смрт', 'drʒava smrt'],
+  ['срце прва брзо', 'srtse prva brzo'],
+  ['но таа да прваче', 'nˈo tˈaa dˈa prvatʃe'],
   // With the letter of the alphabet and with the one that keyboards have.
   ['сѐ сè', 'sˈe sˈe'],
 ])('%s', (words, expected) => expect(say(words)).toBe(expected));
