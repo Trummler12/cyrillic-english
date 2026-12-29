@@ -102,7 +102,7 @@ function option(id: string): HTMLElement {
   const radio = make('input', { type: 'radio', name: 'script', value: id });
   radios.set(id, radio);
   radio.addEventListener('change', () => {
-    const shown = show(tried.get(id) ?? newScript(id));
+    const shown = show({ ...(tried.get(id) ?? newScript(id)), on: true });
     save();
     void shown;
   });
@@ -129,11 +129,14 @@ function offer({ scripts }: Settings): void {
   byId('tools').hidden = byId('colors-button').hidden = scripts.length !== 1 || !only;
   if (byId('tools').hidden) byId('colors').hidden = true;
   else byId('colors').hidden = byId('colors-button').getAttribute('aria-expanded') !== 'true';
-  for (const [id, radio] of radios) radio.checked = scripts.length === 1 && only?.id === id;
+  for (const [id, radio] of radios) radio.checked = scripts.length === 1 && only?.id === id && only.on;
 }
 offer(settings);
-if (radios.get(current.id)!.checked && !isFirst(current.id)) showOthers(true);
+if (settings.scripts.length === 1 && !isFirst(current.id)) showOthers(true);
 nameMore();
+
+/** The browser may hand back the fields in another order than they were stored in. */
+const textOf = (script: ScriptChoice): string => JSON.stringify(script, ['id', 'on', 'variant', 'rare', 'tint', 'hue', 'strength']);
 
 onSettingsChanged(async () => {
   // A change made here is newer than what is stored until then.
@@ -143,7 +146,7 @@ onSettingsChanged(async () => {
   if (own !== saving) return;
   offer(stored);
   const [only] = known(stored.scripts, SCRIPTS);
-  if (stored.scripts.length === 1 && only && JSON.stringify(only) !== JSON.stringify(current)) await show(only);
+  if (stored.scripts.length === 1 && only && textOf(only) !== textOf(current)) await show(only);
 });
 byId<HTMLAnchorElement>('try').href = `https://${own!.id}.wikipedia.org/`;
 await show(current);

@@ -1052,6 +1052,22 @@ test('the introduction respells its example in the script that is picked', async
   await page.locator('#variant').selectOption('cyrillic-russian');
   await expect.poll(stored).toEqual([{ id: 'cyrillic', on: true, variant: 'cyrillic-russian', rare: 1 }]);
 
+  // The first change of a colour leaves the slider in place, so that the arrow keys go on working.
+  await page.evaluate(() => chrome.storage.sync.set({ scripts: [{ id: 'greek', on: true, variant: 'greek-modern' }] }));
+  await expect(page.locator('input[value="greek"]')).toBeChecked();
+  await page.locator('#colors .strength').focus();
+  for (const strength of [1, 2, 3]) {
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(stored).toEqual([{ id: 'greek', on: true, variant: 'greek-modern', tint: { hue: 30, strength } }]);
+    await expect(page.locator('#colors .strength')).toBeFocused();
+  }
+
+  // A script that was switched off in the popup is in use once it is picked here.
+  await page.evaluate(() => chrome.storage.sync.set({ scripts: [{ id: 'greek', on: false, variant: 'greek-modern' }] }));
+  await expect(page.locator('input[value="greek"]')).not.toBeChecked();
+  await page.locator('input[value="greek"]').check();
+  await expect.poll(stored).toEqual([{ id: 'greek', on: true, variant: 'greek-modern' }]);
+
   // A picked script that is not among the first ones is not hidden.
   await page.evaluate(() => chrome.storage.sync.set({ scripts: [{ id: 'lao', on: true, variant: 'lao-standard' }] }));
   await page.reload();

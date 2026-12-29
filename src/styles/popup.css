@@ -177,6 +177,3 @@ select:enabled:hover {
   grid-template-columns: 1fr 1fr;
   column-gap: 0.75rem;
 }
-footer {
-  margin-top: 0.75rem;
-}
