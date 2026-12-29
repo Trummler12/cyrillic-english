@@ -826,13 +826,13 @@ test('examples of rare letters come from the next language where the first has n
 test('rare letters can be favoured more or less', async ({ context, extensionId }) => {
   await chooseMatches(context, { 'en-us/cyrillic-russian': 85 });
   await context.route('https://example.org/', (route) => route.fulfill({
-    contentType: 'text/html; charset=utf-8', body: '<p lang="en">They are making a great plan for all of the people in ten minutes.</p>',
+    contentType: 'text/html; charset=utf-8', body: '<p lang="en">They are making a local plan for all of the people in ten minutes.</p>',
   }));
   const page = await context.newPage();
   await page.goto('https://example.org/');
   const word = (text: string) => page.locator('cyren-w', { hasText: text });
-  await expect(word('minutes')).toHaveAttribute('data-cyren', 'минац');
-  await expect(word('great')).toHaveAttribute('data-cyren', 'грэйт');
+  await expect(word('minutes')).toHaveAttribute('data-cyren', 'минуц');
+  await expect(word('local')).toHaveAttribute('data-cyren', 'лоукал');
 
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
@@ -850,14 +850,14 @@ test('rare letters can be favoured more or less', async ({ context, extensionId 
   const before = await height();
   await slider.fill('1');
   await expect(examples).toHaveCount(3);
-  await expect(examples.first()).toHaveText('city: сыти instead of сити');
+  await expect(examples.first()).toHaveText('nature: нейчёр instead of нейчур');
   expect(Math.abs(await height() - before)).toBeLessThan(1);
-  await expect(word('great')).toHaveAttribute('data-cyren', 'грейт');
+  await expect(word('local')).toHaveAttribute('data-cyren', 'лоукял');
   await slider.fill('0');
   await expect(examples).toHaveText(['Every word gets the spelling that sounds closest.']);
   expect(Math.abs(await height() - before)).toBeLessThan(1);
-  await expect(word('great')).toHaveAttribute('data-cyren', 'грэйт');
-  await expect(word('minutes')).toHaveAttribute('data-cyren', 'минатс');
+  await expect(word('local')).toHaveAttribute('data-cyren', 'лоукал');
+  await expect(word('minutes')).toHaveAttribute('data-cyren', 'минутс');
   await popup.reload();
   await expect(slider).toHaveValue('0');
 });
