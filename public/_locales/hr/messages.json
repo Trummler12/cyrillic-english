@@ -180,5 +180,13 @@
   "backupBad": { "message": "Ova verzija proširenja ne pronalazi postavke u toj datoteci." },
   "resetDone": { "message": "Sve postavke opet imaju početne vrijednosti, a popis filtara je prazan." },
   "undone": { "message": "Prethodne postavke su vraćene." },
-  "manageBackup": { "message": "Sigurnosna kopija i vraćanje postavki" }
+  "manageBackup": { "message": "Sigurnosna kopija i vraćanje postavki" },
+  "welcomeIntro": { "message": "Učenje čitanja drugog pisma tijekom pregledavanja: riječi na stranicama ispisuju se prema zvuku. Riječi koje pismo ne može dobro izraziti ostaju kakve jesu." },
+  "welcomePick": { "message": "Koje pismo vježbati?" },
+  "welcomeSample": { "message": "Nova slova najbolje se uče tako da ih se čita svaki dan, nekoliko riječi odjednom." },
+  "welcomeHover": { "message": "Pokazivanje na ispisanu riječ prikazuje izvornik i izgovor." },
+  "welcomeToolbar": { "message": "Ikona proširenja na alatnoj traci otvara postavke, poput jezika, drugih pisama i potrebnog podudaranja glasova. Možda je skrivena iza dijela slagalice." },
+  "welcomeReload": { "message": "Stranice koje su već bile otvorene treba jednom ponovno učitati." },
+  "welcomePrivate": { "message": "Sve se odvija u pregledniku. Nijedan se tekst nikamo ne šalje." },
+  "welcomeTry": { "message": "Isprobaj na Wikipediji" }
 }

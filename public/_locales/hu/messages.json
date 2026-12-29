@@ -180,5 +180,13 @@
   "backupBad": { "message": "A bővítménynek ez a verziója nem talál beállításokat ebben a fájlban." },
   "resetDone": { "message": "Minden beállítás ismét a kezdőértékén áll, és a szűrőlista üres." },
   "undone": { "message": "Az előző beállítások ismét érvényesek." },
-  "manageBackup": { "message": "Beállítások mentése és visszaállítása" }
+  "manageBackup": { "message": "Beállítások mentése és visszaállítása" },
+  "welcomeIntro": { "message": "Más írás olvasásának tanulása böngészés közben: a weboldalak szavai hangzásuk szerint jelennek meg. Amit az írás nem tud jól kifejezni, az változatlan marad." },
+  "welcomePick": { "message": "Melyik írást gyakorolná?" },
+  "welcomeSample": { "message": "Az új betűket úgy a legjobb megtanulni, ha minden nap olvasunk velük néhány szót." },
+  "welcomeHover": { "message": "Az átírt szóra mutatva megjelenik az eredeti és a kiejtése." },
+  "welcomeToolbar": { "message": "A bővítmény ikonja az eszköztáron megnyitja a beállításokat, például a nyelveket, a további írásokat és a hangok szükséges egyezését. Lehet, hogy a kirakós ikonja mögött van." },
+  "welcomeReload": { "message": "A már korábban megnyitott oldalakat egyszer újra kell tölteni." },
+  "welcomePrivate": { "message": "Minden a böngészőben történik. Semmilyen szöveg nem kerül elküldésre." },
+  "welcomeTry": { "message": "Kipróbálás a Wikipédián" }
 }

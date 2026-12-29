@@ -48,6 +48,9 @@ async function showState(): Promise<void> {
 export default defineBackground(() => {
   // The browser forgets the icon when it closes, and only starts this script for an event.
   browser.runtime.onStartup.addListener(() => {});
+  browser.runtime.onInstalled.addListener(({ reason }) => {
+    if (reason === 'install') void browser.tabs.create({ url: browser.runtime.getURL('/welcome.html') });
+  });
   onSettingsChanged(() => void showState());
   void showState();
 
