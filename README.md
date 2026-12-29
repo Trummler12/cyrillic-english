@@ -21,4 +21,4 @@ It pairs well with [Read Aloud](https://addons.mozilla.org/firefox/addon/read-al
 
 **Status:** proof of concept, not in the browser stores yet. More scripts are planned. See [development](docs/contributing/development.md) for how to try it.
 
-Further reading: [architecture](docs/contributing/architecture.md), [pronunciation data](docs/contributing/pronunciation-data.md).
+Further reading: [privacy policy](docs/privacy.md), [architecture](docs/contributing/architecture.md), [pronunciation data](docs/contributing/pronunciation-data.md).
