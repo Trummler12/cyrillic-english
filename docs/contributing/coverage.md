@@ -108,7 +108,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-belarusian | pt-pt | 90 % (92 %) | 100 % | 100 % | 100 % | 100 % | 96 % | 59 % |
 | cyrillic-belarusian | nl-nl | 87 % (90 %) | 100 % | 100 % | 100 % | 100 % | 87 % | 30 % |
 | cyrillic-belarusian | pl-pl | 91 % (95 %) | 100 % | 93 % | 93 % | 93 % | 93 % | 91 % |
-| cyrillic-belarusian | cs-cz | 87 % (91 %) | 100 % | 96 % | 96 % | 95 % | 89 % | 70 % |
+| cyrillic-belarusian | cs-cz | 87 % (91 %) | 100 % | 96 % | 96 % | 95 % | 90 % | 70 % |
 | cyrillic-belarusian | hu-hu | 86 % (90 %) | 100 % | 100 % | 100 % | 100 % | 86 % | 46 % |
 | cyrillic-belarusian | ru-ru | 87 % (92 %) | 100 % | 93 % | 93 % | 93 % | 93 % | 55 % |
 | cyrillic-belarusian | uk-ua | 88 % (92 %) | 100 % | 100 % | 100 % | 100 % | 96 % | 72 % |
