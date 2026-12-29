@@ -395,9 +395,9 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-ukrainian | sv-se | 87 % (90 %) | 100 % | 100 % | 100 % | 99 % | 87 % | 49 % |
 | cyrillic-ukrainian | nb-no | 84 % (90 %) | 100 % | 100 % | 100 % | 100 % | 84 % | 41 % |
 | cyrillic-uzbek | en-us | 86 % (86 %) | 100 % | 100 % | 92 % | 88 % | 62 % | 28 % |
-| cyrillic-uzbek | en-gb | 80 % (87 %) | 100 % | 100 % | 92 % | 88 % | 65 % | 35 % |
+| cyrillic-uzbek | en-gb | 81 % (87 %) | 100 % | 100 % | 92 % | 88 % | 65 % | 35 % |
 | cyrillic-uzbek | en-au | 81 % (87 %) | 100 % | 100 % | 92 % | 88 % | 68 % | 33 % |
-| cyrillic-uzbek | en-nz | 83 % (89 %) | 100 % | 100 % | 92 % | 88 % | 78 % | 36 % |
+| cyrillic-uzbek | en-nz | 83 % (89 %) | 100 % | 100 % | 92 % | 88 % | 79 % | 36 % |
 | cyrillic-uzbek | en-sct | 81 % (87 %) | 100 % | 100 % | 92 % | 87 % | 63 % | 25 % |
 | cyrillic-uzbek | de-de | 85 % (89 %) | 100 % | 100 % | 100 % | 100 % | 81 % | 34 % |
 | cyrillic-uzbek | it-it | 100 % (95 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
@@ -412,7 +412,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-uzbek | hu-hu | 94 % (95 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 94 % |
 | cyrillic-uzbek | ru-ru | 94 % (92 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 62 % |
 | cyrillic-uzbek | uk-ua | 91 % (92 %) | 100 % | 100 % | 100 % | 100 % | 98 % | 73 % |
-| cyrillic-uzbek | el-gr | 87 % (93 %) | 100 % | 100 % | 100 % | 100 % | 93 % | 82 % |
+| cyrillic-uzbek | el-gr | 87 % (93 %) | 100 % | 100 % | 100 % | 100 % | 94 % | 82 % |
 | cyrillic-uzbek | fi-fi | 93 % (94 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 89 % |
 | cyrillic-uzbek | tr-tr | 91 % (94 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 79 % |
 | cyrillic-uzbek | bg-bg | 94 % (95 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 94 % |

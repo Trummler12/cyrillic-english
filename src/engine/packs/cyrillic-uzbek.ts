@@ -15,6 +15,8 @@ const CONSONANT: Position[] = ['consonant', AFTER_TS];
 const graphemes: Grapheme[] = [
   // Soft consonants before no vowel, as in the Spanish "Севилья" or the Hungarian "Надь".
   ...Object.entries({ нь: 'ɲ', ль: 'ʎ', ть: 'c', дь: 'ɟ' }).map(([text, sounds]): Grapheme => ({ text, sounds })),
+  // As in the Portuguese "conhecido", where no ь is needed.
+  { text: 'и', sounds: 'ʝ ɨ', after: CONSONANT, leaves: AFTER_I },
   ...['ʝ ɔ', 'ʝ o'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: CONSONANT })),
   // After a soft consonant, no j of its own is heard.
   ...Object.entries({ 'ʲ ɛ': 'е', 'ʲ e': 'е', 'ʲ ɔ': 'ё', 'ʲ o': 'ё', 'ʲ u': 'ю', 'ʲ a': 'я', 'ʲ ə': 'я' }).map(([sounds, text]): Grapheme => ({ text, sounds, after: CONSONANT })),
@@ -29,6 +31,8 @@ const graphemes: Grapheme[] = [
   // As in "денгиз" and "янги".
   { text: 'нг', sounds: 'ŋ', after: ['vowel', AFTER_I, AFTER_J] },
   ...Object.entries({ нг: 'ŋ ɡ', нк: 'ŋ k' }).map(([text, sounds]): Grapheme => ({ text, sounds, after: ['vowel', AFTER_I, AFTER_J] })),
+  // Not after a consonant.
+  { text: 'н', sounds: 'ŋ', after: CONSONANT, penalty: 0.1 },
   // "Вашингтон", "вақт".
   { text: 'в', sounds: 'w', leaves: 'consonant' },
 
@@ -47,7 +51,8 @@ const graphemes: Grapheme[] = [
   { text: 'и', sounds: 'ɨ', leaves: AFTER_I, penalty: 0.02 },
   { text: 'и', sounds: 'ɯ', leaves: AFTER_I, penalty: 0.08 },
   { text: 'а', sounds: 'ə', notAfter: [AFTER_I, AFTER_J], penalty: 0.08 },
-  { text: 'я', sounds: 'ə', after: [AFTER_I], unstressed: true, penalty: 0.1 },
+  // As in "Австралия", and in the diphthong of the British "here".
+  { text: 'я', sounds: 'ə', after: [AFTER_I], penalty: 0.1 },
   { text: 'я', sounds: 'a', after: [AFTER_I], penalty: 0.02 },
   // At the start of a word and after a vowel, е begins with a j, so that э stands there.
   ...['ɛ', 'e'].flatMap((sounds): Grapheme[] => [{ text: 'е', sounds, after: [...CONSONANT, AFTER_I] }, { text: 'э', sounds, after: APART }]),

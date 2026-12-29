@@ -17,6 +17,8 @@ const CONSONANT: Position[] = ['consonant', AFTER_TS];
 const graphemes: Grapheme[] = [
   // Soft consonants before no vowel, as in the Spanish "Севилья" or the Hungarian "Надь".
   ...Object.entries({ нь: 'ɲ', ль: 'ʎ', ть: 'c', дь: 'ɟ' }).map(([text, sounds]): Grapheme => ({ text, sounds })),
+  // As in the Portuguese "conhecido", where ь would be followed by an ы.
+  { text: 'и', sounds: 'ʝ ɨ', after: CONSONANT, leaves: AFTER_I },
   ...['ʝ ɔ', 'ʝ o'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: CONSONANT })),
   // After a soft consonant, no j of its own is heard.
   ...Object.entries({ 'ʲ ɛ': 'е', 'ʲ e': 'е', 'ʲ ɔ': 'ё', 'ʲ o': 'ё', 'ʲ u': 'ю', 'ʲ a': 'я', 'ʲ ə': 'я' }).map(([sounds, text]): Grapheme => ({ text, sounds, after: CONSONANT })),
@@ -27,6 +29,8 @@ const graphemes: Grapheme[] = [
   { text: 'ц', sounds: 't͡ s', leaves: AFTER_TS },
   // As in "яңы". No word begins with it.
   { text: 'ң', sounds: 'ŋ', after: ['vowel', AFTER_I, AFTER_J, AFTER_U] },
+  // Nor does it follow a consonant.
+  { text: 'н', sounds: 'ŋ', after: CONSONANT, penalty: 0.1 },
 
   { text: 'а', sounds: 'a', notAfter: [AFTER_I, AFTER_J] },
   { text: 'ә', sounds: 'æ', notAfter: [AFTER_J] },
@@ -44,8 +48,8 @@ const graphemes: Grapheme[] = [
   // The weak vowel of "ҡыҙ", also at the end of a word, as in "яңы".
   ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'ы', sounds, notAfter: [AFTER_I] })),
   { text: 'ы', sounds: 'ə', notAfter: [AFTER_I, AFTER_J], penalty: 0.05 },
-  // As in "Австралия".
-  { text: 'я', sounds: 'ə', after: [AFTER_I], unstressed: true, penalty: 0.1 },
+  // As in "Австралия", and in a diphthong that has the stress: "һия" for the British "here".
+  { text: 'я', sounds: 'ə', after: [AFTER_I], penalty: 0.1 },
   { text: 'я', sounds: 'a', after: [AFTER_I], penalty: 0.02 },
   // At the start of a word and after a vowel, е begins with a j, so that э stands there.
   ...['ɛ', 'e'].flatMap((sounds): Grapheme[] => [{ text: 'е', sounds, after: [...CONSONANT, AFTER_I] }, { text: 'э', sounds, after: APART }]),
