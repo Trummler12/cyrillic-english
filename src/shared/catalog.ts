@@ -23,6 +23,7 @@ const languages = {
   sk: ['sk-sk'],
   hr: ['hr-hr'],
   id: ['id-id'],
+  ca: ['ca-es', 'ca-valencia'],
 } as const;
 const scripts = {
   armenian: ['armenian-eastern'],
@@ -130,6 +131,7 @@ const WRITTEN_IN: Readonly<Record<Language, string>> = {
   sk: 'latin',
   hr: 'latin',
   id: 'latin',
+  ca: 'latin',
 };
 
 /**
@@ -180,6 +182,8 @@ const REGIONS: Partial<Record<Dialect, RegExp>> = {
   'en-gb': /^en-(GB|IE|IN|ZA)\b/i,
   'es-419': /^es-(?!ES\b)/i,
   'pt-pt': /^pt-(?!BR\b)/i,
+  // Firefox is available in Valencian as a language of its own.
+  'ca-valencia': /^ca-(?:ES-)?valencia\b/i,
 };
 
 /** Follows the language of the system, as far as it says something about the new entry. */

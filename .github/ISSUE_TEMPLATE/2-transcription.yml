@@ -47,6 +47,8 @@ body:
         - Slovak (Standard)
         - Croatian (Standard)
         - Indonesian (Standard)
+        - Catalan (Central)
+        - Catalan (Valencian)
     validations:
       required: true
   - type: dropdown
