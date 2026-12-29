@@ -122,7 +122,7 @@ const asSoftK = (variant: ScriptVariant): Grapheme[] => PACKS[variant].graphemes
 const LIKE: Partial<Record<Dialect, Dialect>> = { 'en-au': 'en-gb', 'en-nz': 'en-gb' };
 
 /** Languages with a single e and a single o. Others tell é from è, or have a third one that is neither. */
-const ONE_MID: ReadonlySet<Language> = new Set<Language>(['bg', 'cs', 'el', 'es', 'fi', 'hr', 'id', 'mk', 'pl', 'ro', 'ru', 'sk', 'tr', 'uk']);
+const ONE_MID: ReadonlySet<Language> = new Set<Language>(['bg', 'cs', 'el', 'es', 'fi', 'hr', 'id', 'mk', 'pl', 'ro', 'ru', 'sk', 'sr', 'tr', 'uk']);
 
 const used = new Map<string, ScriptPack>();
 /** The script as it is used for a dialect. Always the same object for the same letters, so that results can be kept by it. */

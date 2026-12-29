@@ -50,6 +50,7 @@ test('respells every language, also in paragraphs without a Latin letter', async
     'ro-ro': 'Pisica este în casă și nu vrea să iasă, pentru că afară este frig.', 'sk-sk': 'Mačka je v dome a nechce ísť von, pretože je tam zima.',
     'hr-hr': 'Mačka je u kući i ne želi izaći, jer je vani jako hladno.', 'id-id': 'Kucing itu ada di rumah dan tidak mau keluar karena dingin.',
     'ca-es': 'El gat és a la casa i no vol sortir amb nosaltres.', 'sv-se': 'Katten är i huset och vill inte gå ut, för det är kallt.',
+    'sr-rs': 'Мачка је у кући и не жели да изађе, јер је напољу веома хладно.',
     'mk-mk': 'Мачката е во куќата и не сака да излезе, бидејќи надвор е многу студено.',
     'nb-no': 'Katten er i huset og vil ikke gå ut, fordi det er kaldt.',
   };

@@ -52,6 +52,7 @@ body:
         - Swedish (Standard)
         - Norwegian (Bokmål)
         - Macedonian (Standard)
+        - Serbian (Standard)
     validations:
       required: true
   - type: dropdown

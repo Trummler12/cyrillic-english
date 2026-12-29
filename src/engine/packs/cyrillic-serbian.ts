@@ -45,11 +45,11 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   { text: ie, sounds: 'ɛ', after: [AFTER_I], penalty: 0.02 },
   { text: iu, sounds: 'u', after: [AFTER_I], penalty: 0.02 },
   ...([['ја', 'j a'], ['је', 'j ɛ'], ['јо', 'j ɔ']] as const).flatMap(([text, sounds]): Grapheme[] => [
-    { text, sounds, after: NOT_CONSONANT }, { text, sounds, after: CONSONANT, only: ['en', 'hr', 'mk'] },
+    { text, sounds, after: NOT_CONSONANT }, { text, sounds, after: CONSONANT, only: ['en', 'hr', 'mk', 'sr'] },
   ]),
   // Languages other than English and Croatian itself, as in "дјеца", have an i there: "милион", "идиот".
   ...([['ија', 'j a'], [`и${ie}`, 'j ɛ'], ['ио', 'j ɔ']] as const).map(([text, sounds]): Grapheme => (
-    { text, sounds, after: CONSONANT, except: ['en', 'hr', 'mk'], strict: true, penalty: 0.03 })),
+    { text, sounds, after: CONSONANT, except: ['en', 'hr', 'mk', 'sr'], strict: true, penalty: 0.03 })),
   // As in "yourself".
   { text: 'је', sounds: 'j ɜ', strict: true, penalty: 0.2 },
   // As in "Јирген", and at the end "Надја".
@@ -89,7 +89,7 @@ export const BULGARIAN_A: Grapheme[] = [{ text: 'а', sounds: 'ɤ', penalty: 0.1
 export const cyrillicSerbian: ScriptPack = {
   lang: 'sr-Cyrl',
   follows: ALL_LETTERS,
-  additions: { ...SPANISH_Z, bg: BULGARIAN_A, pl: POLISH_L, hr: CROATIAN, mk: [...CROATIAN, ...beforeI({ ћ: 'c', ђ: 'ɟ' })], id: MALAY_W, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
+  additions: { ...SPANISH_Z, bg: BULGARIAN_A, pl: POLISH_L, hr: CROATIAN, sr: CROATIAN, mk: [...CROATIAN, ...beforeI({ ћ: 'c', ђ: 'ɟ' })], id: MALAY_W, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
   doubled: 'none',
   graphemes: [
     ...southSlavic('је', 'ју'),

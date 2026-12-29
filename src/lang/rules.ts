@@ -24,6 +24,7 @@ import { catalan } from './ca/index.ts';
 import { swedish } from './sv/index.ts';
 import { norwegian } from './no/index.ts';
 import { macedonian } from './mk/index.ts';
+import { serbian } from './sr/index.ts';
 import type { Word } from './words.ts';
 
 /** The sentence around a word; `at` is its index among the words. */
@@ -72,4 +73,5 @@ export const RULES: Readonly<Record<Language, LanguageRules>> = {
   sv: swedish,
   no: norwegian,
   mk: macedonian,
+  sr: serbian,
 };

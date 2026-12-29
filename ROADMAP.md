@@ -97,6 +97,7 @@ Wishes are welcome as an [issue](https://github.com/Trummler12/cyrillic-english/
 - [x] Swedish
 - [x] Norwegian (Bokmål)
 - [x] Macedonian
+- [x] Serbian
 - [ ] Danish, if the data turns out to be good enough
 
 ## More Accurate Sounds
