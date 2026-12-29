@@ -24,6 +24,8 @@ To be copied into the forms of the [Chrome Web Store](https://chrome.google.com/
 > Everything runs in your browser. No text is sent anywhere, and nothing is collected.
 >
 > The source code is open, and wrong spellings can be reported there.
+>
+> The screenshots show the article "Tree" from the English Wikipedia (CC BY-SA 4.0), respelled by the extension, with photos by menergo (CC BY-SA 3.0) and Sciadopitys (CC BY-SA 2.0). This extension is not affiliated with Wikipedia.
 
 ## Chrome Web Store: privacy tab
 
