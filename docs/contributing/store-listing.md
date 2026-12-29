@@ -4,26 +4,30 @@ To be copied into the forms of the [Chrome Web Store](https://chrome.google.com/
 
 ## Description
 
-> Cyrillic English (Сарилик Инглиш) is the idea of respelling English words with the letters of the Cyrillic alphabet: "large" becomes "лардж", and "simple" becomes "симпал".
->
-> You know the words already, so you can read new letters from the first minute, without lists to memorise. Only words that the script can express closely enough are respelled, so every letter comes with a sound it really stands for. There is hardly an easier way to learn to read Cyrillic.
->
-> This extension does that on the websites you visit anyway, and with many more languages and scripts, including local variants such as Ukrainian or Serbian Cyrillic.
->
-> It does not teach you Russian or any other language, as the words stay those of the page. But being able to read is a solid foundation: you can make out names, signs and many international words at once, and the letters are no longer in your way when you learn the language itself.
->
-> • 17 scripts: Armenian, Bengali, Cyrillic (Russian, Ukrainian, Bulgarian, Serbian and more), Devanagari, Georgian, Greek, Gujarati, Gurmukhi, Hangul, Kana, Kannada, Khmer, Lao, Malayalam, Sinhala, Telugu and Thai
-> • 20 languages can be respelled, also mixed on one page: English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Slovak, Hungarian, Romanian, Croatian, Finnish, Turkish, Indonesian, Russian, Ukrainian, Bulgarian and Greek
-> • Pointing at a word shows the original and its pronunciation
-> • Words that a script cannot express well stay as they are, and give context to guess from
-> • A slider for how closely the sounds must match: more words, or closer sounds
-> • Several scripts at once, each in a colour of its own
-> • Pages, whole sites, and parts such as headings or menus can be left out
-> • Copying a text still gives the original
->
-> Everything runs in your browser. No text is sent anywhere, and nothing is collected.
->
-> The source code is open, and wrong spellings can be reported there.
+```text
+Cyrillic English (Сарилик Инглиш) is the idea of respelling English words with the letters of the Cyrillic alphabet: "large" becomes "лардж", and "simple" becomes "симпал".
+
+You know the words already, so you can read new letters from the first minute, without lists to memorise. Only words that the script can express closely enough are respelled, so every letter comes with a sound it really stands for. There is hardly an easier way to learn to read Cyrillic.
+
+This extension does that on the websites you visit anyway, and with many more languages and scripts, including local variants such as Ukrainian or Serbian Cyrillic.
+
+It does not teach you Russian or any other language, as the words stay those of the page. But being able to read is a solid foundation: you can make out names, signs and many international words at once, and the letters are no longer in your way when you learn the language itself.
+
+- 17 scripts: Armenian, Bengali, Cyrillic (Russian, Ukrainian, Bulgarian, Serbian and more), Devanagari, Georgian, Greek, Gujarati, Gurmukhi, Hangul, Kana, Kannada, Khmer, Lao, Malayalam, Sinhala, Telugu and Thai
+- 20 languages can be respelled, also mixed on one page: English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Slovak, Hungarian, Romanian, Croatian, Finnish, Turkish, Indonesian, Russian, Ukrainian, Bulgarian and Greek
+- Pointing at a word shows the original and its pronunciation
+- Words that a script cannot express well stay as they are, and give context to guess from
+- A slider for how closely the sounds must match: more words, or closer sounds
+- Several scripts at once, each in a colour of its own
+- Pages, whole sites, and parts such as headings or menus can be left out
+- Copying a text still gives the original
+
+Everything runs in your browser. No text is sent anywhere, and nothing is collected.
+
+The source code is open, and wrong spellings can be reported there.
+
+The first three screenshots show the article "Tree" from the English Wikipedia (https://en.wikipedia.org/wiki/Tree), respelled by the extension; its text, also as respelled, is under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Photos: "Usamljeni jasen" by menergo, CC BY-SA 3.0 (https://commons.wikimedia.org/wiki/File:Usamljeni_jasen_-_panoramio_(cropped).jpg), and "Larix decidua Aletschwald" by Sciadopitys, CC BY-SA 2.0 (https://commons.wikimedia.org/wiki/File:Larix_decidua_Aletschwald.jpg). This extension is not affiliated with Wikipedia.
+```
 
 ## Chrome Web Store: privacy tab
 
