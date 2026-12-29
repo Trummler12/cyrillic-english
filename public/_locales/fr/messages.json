@@ -168,5 +168,17 @@
   "unsaved": { "message": "Le navigateur n'a pas enregistré la dernière modification. Un nouvel essai aura lieu à la prochaine." },
   "unsavedList": { "message": "Le navigateur n'a pas enregistré la modification." },
   "pairOf": { "message": "Réécrire : $1 – $2" },
-  "noPair": { "message": "Aucune langue n'est réécrite dans ces écritures pour le moment. Les langues se choisissent dans les réglages de chaque écriture." }
+  "noPair": { "message": "Aucune langue n'est réécrite dans ces écritures pour le moment. Les langues se choisissent dans les réglages de chaque écriture." },
+  "backupTitle": { "message": "Sauvegarder et réinitialiser" },
+  "backupHint": { "message": "Supprimer l’extension efface ses réglages. Un fichier les conserve, y compris la liste des filtres ci-dessus." },
+  "backupSave": { "message": "Enregistrer dans un fichier" },
+  "backupLoad": { "message": "Charger un fichier" },
+  "resetAll": { "message": "Tout réinitialiser" },
+  "undo": { "message": "Annuler" },
+  "undoHint": { "message": "Tant que cette page reste ouverte." },
+  "backupLoaded": { "message": "Les réglages ont été chargés." },
+  "backupBad": { "message": "Cette version de l’extension ne trouve pas de réglages dans ce fichier." },
+  "resetDone": { "message": "Tous les réglages ont retrouvé leur valeur de départ et la liste des filtres est vide." },
+  "undone": { "message": "Les réglages précédents sont rétablis." },
+  "manageBackup": { "message": "Sauvegarder et réinitialiser les réglages" }
 }

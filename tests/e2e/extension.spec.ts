@@ -988,6 +988,48 @@ test('controls in the popup react only to the pointer on themselves', async ({ c
   await expect(popup.locator('select:hover')).toHaveCount(1);
 });
 
+test('settings can be saved to a file, reset and loaded again', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const chosen = { showIpa: false, scripts: [{ id: 'greek', variant: 'greek-modern', on: true }], matches: { 'en-us/greek-modern': 77 } };
+  const excluded = ['example.com', 'example.org/a'];
+  await popup.evaluate(([synced, local]) => Promise.all([chrome.storage.sync.set(synced!), chrome.storage.local.set(local!)]), [chosen, { excluded }] as object[]);
+  const stored = () => popup.evaluate(async () => ({ ...await chrome.storage.sync.get(), ...await chrome.storage.local.get() }));
+
+  const opened = context.waitForEvent('page');
+  // The popup closes itself, but is still needed here.
+  await popup.evaluate(() => { window.close = () => {}; });
+  await popup.locator('#manage-backup').click();
+  const options = await opened;
+  await expect(options.locator('#backup')).toBeInViewport();
+  await expect(options.locator('#entries li')).toHaveCount(2);
+  expect(await tooClose(options)).toEqual([]);
+
+  const download = options.waitForEvent('download');
+  await options.locator('#save-file').click();
+  const saved = await download;
+  expect(saved.suggestedFilename()).toMatch(/^cyrillic-english-\d{4}-\d\d-\d\d\.json$/);
+  const file = { name: 'settings.json', mimeType: 'application/json', buffer: readFileSync(await saved.path()) };
+
+  await options.locator('#reset').click();
+  await expect(options.locator('#entries li')).toHaveCount(0);
+  await expect.poll(stored).toEqual({ excluded: [] });
+  // Once more changes nothing, so that the settings before the first time are still the ones to go back to.
+  await options.locator('#reset').dblclick();
+  await options.locator('#undo').click();
+  await expect(options.locator('#entries li')).toHaveCount(2);
+  await expect.poll(stored).toEqual({ ...chosen, excluded });
+  await expect(options.locator('#undo')).toBeHidden();
+
+  // Choices that the file does not know do not outlive it.
+  await popup.evaluate(() => chrome.storage.sync.set({ enabled: false, showIpa: true }));
+  await options.locator('#file').setInputFiles({ ...file, buffer: Buffer.from('no settings') });
+  await expect(options.locator('#backup-status')).toHaveClass('failed');
+  await options.locator('#file').setInputFiles(file);
+  await expect(options.locator('#backup-status')).not.toHaveClass('failed');
+  await expect.poll(stored).toEqual({ ...chosen, excluded });
+});
+
 test('the next address can be entered while the last one is still being stored', async ({ context, extensionId }) => {
   const options = await context.newPage();
   await options.goto(`chrome-extension://${extensionId}/options.html`);

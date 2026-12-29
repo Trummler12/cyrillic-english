@@ -168,5 +168,17 @@
   "unsaved": { "message": "Przeglądarka nie zapisała ostatniej zmiany. Kolejna próba nastąpi przy następnej zmianie." },
   "unsavedList": { "message": "Przeglądarka nie zapisała zmiany." },
   "pairOf": { "message": "Zmieniaj zapis: $1 – $2" },
-  "noPair": { "message": "Obecnie żaden język nie jest zapisywany tymi pismami. Języki można wybrać w ustawieniach każdego pisma." }
+  "noPair": { "message": "Obecnie żaden język nie jest zapisywany tymi pismami. Języki można wybrać w ustawieniach każdego pisma." },
+  "backupTitle": { "message": "Kopia zapasowa i resetowanie" },
+  "backupHint": { "message": "Usunięcie rozszerzenia kasuje jego ustawienia. Plik je zachowuje, razem z powyższą listą filtrów." },
+  "backupSave": { "message": "Zapisz do pliku" },
+  "backupLoad": { "message": "Wczytaj z pliku" },
+  "resetAll": { "message": "Zresetuj wszystko" },
+  "undo": { "message": "Cofnij" },
+  "undoHint": { "message": "Dopóki ta strona jest otwarta." },
+  "backupLoaded": { "message": "Ustawienia zostały wczytane." },
+  "backupBad": { "message": "Ta wersja rozszerzenia nie znajduje ustawień w tym pliku." },
+  "resetDone": { "message": "Wszystkie ustawienia mają znów wartości początkowe, a lista filtrów jest pusta." },
+  "undone": { "message": "Poprzednie ustawienia zostały przywrócone." },
+  "manageBackup": { "message": "Kopia zapasowa i resetowanie ustawień" }
 }

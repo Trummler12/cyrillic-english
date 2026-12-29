@@ -168,5 +168,17 @@
   "unsaved": { "message": "Selain ei tallentanut viimeistä muutosta. Sitä yritetään uudelleen seuraavan yhteydessä." },
   "unsavedList": { "message": "Selain ei tallentanut muutosta." },
   "pairOf": { "message": "Muunna: $1 – $2" },
-  "noPair": { "message": "Mitään kieltä ei muunneta nyt näille kirjaimistoille. Kielet voi valita kunkin kirjaimiston asetuksissa." }
+  "noPair": { "message": "Mitään kieltä ei muunneta nyt näille kirjaimistoille. Kielet voi valita kunkin kirjaimiston asetuksissa." },
+  "backupTitle": { "message": "Varmuuskopiointi ja palautus" },
+  "backupHint": { "message": "Laajennuksen poistaminen hävittää sen asetukset. Tiedosto säilyttää ne, myös yllä olevan suodatinluettelon." },
+  "backupSave": { "message": "Tallenna tiedostoon" },
+  "backupLoad": { "message": "Lataa tiedostosta" },
+  "resetAll": { "message": "Palauta kaikki alkuarvoihin" },
+  "undo": { "message": "Kumoa" },
+  "undoHint": { "message": "Niin kauan kuin tämä sivu on auki." },
+  "backupLoaded": { "message": "Asetukset on ladattu." },
+  "backupBad": { "message": "Tämä laajennuksen versio ei löydä tiedostosta asetuksia." },
+  "resetDone": { "message": "Kaikki asetukset ovat taas alkuarvoissaan, ja suodatinluettelo on tyhjä." },
+  "undone": { "message": "Aiemmat asetukset ovat taas voimassa." },
+  "manageBackup": { "message": "Asetusten varmuuskopiointi ja palautus" }
 }
