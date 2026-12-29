@@ -51,6 +51,7 @@ body:
         - Catalan (Valencian)
         - Swedish (Standard)
         - Norwegian (Bokmål)
+        - Macedonian (Standard)
     validations:
       required: true
   - type: dropdown
