@@ -102,6 +102,7 @@
   "variant_en_nz": { "message": "Neuseeländisch" },
   "variant_en_sct": { "message": "Schottisch" },
   "variant_de_de": { "message": "Standard" },
+  "variant_cyrillic_bashkir": { "message": "Baschkirisch" },
   "variant_cyrillic_belarusian": { "message": "Belarussisch" },
   "variant_it_it": { "message": "Standard" },
   "variant_es_es": { "message": "Spanien" },
