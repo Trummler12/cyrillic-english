@@ -27,4 +27,5 @@ export const EXAMPLE_WORDS: Readonly<Record<string, readonly string[]>> = {
   sv: ['landets', 'medlem', 'johan', 'beslut', 'delvis', 'inom', 'ger'],
   no: ['landets', 'perioden', 'etablert', 'hjem', 'noen', 'bruk', 'medlem'],
   mk: ['живот', 'куќа', 'љубов', 'јазик', 'човек', 'многу', 'земја', 'милион'],
+  sr: ['живот', 'кућа', 'љубав', 'језик', 'човек', 'људи', 'земља', 'милион'],
 };

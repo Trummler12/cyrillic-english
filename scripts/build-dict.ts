@@ -27,6 +27,7 @@ import { catalan } from './dict/ca.ts';
 import { swedish } from './dict/sv.ts';
 import { norwegian } from './dict/no.ts';
 import { macedonian } from './dict/mk.ts';
+import { serbian } from './dict/sr.ts';
 import type { Dictionaries } from './dict/sources.ts';
 import { WEAK, withWritten } from './dict/written.ts';
 
@@ -55,6 +56,7 @@ const BUILDERS: Record<Language, () => Promise<Dictionaries>> = {
   sv: swedish,
   no: norwegian,
   mk: macedonian,
+  sr: serbian,
 };
 
 const wanted = process.argv.slice(2);
