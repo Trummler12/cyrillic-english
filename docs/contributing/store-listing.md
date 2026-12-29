@@ -14,7 +14,7 @@ This extension does that on the websites you visit anyway, and with many more la
 It does not teach you Russian or any other language, as the words stay those of the page. But being able to read is a solid foundation: you can make out names, signs and many international words at once, and the letters are no longer in your way when you learn the language itself.
 
 - 17 scripts: Armenian, Bengali, Cyrillic (Russian, Ukrainian, Bulgarian, Serbian and more), Devanagari, Georgian, Greek, Gujarati, Gurmukhi, Hangul, Kana, Kannada, Khmer, Lao, Malayalam, Sinhala, Telugu and Thai
-- 20 languages can be respelled, also mixed on one page: English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Slovak, Hungarian, Romanian, Croatian, Finnish, Turkish, Indonesian, Russian, Ukrainian, Bulgarian and Greek
+- 25 languages can be respelled, also mixed on one page: English, German, French, Spanish, Italian, Portuguese, Catalan, Dutch, Swedish, Norwegian, Polish, Czech, Slovak, Hungarian, Romanian, Croatian, Finnish, Turkish, Indonesian, Russian, Ukrainian, Bulgarian, Macedonian, Serbian (in Cyrillic letters) and Greek
 - Pointing at a word shows the original and its pronunciation
 - Words that a script cannot express well stay as they are, and give context to guess from
 - A slider for how closely the sounds must match: more words, or closer sounds
