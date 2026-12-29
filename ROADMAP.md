@@ -111,7 +111,7 @@ Further kinds of Cyrillic come first, as most of their letters are known from th
 
 - [ ] Cyrillic
   - [x] Belarusian
-  - [ ] Tajik
+  - [x] Tajik
   - [ ] others, by how much they add to the ones above
 
 ## Latin
