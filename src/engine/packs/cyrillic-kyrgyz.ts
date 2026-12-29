@@ -1,4 +1,4 @@
-import { ALL_LETTERS, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
+import { ALL_LETTERS, ENGLISH_TH, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
 
 // Kyrgyz writes long vowels twice, as in "Ысык-Көл" and "тоо", and has letters for ng, ö and ü. Like the packs for
 // Kazakh and Mongolian, this one goes by the sounds of the letters, not by loanwords taken over from Russian.
@@ -40,7 +40,7 @@ const graphemes: Grapheme[] = [
   // Read as in "jazz", and the closest to the sound of "vision" too.
   { text: 'ж', sounds: 'd͡ ʒ' }, { text: 'ж', sounds: 'ʒ', penalty: 0.12 },
   // There is no th.
-  { text: 'з', sounds: 'ð', penalty: 0.2 }, { text: 'с', sounds: 'θ', penalty: 0.2 },
+  ...ENGLISH_TH,
   // As in "жаңы". No word begins with it.
   { text: 'ң', sounds: 'ŋ', after: AFTER_VOWEL },
 

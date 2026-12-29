@@ -1,4 +1,4 @@
-import { withoutWritten } from '../../src/engine/phonemes.ts';
+import { isVowel, withoutWritten } from '../../src/engine/phonemes.ts';
 import type { Language } from '../../src/shared/catalog.ts';
 import type { Dict } from './sources.ts';
 
@@ -120,7 +120,14 @@ export function withWritten(dict: Dict, weak: Weak): Dict {
     return phonemes.map((phoneme, i) => {
       // One with stress has its full sound.
       const known = weak[phoneme];
-      const [letter] = parts?.[i]!.match(/[aeiouyàèéíïòóúüаеёиоуыэюя]/u) ?? [];
+      let own = parts?.[i] ?? '';
+      const next = phonemes[i + 1];
+      // An i before another vowel is there for the consonant, as in "equation", or is no sound of its own, as in "aluminium".
+      if (own.endsWith('i') && next && !isVowel(next)) own += parts![i + 1];
+      own = own.replace(/[ʃʒ]$/.test(phonemes[i - 1] ?? '') ? /^[^aeiou]*i(?=[aeou])/ : /^[^aeiou]*i(?=[eou])/, '');
+      // An "ou" is an u, as in "famous" and "Plymouth", but not in "labour".
+      if (!/^[ɹr]/.test(next ?? '')) own = own.replace(/^o(?=u)/, '');
+      const [letter] = own.match(/[aeiouyàèéíïòóúüаеёиоуыэюя]/u) ?? [];
       if (known === undefined || !letter) return phoneme;
       const vowel = LATIN[letter] ?? letter;
       const silent = parts![i]!.includes('r') && !/^[ɹr]/.test(phonemes[i + 1] ?? '');

@@ -87,7 +87,7 @@ function softBeforeE({ graphemes }: ScriptPack): Grapheme[] {
 
 /**
  * The two th sounds as Greek names have them, in scripts without a letter for them: "Димитрис", and "Афины" but "Атина".
- * For the few of English, the closest letters are chosen by their sound.
+ * Those of English are in the packs, as names in English have them.
  */
 const GREEK_NAMES: Partial<Record<ScriptVariant, Readonly<Record<string, string>>>> = {
   ...Object.fromEntries((['cyrillic-kazakh', 'cyrillic-kyrgyz', 'cyrillic-mongolian', 'cyrillic-russian', 'cyrillic-ukrainian'] as const).map((variant) => [variant, { ð: 'd', θ: 'f' }])),

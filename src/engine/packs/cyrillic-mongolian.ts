@@ -1,4 +1,4 @@
-import { ALL_LETTERS, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
+import { ALL_LETTERS, ENGLISH_TH, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
 
 // Mongolian writes long vowels twice, as in "Улаанбаатар", and tells the u of "good" (у) from the one of "food" (үү).
 // Like the pack for Kazakh, this one goes by the sounds of the letters, not by loanwords taken over from Russian.
@@ -37,7 +37,7 @@ const graphemes: Grapheme[] = [
   { text: 'ж', sounds: 'd͡ ʒ' }, { text: 'ж', sounds: 'ʒ', penalty: 0.12 },
   { text: 'з', sounds: 'd͡ z' }, { text: 'з', sounds: 'z', penalty: 0.12 },
   // There is no th.
-  { text: 'з', sounds: 'ð', penalty: 0.2 }, { text: 'с', sounds: 'θ', penalty: 0.2 },
+  ...ENGLISH_TH,
   // An н before к and г is read as ng: "банк", "паркинг".
   { text: 'нк', sounds: 'ŋ k' }, { text: 'нг', sounds: 'ŋ ɡ' }, { text: 'нг', sounds: 'ŋ', penalty: 0.15 },
 

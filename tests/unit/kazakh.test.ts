@@ -13,7 +13,7 @@ describe('Kazakh Cyrillic', () => {
     ['ұ for a short u', 'ɡ ˈʊ d', 'гұд'],
     ['һ for h', 'h ˈaʊ s', 'һаус'],
     ['ы for a schwa', 'ˈæ p ə l', 'әпыл'],
-    ['also at the end', 'ð ə', 'зы'],
+    ['also at the end', 'ð ə', 'ды'],
     ['у for w', 'w ˈiː k ˌɛ n d', 'уикенд'],
     ['э at the start of a word', 'ˈɛ n i w ˌeɪ', 'эниуэй'],
     ['е after и, which leads to it', 'k ɹ i ˈeɪ t', 'криейт'],
