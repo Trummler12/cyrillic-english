@@ -139,7 +139,7 @@ export const cyrillicRussian: ScriptPack = {
   follows: ALL_LETTERS,
   // As in "де Голль" and "Рено".
   additions: {
-    ...SPANISH_Z, pl: POLISH_L, id: [...MALAY_SCHWA, ...MALAY_W.map((one): Grapheme => (one.text === 'в' ? { ...one, leaves: 'hard' } : one)), ...SLAVIC_E], hr: SLAVIC_E, sk: SLAVIC_E, bg: [{ text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED] }], fi: FINNISH_A, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],
+    ...SPANISH_Z, pl: POLISH_L, id: [...MALAY_SCHWA, ...MALAY_W.map((one): Grapheme => (one.text === 'в' ? { ...one, leaves: 'hard' } : one)), ...SLAVIC_E], hr: SLAVIC_E, mk: SLAVIC_E, sk: SLAVIC_E, bg: [{ text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED] }], fi: FINNISH_A, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],
     no: [...NORDIC, { text: 'ьё', sounds: 'j ø', after: PAIRED, penalty: 0.1 }, { text: 'ё', sounds: 'j ø', after: APART, penalty: 0.1 }],
     sv: NORDIC,
     // As in "Бэсеску".

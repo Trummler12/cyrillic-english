@@ -87,6 +87,6 @@ export const cyrillicBashkir: ScriptPack = {
   lang: 'ba-Cyrl',
   follows: ALL_LETTERS,
   // As in "Семаранг" and "Рено".
-  additions: { cs: SLAVIC_SOFT, hr: SLAVIC_SOFT, pl: SLAVIC_SOFT, sk: SLAVIC_SOFT, fr: WEAK_E, id: WEAK_E, ro: WEAK_E },
+  additions: { cs: SLAVIC_SOFT, hr: SLAVIC_SOFT, mk: SLAVIC_SOFT, pl: SLAVIC_SOFT, sk: SLAVIC_SOFT, fr: WEAK_E, id: WEAK_E, ro: WEAK_E },
   graphemes,
 };

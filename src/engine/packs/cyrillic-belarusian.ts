@@ -27,7 +27,7 @@ const soft = (letters: string, alone: string, beforeVowel = [alone]): Grapheme[]
 ])];
 
 /** Languages in which a v becomes an f before a voiceless consonant and at the end. */
-const DEVOICING = ['ru', 'pl', 'cs', 'bg'] as const;
+const DEVOICING = ['ru', 'pl', 'cs', 'bg', 'mk'] as const;
 
 const graphemes: Grapheme[] = [
   ...Object.entries({ с: 's', з: 'z', н: 'n', л: 'l' }).map(([text, sounds]): Grapheme => ({ text, sounds })),
@@ -143,7 +143,7 @@ export const cyrillicBelarusian: ScriptPack = {
     // As in "Тырнава".
     bg: [...DEVOICED, { text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED, ...HARD] }],
     // As in "Цеханоўскі", "Дзевулька" and "Сянкевіч".
-    hr: SLAVIC_SOFT, cs: [...DEVOICED, ...SLAVIC_SOFT], sk: SLAVIC_SOFT,
+    hr: SLAVIC_SOFT, cs: [...DEVOICED, ...SLAVIC_SOFT], sk: SLAVIC_SOFT, mk: [...DEVOICED, ...SLAVIC_SOFT],
     pl: [...DEVOICED, ...SLAVIC_SOFT, ...POLISH_L, ...soft('ц', 't͡ ɕ'), ...soft('дз', 'd͡ ʑ'), ...soft('с', 'ɕ'), ...soft('з', 'ʑ'),
       // Without ь before another soft one: "Асвенцім", "Касцюшка".
       ...soft('сц', 'ɕ t͡ ɕ'), ...soft('нц', 'ɲ t͡ ɕ'), { text: 'сн', sounds: 'ɕ n' }, { text: 'сл', sounds: 'ɕ l' },
