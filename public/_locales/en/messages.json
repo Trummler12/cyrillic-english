@@ -102,6 +102,7 @@
   "variant_en_nz": { "message": "New Zealand" },
   "variant_en_sct": { "message": "Scottish" },
   "variant_de_de": { "message": "Standard" },
+  "variant_cyrillic_belarusian": { "message": "Belarusian" },
   "variant_it_it": { "message": "Standard" },
   "variant_es_es": { "message": "Spain" },
   "variant_es_419": { "message": "Latin America" },

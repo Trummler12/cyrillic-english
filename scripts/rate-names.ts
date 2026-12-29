@@ -18,13 +18,14 @@ const SETS: Readonly<Record<string, string>> = {
 /** The languages whose names are compared, and the letters of a name in the script itself. Of the others there are too few. */
 const LANGUAGES: Readonly<Record<string, readonly [ScriptVariant, RegExp]>> = {
   ru: ['cyrillic-russian', /^[а-яё]+$/], uk: ['cyrillic-ukrainian', /^[а-яіїєґ’]+$/], bg: ['cyrillic-bulgarian', /^[а-я]+$/], sr: ['cyrillic-serbian', /^[а-яђјљњћџ]+$/], mk: ['cyrillic-macedonian', /^[а-яѓѕјљњќџ]+$/],
+  be: ['cyrillic-belarusian', /^[а-зй-шыьэюяёіў’]+$/],
   hy: ['armenian-eastern', /^\p{Script=Armenian}+$/u], ka: ['georgian-mkhedruli', /^\p{Script=Georgian}+$/u], el: ['greek-modern', /^\p{Script=Greek}+$/u],
   hi: ['devanagari-hindi', /^\p{Script=Devanagari}+$/u], bn: ['bengali-standard', /^\p{Script=Bengali}+$/u], gu: ['gujarati-standard', /^\p{Script=Gujarati}+$/u], te: ['telugu-standard', /^\p{Script=Telugu}+$/u],
   kn: ['kannada-standard', /^\p{Script=Kannada}+$/u], ml: ['malayalam-standard', /^\p{Script=Malayalam}+$/u], si: ['sinhala-standard', /^\p{Script=Sinhala}+$/u], th: ['thai-standard', /^\p{Script=Thai}+$/u],
   ko: ['hangul-korean', /^\p{Script=Hangul}+$/u], ja: ['kana-katakana', /^[ァ-ー]+$/u],
 };
 /** The service does not answer in time for all languages at once. */
-const PARTS = ['ru uk bg sr mk kk ky mn hy ka el', 'hi gu pa kn te ml bn si th lo km ko ja'];
+const PARTS = ['ru uk bg sr mk kk ky mn hy ka el', 'hi gu pa kn te ml bn si th lo km ko ja', 'be tg'];
 const cache = new URL('../node_modules/.cache/cyrillic-english/names/', import.meta.url);
 
 /** Lines such as `"Adam"@en	"Адам"@ru`. */

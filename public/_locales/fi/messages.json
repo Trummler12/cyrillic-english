@@ -128,6 +128,7 @@
   "variant_nb_no": { "message": "Bokmål" },
   "variant_armenian_eastern": { "message": "Itäinen" },
   "variant_bengali_standard": { "message": "Yleinen" },
+  "variant_cyrillic_belarusian": { "message": "Valkovenäjä" },
   "variant_cyrillic_bulgarian": { "message": "Bulgaria" },
   "variant_cyrillic_kazakh": { "message": "Kazakki" },
   "variant_cyrillic_kyrgyz": { "message": "Kirgiisi" },
