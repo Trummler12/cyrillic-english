@@ -14,6 +14,9 @@ it.each<[Dialect, string, string]>([
   // No letter stands for the one of "little". That of "later" is there because of an r, which only Americans say.
   ['en-us', 'little later', 'lˈɪtəl lˈeɪtə/eɹ'],
   ['en-gb', 'little later season', 'lˈɪtəl lˈeɪtə sˈiːzə/on'],
+  // The i of "equation" is there for the sound before it, and "ou" is an u, as in "Plymouth".
+  ['en-us', 'equation delicious religious labour', 'ɪkwˈeɪʒə/on dɪlˈɪʃə/us ɹɪlˈɪdʒə/us lˈeɪbə/oɹ'],
+  ['en-gb', 'religious dartmouth', 'ɹɪlˈɪdʒə/us dˈɑːtmə/uθ'],
   ['ru-ru', 'однако москва меня', 'a/odnˈaka/o ma/oskvˈa mʲi/enʲˈa'],
   ['ca-es', 'poder gràcies', 'pu/odˈe ɡɾˈasiə/es'],
 ])('the dictionary of %s has the letters of weak vowels: %s', (dialect, words, expected) => {

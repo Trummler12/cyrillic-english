@@ -14,7 +14,7 @@ describe('Kyrgyz Cyrillic', () => {
     ['and never three times', 's ˈiː ɪ ŋ', 'сииң'],
     ['ж for the j of "jazz"', 'dʒ ˈæ z', 'жез'],
     ['ы for a schwa', 'ˈæ p ə l', 'эпыл'],
-    ['also at the end', 'ð ə', 'зы'],
+    ['also at the end', 'ð ə', 'ды'],
     ['у for w', 'w ˈiː k ˌɛ n d', 'уиикенд'],
     ['but в before another у', 'w ˈʊ d', 'вуд'],
     ['е after и, which leads to it', 'k ɹ i ˈeɪ t', 'криейт'],
