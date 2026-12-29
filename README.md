@@ -1,6 +1,6 @@
 # Cyrillic English
 
-**Cyrillic English (Сарилик Инглиш)** is the idea of respelling English words with the letters of the Cyrillic alphabet: "large" becomes "лардж", and "simple" becomes "симпал".
+**Cyrillic English (Сирилик Инглиш)** is the idea of respelling English words with the letters of the Cyrillic alphabet: "large" becomes "лардж", and "simple" becomes "симпал".
 
 The words are known already, so new letters can be read from the first minute, without lists to memorise. Only words that the script can express closely enough are respelled, which means that every letter is met with a sound it really stands for. The other words stay as they are, and give context to guess from. There is hardly an easier way to learn to read Cyrillic.
 

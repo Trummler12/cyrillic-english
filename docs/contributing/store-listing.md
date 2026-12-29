@@ -5,7 +5,7 @@ To be copied into the forms of the [Chrome Web Store](https://chrome.google.com/
 ## Description
 
 ```text
-Cyrillic English (Сарилик Инглиш) is the idea of respelling English words with the letters of the Cyrillic alphabet: "large" becomes "лардж", and "simple" becomes "симпал".
+Cyrillic English (Сирилик Инглиш) is the idea of respelling English words with the letters of the Cyrillic alphabet: "large" becomes "лардж", and "simple" becomes "симпал".
 
 You know the words already, so you can read new letters from the first minute, without lists to memorise. Only words that the script can express closely enough are respelled, so every letter comes with a sound it really stands for. There is hardly an easier way to learn to read Cyrillic.
 
