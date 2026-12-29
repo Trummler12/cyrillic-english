@@ -11,15 +11,23 @@ it.each([
   ['kött göra sked', 'ɕˈœt jˈœːra ʂˈeːd'],
   ['skola kaffe gata', 'skˈuːla kˈafːɘ ɡˈɑːta'],
   // The ways to write the sound of "sju".
-  ['sju stjärna skjorta station', 'ʂˈʉː ʂˈæːrna ʂˈuːrta staʂˈuːn'],
+  ['sju stjärna skjorta station', 'ʂˈʉː ʂˈɛːrna ʂˈuːrta staʂˈuːn'],
   // A vowel is long before one consonant, but not before two.
   ['glas glass vit vitt', 'ɡlˈɑːs ɡlˈas vˈiːt vˈɪt'],
   ['sjön från syn', 'ʂˈøːn frˈoːn sˈyːn'],
   // Loanwords have the stress near the end.
-  ['ekonomisk professor militär festival studerar', 'ɛkɔnˈuːmɪsk prɔfˈɛsːʊr mɪlɪtˈæːr fɛstɪvˈɑːl stʉ̞dˈeːrar'],
+  ['ekonomisk professor militär festival studerar', 'ɛkɔnˈuːmɪsk prɔfˈɛsːʊr mɪlɪtˈɛːr fɛstɪvˈɑːl stʉ̞dˈeːrar'],
   // Words that are said in another way than they are written.
   ['jag och det de mig hade', 'jˈɑː ˈɔ dˈeː dˈɔm mˈɛj hˈadːɘ'],
 ])('%s', (words, expected) => expect(swedish.say(words)).toBe(expected));
+
+it('has "rt", "rd" and "rst" from Wiktionary, which writes them as one sound', () => {
+  expect(swedish.spell('cyrillic-russian', 'stort världen först rapport')).toBe('стурт верден ферст рапорт');
+});
+
+it('has an e in front of an r, which only sounds more open', () => {
+  expect(swedish.spell('kana-katakana', 'värmland bergman')).toBe('ヴェルムランド ベリマン');
+});
 
 it.each<[ScriptVariant, string]>([
   // The soft k is a ч in names, but the sound of "sju" is not: "Линчёпинг", "Шёвде".

@@ -62,11 +62,12 @@ function read(form: string): string | null {
 const WEAK = /(?<=ˈ.*)(?<= )ɛ(?=(?: [^ ː]+)?(?: s)?$|(?: [^ ]+)? [aeiouyɑɛæɪɔʊɵʏœøʉ]| [^ ]+ [^ ]+ [aɛ])/g;
 
 /** A consonant after a short vowel with the stress is always long. It is only written between vowels, where the syllables part. */
-const finish = (phonemes: string, word: string): string => (/rs(?![jkt])/.test(word) && !/[sck][jh]|sk/.test(word) ? phonemes.replace(/(r )?ʂ/, 'r s') : phonemes)
+const finish = (phonemes: string, word: string): string => (/rs(?![jkt])/.test(word) && !/[sck][jh]|sk/.test(word) ? phonemes.replace(/(r )?ʂ/, 'r s') : phonemes.replace(/ʂː? r t/, 'r s t'))
   .replaceAll(/(?<![ɑeiɛæɒœøoʉuy])ː/g, '')
   // A few entries lack the stress. It is on a long vowel, or on the first one.
   .replace(/^(?!.*ˈ)(.*?)(\S+ː)(?=.* )/, '$1ˈ$2').replace(/^(?!.*ˈ)([^aeiouyɛæɪɔʊɵʏœøʉɑ]*)(?=.*[aeiouyɛæɪɔʊɵʏœøʉɑ].*[aeiouyɛæɪɔʊɵʏœøʉɑ])/, '$1ˈ')
-  .replace(/ˈɛ(ː?)(?= r)/, 'ˈæ$1').replace(/ˈøː(?= r)/, 'ˈœː')
+  // In front of an r, an e is a little more open. Names have the same letter for it in every script: "Värmland".
+  .replaceAll('æ', 'ɛ').replace(/ˈøː(?= r)/, 'ˈœː')
   .replaceAll(WEAK, word.includes('ä') ? 'ɛ' : 'ɘ')
   .replace(/(ˈ[aɛæɪɔʊɵʏœe]) ([^ aeiɛæɪɔʊɵʏœøuyʉoɑ]+)(?= [aeiɛɘæɪɔʊɵʏœøuyʉoɑ])/, '$1 $2ː')
   // Scripts write this one with two letters, which nobody doubles: "kungen".
@@ -76,10 +77,10 @@ const finish = (phonemes: string, word: string): string => (/rs(?![jkt])/.test(w
 const NAMES: Readonly<Record<string, string>> = {
   köping: 'ɕ ˈøː p ɪ ŋ', lidköping: 'l ˈiː d ɕ øː p ɪ ŋ', enköping: 'ˈeː n ɕ øː p ɪ ŋ', eskilstuna: 'ˈɛ s k ɪ l s t ʉː n a', karlstad: 'k ˈɑː r l s t a d', södertälje: 's œ d ɛ r t ˈɛ l j ɘ', trollhättan: 't r ɔ l h ˈɛ tː a n',
   luleå: 'l ˈʉː l ɘ ɔ', skellefteå: 'ʂ ɛ l ˈɛ f t ɘ ɔ', kalmar: 'k ˈa l m a r', mölndal: 'm ˈœ l n d ɑː l', skövde: 'ʂ ˈœ v d ɘ', karlskrona: 'k ɑː r l s k r ˈuː n a', uddevalla: 'ʉ̞ d ɛ v ˈa lː a', landskrona: 'l a n d s k r ˈuː n a',
-  motala: 'm ˈuː t a l a', borlänge: 'b ˈuː r l ɛ ŋ ɘ', kiruna: 'k ˈiː r ʉ n a', varberg: 'v ˈɑː r b æ r j', norrland: 'n ˈɔ r l a n d', svealand: 's v ˈeː a l a n d', götaland: 'j ˈøː t a l a n d', västergötland: 'v ˈɛ s t ɘ r j œ t l a n d', östergötland: 'ˈœ s t ɘ r j œ t l a n d',
+  motala: 'm ˈuː t a l a', borlänge: 'b ˈuː r l ɛ ŋ ɘ', kiruna: 'k ˈiː r ʉ n a', varberg: 'v ˈɑː r b ɛ r j', norrland: 'n ˈɔ r l a n d', svealand: 's v ˈeː a l a n d', götaland: 'j ˈøː t a l a n d', västergötland: 'v ˈɛ s t ɘ r j œ t l a n d', östergötland: 'ˈœ s t ɘ r j œ t l a n d',
   uppland: 'ˈʉ̞ p l a n d', lars: 'l ˈɑː r s', nils: 'n ˈɪ l s', karin: 'k ˈɑː r ɪ n', elisabeth: 'ɛ l ˈiː s a b ɛ t', ingrid: 'ˈɪ ŋ r ɪ d', astrid: 'ˈa s t r ɪ d', håkan: 'h ˈoː k a n', lennart: 'l ˈɛ nː a r t', gunnar: 'ɡ ˈʉ̞ nː a r',
-  svensson: 's v ˈɛ n s ɔ n', johansson: 'j ˈuː h a n s ɔ n', karlsson: 'k ˈɑː r l s ɔ n', nilsson: 'n ˈɪ l s ɔ n', eriksson: 'ˈeː r ɪ k s ɔ n', larsson: 'l ˈɑː r s ɔ n', olsson: 'ˈuː l s ɔ n', persson: 'p ˈæ r s ɔ n', gustafsson: 'ɡ ˈʉ̞ s t a f s ɔ n', pettersson: 'p ˈɛ tː ɘ r s ɔ n',
-  hansson: 'h ˈa n s ɔ n', jansson: 'j ˈɑː n s ɔ n', bengtsson: 'b ˈɛ ŋ t s ɔ n', strindberg: 's t r ˈɪ n d b æ r j', lagerlöf: 'l ˈɑː ɡ ɘ r l øː v', bergman: 'b ˈæ r j m a n', umeå: 'ˈʉː m ɘ ɔ',
+  svensson: 's v ˈɛ n s ɔ n', johansson: 'j ˈuː h a n s ɔ n', karlsson: 'k ˈɑː r l s ɔ n', nilsson: 'n ˈɪ l s ɔ n', eriksson: 'ˈeː r ɪ k s ɔ n', larsson: 'l ˈɑː r s ɔ n', olsson: 'ˈuː l s ɔ n', persson: 'p ˈɛ r s ɔ n', gustafsson: 'ɡ ˈʉ̞ s t a f s ɔ n', pettersson: 'p ˈɛ tː ɘ r s ɔ n',
+  hansson: 'h ˈa n s ɔ n', jansson: 'j ˈɑː n s ɔ n', bengtsson: 'b ˈɛ ŋ t s ɔ n', strindberg: 's t r ˈɪ n d b ɛ r j', lagerlöf: 'l ˈɑː ɡ ɘ r l øː v', bergman: 'b ˈɛ r j m a n', umeå: 'ˈʉː m ɘ ɔ',
 };
 /** The case that places are used in the most: "Skövdes". */
 const OF_NAMES = Object.fromEntries(Object.entries(NAMES).filter(([word]) => !word.endsWith('s')).map(([word, ipa]) => [`${word}s`, `${ipa} s`]));
@@ -87,7 +88,7 @@ const OF_NAMES = Object.fromEntries(Object.entries(NAMES).filter(([word]) => !wo
 const USUAL: Readonly<Record<string, string>> = {
   // As they are said, not as they are written.
   jag: 'j ɑː', det: 'd eː', de: 'd ɔ m', dem: 'd ɔ m', och: 'ɔ', är: 'ɛː', att: 'a t', en: 'ɛ n', med: 'm eː d', mig: 'm ɛ j', dig: 'd ɛ j', sig: 's ɛ j', till: 't ɪ l', vad: 'v ɑː', ett: 'ɛ t', den: 'd ɛ n', dom: 'd ɔ m', min: 'm ɪ n', man: 'm a n', hon: 'h ʊ n', hit: 'h iː t', va: 'v ɑː', bor: 'b uː r', kör: 'ɕ œː r', köra: 'ɕ ˈœː r a', körs: 'ɕ œː r s', hos: 'h ʊ s', tja: 'ɕ ɑː', la: 'l ɑː',
-  ens: 'ɛ n s', ont: 'ʊ n t', ok: 'ʊ k ˈeː', gamla: 'ɡ ˈa m l a', trodde: 't r ˈʊ dː ɛ', miljoner: 'm ɪ l j ˈuː n ɛ r', herregud: 'h æ rː ɛ ɡ ˈʉː d',
+  ens: 'ɛ n s', ont: 'ʊ n t', ok: 'ʊ k ˈeː', gamla: 'ɡ ˈa m l a', trodde: 't r ˈʊ dː ɛ', miljoner: 'm ɪ l j ˈuː n ɛ r', herregud: 'h ɛ rː ɛ ɡ ˈʉː d',
   andra: 'ˈa n d r a', fan: 'f ɑː n', båt: 'b oː t', hustru: 'h ˈʉ̞ s t r ʉ', fyra: 'f ˈyː r a', middag: 'm ˈɪ dː a ɡ', sade: 's ˈɑː d ɛ', varann: 'v a r ˈa n', karl: 'k ɑː r', drog: 'd r uː ɡ', drogs: 'd r uː ɡ s', mod: 'm uː d', arbetet: 'ˈa r b eː t ɛ t', arbeten: 'ˈa r b eː t ɛ n', bit: 'b iː t', lov: 'l oː v', öst: 'œ s t', svans: 's v a n s', beter: 'b ɛ t ˈeː r', inför: 'ˈɪ n f œː r',
   människor: 'm ˈɛ nː ɪ ʂ ʊ r', människorna: 'm ˈɛ nː ɪ ʂ ʊ r n a', genast: 'j ˈeː n a s t', sin: 's ɪ n', din: 'd ɪ n', plats: 'p l a t s', första: 'f ˈœ r s t a', sjön: 'ʂ øː n', vän: 'v ɛ n', erik: 'ˈeː r ɪ k', universitet: 'ʉ̞ n ɪ v ɛ r s ɪ t ˈeː t',
   vars: 'v a r s', genom: 'j ˈeː n ɔ m', kön: 'ɕ øː n', dags: 'd a k s', ledsen: 'l ˈɛ s ɛ n', ovan: 'ˈoː v a n', skjuts: 'ʂ ʉ̞ t s', vikt: 'v ɪ k t', kalle: 'k ˈa lː ɛ', paris: 'p a r ˈiː s',
@@ -99,8 +100,9 @@ export const swedish = (): Promise<Dictionaries> => fromWiktionary({
   letters: /^[a-zåäöéü]+$/,
   dialects: { 'sv-se': (tags) => (tags.length === 0 ? 0.5 : /^(?:Sweden|Central-Sweden|in Central Sweden|Standard|nonstandard, nonetheless common)$/.test(tags.join()) ? 1 : null) },
   // The sound of "sju" is made in many ways. The one of the north is the nearest to those that scripts have a letter for.
+  // A space in here would rule the word out, so the sounds of "rt" and the like stand without one.
   // The marks for the two melodies stand where the stress is, and the second one has a weaker stress of no meaning.
-  changes: [[/^\/x|^\[x/, 'ʂ'], [/[²¹]ˈ?/g, 'ˈ'], [/ˌ/g, ''], [/ɧ/g, 'ʂ'], [/ʈ/g, 'r t'], [/ɖ/g, 'r d'], [/ɳ/g, 'r n'], [/ɭ/g, 'r l'], [/ə/g, 'ɛ'], [/ɹ|ɾ/g, 'r'], [/ʊ(?!\u032f)/g, 'ʊ']],
+  changes: [[/^\/x|^\[x/, 'ʂ'], [/[²¹]ˈ?/g, 'ˈ'], [/ˌ/g, ''], [/ɧ/g, 'ʂ'], [/ʂʈ/g, 'rst'], [/ʈ/g, 'rt'], [/ɖ/g, 'rd'], [/ɳ/g, 'rn'], [/ɭ/g, 'rl'], [/ə/g, 'ɛ'], [/ɹ|ɾ/g, 'r'], [/ʊ(?!\u032f)/g, 'ʊ']],
   finish,
   read,
   marks: /[aeiouyåäö]/,
