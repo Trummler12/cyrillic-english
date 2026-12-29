@@ -28,6 +28,12 @@ describe('Belarusian Cyrillic', () => {
     ['a soft d as дз', 'dʲ ˈɛ nʲ', 'дзень', 'ru-ru'],
     ['ь only after the last of two soft ones', 'm a ˈɕ tɕ', 'масць', 'pl-pl'],
     ['р that is never soft', 'rʲ ˈɛ tʂ k a', 'рэчка', 'ru-ru'],
+    ['ў for a v that is spoken as an f', 'ɡ a d ˈo f', 'гадоў', 'ru-ru'],
+    ['but ф before l, m, n and r', 'ˈa f rʲ i k a', 'афрыка', 'ru-ru'],
+    ['no ь for soft consonants of Slavic languages', 's t r ˈɔ ɲ ɛ', 'строне', 'pl-pl'],
+    ['but one in others', 'e s p ˈa ɲ a', 'эспанья', 'es-es'],
+    ['ы instead of an apostrophe after ц', 'v e n ˈɛ ts j a', 'венецыя', 'it-it'],
+    ['ц that is never soft', 'v ˈu l ɪ tsʲ a', 'вуліца', 'uk-ua'],
     ['і with a j after a vowel', 'u k r a j ˈi n a', 'украіна', 'uk-ua'],
   ])('%s: %s', (_rule, ipa, expected, dialect) => expect(spell(ipa, dialect)).toBe(expected));
 
@@ -35,7 +41,7 @@ describe('Belarusian Cyrillic', () => {
     const respell = createTransliterator(packFor('cyrillic-belarusian', dialect));
     const words = readFileSync(`public/sample/${dialect}.tsv`, 'utf8').trim().split('\n').map((line) => respell(line.split('\t')[1]!)?.text ?? '');
     // Hard consonants before letters that would soften them, ь after those that never take it, ў at the start or before a vowel,
-    // an apostrophe without a j, and a j written twice.
-    expect(words.filter((text) => /[рштжч][еёіюя]|(?<!д)ж[еёіюя]|д[еёіюя]|[бпвмгкхфтдржчшў]ь|(?:^|[^аоуэыіеёюя])ў|ў[аоуэыіеёюя]|’(?![еёюя])|й[аоуэ]/.test(text))).toEqual([]);
+    // an apostrophe without a j or after ц, and a j written twice.
+    expect(words.filter((text) => /[рштжч][еёіюя]|(?<!д)ж[еёіюя]|д[еёіюя]|[бпвмгкхфтдржчшў]ь|(?:^|[^аоуэыіеёюя])ў|ў[аоуэыіеёюя]|’(?![еёюя])|й[аоуэ]|ц’/.test(text))).toEqual([]);
   }, 60_000);
 });

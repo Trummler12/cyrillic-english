@@ -4,17 +4,21 @@ import { ALL_LETTERS, ENGLISH_TH, type Grapheme, MALAY_W, POLISH_L, type Positio
 const AFTER_J: Position = '~after-j';
 /** After ў, which only stands between a vowel and a consonant or at the end: "Аўстрыя". */
 const AFTER_SHORT: Position = '~after-short';
+/** After an ў that is spoken as an f, where neither a vowel nor a j follows. */
+const AFTER_F: Position = '~after-f';
 /** After і and ы, the j of a following я, е or ё is heard anyway: "Вікторыя", "дыета", "радыё". */
 const AFTER_I: Position = '~after-i';
 /** Consonants that become soft, but never take ь: "камп’ютар". */
 const LIPS: Position = '~lips';
 /** An р is hard even where the source has a soft one: "рэчка", "рад". */
 const AFTER_R: Position = '~after-r';
+/** No apostrophe follows a ц, but "цы": "Венецыя". */
+const AFTER_TS: Position = '~after-ts';
 const APART: Position[] = ['start', 'vowel', AFTER_I];
 // Consonants that are hard or soft depending on the next letter.
 const PAIRED: Position[] = ['consonant', LIPS];
 // These have no soft side, so that и, е and я never follow: "тыгр", "тэст", "рытм".
-const HARD: Position[] = ['hard', AFTER_R];
+const HARD: Position[] = ['hard', AFTER_R, AFTER_TS];
 
 /** A consonant that is soft in the source as well: with the vowel after it, or with ь. */
 const soft = (letters: string, alone: string, beforeVowel = [alone]): Grapheme[] => [{ text: `${letters}ь`, sounds: alone, leaves: 'soft' }, ...beforeVowel.flatMap((sounds): Grapheme[] => [
@@ -22,13 +26,18 @@ const soft = (letters: string, alone: string, beforeVowel = [alone]): Grapheme[]
   { text: `${letters}я`, sounds: `${sounds} ə`, unstressed: true },
 ])];
 
+/** Languages in which a v becomes an f before a voiceless consonant and at the end. */
+const DEVOICING = ['ru', 'pl', 'cs', 'bg'] as const;
+
 const graphemes: Grapheme[] = [
   ...Object.entries({ с: 's', з: 'z', н: 'n', л: 'l' }).map(([text, sounds]): Grapheme => ({ text, sounds })),
-  ...Object.entries({ п: 'p', б: 'b', к: 'k', г: 'ɡ', ф: 'f', х: 'x', м: 'm' }).map(([text, sounds]): Grapheme => ({ text, sounds, leaves: LIPS })),
+  ...Object.entries({ п: 'p', б: 'b', к: 'k', г: 'ɡ', х: 'x', м: 'm' }).map(([text, sounds]): Grapheme => ({ text, sounds, leaves: LIPS })),
+  { text: 'ф', sounds: 'f', except: DEVOICING, leaves: LIPS },
   // Between a vowel and a consonant or the end, a v is an ў, as in "актыў".
   { text: 'в', sounds: 'v', after: ['start', 'vowel', AFTER_I], notAtEnd: true, leaves: LIPS, penalty: 0.02 },
   { text: 'в', sounds: 'v', after: ['consonant', LIPS, ...HARD, 'soft', AFTER_J], leaves: LIPS },
-  ...Object.entries({ т: 't', д: 'd', ш: 'ʂ', ж: 'ʐ', ч: 't͡ ʂ', дж: 'd͡ ʐ', ц: 't͡ s', дз: 'd͡ z' }).map(([text, sounds]): Grapheme => ({ text, sounds, leaves: 'hard' })),
+  ...Object.entries({ т: 't', д: 'd', ш: 'ʂ', ж: 'ʐ', ч: 't͡ ʂ', дж: 'd͡ ʐ', дз: 'd͡ z' }).map(([text, sounds]): Grapheme => ({ text, sounds, leaves: 'hard' })),
+  { text: 'ц', sounds: 't͡ s', leaves: AFTER_TS },
   { text: 'р', sounds: 'r', leaves: AFTER_R },
   ...ENGLISH_TH.map((one): Grapheme => ({ ...one, leaves: 'hard' })),
   // "Хартфард" and "Х’юстан" are the usual way for English names, "Гамбург" and "Прага" for others.
@@ -56,11 +65,11 @@ const graphemes: Grapheme[] = [
   { text: 'ў', sounds: 'w', after: ['vowel', AFTER_I], leaves: AFTER_SHORT },
   { text: 'ў', sounds: 'v', after: ['vowel', AFTER_I], leaves: AFTER_SHORT },
 
-  { text: 'а', sounds: 'a', notAfter: [AFTER_SHORT, AFTER_I, AFTER_J] },
+  { text: 'а', sounds: 'a', notAfter: [AFTER_SHORT, AFTER_F, AFTER_I, AFTER_J] },
   // Without the stress, an о is always written as it is spoken: "Лондан".
-  ...['ə', 'ɔ', 'o', 'ɐ'].map((sounds): Grapheme => ({ text: 'а', sounds, unstressed: true, notAfter: [AFTER_SHORT, AFTER_I, AFTER_J], except: sounds === 'ə' ? ['fr', 'id', 'ro'] : undefined })),
-  { text: 'о', sounds: 'ɔ', notAfter: [AFTER_SHORT, AFTER_I, AFTER_J] },
-  { text: 'у', sounds: 'u', notAfter: [AFTER_SHORT, AFTER_J] },
+  ...['ə', 'ɔ', 'o', 'ɐ'].map((sounds): Grapheme => ({ text: 'а', sounds, unstressed: true, notAfter: [AFTER_SHORT, AFTER_F, AFTER_I, AFTER_J], except: sounds === 'ə' ? ['fr', 'id', 'ro'] : undefined })),
+  { text: 'о', sounds: 'ɔ', notAfter: [AFTER_SHORT, AFTER_F, AFTER_I, AFTER_J] },
+  { text: 'у', sounds: 'u', notAfter: [AFTER_SHORT, AFTER_F, AFTER_J] },
   ...['ɛ', 'e'].map((sounds): Grapheme => ({ text: 'э', sounds, after: ['start', 'vowel', ...HARD] })),
   ...Object.entries({ a: 'я', ə: 'я', ɐ: 'я', ɔ: 'ё', o: 'ё', ɛ: 'е', e: 'е' }).map(([sounds, text]): Grapheme => ({ text, sounds, after: [AFTER_I], penalty: 0.02 })),
   { text: 'э', sounds: 'ɜ', after: ['start', ...HARD], penalty: 0.2 },
@@ -105,13 +114,24 @@ const graphemes: Grapheme[] = [
     return [
       { text, sounds, after: APART, unstressed },
       { text: `ь${text}`, sounds, after: ['consonant'], unstressed },
-      { text: `’${text}`, sounds, after: [LIPS, ...HARD, AFTER_SHORT], unstressed },
+      { text: `’${text}`, sounds, after: [LIPS, 'hard', AFTER_R, AFTER_SHORT], unstressed },
+      { text: `ы${text}`, sounds, after: [AFTER_TS], unstressed },
     ];
   }),
 ];
 
 /** Where a weak vowel is an е in other scripts as well. */
 const WEAK_E: Grapheme[] = [{ text: 'э', sounds: 'ə', after: [...APART, ...HARD], penalty: 0.1 }, { text: 'е', sounds: 'ə', after: PAIRED, penalty: 0.1 }];
+
+/** Such an f is an ў as well: "Дастаеўскі", "Кракаў". Few words have an f of their own there, such as "граф". */
+const DEVOICED: Grapheme[] = [
+  { text: 'ф', sounds: 'f', after: ['vowel', AFTER_I], leaves: LIPS, penalty: 0.02 }, { text: 'ф', sounds: 'f', after: ['start', ...PAIRED, ...HARD, 'soft', AFTER_J, AFTER_SHORT], leaves: LIPS },
+  { text: 'ў', sounds: 'f', after: ['vowel', AFTER_I], leaves: AFTER_F, penalty: 0.01 },
+  // A v stays one before these, so that an f is one of its own: "Афрыка".
+  ...Object.entries({ р: 'r', л: 'l', н: 'n', м: 'm' }).map(([text, sounds]): Grapheme => ({ text: `ф${text}`, sounds: `f ${sounds}`, leaves: text === 'р' ? AFTER_R : text === 'м' ? LIPS : 'consonant' })),
+];
+/** In Slavic languages, a soft n and l only change the vowel letter after them: "Негаш", "Любляна". Others keep ь, as in "Севілья". */
+const SLAVIC_SOFT: Grapheme[] = [...soft('н', 'ɲ', ['ɲ', 'n ʝ']), ...soft('л', 'ʎ', ['ʎ', 'l ʝ'])];
 
 export const cyrillicBelarusian: ScriptPack = {
   lang: 'be-Cyrl',
@@ -121,9 +141,10 @@ export const cyrillicBelarusian: ScriptPack = {
     // As in "Семаранг", "Рэно" and "Бэсеску".
     id: [...MALAY_W, ...WEAK_E], fr: WEAK_E, ro: WEAK_E,
     // As in "Тырнава".
-    bg: [{ text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED, ...HARD] }],
+    bg: [...DEVOICED, { text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED, ...HARD] }],
     // As in "Цеханоўскі", "Дзевулька" and "Сянкевіч".
-    pl: [...POLISH_L, ...soft('ц', 't͡ ɕ'), ...soft('дз', 'd͡ ʑ'), ...soft('с', 'ɕ'), ...soft('з', 'ʑ'),
+    hr: SLAVIC_SOFT, cs: [...DEVOICED, ...SLAVIC_SOFT], sk: SLAVIC_SOFT,
+    pl: [...DEVOICED, ...SLAVIC_SOFT, ...POLISH_L, ...soft('ц', 't͡ ɕ'), ...soft('дз', 'd͡ ʑ'), ...soft('с', 'ɕ'), ...soft('з', 'ʑ'),
       // Without ь before another soft one: "Асвенцім", "Касцюшка".
       ...soft('сц', 'ɕ t͡ ɕ'), ...soft('нц', 'ɲ t͡ ɕ'), { text: 'сн', sounds: 'ɕ n' }, { text: 'сл', sounds: 'ɕ l' },
       ...['ф f', 'в v', 'м m', 'п p'].map((one): Grapheme => ({ text: `с${one[0]!}`, sounds: `ɕ ${one[2]!}`, leaves: LIPS })),
@@ -131,8 +152,10 @@ export const cyrillicBelarusian: ScriptPack = {
       ...['е ɛ', 'е e', 'ё ɔ', 'ё o', 'ю u', 'я a'].map((one): Grapheme => ({ text: one[0]!, sounds: `j ${one[2]!}`, after: [LIPS] }))],
     // As in "Ювяскюля".
     fi: [{ text: 'я', sounds: 'æ', after: PAIRED, penalty: 0.04 }, { text: 'я', sounds: 'j æ', after: APART, penalty: 0.04 }],
+    // A ц is never soft, as in "вуліца".
+    uk: Object.entries({ а: 'a', у: 'u', э: 'ɛ', о: 'ɔ' }).map(([text, sounds]): Grapheme => ({ text, sounds: `j ${sounds}`, after: [AFTER_TS] })),
     // As in "Шчэдрын".
-    ru: [{ text: 'шч', sounds: 'ɕ', leaves: 'hard' }],
+    ru: [...DEVOICED, { text: 'шч', sounds: 'ɕ', leaves: 'hard' }],
   },
   graphemes,
 };
