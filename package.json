@@ -22,6 +22,8 @@
     "build:sample": "node scripts/build-sample.ts",
     "rate:homographs": "node scripts/rate-homographs.ts",
     "rate:coverage": "node scripts/rate-coverage.ts",
+    "rate:names": "node scripts/rate-names.ts",
+    "compare": "node scripts/compare.ts",
     "build:rarity": "node scripts/build-rarity.ts",
     "typecheck": "wxt prepare && tsc --noEmit",
     "test": "vitest run",
