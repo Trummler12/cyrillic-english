@@ -33,12 +33,14 @@ const graphemes: Grapheme[] = [
   ...Object.entries({ нг: 'ŋ ɡ', нк: 'ŋ k' }).map(([text, sounds]): Grapheme => ({ text, sounds, after: ['vowel', AFTER_I, AFTER_J] })),
   // Not after a consonant.
   { text: 'н', sounds: 'ŋ', after: CONSONANT, penalty: 0.1 },
+  // A nasal vowel, which has no г to be heard: "Франсуа", "Жан".
+  { text: 'н', sounds: 'ɴ', after: ['vowel', AFTER_I, AFTER_J] },
   // "Вашингтон", "вақт".
   { text: 'в', sounds: 'w', leaves: 'consonant' },
 
   { text: 'а', sounds: 'a', notAfter: [AFTER_I, AFTER_J] },
   { text: 'а', sounds: 'æ', notAfter: [AFTER_I, AFTER_J] },
-  { text: 'а', sounds: 'ɑ', notAfter: [AFTER_I, AFTER_J], penalty: 0.02 },
+  { text: 'а', sounds: 'ɑ', notAfter: [AFTER_I, AFTER_J], penalty: 0.02, except: ['hu'] },
   { text: 'о', sounds: 'ɒ', notAfter: [AFTER_J] },
   { text: 'о', sounds: 'ɔ', notAfter: [AFTER_J], penalty: 0.02 },
   { text: 'ў', sounds: 'o' },
@@ -67,6 +69,8 @@ const graphemes: Grapheme[] = [
   ...['j o', 'j ø'].flatMap((sounds): Grapheme[] => [{ text: 'йў', sounds, after: [...APART, AFTER_I] }, { text: 'ьо', sounds, after: ['consonant'], penalty: 0.02 }]),
 ];
 
+/** The short a of Hungarian is an open vowel with round lips, unlike the long one: "оми", but "ҳаз". */
+const HUNGARIAN_A: Grapheme[] = [{ text: 'о', sounds: 'ɑ', notAfter: [AFTER_J] }, { text: 'ё', sounds: 'j ɑ', after: [...APART, AFTER_I] }, ...['j ɑ', 'ʝ ɑ'].map((sounds): Grapheme => ({ text: 'ьё', sounds, after: ['consonant'] }))];
 /** Where a weak vowel is an е in other scripts as well. */
 const WEAK_E: Grapheme[] = [{ text: 'е', sounds: 'ə', after: [...CONSONANT, AFTER_I], penalty: 0.02 }, { text: 'э', sounds: 'ə', after: APART, penalty: 0.02 }];
 /** In Slavic languages, a soft consonant only changes the vowel letter after it. Others keep ь, as in "Севилья". */
@@ -76,6 +80,6 @@ export const cyrillicUzbek: ScriptPack = {
   lang: 'uz-Cyrl',
   follows: ALL_LETTERS,
   // As in "Семаранг" and "Рено".
-  additions: { cs: SLAVIC_SOFT, hr: SLAVIC_SOFT, pl: SLAVIC_SOFT, sk: SLAVIC_SOFT, ...SPANISH_Z, fr: WEAK_E, id: WEAK_E, ro: WEAK_E },
+  additions: { cs: SLAVIC_SOFT, hr: SLAVIC_SOFT, pl: SLAVIC_SOFT, sk: SLAVIC_SOFT, ...SPANISH_Z, fr: WEAK_E, hu: HUNGARIAN_A, id: WEAK_E, ro: WEAK_E },
   graphemes,
 };
