@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { ScriptVariant } from '../../src/shared/catalog.ts';
+import { defaultLanguages, type ScriptVariant } from '../../src/shared/catalog.ts';
 import { speakerOf } from './speaker.ts';
 
 const norwegian = speakerOf('nb-no');
@@ -34,8 +34,20 @@ it.each([
   ['a weak o by its letter', 'oktober politikk kommune', 'октубер политик комуне'],
   ['months, which the rules would stress elsewhere', 'januar desember', 'януар десембер'],
   ['names as they are usual', 'bjørn åse maria', 'бьёрн осе мариа'],
+  ['ё for a short ø too', 'trøndelag høyre første', 'трёнделаг хёйре фёрсте'],
   ['compounds', 'deltok overtok', 'делтук овертук'],
 ])('spells %s', (_what, words, expected) => expect(norwegian.spell('cyrillic-russian', words)).toBe(expected));
+
+it.each([
+  ['a silent g, and a soft one behind a prefix', 'også begynte utgitt', 'ˈɔsːɔ bɛjˈʏntɘ ˈʉːtjɪt'],
+  ['months', 'juni juli september', 'jˈʉːnɪ jˈʉːlɪ sɛptˈɛmbɘr'],
+  ['the same stress in every form', 'kommune kommunen kommuner', 'kʊmˈʉːnɘ kɔmˈʉːnɘn kɔmˈʉːnɘr'],
+  ['French words', 'regissør arrangert', 'rɛʃɪsˈøːr aranʃˈeːrt'],
+  ['"for-" and "fore-"', 'foreldre foreslo', 'fɔrˈɛldrɘ fˈoːrɛslɔ'],
+  ['one main stress only', 'europa italia', 'æwrˈuːpa ɪtˈɑːlɪa'],
+])('reads %s', (_what, words, expected) => expect(norwegian.say(words)).toBe(expected));
+
+it.each(['no', 'nb', 'nb-NO'])('is on from the start in a browser in %s', (system) => expect(defaultLanguages(system)[0]).toEqual({ id: 'no', on: true, variant: 'nb-no' }));
 
 it('is told from its neighbours', () => {
   expect(norwegian.detect('Katten ligger på sofaen og vil ikke gå ut.')).toEqual(['no']);

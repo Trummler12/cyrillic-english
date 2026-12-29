@@ -22,7 +22,7 @@ it.each([
 ])('%s', (words, expected) => expect(swedish.say(words)).toBe(expected));
 
 it('has "rt", "rd" and "rst" from Wiktionary, which writes them as one sound', () => {
-  expect(swedish.spell('cyrillic-russian', 'stort världen först rapport')).toBe('стурт верден ферст рапорт');
+  expect(swedish.spell('cyrillic-russian', 'stort världen först rapport')).toBe('стурт верден фёрст рапорт');
 });
 
 it('has an e in front of an r, which only sounds more open', () => {

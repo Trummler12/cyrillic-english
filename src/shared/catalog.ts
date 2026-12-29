@@ -200,9 +200,12 @@ export function newLanguage(id: string, systemLanguage: string): LanguageChoice 
 
 export const newScript = (id: string): ScriptChoice => ({ id, on: true, variant: SCRIPTS[id]![0]! });
 
+/** "en" for "en-GB". Norwegian is declared as either "no" or "nb", by pages and by browsers. */
+export const languageIn = (tag: string): string => tag.toLowerCase().split(/[-_]/)[0]!.replace(/^nb$/, 'no');
+
 /** The list before anyone changed it: the system's language if it is on offer, and English, which much of the web is in. */
 export function defaultLanguages(systemLanguage: string): LanguageChoice[] {
-  const id = systemLanguage.split('-')[0]!.toLowerCase();
+  const id = languageIn(systemLanguage);
   return [...new Set([Object.hasOwn(LANGUAGES, id) ? id : 'en', 'en'])].map((one) => newLanguage(one, systemLanguage));
 }
 
