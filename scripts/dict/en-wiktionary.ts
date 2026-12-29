@@ -90,7 +90,7 @@ export async function accentWiktionary(wanted: ReadonlySet<string>, accent: keyo
   for (const { word, pos, ipa } of await wiktionary('English', wanted)) {
     // Names and short words are left to the rules, see above.
     if (pos === 'name' || word.length <= 3 || !wanted.has(word)) continue;
-    const text = ipa.find(({ text, tags }) => text.startsWith('/') && tags.includes(accent))?.text.split(' [')[0];
+    const text = ipa.find(({ text, tags }) => text.startsWith('/') && tags.includes(accent) && !tags.some((tag) => tag.includes('weak form')))?.text.split(' [')[0];
     const phonemes = text && toPhonemes(text, ACCENTS[accent]);
     if (!phonemes || !withStress(phonemes).includes('ˈ')) continue;
     dict.set(word, [...new Set([...dict.get(word) ?? [], withStress(phonemes)])]);
@@ -118,7 +118,7 @@ export function likeItsBase(word: string, american: string, us: Dict, british: (
     if (!theirs[0]!.includes('ˈ')) continue;
     const ending = convert(american.slice(ours[0]!.length + 1));
     // An r that the word itself is silent about is heard before a vowel: "colour", "colouring".
-    const link = ours[0]!.endsWith(' ɹ') && /^[əɪi]/.test(ending) ? ' ɹ' : '';
+    const link = ours[0]!.endsWith(' ɹ') && !theirs[0]!.endsWith(' ɹ') && /^[əɪi]/.test(ending) ? ' ɹ' : '';
     // An r alone is silent.
     return `${theirs[0]!}${link} ${ending}`.trimEnd();
   }

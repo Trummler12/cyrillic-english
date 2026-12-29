@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { australian, newZealand, scottish } from '../../scripts/dict/en-accents.ts';
 import { likeItsBase, readBritish } from '../../scripts/dict/en-wiktionary.ts';
+import { packFor } from '../../src/engine/packs/index.ts';
+import { createTransliterator } from '../../src/engine/transliterate.ts';
 import { homographWords, matches, type Sound, soundsOf } from '../../src/lang/en/homographs.ts';
 import { parseDictionary } from '../../src/lang/dictionary.ts';
 
@@ -77,6 +79,17 @@ describe('other accents', () => {
   it('is unknown in Scotland if British and American differ by more than the accent', () => {
     expect(scottish('laboratory', 'l ə b ˈɒ ɹ ə t ɹ i', 'l ˈæ b ɹ ə t ˌɔː ɹ i')).toBe('l ə b ˈɔ ɹ ə t ɹ e');
     expect(scottish('lieutenant', 'l ɛ f t ˈɛ n ə n t', 'l uː t ˈɛ n')).toBeNull();
+  });
+
+  const read = (dialect: string) => parseDictionary(readFileSync(new URL(`../../public/dict/${dialect}.tsv`, import.meta.url), 'utf8'));
+  it('leaves slips of authors and weak forms to the table', () => {
+    expect(['ankle', 'choose', 'there'].map((word) => read('en-au').get(word))).toEqual(['ˈæ ŋ k ə l', 'tʃ ˈʉː z', 'ð ˈeː']);
+    expect(['peer', 'choose'].map((word) => read('en-nz').get(word))).toEqual(['p ˈɪə', 'tʃ ˈʉː z']);
+    expect(['caring', 'action', 'loch'].map((word) => read('en-sct').get(word))).toEqual(['k ˈe ɹ ɪ ŋ', 'ˈa k ʃ ə n', 'l ˈɔ x']);
+  });
+  it.each(['cyrillic-russian', 'cyrillic-serbian', 'cyrillic-bulgarian', 'georgian-mkhedruli'] as const)('hears an u in "do" and "shoe" in %s', (script) => {
+    const [ours, usual] = (['en-au', 'en-us'] as const).map((dialect) => createTransliterator(packFor(script, dialect)));
+    expect(['d ˈʉː', 'ʃ ˈʉː'].map((ipa) => ours!(ipa)?.text)).toEqual(['d ˈuː', 'ʃ ˈuː'].map((ipa) => usual!(ipa)?.text));
   });
 
   const british = parseDictionary(readFileSync(new URL('../../public/dict/en-gb.tsv', import.meta.url), 'utf8'));

@@ -59,7 +59,7 @@ const graphemes: Grapheme[] = [
   { text: 'ю', sounds: 'u', after: PAIRED, softens: true },
   { text: 'я', sounds: 'a', after: PAIRED, softens: true },
   // Next to a soft consonant, у comes closer to ü, for which ю stands in "Мюллер", "Цюрих" and "юберменш".
-  { text: 'ю', sounds: 'ʉ', after: PAIRED, softens: true },
+  { text: 'ю', sounds: 'u̟', after: PAIRED, softens: true },
   { text: 'ю', sounds: 'y', after: ['soft', 'hard'], penalty: 0.15 },
   { text: 'ю', sounds: 'y', after: APART, penalty: 0.25 },
   // A foreign ö without a consonant before it, as in "Эрстед" for "Ørsted".
