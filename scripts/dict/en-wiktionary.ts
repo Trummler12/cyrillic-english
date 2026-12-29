@@ -65,6 +65,30 @@ export async function britishWiktionary(wanted: ReadonlySet<string>): Promise<Di
   return new Map([...shared, ...marked]);
 }
 
+/** The notations of other accents, brought to the one of `en-accents.ts`. */
+const COMMON: Changes = [...CHANGES.slice(0, 4), [/[rɾɻ]/g, 'ɹ'], [/ʍ/g, 'w'], [/([mnl])\u0329/g, 'ə$1'], [/[\u0308\u031c-\u0320\u0339]/g, ''], [/ŋ(?=\.?[ˈˌ][kɡg])/g, 'n'], [/n(?=[kɡg](?:\/|$|[^ˈˌ.aeiouæɑɒɔəɛɜɪʊʌɐʉø]))/g, 'ŋ']];
+export const ACCENTS = {
+  Scotland: [...COMMON, [/[æɑ]/g, 'a'], [/ɒ/g, 'ɔ'], [/([eoaiɔʉuɛ])ː/g, '$1'], [/[ʌə][iɪ]\u032f?|a[ɪie]\u032f?/g, 'ʌ\u2060j'], [/[ʌəa][ʉʊu]\u032f?/g, 'ʌ\u2060w'], [/[uʊ]/g, 'ʉ'], [/ɔ[ɪi]\u032f?/g, 'ɔj'], [/[iɪ](?=\/?$)/g, 'e']],
+  'New-Zealand': [...COMMON, [/[æɛe][ɪi]\u032f?/g, 'æ\u2060j'], [/[ɑa][ɪie]\u032f?/g, 'ɑ\u2060j'], [/[ɐəʌa][ʉʊu]\u032f?/g, 'ɐ\u2060w'], [/æ[ʊuoɔ]\u032f?/g, 'æ\u2060w'], [/[oɔ][ɪi]\u032f?/g, 'oj'],
+    [/ɐː|ɑː/g, 'aː'], [/[iɪ]ə\u032f?/g, 'ɪə'], [/[ɘɪ](?!ə)/g, 'ə'], [/ɔː/g, 'oː'], [/ɔ/g, 'ɒ'], [/[ɜɵ]ː/g, 'øː'], [/uː/g, 'ʉː'], [/ʌ|a(?!ː)/g, 'ɐ'], [/iː(?=\/?$)/g, 'i']],
+  Australia: [...COMMON, [/[æɛe][ɪi]\u032f?/g, 'æ\u2060j'], [/[ɑa][ɪie]\u032f?/g, 'ɑ\u2060j'], [/[ɐəʌ][ʉʊu]\u032f?/g, 'ə\u2060w'], [/æ[ʊuoɔ]\u032f?/g, 'æ\u2060w'], [/[oɔ][ɪi]\u032f?/g, 'oj'],
+    [/ɐː|ɑː/g, 'aː'], [/æː/g, 'æ'], [/ɔː/g, 'oː'], [/ɒ/g, 'ɔ'], [/ʌ|a(?!ː)/g, 'ɐ'], [/[iɪ]ə\u032f?/g, 'ɪə'], [/ɛː/g, 'eː'], [/uː/g, 'ʉː'], [/iː(?=\/?$)/g, 'i']],
+} satisfies Record<string, Changes>;
+
+/** The pronunciations that Wiktionary has for one of these accents, only of words that have a single one. */
+export async function accentWiktionary(wanted: ReadonlySet<string>, accent: keyof typeof ACCENTS): Promise<Dict> {
+  const dict: Dict = new Map();
+  for (const { word, pos, ipa } of await wiktionary('English', wanted)) {
+    // Names and short words are left to the rules, see above.
+    if (pos === 'name' || word.length <= 3 || !wanted.has(word)) continue;
+    const text = ipa.find(({ text, tags }) => text.startsWith('/') && tags.includes(accent))?.text.split(' [')[0];
+    const phonemes = text && toPhonemes(text, ACCENTS[accent]);
+    if (!phonemes || !withStress(phonemes).includes('ˈ')) continue;
+    dict.set(word, [...new Set([...dict.get(word) ?? [], withStress(phonemes)])]);
+  }
+  return new Map([...dict].filter(([, list]) => list.length === 1));
+}
+
 const SUFFIXES = ["'s", 's', 'es', 'd', 'ed', 'ing', 'ings', 'er', 'ers', 'ly', 'less', 'ness', 'ful', 'able', 'ment', 'ments', 'y', 'ish'];
 
 /** The words that one may be a form of, as in "bath" for "baths" and "bathing", the longest first. */
@@ -77,11 +101,11 @@ const basesOf = (word: string): string[] => SUFFIXES.filter((suffix) => word.len
  * Reads a form like the word it comes from, where the American one is that word with an ending as well. So "baths" has the
  * long vowel of "bath", which no rule could tell from its American pronunciation.
  */
-export function likeItsBase(word: string, american: string, us: Dict, british: (word: string) => readonly string[] | undefined): string | null {
+export function likeItsBase(word: string, american: string, us: Dict, british: (word: string) => readonly string[] | undefined, convert = americanToBritish): string | null {
   for (const base of basesOf(word)) {
     const [ours, theirs] = [us.get(base), british(base)];
     if (ours?.length !== 1 || theirs?.length !== 1 || !american.startsWith(`${ours[0]!} `)) continue;
-    const ending = americanToBritish(american.slice(ours[0]!.length + 1));
+    const ending = convert(american.slice(ours[0]!.length + 1));
     // An r that the word itself is silent about is heard before a vowel: "colour", "colouring".
     const link = ours[0]!.endsWith(' ɹ') && /^[əɪi]/.test(ending) ? ' ɹ' : '';
     // An r alone is silent.

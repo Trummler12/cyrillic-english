@@ -23,6 +23,9 @@ body:
       options:
         - English (American)
         - English (British)
+        - English (Australian)
+        - English (New Zealand)
+        - English (Scottish)
         - German (Standard)
         - Italian (Standard)
         - Spanish (Spain)

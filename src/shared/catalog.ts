@@ -3,7 +3,7 @@ import defaultMatches from './default-matches.json' with { type: 'json' };
 
 // One entry per line, so that branches which add different ones are easy to merge.
 const languages = {
-  en: ['en-us', 'en-gb'],
+  en: ['en-us', 'en-gb', 'en-au', 'en-nz', 'en-sct'],
   de: ['de-de'],
   it: ['it-it'],
   es: ['es-es', 'es-419'],
@@ -175,7 +175,9 @@ export function lookalikeOf(
 
 /** Regions that speak closer to another dialect than to the first one of the list. */
 const REGIONS: Partial<Record<Dialect, RegExp>> = {
-  'en-gb': /^en-(AU|GB|IE|IN|NZ|ZA)\b/i,
+  'en-au': /^en-AU\b/i,
+  'en-nz': /^en-NZ\b/i,
+  'en-gb': /^en-(GB|IE|IN|ZA)\b/i,
   'es-419': /^es-(?!ES\b)/i,
   'pt-pt': /^pt-(?!BR\b)/i,
 };

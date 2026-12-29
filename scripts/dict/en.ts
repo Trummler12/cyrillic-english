@@ -1,5 +1,6 @@
 import { arpabetToIpa, americanToBritish, britfoneToIpa, isSpelledOut, withBothReadings, withEvenEnding } from './en-convert.ts';
-import { britishWiktionary, likeItsBase } from './en-wiktionary.ts';
+import { australian, inAccent, newZealand, scottish } from './en-accents.ts';
+import { accentWiktionary, type ACCENTS, britishWiktionary, likeItsBase } from './en-wiktionary.ts';
 import { type Dict, type Dictionaries, download } from './sources.ts';
 
 const CMUDICT = 'https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict';
@@ -14,6 +15,16 @@ function add(dict: Dict, key: string, ipa: string): void {
 }
 
 const unstressed = (ipa: string): string => ipa.replace(/[ˈˌ]/g, '');
+
+/** The words of an accent by its rules, but as Wiktionary has them where it does, as well as their forms. */
+async function corrected(rules: Dict, accent: keyof typeof ACCENTS): Promise<Dict> {
+  const known = await accentWiktionary(new Set(rules.keys()), accent);
+  return new Map([...rules].map(([word, list]) => {
+    if (list.length > 1) return [word, list];
+    const own = known.get(word)?.[0] ?? likeItsBase(word, list[0]!, rules, (base) => known.get(base), (ending) => ending);
+    return [word, own ? [own] : list];
+  }));
+}
 
 export async function english(): Promise<Dictionaries> {
   const us: Dict = new Map();
@@ -77,5 +88,11 @@ export async function english(): Promise<Dictionaries> {
   }
   console.log(`en-gb: ${native.size} of Britfone, ${read} of Wiktionary or like a word they come from that differ from what is derived from en-us, as the rest is`);
 
-  return { 'en-us': us, 'en-gb': gb };
+  const accents = {
+    'en-au': await corrected(inAccent(gb, (_word, ipa) => australian(ipa)), 'Australia'),
+    'en-nz': await corrected(inAccent(gb, (_word, ipa) => newZealand(ipa)), 'New-Zealand'),
+    // Of several American readings, the one that is this British one but for its accent.
+    'en-sct': await corrected(inAccent(gb, (word, ipa) => us.get(word)?.map((american) => scottish(word, ipa, american)).find((found) => found !== null) ?? null), 'Scotland'),
+  };
+  return { 'en-us': us, 'en-gb': gb, ...accents };
 }

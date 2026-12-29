@@ -99,11 +99,14 @@ const asInNames = (variant: ScriptVariant): Grapheme[] => Object.entries(GREEK_N
   .filter(({ sounds }) => sounds.split(' ').includes(like))
   .map((one) => ({ ...one, sounds: one.sounds.split(' ').map((part) => (part === like ? sound : part)).join(' '), penalty: Math.max(one.penalty ?? 0, 0.13) })));
 
+/** Accents that scripts treat like another one where it matters to them, as those without an r before a consonant. */
+const LIKE: Partial<Record<Dialect, Dialect>> = { 'en-au': 'en-gb', 'en-nz': 'en-gb' };
+
 const used = new Map<string, ScriptPack>();
 /** The script as it is used for a dialect. Always the same object for the same letters, so that results can be kept by it. */
 export function packFor(variant: ScriptVariant, dialect: Dialect): ScriptPack {
   const pack = PACKS[variant];
-  const covers = (list: Grapheme['only']): boolean => list!.includes(dialect) || list!.includes(languageOf(dialect));
+  const covers = (list: Grapheme['only']): boolean => [dialect, LIKE[dialect], languageOf(dialect)].some((one) => one && list!.includes(one));
   const wanted = pack.graphemes.map(({ only, except }) => (!only || covers(only)) && !(except && covers(except)));
   const added = [...(pack.additions?.[languageOf(dialect)] ?? []), ...(pack.additions?.[dialect] ?? []), ...(languageOf(dialect) === 'ru' ? softBeforeE(pack) : []), ...(languageOf(dialect) === 'el' ? asInNames(variant) : [])];
   if (!wanted.includes(false) && !added.length) return pack;

@@ -174,7 +174,7 @@ define('nestle', { noun: { like: /l$/ }, verb: { like: /l$/ }, cues: [{ capital:
 define('celtic', { noun: { like: /^k/ }, verb: { like: /^k/ }, cues: [{ after: 'fc park football fans', is: { like: /^s/ } }, { before: 'boston glasgow', is: { like: /^s/ } }, { before: 'at for from to with', is: 'unclear' }] });
 
 define('moped', { noun: 'ɛ', verb: { without: 'ɛ' }, otherwise: 'ɛ' });
-define('buffet', { noun: { like: /eɪ$/ }, verb: { like: /t$/ }, otherwise: { like: /eɪ$/ } });
+define('buffet', { noun: { last: 'eɪ' }, verb: { like: /t$/ }, otherwise: { last: 'eɪ' } });
 define('invalid', { noun: LATER, verb: LATER, otherwise: LATER });
 define('resume', { noun: LATER, verb: LATER, otherwise: LATER });
 
@@ -214,24 +214,34 @@ function choose(entry: Homograph, { sentence, words, at }: Context): Sound | 'un
   return entry.otherwise;
 }
 
+/** The sounds that the rules above name, as other accents have them. No two readings of a word come to sound the same by that. */
+const IN_ACCENTS: Readonly<Record<string, readonly string[]>> = {
+  oʊ: ['əʊ', 'əw', 'ɐw', 'o'], eɪ: ['æj', 'e'], aɪ: ['ɑj', 'ʌj'], aʊ: ['æw', 'ʌw'], ɛ: ['e', 'eː'], ɪ: ['ə', 'i'], ʌ: ['ɐ'], 'iː': ['i'], 'uː': ['ʉː', 'ʉ'],
+};
+/** The halves of a diphthong, which accents may have apart. */
+const HALVES = /(?<=[æɑʌəɐ]) (?=[jw](?: |$))(?!. [ˈˌ]?[aeiouæɑɒɔəɛɜɪʊʌɐʉø])/g;
+
+/** Whether it is a vowel, or both halves of a diphthong. */
+const isSyllable = (phoneme: string): boolean => isVowel(phoneme) || /[æɑʌəɐ][jw]$/.test(phoneme);
+
 export function matches(ipa: string, sound: Sound): boolean {
-  const phonemes = parseIpa(ipa);
+  const phonemes = parseIpa(ipa.replaceAll(HALVES, ''));
   const plain = phonemes.map(stripStress);
-  // British transcriptions write oʊ as əʊ and add a schwa before a former r.
+  // Those without an r add a schwa where it was.
   const same = (p: string, wanted: string): boolean =>
-    p === wanted || (wanted === 'oʊ' && p === 'əʊ') || p === `${wanted}ə`;
+    p === wanted || p === `${wanted}ə` || (IN_ACCENTS[wanted]?.includes(p) ?? false);
 
   if (typeof sound === 'string') return plain.some((p) => same(p, sound));
   if ('stress' in sound) {
-    const vowels = phonemes.filter(isVowel);
+    const vowels = phonemes.filter(isSyllable);
     const main = vowels.findIndex((v) => v.startsWith('ˈ'));
     return sound.stress === 'first' ? main === 0 : main > 0;
   }
   if ('like' in sound) return sound.like.test(ipa);
   if ('without' in sound) return !plain.some((p) => same(p, sound.without));
   const wanted = 'last' in sound ? sound.last : sound.lastNot;
-  const pool = isVowel(wanted) ? plain.filter(isVowel) : plain;
-  const found = pool.at(-1) === wanted;
+  const pool = isVowel(wanted) ? plain.filter(isSyllable) : plain;
+  const found = same(pool.at(-1) ?? '', wanted);
   return 'last' in sound ? found : !found;
 }
 
