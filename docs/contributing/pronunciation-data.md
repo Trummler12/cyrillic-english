@@ -3,7 +3,7 @@
 | File | Source | Licence |
 |---|---|---|
 | `public/dict/en-us.tsv` | [CMUdict](https://github.com/cmusphinx/cmudict) | BSD 2-Clause |
-| `public/dict/en-gb.tsv` | [Britfone](https://github.com/JoseLlarena/Britfone); words it lacks are derived from CMUdict | MIT, BSD 2-Clause |
+| `public/dict/en-gb.tsv` | [Britfone](https://github.com/JoseLlarena/Britfone); words it lacks are from the [English Wiktionary](https://en.wiktionary.org), as extracted by [kaikki.org](https://kaikki.org/dictionary/), or derived from CMUdict | MIT, CC BY-SA 4.0, BSD 2-Clause |
 | `public/dict/de-de.tsv` | [German Wiktionary](https://de.wiktionary.org), as extracted by [german-ipa-dict](https://github.com/devio-at/german-ipa-dict); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
 | All others in `public/dict/` | [English Wiktionary](https://en.wiktionary.org), as extracted by [kaikki.org](https://kaikki.org/dictionary/); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
 | `public/sample/*.tsv` | Words of [Wikipedia](https://dumps.wikimedia.org/other/cirrus_search_index/) articles with the pronunciations from above | CC BY-SA 4.0 |
@@ -23,6 +23,19 @@ The build changes a few things that the sources handle differently from a reader
 - **The endings "-ed" and "-es"** get the same vowel in all words where they make a syllable. CMUdict has two ways to write it.
 
 An abbreviation that is a word itself, such as "no." and "fig.", is told on the page by its period if the text goes on after it. `src/lang/en/index.ts` lists these, as the same can be the end of a sentence where people write without capitals. "Am" is left out after a number.
+
+## British English
+
+Britfone has 15,000 words. For the other 109,000, the first of these that is there counts. The last column tells for how many words Britfone has the same pronunciation, among those that it has itself:
+
+| Source | Same as in Britfone | Derived from American instead |
+|---|---|---|
+| The word of Britfone that it is a form of, as "bath" for "baths" | 98.5 % | 86.4 % |
+| The English Wiktionary, entries for British English before those without an accent | 89.5 % | 74.4 % |
+| The word of Wiktionary that it is a form of | 93.2 % | 85.4 % |
+| Rules that derive it from American, for all others | | |
+
+About 10,500 words differ from what the rules make of them. The rules cannot know where British has a long vowel ("bath"), a weak i ("carpet") or another word altogether ("lieutenant"). Words with several American pronunciations are still derived, as the readings of a homograph have to come from one source. So are words of up to three letters, as those are often abbreviations in Wiktionary.
 
 ## German
 

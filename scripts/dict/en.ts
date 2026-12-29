@@ -1,4 +1,5 @@
 import { arpabetToIpa, americanToBritish, britfoneToIpa, isSpelledOut, withBothReadings, withEvenEnding } from './en-convert.ts';
+import { britishWiktionary, likeItsBase } from './en-wiktionary.ts';
 import { type Dict, type Dictionaries, download } from './sources.ts';
 
 const CMUDICT = 'https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict';
@@ -48,9 +49,20 @@ export async function english(): Promise<Dictionaries> {
 
   for (const dict of [us, native]) for (const word of dropped) dict.delete(word);
 
+  const wiktionary = await britishWiktionary(new Set(us.keys()));
   const gb: Dict = new Map(native);
+  let read = 0;
   for (const [word, list] of us) {
-    if (!gb.has(word)) gb.set(word, [...new Set(list.map(americanToBritish))]);
+    if (gb.has(word)) continue;
+    // Which of several readings is meant is told on the page, by what differs between them. All have to come from one source for that.
+    const single = list.length === 1;
+    const form = single ? likeItsBase(word, list[0]!, us, (base) => native.get(base)) : null;
+    const known = single ? form ?? wiktionary.get(word)?.[0] ?? likeItsBase(word, list[0]!, us, (base) => wiktionary.get(base)) : null;
+    const derived = [...new Set(list.map(americanToBritish))];
+    // Few mark a weaker stress, which is no reason to give it up.
+    const better = known !== null && known.replaceAll('ˌ', '') !== derived[0]!.replaceAll('ˌ', '');
+    if (better) read++;
+    gb.set(word, better ? [known] : derived);
   }
 
   // Dictionaries often list the weak form of a function word first ("you" as "yə").
@@ -63,7 +75,7 @@ export async function english(): Promise<Dictionaries> {
       dict.set(word, withBothReadings(word, [...new Set(ordered.map((ipa) => withEvenEnding(word, ipa)))]));
     }
   }
-  console.log(`en-gb: ${native.size} native, the rest derived from en-us`);
+  console.log(`en-gb: ${native.size} of Britfone, ${read} of Wiktionary or like a word they come from that differ from what is derived from en-us, as the rest is`);
 
   return { 'en-us': us, 'en-gb': gb };
 }
