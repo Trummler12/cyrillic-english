@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { type BrowserContext, chromium, expect, type Page, test as base } from '@playwright/test';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
-import { type Dialect, defaultMatchOf, LANGUAGES, SCRIPTS, type ScriptVariant } from '../../src/shared/catalog.ts';
+import { type Dialect, defaultMatchOf, languageOf, LANGUAGES, SCRIPTS, type ScriptVariant } from '../../src/shared/catalog.ts';
 import { tooClose } from './targets.ts';
 
 // The clipboard API needs a secure origin, which plain http only is on localhost.
@@ -50,14 +50,15 @@ test('respells every language, also in paragraphs without a Latin letter', async
     'ro-ro': 'Pisica este în casă și nu vrea să iasă, pentru că afară este frig.', 'sk-sk': 'Mačka je v dome a nechce ísť von, pretože je tam zima.',
     'hr-hr': 'Mačka je u kući i ne želi izaći, jer je vani jako hladno.', 'id-id': 'Kucing itu ada di rumah dan tidak mau keluar karena dingin.',
     'ca-es': 'El gat és a la casa i no vol sortir amb nosaltres.', 'sv-se': 'Katten är i huset och vill inte gå ut, för det är kallt.',
+    'nb-no': 'Katten er i huset og vil ikke gå ut, fordi det er kaldt.',
   };
   await context.route(`${PAGE}all`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8',
     body: `<!doctype html><html><body>${Object.entries(texts).map(([id, text]) => `<p lang="${id.slice(0, 2)}">${text}</p>`).join('')}</body></html>` }));
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.evaluate((dialects) => chrome.storage.sync.set({
-    languages: dialects.map((variant) => ({ id: variant.slice(0, 2), variant, on: true })), scripts: [{ id: 'kana', variant: 'kana-katakana', on: true }],
-  }), Object.keys(texts));
+    languages: dialects.map(([id, variant]) => ({ id, variant, on: true })), scripts: [{ id: 'kana', variant: 'kana-katakana', on: true }],
+  }), Object.keys(texts).map((variant) => [languageOf(variant as Dialect), variant] as const));
   const page = await context.newPage();
   await page.goto(`${PAGE}all`);
   const without = () => page.locator('p').evaluateAll((all) => all.filter((p) => p.querySelectorAll('cyren-w').length < 3).map((p) => p.getAttribute('lang')));

@@ -37,7 +37,7 @@ it.each<[ScriptVariant, string]>([
 it('is told from its neighbours', () => {
   expect(swedish.detect('Katten ligger i soffan och vill inte gå ut.')).toEqual(['sv']);
   expect(swedish.detect('Det är en bok som jag har läst.')).toEqual(['sv']);
-  expect(swedish.detect('Katten ligger på sofaen og vil ikke gå ut.')).toEqual([]);
+  expect(swedish.detect('Katten ligger på sofaen og vil ikke gå ut.')).toEqual(['no']);
   expect(swedish.detect('Katten ligger i sofaen og vil ikke gå ud.')).toEqual([]);
   expect(swedish.detect('Der Hund liegt im Haus und will nicht hinaus.')).toEqual(['de']);
 });

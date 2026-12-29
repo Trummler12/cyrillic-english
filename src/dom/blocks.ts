@@ -32,8 +32,8 @@ export interface Block {
   pieces: Piece[];
 }
 
-/** "en" for "en-GB"; empty where a page says that it does not know. */
-const languageIn = (lang: string): string => lang.toLowerCase().split(/[-_]/)[0]!;
+/** "en" for "en-GB"; empty where a page says that it does not know. Norwegian pages say either "no" or "nb". */
+const languageIn = (lang: string): string => lang.toLowerCase().split(/[-_]/)[0]!.replace(/^nb$/, 'no');
 
 export function declaredLanguage(element: Holder): string | null {
   const lang = closestAcross(element, '[lang]')?.getAttribute('lang');
