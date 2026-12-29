@@ -9,6 +9,12 @@ describe('British entries of Wiktionary', () => {
   it.each([
     ['/ˈmɑː.kɪt/', 'm ˈɑː k ɪ t'],
     ['/ˈkʌlə(ɹ)/', 'k ˈʌ l ə'],
+    ['/d͡ʒoʊˈhænɪsbɜːrɡ/', 'dʒ əʊ h ˈæ n ɪ s b ɜː ɡ'],
+    ['/ˈvɪɹjʊlənt/', 'v ˈɪ ɹ j ʊ l ə n t'],
+    ['/ˈtəːnstaɪl/', 't ˈɜː n s t aɪ l'],
+    ['/ˈwɒɹɪŋtən/', 'w ˈɒ ɹ ɪ ŋ t ə n'],
+    ['/ˌɛkskəˈveɪʃn/', 'ˌɛ k s k ə v ˈeɪ ʃ ə n'],
+    ['/ˈmɒɹəlɪzm/', 'm ˈɒ ɹ ə l ɪ z ə m'],
     ['/ˈvaɪ̯n/', 'v ˈaɪ n'],
     ['/ˈsaj.kəw/', 's ˈaɪ k əʊ'],
     ['/tʃɪn/', 'tʃ ˈɪ n'],
@@ -24,6 +30,7 @@ describe('British entries of Wiktionary', () => {
     expect(readBritish(entry('/ˈbæθ/', 'General-American'))).toBeNull();
     expect(readBritish(entry('[ˈbɑːθ]', 'UK'))).toBeNull();
     expect(readBritish(entry('/dʒɛnəɹəlaɪzd/', 'UK'))).toBeNull();
+    expect(readBritish(entry('/ˈblʌndəː/', 'UK'))).toBeNull();
   });
 });
 
@@ -36,6 +43,9 @@ describe('forms of words', () => {
   it('bring back an r before a vowel', () => {
     expect(like('coloring', 'k ˈʌ l ə ɹ ɪ ŋ')).toBe('k ˈʌ l ə ɹ ɪ ŋ');
     expect(like('colors', 'k ˈʌ l ə ɹ z')).toBe('k ˈʌ l ə z');
+  });
+  it('do not take over a word without a main stress', () => {
+    expect(likeItsBase('nominees', 'n ˌɑː m ə n ˈiː z', new Map([['nominee', ['n ˌɑː m ə n ˈiː']]]), () => ['n ˌɒ m ɪ n i'])).toBeNull();
   });
   it('are left alone if the word has several readings or sounds different', () => {
     expect(like('uses', 'j ˈuː z ɪ z')).toBeNull();
