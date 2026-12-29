@@ -12,6 +12,7 @@ Names have traditions and follow the English spelling more than other words do, 
 | hangul-korean | 1687 | 60 % | 9.2 |
 | cyrillic-serbian | 3288 | 53 % | 10.6 |
 | cyrillic-macedonian | 469 | 49 % | 12.4 |
+| cyrillic-belarusian | 1150 | 43 % | 14.0 |
 | greek-modern | 1352 | 40 % | 15.9 |
 | cyrillic-russian | 4511 | 35 % | 16.3 |
 | cyrillic-bulgarian | 1244 | 36 % | 16.5 |

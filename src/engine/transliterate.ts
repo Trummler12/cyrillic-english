@@ -76,7 +76,8 @@ export function createSpeller(pack: ScriptPack): Speller {
   });
   const byLength = Map.groupBy(graphemes, ({ sounds }) => sounds.length);
   const lengths = [...byLength.keys()];
-  const softBeforeI = new Set(graphemes.flatMap(({ sounds: [first, second] }) => (second === 'i' && 'ɲʎ'.includes(first!) ? [first!] : [])));
+  const softBeforeI = new Set(graphemes.flatMap(({ sounds: [first, second, third] }) => (
+    second === 'i' && 'ɲʎcɟ'.includes(first!) ? [first!] : second === 'ʲ' && third === 'i' ? [`${first}ʲ`] : [])));
 
   // Comparing sounds is the slow part, and words share most of their short runs of sounds. Each length
   // is looked up by itself, as runs that are longer than needed would hardly ever come up again.

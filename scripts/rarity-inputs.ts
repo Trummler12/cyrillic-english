@@ -24,6 +24,9 @@ function soundsIn(sample: string, pack: ReturnType<typeof packFor>): unknown {
   return [read, [...sounds].sort().filter((sound) => sound in TABLE).map((sound) => [sound, TABLE[sound]])];
 }
 
+/** What a pack has for other languages changes nothing for this one, as `packFor` has already picked what counts. */
+const ownOnly = (key: string, value: unknown): unknown => (key === 'additions' || key === 'only' || key === 'except' ? undefined : value);
+
 /**
  * Stands for all that the default match, the levels and the letter values of a script in a dialect depend on. Working them out takes seconds for each pair,
  * so with many scripts, a test cannot do it over and over; comparing this tells whether they are out of date.
@@ -33,7 +36,7 @@ export async function rarityInputs(variant: ScriptVariant, dialect: Dialect): Pr
   for (const path of ENGINE) hash.update(withoutComments(await text(path)));
   const pack = packFor(variant, dialect);
   const sample = await text(`public/sample/${dialect}.tsv`);
-  hash.update(JSON.stringify([dialect, ENOUGH_WORDS, LOWEST_MATCH, HIGHEST_MATCH, pack, soundsIn(sample, pack)]));
+  hash.update(JSON.stringify([dialect, ENOUGH_WORDS, LOWEST_MATCH, HIGHEST_MATCH, pack, soundsIn(sample, pack)], ownOnly));
   hash.update(sample);
   return hash.digest('hex').slice(0, 16);
 }

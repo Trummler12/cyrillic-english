@@ -32,6 +32,7 @@ const scripts = {
   bengali: ['bengali-standard'],
   cyrillic: [
     'cyrillic-russian',
+    'cyrillic-belarusian',
     'cyrillic-bulgarian',
     'cyrillic-kazakh',
     'cyrillic-kyrgyz',

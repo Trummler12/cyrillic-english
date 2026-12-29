@@ -110,7 +110,7 @@ Wishes are welcome as an [issue](https://github.com/Trummler12/cyrillic-english/
 Further kinds of Cyrillic come first, as most of their letters are known from the others already.
 
 - [ ] Cyrillic
-  - [ ] Belarusian
+  - [x] Belarusian
   - [ ] Tajik
   - [ ] others, by how much they add to the ones above
 

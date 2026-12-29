@@ -44,7 +44,7 @@ function soundsOf(plain: string, next: string, softBeforeI?: ReadonlySet<string>
   if (plain.endsWith('ʲ')) {
     const hard = plain.slice(0, -1);
     if (!beforeVowel && SOFT[hard]) return SOFT[hard];
-    return (SPLIT[hard] ?? hard) + (beforeVowel && !beforeI ? ' ʲ' : '');
+    return (SPLIT[hard] ?? hard) + (beforeVowel && (!beforeI || softBeforeI?.has(plain)) ? ' ʲ' : '');
   }
   return SPLIT[plain] ?? plain;
 }
