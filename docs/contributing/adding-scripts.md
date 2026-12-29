@@ -18,6 +18,13 @@ The type check and `tests/unit/catalog-complete.test.ts` name whatever is missin
 4. **Sounds:** add sounds that no language had before to `src/engine/phonemes.ts` and `phonetics.ts`.
 5. **Names, rare letters and tests** as above, and words for `src/lang/examples.ts`.
 
+## Changing letters or sounds
+
+No one can look through 25 scripts in every language after a change, so two scripts tell where to look:
+
+- `npm run compare -- main` lists which words of running text are spelled differently from `main`, how many of them show at the minimum match a pair starts with, which words come to show or no longer do, and how that start moves. The 20 most frequent words of each pair are enough to judge by. Names of scripts or languages limit it to those: `npm run compare -- main greek en`. After a merge on GitHub, `origin/main` is the newer state
+- `npm run rate:names` compares the spellings of 4,700 English names with the usual ones and writes [the figures by script](names.md). They should not get worse without a reason, which belongs in the pull request
+
 ## Merging branches that add different ones
 
 Both sides of a conflict in a list are kept. `messages.json` has one text per line; if both sides added one at the end, a comma is missing between them.
