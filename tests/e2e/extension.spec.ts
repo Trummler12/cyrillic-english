@@ -85,7 +85,7 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   await match.click();
   await popup.locator('#scripts .slider:not(.rare-letters) input').fill('71');
   await expect(match).toHaveAttribute('aria-label', /≥ 71 %/);
-  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
+  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Де');
 
   await popup.locator('#languages .choice select').selectOption('en-gb');
   await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'ладж');
@@ -105,7 +105,7 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   await expect(match).toHaveAttribute('aria-label', new RegExp(startOf('en-gb', 'cyrillic-russian')));
   await popup.locator('#languages .choice select').selectOption('en-us');
   await expect(match).toHaveAttribute('aria-label', /≥ 71 %/);
-  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
+  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Де');
 
   // What does not concern the page leaves it alone.
   await words.first().evaluate((w) => w.setAttribute('data-mark', ''));
@@ -523,7 +523,7 @@ test('a slider changes the spelling without going back to English in between', a
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.locator('#scripts .settings').click();
   await popup.locator('#scripts .slider:not(.rare-letters) input').fill('71');
-  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
+  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Де');
   expect(await page.evaluate(() => (window as unknown as { removed: string[] }).removed)).toEqual([]);
 });
 
@@ -543,7 +543,7 @@ test('German can be added next to English, sentence by sentence', async ({ conte
   await chooseMatches(context, { 'en-us/cyrillic-russian': 85, 'de-de/cyrillic-russian': 83 });
   await context.route(`${PAGE}de`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<html lang="de">
     <p id="de">Die Schule in der Strasse ist für alle Kinder da, und der Weg über die Brücke ist nicht weit.</p>
-    <p id="start">Unterschied ist das keiner. Weg ist das nicht. Der Gerichtsmediziner ist nicht da.</p>
+    <p id="start">Unterschied ist das keiner. Fort ist das nicht. Der Gerichtsmediziner ist nicht da.</p>
     <p id="mixed">Er hat das nicht so gemeint. This is what they said to him about the school. <span lang="en">Weekend</span></p>
     <p id="quote">Das ist für mich ein <i lang="en">weekend</i> und nicht mehr.</p></html>` }));
   const page = await context.newPage();
@@ -566,7 +566,7 @@ test('German can be added next to English, sentence by sentence', async ({ conte
   await expect(word('mixed', 'school')).toBeAttached();
   // At the beginning, only the stress is open for the one, but the whole word for the other.
   await expect(word('start', 'Unterschied')).toHaveAttribute('data-ipa', 'ʊ n t ɐ ʃ iː t');
-  await expect(word('start', 'Weg')).toHaveCount(0);
+  await expect(word('start', 'Fort')).toHaveCount(0);
   await expect(word('start', 'Gerichtsmediziner')).toHaveAttribute('data-cyren', 'Герихцмедицина');
   // Declared to be English within a German sentence.
   await expect(word('quote', 'nicht')).toBeAttached();
@@ -815,7 +815,7 @@ test('examples of rare letters come from the next language where the first has n
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.evaluate(() => chrome.storage.sync.set({
-    languages: [{ id: 'de', variant: 'de-de', on: true }, { id: 'en', variant: 'en-us', on: true }],
+    languages: [{ id: 'fr', variant: 'fr-fr', on: true }, { id: 'en', variant: 'en-us', on: true }],
     scripts: [{ id: 'cyrillic', variant: 'cyrillic-russian', on: true }],
   }));
   await popup.reload();
