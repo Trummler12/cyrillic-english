@@ -27,6 +27,8 @@ import { cyrillicTajik } from './cyrillic-tajik.ts';
 import cyrillicTajikRarity from './rarity/cyrillic-tajik.json' with { type: 'json' };
 import { cyrillicUkrainian } from './cyrillic-ukrainian.ts';
 import cyrillicUkrainianRarity from './rarity/cyrillic-ukrainian.json' with { type: 'json' };
+import { cyrillicUzbek } from './cyrillic-uzbek.ts';
+import cyrillicUzbekRarity from './rarity/cyrillic-uzbek.json' with { type: 'json' };
 import { devanagariHindi } from './devanagari-hindi.ts';
 import devanagariHindiRarity from './rarity/devanagari-hindi.json' with { type: 'json' };
 import { georgianMkhedruli } from './georgian-mkhedruli.ts';
@@ -71,6 +73,7 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'cyrillic-serbian': cyrillicSerbian,
   'cyrillic-tajik': cyrillicTajik,
   'cyrillic-ukrainian': cyrillicUkrainian,
+  'cyrillic-uzbek': cyrillicUzbek,
   'devanagari-hindi': devanagariHindi,
   'georgian-mkhedruli': georgianMkhedruli,
   'greek-modern': greekModern,
@@ -110,7 +113,7 @@ const asInNames = (variant: ScriptVariant): Grapheme[] => Object.entries(GREEK_N
 
 /** The soft k of Swedish as names have it: "Линчёпинг". In other scripts, it is the letter for sh, which it sounds like: "リンシェーピング". */
 const SWEDISH_K: Partial<Record<ScriptVariant, string>> = {
-  'cyrillic-bashkir': 'ч', 'cyrillic-belarusian': 'ч', 'cyrillic-kazakh': 'ч', 'cyrillic-kyrgyz': 'ч', 'cyrillic-macedonian': 'ч', 'cyrillic-mongolian': 'ч', 'cyrillic-russian': 'ч', 'cyrillic-serbian': 'ћ', 'cyrillic-tajik': 'ч', 'cyrillic-ukrainian': 'ч',
+  'cyrillic-bashkir': 'ч', 'cyrillic-belarusian': 'ч', 'cyrillic-kazakh': 'ч', 'cyrillic-kyrgyz': 'ч', 'cyrillic-macedonian': 'ч', 'cyrillic-mongolian': 'ч', 'cyrillic-russian': 'ч', 'cyrillic-serbian': 'ћ', 'cyrillic-tajik': 'ч', 'cyrillic-ukrainian': 'ч', 'cyrillic-uzbek': 'ч',
   'armenian-eastern': 'չ', 'georgian-mkhedruli': 'ჩ',
 };
 const asSoftK = (variant: ScriptVariant): Grapheme[] => PACKS[variant].graphemes.filter(({ text }) => text === SWEDISH_K[variant]).map((one) => ({ ...one, sounds: 'ɕ' }));
@@ -153,6 +156,7 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'cyrillic-serbian': values(cyrillicSerbianRarity),
   'cyrillic-tajik': values(cyrillicTajikRarity),
   'cyrillic-ukrainian': values(cyrillicUkrainianRarity),
+  'cyrillic-uzbek': values(cyrillicUzbekRarity),
   'devanagari-hindi': values(devanagariHindiRarity),
   'georgian-mkhedruli': values(georgianMkhedruliRarity),
   'greek-modern': values(greekModernRarity),
