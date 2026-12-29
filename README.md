@@ -10,7 +10,7 @@ It does not teach Russian or any other language, as the words stay those of the 
 
 Seventeen scripts so far: Armenian, Bengali, Cyrillic (as in Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian, Kazakh, Kyrgyz, Mongolian, Tajik, Bashkir or Uzbek), Devanagari (Hindi), Georgian, Greek, Gujarati, Gurmukhi (Punjabi), Hangul (Korean), Kana (Japanese), Kannada, Khmer, Lao, Malayalam, Sinhala, Telugu and Thai.
 
-Twenty-five languages can be respelled: Bulgarian, Catalan, Croatian, Czech, Dutch, English, Finnish, French, German, Greek, Hungarian, Indonesian, Italian, Macedonian, Norwegian, Polish, Portuguese, Romanian, Russian, Serbian, Slovak, Spanish, Swedish, Turkish and Ukrainian. A page can mix them; each sentence is read in its own language.
+Twenty-five languages can be respelled: Bulgarian, Catalan, Croatian, Czech, Dutch, English, Finnish, French, German, Greek, Hungarian, Indonesian, Italian, Macedonian, Norwegian, Polish, Portuguese, Romanian, Russian, Serbian (in Cyrillic letters), Slovak, Spanish, Swedish, Turkish and Ukrainian. A page can mix them; each sentence is read in its own language.
 
 - Hovering over a respelled word shows the original and its IPA transcription.
 - Copying a text, and tools that read pages aloud, still get the original.

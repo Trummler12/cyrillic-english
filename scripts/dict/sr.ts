@@ -1,4 +1,4 @@
-import { read } from '../../src/lang/sr/read.ts';
+import { ABBREVIATIONS, read } from '../../src/lang/sr/read.ts';
 import { type Dict, type Dictionaries, wordCounts } from './sources.ts';
 
 /** Two Latin letters for one Cyrillic, except where a first part of a word ends between them: "инјекција", "надживети". */
@@ -29,6 +29,7 @@ export async function serbian(): Promise<Dictionaries> {
   let known = 0;
   for (const [word, count] of [...sums].sort((a, b) => b[1] - a[1])) {
     if (dict.size === MOST) break;
+    if (ABBREVIATIONS.has(word)) continue;
     // No consonant is written twice, but foreign ones in Latin letters.
     if (/([бвгжзклмнпрстфхцчш])\1/.test(word)) continue;
     // Those without a vowel are abbreviations, except for "с", "к" and such as "прст".

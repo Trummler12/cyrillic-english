@@ -7,6 +7,12 @@ const VOWEL = /[аеиоу]/g;
 /** An "р" that is a syllable of its own before any vowel, as in "срце", so that there is none to put the stress on. */
 const FIRST_IS_R = /^[^аеиоу]*р(?![аеиоу])/;
 
+/**
+ * Never words of their own, but read as longer ones. "Енгл." often stands before a name, where its period looks like
+ * the end of a sentence, and "др" has none.
+ */
+export const ABBREVIATIONS: ReadonlySet<string> = new Set('акад бр гђа гђица др енг енгл инж итал итд итсл мр новј нпр проф тзв'.split(' '));
+
 /** Reads a word by its letters. They do not show the stress, but it is never on the last of two syllables. */
 export function read(word: string): string | null {
   const stressed = (word.match(VOWEL) ?? []).length < 3 && !FIRST_IS_R.test(word) ? word.search(VOWEL) : -1;

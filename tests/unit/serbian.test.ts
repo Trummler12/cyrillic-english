@@ -15,6 +15,8 @@ it.each([
   ['човек београд срце', 'tʃˈovek beoɡrad srtse'],
   // Also words that the dictionary lacks, but not what could be an abbreviation.
   ['крагујевцу ђоковић кпј', 'kraɡujevtsu dʑokovitɕ -'],
+  // Nor what is read as a longer word.
+  ['енгл др проф', '- - -'],
 ])('%s', (words, expected) => expect(say(words)).toBe(expected));
 
 it('has letters for its sounds in other scripts', () => {
