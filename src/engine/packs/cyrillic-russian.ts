@@ -128,6 +128,8 @@ const MALAY_SCHWA: Grapheme[] = [{ text: 'е', sounds: 'ə', after: [...PAIRED, 
 const NORDIC: Grapheme[] = [
   // As in "Шёвде", where a ч would only be there for its vowel.
   { text: 'ё', sounds: 'ø', after: ['hard', 'soft'], penalty: 0.1 }, { text: 'у', sounds: 'ʉ̞', after: ['hard'], penalty: 0.15 },
+  // A short one as well: "Трёнделаг", "Стрёмстад".
+  { text: 'ё', sounds: 'œ', after: [...PAIRED, 'hard', 'soft'], penalty: 0.1 },
   // As in "Бьёрн", "Йёнчёпинг" and "Истад".
   { text: 'ьё', sounds: 'j œ', after: PAIRED, penalty: 0.1 }, { text: 'ё', sounds: 'j œ', after: APART, penalty: 0.1 }, { text: 'и', sounds: 'ʏ', after: ['start'], penalty: 0.15, leaves: AFTER_I },
 ];
