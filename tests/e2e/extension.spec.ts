@@ -49,7 +49,7 @@ test('respells every language, also in paragraphs without a Latin letter', async
     'tr-tr': 'Kedi evde ve dışarı çıkmak istemiyor, çünkü orada hava çok soğuk.', 'bg-bg': 'Котката е в къщата и не иска да излезе, защото навън е студено.',
     'ro-ro': 'Pisica este în casă și nu vrea să iasă, pentru că afară este frig.', 'sk-sk': 'Mačka je v dome a nechce ísť von, pretože je tam zima.',
     'hr-hr': 'Mačka je u kući i ne želi izaći, jer je vani jako hladno.', 'id-id': 'Kucing itu ada di rumah dan tidak mau keluar karena dingin.',
-    'ca-es': 'El gat és a la casa i no vol sortir amb nosaltres.',
+    'ca-es': 'El gat és a la casa i no vol sortir amb nosaltres.', 'sv-se': 'Katten är i huset och vill inte gå ut, för det är kallt.',
   };
   await context.route(`${PAGE}all`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8',
     body: `<!doctype html><html><body>${Object.entries(texts).map(([id, text]) => `<p lang="${id.slice(0, 2)}">${text}</p>`).join('')}</body></html>` }));

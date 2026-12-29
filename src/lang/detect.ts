@@ -70,6 +70,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   hr: new Set('me pa on no ma par van sin jest ha e k kim um dat nad bol mir para kaj at dal co'.split(' ')),
   ca: new Set('van era entre se on des sobre dos ja si any qui dia lo ella los e est ben pas mai ni di et to du son can dit em te meu na esta me vi ve pro nos fra da aus o li sa ha mes sol cap tal bon nit pot'.split(' ')),
   id: new Set('sana kan para i si to um bu no bila ha man bola hi on kim up ma yo as na tu but se n ve pas ki po her era bin ta sal'.split(' ')),
+  sv: new Set('a se ser dig er my jo bi under sin in ut ha del e alla ca per son når dem nu ta par hem just ben tak må era by an'.split(' ')),
 };
 
 /** A single consonant is mostly a name or a sign, as in "Vitamin K" and "Arsenal v Chelsea", although a few languages have such words. */
