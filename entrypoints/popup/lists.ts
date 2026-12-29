@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { BONUSES, PACKS } from '../../src/engine/packs/index.ts';
+import { BONUSES } from '../../src/engine/packs/index.ts';
 import { rareExamples } from '../../src/engine/rarity.ts';
 import {
   isPaired, known, type Language, type LanguageChoice, LANGUAGES, lookalikeOf, matchOf, newLanguage, newScript, type Script, type ScriptChoice, SCRIPTS, startsPaired, withPair,
@@ -10,22 +10,20 @@ import type { Settings } from '../../src/shared/settings.ts';
 import { showChoices } from '../../src/ui/choices.ts';
 import { byId, translate } from '../../src/ui/dom.ts';
 import { matchSettings } from '../../src/ui/match-settings.ts';
+import { languageName, scriptName, variantName } from '../../src/ui/names.ts';
 import { placeAbove } from '../../src/ui/place.ts';
 import { rareSettings } from '../../src/ui/rare-settings.ts';
-import { huesOf, tintSettings } from '../../src/ui/tint-settings.ts';
+import { scriptColors } from '../../src/ui/script-colors.ts';
+import { huesOf } from '../../src/ui/tint-settings.ts';
 import { estimate, exampleWordsOf, spellerOf } from './samples.ts';
 import { limited, save } from './saving.ts';
 
-const variantName = (variant: string): string => translate(`variant_${variant.replaceAll('-', '_')}`);
 const texts = {
   more: translate('showMore'),
   less: translate('showLess'),
   remove: (name: string) => translate('removeChoice', name),
   variantOf: (name: string) => translate('variantOf', name),
 };
-
-const languageName = (id: string): string => translate(`language_${id}`);
-const scriptName = (id: string): string => translate(`script_${id}`);
 
 /** The lists of languages and scripts, with the settings of each script. */
 export function showLists(settings: Settings): void {
@@ -171,17 +169,7 @@ export function showLists(settings: Settings): void {
     ownNameOf: (id) => OWN_SCRIPT_NAMES[id as Script],
     variantName,
     settings: match.of,
-    colors: (script, save) => tintSettings(script, huesOf(scripts)[scripts.indexOf(script)]!, {
-      name: scriptName(script.id),
-      example: PACKS[script.variant].example ?? [...new Set(PACKS[script.variant].graphemes.flatMap(({ text }) => text.match(/[\p{Ll}\p{Lo}]/gu) ?? []))].slice(0, 3).join(''),
-      texts: {
-        hue: translate('hue'),
-        strength: translate('strength'),
-        help: translate('helpColors'),
-        label: (setting, name) => translate('settingOf', [setting, name]),
-      },
-      save,
-    }),
+    colors: (script, save) => scriptColors(script, huesOf(scripts)[scripts.indexOf(script)]!, save),
     lookalike: lookalikeOf,
     arrange: {
       button: translate('arrange'),

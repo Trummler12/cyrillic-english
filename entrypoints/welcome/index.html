@@ -7,18 +7,26 @@
     <link rel="icon" href="/icon/32.png" />
     <link rel="stylesheet" href="../../src/styles/base.css" />
     <link rel="stylesheet" href="../../src/styles/page.css" />
+    <link rel="stylesheet" href="../../src/styles/sliders.css" />
     <link rel="stylesheet" href="../../src/styles/welcome.css" />
   </head>
   <body>
     <main>
       <h1>Cyrillic English</h1>
-      <p data-i18n="welcomeIntro"></p>
       <fieldset id="pick" hidden>
         <legend data-i18n="welcomePick"></legend>
-        <div id="scripts"></div>
+        <div class="scripts" id="first-scripts"></div>
+        <div class="scripts" id="other-scripts"></div>
+        <button type="button" class="link" id="more-scripts" aria-controls="other-scripts"></button>
       </fieldset>
       <section class="card">
+        <div id="tools" hidden>
+          <span id="script-name"></span>
+          <select id="variant"></select>
+          <button type="button" id="colors-button" aria-controls="colors" data-i18n="colors"></button>
+        </div>
         <p id="sample"></p>
+        <div id="colors"></div>
         <p class="hint" data-i18n="welcomeHover"></p>
       </section>
       <ul>

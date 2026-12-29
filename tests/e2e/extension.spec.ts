@@ -1024,6 +1024,40 @@ test('the introduction respells its example in the script that is picked', async
   await expect(page.locator('cyren-tip')).toBeVisible();
   expect(await tooClose(page)).toEqual([]);
 
+  // A script keeps what was set for it while others are tried.
+  const stored = () => page.evaluate(async () => (await chrome.storage.sync.get() as { scripts: unknown }).scripts);
+  await expect(page.locator('#variant')).toBeHidden();
+  await page.locator('input[value="cyrillic"]').check();
+  await page.locator('#variant').selectOption('cyrillic-serbian');
+  await expect.poll(stored).toEqual([{ id: 'cyrillic', on: true, variant: 'cyrillic-serbian' }]);
+  await expect(page.locator('#colors')).toBeHidden();
+  await page.locator('#colors-button').click();
+  await page.locator('#colors .strength').fill('40');
+  await expect(words.first()).toHaveAttribute('data-tinted', '');
+  const coloured = [{ id: 'cyrillic', on: true, variant: 'cyrillic-serbian', tint: { hue: 30, strength: 40 } }];
+  await expect.poll(stored).toEqual(coloured);
+  expect(await tooClose(page)).toEqual([]);
+  await expect(page.locator('input[value="georgian"]')).toBeHidden();
+  await page.locator('#more-scripts').click();
+  await page.locator('input[value="georgian"]').check();
+  await expect(words.first()).toHaveAttribute('data-script', 'georgian');
+  await expect(words.first()).not.toHaveAttribute('data-tinted');
+  await page.locator('input[value="cyrillic"]').check();
+  await expect.poll(stored).toEqual(coloured);
+  await expect(page.locator('#variant')).toHaveValue('cyrillic-serbian');
+
+  // A change in the popup shows up here, and is not undone by the next one.
+  await page.evaluate(() => chrome.storage.sync.set({ scripts: [{ id: 'cyrillic', on: true, variant: 'cyrillic-bulgarian', rare: 1 }] }));
+  await expect(page.locator('#variant')).toHaveValue('cyrillic-bulgarian');
+  await page.locator('#variant').selectOption('cyrillic-russian');
+  await expect.poll(stored).toEqual([{ id: 'cyrillic', on: true, variant: 'cyrillic-russian', rare: 1 }]);
+
+  // A picked script that is not among the first ones is not hidden.
+  await page.evaluate(() => chrome.storage.sync.set({ scripts: [{ id: 'lao', on: true, variant: 'lao-standard' }] }));
+  await page.reload();
+  await expect(page.locator('input[value="lao"]')).toBeVisible();
+  await expect(page.locator('input[value="lao"]')).toBeChecked();
+
   // Several scripts, as synced from another device, are not to be lost by a click.
   await page.evaluate(() => chrome.storage.sync.set({ scripts: [{ id: 'greek', on: true, variant: 'greek-modern' }, { id: 'thai', on: true, variant: 'thai-standard' }] }));
   await expect(page.locator('#pick')).toBeHidden();
@@ -1043,9 +1077,10 @@ test('settings can be saved to a file, reset and loaded again', async ({ context
   const opened = context.waitForEvent('page');
   // The popup closes itself, but is still needed here.
   await popup.evaluate(() => { window.close = () => {}; });
-  await popup.locator('#manage-backup').click();
+  await popup.locator('#manage-filters').click();
   const options = await opened;
   await expect(options.locator('#backup')).toBeInViewport();
+  await expect(options.locator('#report a')).toHaveAttribute('href', /\/issues$/);
   await expect(options.locator('#entries li')).toHaveCount(2);
   expect(await tooClose(options)).toEqual([]);
 
