@@ -24,10 +24,62 @@ header {
 #unsaved:empty {
   display: none;
 }
+#support {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin: 0 -0.4rem 0 auto;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+#support:hover {
+  border-color: var(--accent);
+}
+#support img {
+  width: 1.3rem;
+}
+/* A tooltip of the browser takes a second to appear, and cannot be styled. */
+#support-tip {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: -5rem;
+  width: max-content;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: #1f2430;
+  color: #fff;
+  box-shadow: 0 0.15rem 0.8rem rgb(0 0 0 / 35%);
+  text-align: center;
+  white-space: pre-line;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+#support-tip::before {
+  content: '';
+  position: absolute;
+  top: calc(-0.35rem - 1px);
+  right: 5.6rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: solid var(--line);
+  border-width: 1px 0 0 1px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+#support:is(:hover, :focus-visible) #support-tip {
+  visibility: visible;
+  opacity: 1;
+}
 #hints {
   width: 1.9rem;
   height: 1.9rem;
-  margin-left: auto;
   padding: 0;
   border-radius: 50%;
   font-weight: 600;

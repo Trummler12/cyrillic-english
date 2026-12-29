@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "O ícone da extensão na barra de ferramentas abre as configurações, como os idiomas, mais escritas e a precisão dos sons. Ele pode estar escondido atrás da peça de quebra-cabeça." },
   "welcomeReload": { "message": "As páginas que já estavam abertas precisam ser recarregadas uma vez." },
   "welcomePrivate": { "message": "Tudo acontece no navegador. Nenhum texto é enviado." },
-  "welcomeTry": { "message": "Experimentar na Wikipédia" }
+  "welcomeTry": { "message": "Experimentar na Wikipédia" },
+  "support": { "message": "Gostou desta extensão?\nClique aqui para apoiá-la,\nassim como meus outros projetos! <3" }
 }

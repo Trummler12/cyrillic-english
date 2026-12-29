@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "Laajennuksen kuvake työkalupalkissa avaa asetukset, kuten kielet, muut kirjoitukset ja äänteiden vaaditun vastaavuuden. Se voi olla piilossa palapelin palan takana." },
   "welcomeReload": { "message": "Jo aiemmin avatut sivut on ladattava kerran uudelleen." },
   "welcomePrivate": { "message": "Kaikki tapahtuu selaimessa. Tekstiä ei lähetetä minnekään." },
-  "welcomeTry": { "message": "Kokeile Wikipediassa" }
+  "welcomeTry": { "message": "Kokeile Wikipediassa" },
+  "support": { "message": "Pidätkö tästä laajennuksesta?\nTue sitä ja muita\nprojektejani täällä! <3" }
 }

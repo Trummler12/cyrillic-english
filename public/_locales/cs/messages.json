@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "Ikona rozšíření na liště otevírá nastavení, například jazyky, další písma a požadovanou shodu hlásek. Může být skrytá za dílkem puzzle." },
   "welcomeReload": { "message": "Stránky otevřené už dříve je třeba jednou znovu načíst." },
   "welcomePrivate": { "message": "Vše probíhá v prohlížeči. Žádný text se nikam neposílá." },
-  "welcomeTry": { "message": "Vyzkoušet na Wikipedii" }
+  "welcomeTry": { "message": "Vyzkoušet na Wikipedii" },
+  "support": { "message": "Líbí se ti toto rozšíření?\nKlikni sem a podpoř ho\ni mé další projekty! <3" }
 }

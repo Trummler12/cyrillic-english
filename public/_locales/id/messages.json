@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "Ikon ekstensi di bilah alat membuka setelan, seperti bahasa, aksara lain, dan seberapa cocok bunyinya. Ikon itu mungkin tersembunyi di balik ikon puzzle." },
   "welcomeReload": { "message": "Halaman yang sudah terbuka sebelumnya harus dimuat ulang sekali." },
   "welcomePrivate": { "message": "Semuanya berjalan di browser. Tidak ada teks yang dikirim ke mana pun." },
-  "welcomeTry": { "message": "Coba di Wikipedia" }
+  "welcomeTry": { "message": "Coba di Wikipedia" },
+  "support": { "message": "Suka ekstensi ini?\nKlik di sini untuk mendukungnya\ndan proyek saya yang lain! <3" }
 }

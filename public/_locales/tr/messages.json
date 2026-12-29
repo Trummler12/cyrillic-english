@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "Araç çubuğundaki uzantı simgesi ayarları açar: diller, başka yazılar ve seslerin ne kadar uyması gerektiği. Yapboz parçasının arkasında gizli olabilir." },
   "welcomeReload": { "message": "Önceden açık olan sayfalar bir kez yenilenmelidir." },
   "welcomePrivate": { "message": "Her şey tarayıcıda çalışır. Hiçbir metin bir yere gönderilmez." },
-  "welcomeTry": { "message": "Vikipedi’de dene" }
+  "welcomeTry": { "message": "Vikipedi’de dene" },
+  "support": { "message": "Bu uzantıyı beğendin mi?\nOnu ve diğer projelerimi\ndesteklemek için tıkla! <3" }
 }

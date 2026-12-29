@@ -24,6 +24,14 @@ enabled.addEventListener('click', () => {
   save({ enabled: settings.enabled });
 });
 
+const support = byId<HTMLAnchorElement>('support');
+support.addEventListener('click', async (event) => {
+  // Left to the link itself, the page may open in a window of its own.
+  event.preventDefault();
+  await browser.tabs.create({ url: support.href });
+  window.close();
+});
+
 const hintsButton = byId('hints');
 hintsButton.title = translate('hints');
 hintsButton.ariaLabel = hintsButton.title;

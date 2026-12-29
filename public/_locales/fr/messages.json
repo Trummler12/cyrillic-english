@@ -188,5 +188,6 @@
   "welcomeToolbar": { "message": "L’icône de l’extension dans la barre d’outils ouvre les réglages, comme les langues, d’autres écritures et la précision des sons. Elle se cache peut-être derrière la pièce de puzzle." },
   "welcomeReload": { "message": "Les pages déjà ouvertes doivent être rechargées une fois." },
   "welcomePrivate": { "message": "Tout se passe dans le navigateur. Aucun texte n’est envoyé." },
-  "welcomeTry": { "message": "Essayer sur Wikipédia" }
+  "welcomeTry": { "message": "Essayer sur Wikipédia" },
+  "support": { "message": "Cette extension te plaît ?\nClique ici pour la soutenir,\nainsi que mes autres projets ! <3" }
 }

@@ -972,6 +972,21 @@ test('everything to click on is large enough at the text size of the browser', a
   expect(await tooClose(options)).toEqual([]);
 });
 
+test('the popup links to a way to support the project', async ({ context, extensionId }) => {
+  await context.route('https://ko-fi.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'Ko-fi' }));
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 380, height: 600 });
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.bringToFront();
+  await expect(popup.locator('#support-tip')).toBeHidden();
+  await popup.locator('#support').hover();
+  await expect(popup.locator('#support-tip')).toBeVisible();
+  await expect(popup.locator('#support-tip')).toBeInViewport({ ratio: 1 });
+  const opened = context.waitForEvent('page');
+  await popup.locator('#support').click();
+  await expect(await opened).toHaveURL('https://ko-fi.com/trummler');
+});
+
 test('controls in the popup react only to the pointer on themselves', async ({ context, extensionId }) => {
   const page = await context.newPage();
   await page.goto(PAGE);
