@@ -21,6 +21,8 @@ import { cyrillicRussian } from './cyrillic-russian.ts';
 import cyrillicRussianRarity from './rarity/cyrillic-russian.json' with { type: 'json' };
 import { cyrillicSerbian } from './cyrillic-serbian.ts';
 import cyrillicSerbianRarity from './rarity/cyrillic-serbian.json' with { type: 'json' };
+import { cyrillicTajik } from './cyrillic-tajik.ts';
+import cyrillicTajikRarity from './rarity/cyrillic-tajik.json' with { type: 'json' };
 import { cyrillicUkrainian } from './cyrillic-ukrainian.ts';
 import cyrillicUkrainianRarity from './rarity/cyrillic-ukrainian.json' with { type: 'json' };
 import { devanagariHindi } from './devanagari-hindi.ts';
@@ -64,6 +66,7 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'cyrillic-mongolian': cyrillicMongolian,
   'cyrillic-russian': cyrillicRussian,
   'cyrillic-serbian': cyrillicSerbian,
+  'cyrillic-tajik': cyrillicTajik,
   'cyrillic-ukrainian': cyrillicUkrainian,
   'devanagari-hindi': devanagariHindi,
   'georgian-mkhedruli': georgianMkhedruli,
@@ -93,7 +96,7 @@ function softBeforeE({ graphemes }: ScriptPack): Grapheme[] {
  * Those of English are in the packs, as names in English have them.
  */
 const GREEK_NAMES: Partial<Record<ScriptVariant, Readonly<Record<string, string>>>> = {
-  ...Object.fromEntries((['cyrillic-belarusian', 'cyrillic-kazakh', 'cyrillic-kyrgyz', 'cyrillic-mongolian', 'cyrillic-russian', 'cyrillic-ukrainian'] as const).map((variant) => [variant, { ð: 'd', θ: 'f' }])),
+  ...Object.fromEntries((['cyrillic-belarusian', 'cyrillic-kazakh', 'cyrillic-kyrgyz', 'cyrillic-mongolian', 'cyrillic-russian', 'cyrillic-tajik', 'cyrillic-ukrainian'] as const).map((variant) => [variant, { ð: 'd', θ: 'f' }])),
   ...Object.fromEntries((['cyrillic-bulgarian', 'cyrillic-macedonian', 'cyrillic-serbian', 'kana-hiragana', 'kana-katakana'] as const).map((variant) => [variant, { ð: 'd', θ: 't' }])),
   'armenian-eastern': { ð: 'd' }, 'georgian-mkhedruli': { ð: 'd' }, 'hangul-korean': { ð: 'd', θ: 't' },
 };
@@ -104,7 +107,7 @@ const asInNames = (variant: ScriptVariant): Grapheme[] => Object.entries(GREEK_N
 
 /** The soft k of Swedish as names have it: "Линчёпинг". In other scripts, it is the letter for sh, which it sounds like: "リンシェーピング". */
 const SWEDISH_K: Partial<Record<ScriptVariant, string>> = {
-  'cyrillic-belarusian': 'ч', 'cyrillic-kazakh': 'ч', 'cyrillic-kyrgyz': 'ч', 'cyrillic-macedonian': 'ч', 'cyrillic-mongolian': 'ч', 'cyrillic-russian': 'ч', 'cyrillic-serbian': 'ћ', 'cyrillic-ukrainian': 'ч',
+  'cyrillic-belarusian': 'ч', 'cyrillic-kazakh': 'ч', 'cyrillic-kyrgyz': 'ч', 'cyrillic-macedonian': 'ч', 'cyrillic-mongolian': 'ч', 'cyrillic-russian': 'ч', 'cyrillic-serbian': 'ћ', 'cyrillic-tajik': 'ч', 'cyrillic-ukrainian': 'ч',
   'armenian-eastern': 'չ', 'georgian-mkhedruli': 'ჩ',
 };
 const asSoftK = (variant: ScriptVariant): Grapheme[] => PACKS[variant].graphemes.filter(({ text }) => text === SWEDISH_K[variant]).map((one) => ({ ...one, sounds: 'ɕ' }));
@@ -144,6 +147,7 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'cyrillic-mongolian': values(cyrillicMongolianRarity),
   'cyrillic-russian': values(cyrillicRussianRarity),
   'cyrillic-serbian': values(cyrillicSerbianRarity),
+  'cyrillic-tajik': values(cyrillicTajikRarity),
   'cyrillic-ukrainian': values(cyrillicUkrainianRarity),
   'devanagari-hindi': values(devanagariHindiRarity),
   'georgian-mkhedruli': values(georgianMkhedruliRarity),

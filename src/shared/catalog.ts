@@ -39,6 +39,7 @@ const scripts = {
     'cyrillic-macedonian',
     'cyrillic-mongolian',
     'cyrillic-serbian',
+    'cyrillic-tajik',
     'cyrillic-ukrainian',
   ],
   devanagari: ['devanagari-hindi'],

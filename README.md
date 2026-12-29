@@ -8,7 +8,7 @@ This browser extension does that on the websites one visits anyway, and not only
 
 It does not teach Russian or any other language, as the words stay those of the page. Being able to _read_ is a solid foundation nonetheless: names, signs and many international words can be made out at once, and the letters are no longer in the way when learning the language itself.
 
-Seventeen scripts so far: Armenian, Bengali, Cyrillic (as in Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian, Kazakh, Kyrgyz or Mongolian), Devanagari (Hindi), Georgian, Greek, Gujarati, Gurmukhi (Punjabi), Hangul (Korean), Kana (Japanese), Kannada, Khmer, Lao, Malayalam, Sinhala, Telugu and Thai.
+Seventeen scripts so far: Armenian, Bengali, Cyrillic (as in Russian, Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian, Kazakh, Kyrgyz, Mongolian or Tajik), Devanagari (Hindi), Georgian, Greek, Gujarati, Gurmukhi (Punjabi), Hangul (Korean), Kana (Japanese), Kannada, Khmer, Lao, Malayalam, Sinhala, Telugu and Thai.
 
 Twenty-three languages can be respelled: Bulgarian, Catalan, Croatian, Czech, Dutch, English, Finnish, French, German, Greek, Hungarian, Indonesian, Italian, Norwegian, Polish, Portuguese, Romanian, Russian, Slovak, Spanish, Swedish, Turkish and Ukrainian. A page can mix them; each sentence is read in its own language.
 

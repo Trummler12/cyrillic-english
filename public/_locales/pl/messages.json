@@ -136,6 +136,7 @@
   "variant_cyrillic_mongolian": { "message": "Mongolski" },
   "variant_cyrillic_russian": { "message": "Rosyjski" },
   "variant_cyrillic_serbian": { "message": "Serbski" },
+  "variant_cyrillic_tajik": { "message": "Tadżycki" },
   "variant_cyrillic_ukrainian": { "message": "Ukraiński" },
   "variant_devanagari_hindi": { "message": "Hindi" },
   "variant_georgian_mkhedruli": { "message": "Mchedruli" },
