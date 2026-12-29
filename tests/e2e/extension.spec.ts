@@ -1068,6 +1068,11 @@ test('the introduction respells its example in the script that is picked', async
   await page.locator('input[value="greek"]').check();
   await expect.poll(stored).toEqual([{ id: 'greek', on: true, variant: 'greek-modern' }]);
 
+  // The example follows the minimum match that is set in the popup.
+  await expect.poll(() => words.count()).toBeGreaterThan(12);
+  await page.evaluate(() => chrome.storage.sync.set({ matches: { 'en-us/greek-modern': 95, 'en-gb/greek-modern': 95 } }));
+  await expect.poll(async () => { const count = await words.count(); return count > 0 && count < 12; }).toBe(true);
+
   // A picked script that is not among the first ones is not hidden.
   await page.evaluate(() => chrome.storage.sync.set({ scripts: [{ id: 'lao', on: true, variant: 'lao-standard' }] }));
   await page.reload();

@@ -182,7 +182,7 @@
   "resetDone": { "message": "Kaikki asetukset ovat taas alkuarvoissaan, ja suodatinluettelo on tyhjä." },
   "undone": { "message": "Aiemmat asetukset ovat taas voimassa." },
   "welcomePick": { "message": "Mitä kirjoitusta harjoitellaan?" },
-  "welcomeSample": { "message": "Uudet kirjaimet oppii parhaiten, kun niitä lukee joka päivä kielellä, jota jo osaa." },
+  "welcomeSample": { "message": "Uudet kirjaimet oppii parhaiten, kun niitä lukee joka päivä kielellä, jota jo osaa hyvin." },
   "welcomeHover": { "message": "Osoittimen vieminen muunnetun sanan päälle näyttää alkuperäisen ja ääntämyksen." },
   "welcomeToolbar": { "message": "Laajennuksen kuvake työkalupalkissa avaa asetukset, kuten kielet, muut kirjoitukset ja äänteiden vaaditun vastaavuuden. Se voi olla piilossa palapelin palan takana." },
   "welcomeReload": { "message": "Jo aiemmin avatut sivut on ladattava kerran uudelleen." },

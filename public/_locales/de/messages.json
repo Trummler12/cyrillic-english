@@ -182,7 +182,7 @@
   "resetDone": { "message": "Alle Einstellungen haben wieder ihre Startwerte, und die Liste der Filter ist leer." },
   "undone": { "message": "Die vorherigen Einstellungen sind wieder da." },
   "welcomePick": { "message": "Welche Schrift soll geübt werden?" },
-  "welcomeSample": { "message": "Neue Buchstaben lernt man am besten, wenn man sie jeden Tag liest, und dies auf Basis einer Sprache, die man bereits beherrscht." },
+  "welcomeSample": { "message": "Neue Buchstaben lernt man am besten, wenn man sie jeden Tag in einer Sprache übt, die man bereits beherrscht." },
   "welcomeHover": { "message": "Der Mauszeiger auf einem umgeschriebenen Wort zeigt das Original und seine Aussprache." },
   "welcomeToolbar": { "message": "Das Symbol der Erweiterung in der Symbolleiste öffnet die Einstellungen, etwa für Sprachen, weitere Schriften und die nötige Übereinstimmung der Laute. Vielleicht ist es hinter dem Puzzleteil versteckt." },
   "welcomeReload": { "message": "Seiten, die schon vorher offen waren, müssen einmal neu geladen werden." },

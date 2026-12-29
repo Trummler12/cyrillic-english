@@ -19,6 +19,7 @@ import { unfold } from '../../src/ui/unfold.ts';
 localize();
 const sample = byId('sample');
 const settings = await loadSettings();
+let { matches } = settings;
 // The texts are in English where the language of the browser is not on offer.
 const [own] = defaultLanguages(browser.i18n.getUILanguage());
 const english = defaultLanguages('en').at(-1)!;
@@ -37,7 +38,7 @@ async function respell(script: ScriptChoice): Promise<void> {
   const turn = ++latest;
   // A text that is in this script already would stay as it is.
   const language = startsPaired(own!.id, script.id) ? own! : english;
-  const wanted = wantedOf({ languages: [{ ...language, on: true }], scripts: [{ ...script, on: true }], matches: {}, pairs: {} });
+  const wanted = wantedOf({ languages: [{ ...language, on: true }], scripts: [{ ...script, on: true }], matches, pairs: {} });
   const spell = await loadSpelling(wanted, lettersOf);
   if (turn !== latest) return;
   respeller?.stop();
@@ -145,8 +146,12 @@ onSettingsChanged(async () => {
   const stored = await loadSettings();
   if (own !== saving) return;
   offer(stored);
+  const moved = JSON.stringify(stored.matches) !== JSON.stringify(matches);
+  matches = stored.matches;
   const [only] = known(stored.scripts, SCRIPTS);
   if (stored.scripts.length === 1 && only && textOf(only) !== textOf(current)) await show(only);
+  // Only the sample, so that a slider in use stays in place.
+  else if (moved) await respell(current);
 });
 byId<HTMLAnchorElement>('try').href = `https://${own!.id}.wikipedia.org/`;
 await show(current);
