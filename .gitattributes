@@ -6,3 +6,4 @@ public/sample/*.tsv linguist-generated
 public/sample/levels/*.tsv linguist-generated
 src/engine/packs/rarity/*.json linguist-generated
 docs/contributing/coverage.md linguist-generated
+docs/contributing/names.md linguist-generated
