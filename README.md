@@ -1,6 +1,12 @@
 # Cyrillic English
 
-A browser extension for learning to read other scripts, such as Cyrillic or Greek: it respells words on web pages by their sound, so the English "large" shows up as "лардж" and "this" as "δις". Words that the script cannot express well stay as they are and give context to guess from.
+**Cyrillic English (Сарилик Инглиш)** is the idea of respelling English words with the letters of the Cyrillic alphabet: "large" becomes "лардж", and "simple" becomes "симпал".
+
+The words are known already, so new letters can be read from the first minute, without lists to memorise. Only words that the script can express closely enough are respelled, which means that every letter is met with a sound it really stands for. The other words stay as they are, and give context to guess from. There is hardly an easier way to learn to read Cyrillic.
+
+This browser extension does that on the websites one visits anyway, and not only with English and Cyrillic: it knows twenty languages and seventeen scripts, with local variants such as Ukrainian or Serbian Cyrillic.
+
+It does not teach Russian or any other language, as the words stay those of the page. Being able to _read_ is a solid foundation nonetheless: names, signs and many international words can be made out at once, and the letters are no longer in the way when learning the language itself.
 
 Seventeen scripts so far: Armenian, Bengali, Cyrillic (as in Russian, Ukrainian, Bulgarian, Serbian, Macedonian, Kazakh, Kyrgyz or Mongolian), Devanagari (Hindi), Georgian, Greek, Gujarati, Gurmukhi (Punjabi), Hangul (Korean), Kana (Japanese), Kannada, Khmer, Lao, Malayalam, Sinhala, Telugu and Thai.
 

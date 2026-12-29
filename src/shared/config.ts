@@ -38,6 +38,9 @@ export const STRONGEST_TINT = 50;
  */
 export const DARK_TEXT_BOOST = 1.5;
 
+/** Scripts that the introduction shows before the others: those that players of GeoGuessr come across most. */
+export const SHOWN_FIRST = ['cyrillic', 'greek', 'kana', 'hangul', 'thai', 'devanagari'] as const;
+
 /** A menu with more entries than this is folded, and how many it shows then. */
 export const FOLD_ABOVE = 4;
 export const SHOWN_WHEN_FOLDED = 3;
