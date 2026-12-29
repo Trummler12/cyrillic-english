@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { defaultLanguages, defaultMatchOf, isPaired, known, LANGUAGES, lookalikeOf, matchOf, newScript, SCRIPTS, startsPaired, withMatch, withPair } from '../../src/shared/catalog.ts';
 
 test.each([
-  ['en-US', 'en-us'], ['en', 'en-us'], ['en-CA', 'en-us'], ['en-GB', 'en-gb'], ['en-AU', 'en-gb'],
+  ['en-US', 'en-us'], ['en', 'en-us'], ['en-CA', 'en-us'], ['en-GB', 'en-gb'], ['en-AU', 'en-au'], ['en-NZ', 'en-nz'], ['en-IE', 'en-gb'],
   // Not on offer yet, or never.
   ['da-DK', 'en-us'], ['constructor', 'en-us'],
 ])('a system in %s starts with %s', (system, variant) => {

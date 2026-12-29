@@ -4,6 +4,7 @@
 |---|---|---|
 | `public/dict/en-us.tsv` | [CMUdict](https://github.com/cmusphinx/cmudict) | BSD 2-Clause |
 | `public/dict/en-gb.tsv` | [Britfone](https://github.com/JoseLlarena/Britfone); words it lacks are from the [English Wiktionary](https://en.wiktionary.org), as extracted by [kaikki.org](https://kaikki.org/dictionary/), or derived from CMUdict | MIT, CC BY-SA 4.0, BSD 2-Clause |
+| `public/dict/en-au.tsv`, `en-nz.tsv`, `en-sct.tsv` | Derived from the two above; words that the English Wiktionary has in the accent are from there | MIT, CC BY-SA 4.0, BSD 2-Clause |
 | `public/dict/de-de.tsv` | [German Wiktionary](https://de.wiktionary.org), as extracted by [german-ipa-dict](https://github.com/devio-at/german-ipa-dict); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
 | All others in `public/dict/` | [English Wiktionary](https://en.wiktionary.org), as extracted by [kaikki.org](https://kaikki.org/dictionary/); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
 | `public/sample/*.tsv` | Words of [Wikipedia](https://dumps.wikimedia.org/other/cirrus_search_index/) articles with the pronunciations from above | CC BY-SA 4.0 |
@@ -36,6 +37,20 @@ Britfone has 15,000 words. For the other 109,000, the first of these that is the
 | Rules that derive it from American, for all others | | |
 
 About 10,500 words differ from what the rules make of them. The rules cannot know where British has a long vowel ("bath"), a weak i ("carpet") or another word altogether ("lieutenant"). Words with several American pronunciations are still derived, as the readings of a homograph have to come from one source. So are words of up to three letters, as those are often abbreviations in Wiktionary.
+
+## Australian, New Zealand and Scottish English
+
+No free dictionary has these accents, and Wiktionary has only a few thousand words of each. But their vowels differ from British ones in the same way in nearly all words, so `scripts/dict/en-accents.ts` has a table for each. Scottish also needs the r of American, and the spelling for the vowel before it, as "bird", "heard" and "word" do not rhyme there. Compared with the words that Wiktionary has:
+
+| Accent | Words compared | Right by the table | The same in British |
+|---|---|---|---|
+| Australian | 4020 | 82.9 % | 19.8 % |
+| New Zealand | 2738 | 87.9 % | 9.3 % |
+| Scottish | 1652 | 90.7 % | 4.5 % |
+
+Where Wiktionary has a word, it is taken from there, and so are its forms: "loch" keeps its last sound in Scottish. Most of the words that differ have another weak vowel, on which authors do not agree. The notations of diphthongs are evened out: the one of "go" is /əw/ in Australia, /ɐw/ in New Zealand and /o/ in Scotland.
+
+All of these are the broad accents that dictionaries describe. Speakers differ, above all in Scotland, where the end of "happy" is an /e/ for some and an /i/ for others.
 
 ## German
 

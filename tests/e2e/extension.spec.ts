@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { type BrowserContext, chromium, expect, type Page, test as base } from '@playwright/test';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
-import { type Dialect, defaultMatchOf, SCRIPTS, type ScriptVariant } from '../../src/shared/catalog.ts';
+import { type Dialect, defaultMatchOf, LANGUAGES, SCRIPTS, type ScriptVariant } from '../../src/shared/catalog.ts';
 import { tooClose } from './targets.ts';
 
 // The clipboard API needs a secure origin, which plain http only is on localhost.
@@ -325,7 +325,7 @@ test('languages and scripts on offer show their own names', async ({ context, ex
   await popup.locator('#languages .add').click();
   await expect(offer('#languages', 'de').locator('span')).toHaveText(['German', 'Deutsch']);
   // The same name twice would say nothing. The number of variants shows where there is a choice.
-  await expect(offer('#languages', 'en').locator('span')).toHaveText(['English (2)']);
+  await expect(offer('#languages', 'en').locator('span')).toHaveText([`English (${LANGUAGES.en!.length})`]);
   await expect(offer('#scripts', 'cyrillic').locator('span')).toHaveText([`Cyrillic (${SCRIPTS.cyrillic!.length})`, 'Кириллица']);
 });
 
