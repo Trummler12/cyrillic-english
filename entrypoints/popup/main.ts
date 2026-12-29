@@ -24,8 +24,13 @@ enabled.addEventListener('click', () => {
   save({ enabled: settings.enabled });
 });
 
-// Some browsers leave the popup open, in front of the new tab.
-byId('support').addEventListener('click', () => setTimeout(() => window.close()));
+const support = byId<HTMLAnchorElement>('support');
+support.addEventListener('click', async (event) => {
+  // Left to the link itself, the page may open in a window of its own.
+  event.preventDefault();
+  await browser.tabs.create({ url: support.href });
+  window.close();
+});
 
 const hintsButton = byId('hints');
 hintsButton.title = translate('hints');

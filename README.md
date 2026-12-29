@@ -29,6 +29,6 @@ If you like it, you can [support its development on Ko-fi](https://ko-fi.com/tru
 
 **Status:** proof of concept, not in the browser stores yet. More scripts are planned. See [development](docs/contributing/development.md) for how to try it.
 
-Further reading: [architecture](docs/contributing/architecture.md), [pronunciation data](docs/contributing/pronunciation-data.md).
+Further reading: [privacy policy](docs/privacy.md), [architecture](docs/contributing/architecture.md), [pronunciation data](docs/contributing/pronunciation-data.md).
 
 **Licence:** [MIT](LICENSE) for the code. The [dictionaries](public/dict/LICENSES.txt) and [word samples](public/sample/LICENSE.txt) have licences of their own, and the cup in `public/icon/ko-fi.png` belongs to Ko-fi.
