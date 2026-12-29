@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { ALL_LETTERS, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
 
 // Mongolian writes long vowels twice, as in "Улаанбаатар", and tells the u of "good" (у) from the one of "food" (үү).
 // Like the pack for Kazakh, this one goes by the sounds of the letters, not by loanwords taken over from Russian.
@@ -72,6 +72,7 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicMongolian: ScriptPack = {
   lang: 'mn-Cyrl',
+  follows: ALL_LETTERS,
   graphemes: [
     ...graphemes.map((one) => (/^[эи]$/.test(one.text) ? { ...one, leaves: AFTER_FRONT } : one)).map((one) => (/^[аоэиүө]/.test(one.text) ? { ...one, notAfter: [after(one.text[0]!), ...(one.text[0] === 'э' ? [AFTER_J] : [])] } : one)),
     ...['ɛ', 'e', 'ɘ'].map((sounds): Grapheme => ({ text: 'э', sounds, after: [AFTER_J], penalty: 0.2 })),

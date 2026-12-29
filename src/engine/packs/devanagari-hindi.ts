@@ -53,10 +53,10 @@ const graphemes: Grapheme[] = [
   ...vowel('उ', 'ु', 'ʊ', { full: true, notAtEnd: true }),
   ...vowel('ऊ', 'ू', 'u', { full: true }),
   ...vowel('ए', 'े', 'ɛ', { full: true }),
-  ...vowel('ए', 'े', 'e j'),
+  ...vowel('ए', 'े', 'e j', { only: ['en'] }),
   ...vowel('ऐ', 'ै', 'æ', { full: true }),
   ...vowel('ओ', 'ो', 'o', { full: true, notAfter: [AFTER_I] }),
-  ...vowel('ओ', 'ो', 'o w', { notAfter: [AFTER_I] }),
+  ...vowel('ओ', 'ो', 'o w', { only: ['en', 'pt'], notAfter: [AFTER_I] }),
   // Made for English words, as in "ऑफ़िस" and "कॉफ़ी".
   ...vowel('ऑ', 'ॉ', 'ɔ', { full: true }),
 
@@ -90,6 +90,7 @@ const graphemes: Grapheme[] = [
 
 export const devanagariHindi: ScriptPack = {
   lang: 'hi',
+  follows: ['e', 'i', 'ir', 'i$'],
   doubled: 'single',
   graphemes,
   distinct: true,

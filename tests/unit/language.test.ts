@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { withoutWritten } from '../../src/engine/phonemes.ts';
 import { type Dictionary, lookUp as lookUpIn, parseDictionary } from '../../src/lang/dictionary.ts';
 import { judgeBlock, judgeSentence } from '../../src/lang/detect.ts';
 import { homographWords, isResolvable, pickPronunciation } from '../../src/lang/en/homographs.ts';
@@ -7,7 +8,8 @@ import { isShortened } from '../../src/lang/en/index.ts';
 import { RULES } from '../../src/lang/rules.ts';
 import { findWords, isAcronym } from '../../src/lang/words.ts';
 
-const lookUp = (dict: Dictionary, word: string) => lookUpIn(dict, word, RULES.en);
+/** The letters of weak vowels have tests of their own. */
+const lookUp = (dict: Dictionary, word: string) => lookUpIn(dict, word, RULES.en)?.map(withoutWritten) ?? null;
 const load = (id: string) => parseDictionary(readFileSync(new URL(`../../public/dict/${id}.tsv`, import.meta.url), 'utf8'));
 const us = load('en-us');
 const gb = load('en-gb');

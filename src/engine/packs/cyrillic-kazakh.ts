@@ -1,4 +1,4 @@
-import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { ALL_LETTERS, type Grapheme, type Position, type ScriptPack } from '../script-pack.ts';
 
 // Kazakh takes most loanwords over from Russian, with their Russian spelling. This pack goes by the sounds of its own
 // letters instead. Several of them fit English better than any Russian letter: ә, ң, һ, і, ұ and ы.
@@ -81,5 +81,6 @@ const graphemes: Grapheme[] = [
 
 export const cyrillicKazakh: ScriptPack = {
   lang: 'kk-Cyrl',
+  follows: ALL_LETTERS,
   graphemes,
 };

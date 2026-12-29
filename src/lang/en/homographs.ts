@@ -1,4 +1,4 @@
-import { isVowel, parseIpa, stripStress } from '../../engine/phonemes.ts';
+import { isVowel, parseIpa, stripStress, withoutWritten } from '../../engine/phonemes.ts';
 import type { Context } from '../rules.ts';
 
 /** Tells the pronunciations of one word apart by a sound or by stress. */
@@ -225,7 +225,7 @@ const HALVES = /(?<=[æɑʌəɐ]) (?=[jw](?: |$))(?!. [ˈˌ]?[aeiouæɑɒɔəɛ�
 const isSyllable = (phoneme: string): boolean => isVowel(phoneme) || /[æɑʌəɐ][jw]$/.test(phoneme);
 
 export function matches(ipa: string, sound: Sound): boolean {
-  const phonemes = parseIpa(ipa.replaceAll(HALVES, ''));
+  const phonemes = parseIpa(withoutWritten(ipa).replaceAll(HALVES, ''));
   const plain = phonemes.map(stripStress);
   // Those without an r add a schwa where it was.
   const same = (p: string, wanted: string): boolean =>
@@ -237,7 +237,7 @@ export function matches(ipa: string, sound: Sound): boolean {
     const main = vowels.findIndex((v) => v.startsWith('ˈ'));
     return sound.stress === 'first' ? main === 0 : main > 0;
   }
-  if ('like' in sound) return sound.like.test(ipa);
+  if ('like' in sound) return sound.like.test(withoutWritten(ipa));
   if ('without' in sound) return !plain.some((p) => same(p, sound.without));
   const wanted = 'last' in sound ? sound.last : sound.lastNot;
   const pool = isVowel(wanted) ? plain.filter(isSyllable) : plain;

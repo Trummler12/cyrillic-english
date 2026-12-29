@@ -63,12 +63,12 @@ const graphemes: Grapheme[] = [
     ...vowel('එ', 'ෙ', sounds, { ...FULL, length: 'short', notAtEnd: true }), ...vowel('ඒ', 'ේ', sounds, { ...FULL, length: 'long' }),
     ...vowel('ඒ', 'ේ', sounds, { ...FULL, length: 'short', atEnd: true }),
   ]),
-  ...vowel('ඒ', 'ේ', 'e j', { leaves: AFTER_I }),
+  ...vowel('ඒ', 'ේ', 'e j', { only: ['en'], leaves: AFTER_I }),
   ...['o', 'ɔ'].flatMap((sounds) => [
     ...vowel('ඔ', 'ො', sounds, { ...ROUND, length: 'short', notAtEnd: true }), ...vowel('ඕ', 'ෝ', sounds, { ...ROUND, length: 'long' }),
     ...vowel('ඕ', 'ෝ', sounds, { ...ROUND, length: 'short', atEnd: true }),
   ]),
-  ...vowel('ඕ', 'ෝ', 'o w', { leaves: AFTER_U }),
+  ...vowel('ඕ', 'ෝ', 'o w', { only: ['en', 'pt'], leaves: AFTER_U }),
 
   // As in "යෝර්ක්" and "ෆයර්", but "ටයිම්" and "බොයි"; and "මිලියන්".
   { text: 'ය', sounds: 'j', after: ['start', VOWEL, AFTER_I, AFTER_U], leaves: GLIDE, notAtEnd: true },
@@ -79,8 +79,8 @@ const graphemes: Grapheme[] = [
   // As in "නෙට්වර්ක්" and "පවර්", but "හවුස්" and "නව්".
   { text: 'ව', sounds: 'w', after: ['start', VOWEL, AFTER_I, AFTER_W], leaves: GLIDE, notAtEnd: true },
   { text: `${NO_VOWEL}ව`, sounds: 'w', after: [BARE, BARE_STOP], leaves: GLIDE, notAtEnd: true },
-  { text: 'වු', sounds: 'w', after: [VOWEL, AFTER_I], leaves: AFTER_W, notAtEnd: true, penalty: 0.01 },
-  { text: `ව${NO_VOWEL}`, sounds: 'w', after: [VOWEL, AFTER_I], leaves: AFTER_W, atEnd: true },
+  { text: 'වු', sounds: 'w', after: [VOWEL, AFTER_I, AFTER_U], leaves: AFTER_W, notAtEnd: true, penalty: 0.01 },
+  { text: `ව${NO_VOWEL}`, sounds: 'w', after: [VOWEL, AFTER_I, AFTER_U], leaves: AFTER_W, atEnd: true },
 
   // For ü and ö, as in "මියුනික්".
   ...['y', 'j y'].flatMap((sounds): Grapheme[] => [

@@ -26,7 +26,7 @@ it('spells nearly every word letter by letter', () => {
 }, 120_000);
 
 it('has the same order in words from other languages', () => {
-  expect(speakerOf('ru-ru').spell('cyrillic-serbian', 'крайней')).toBe('крајниј');
+  expect(speakerOf('ru-ru').spell('cyrillic-serbian', 'крайней')).toBe('крајнеј');
 });
 
 it('keeps a letter that is there three times', () => expect(spell('cyrillic-serbian', 'sssr')).toBe('ссср'));

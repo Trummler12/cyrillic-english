@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { australian, newZealand, scottish } from '../../scripts/dict/en-accents.ts';
 import { likeItsBase, readBritish } from '../../scripts/dict/en-wiktionary.ts';
+import { withoutWritten } from '../../src/engine/phonemes.ts';
 import { packFor } from '../../src/engine/packs/index.ts';
 import { createTransliterator } from '../../src/engine/transliterate.ts';
 import { homographWords, matches, type Sound, soundsOf } from '../../src/lang/en/homographs.ts';
@@ -85,7 +86,7 @@ describe('other accents', () => {
   it('leaves slips of authors and weak forms to the table', () => {
     expect(['ankle', 'choose', 'there'].map((word) => read('en-au').get(word))).toEqual(['ˈæ ŋ k ə l', 'tʃ ˈʉː z', 'ð ˈeː']);
     expect(['peer', 'choose'].map((word) => read('en-nz').get(word))).toEqual(['p ˈɪə', 'tʃ ˈʉː z']);
-    expect(['caring', 'action', 'loch'].map((word) => read('en-sct').get(word))).toEqual(['k ˈe ɹ ɪ ŋ', 'ˈa k ʃ ə n', 'l ˈɔ x']);
+    expect(['caring', 'action', 'loch'].map((word) => withoutWritten(read('en-sct').get(word)!))).toEqual(['k ˈe ɹ ɪ ŋ', 'ˈa k ʃ ə n', 'l ˈɔ x']);
   });
   it.each(['cyrillic-russian', 'cyrillic-serbian', 'cyrillic-bulgarian', 'georgian-mkhedruli'] as const)('hears an u in "do" and "shoe" in %s', (script) => {
     const [ours, usual] = (['en-au', 'en-us'] as const).map((dialect) => createTransliterator(packFor(script, dialect)));
@@ -104,5 +105,5 @@ describe('other accents', () => {
 
 it('gives British English its own pronunciation of words that Britfone lacks', () => {
   const dict = parseDictionary(readFileSync(new URL('../../public/dict/en-gb.tsv', import.meta.url), 'utf8'));
-  expect(['cyrillic', 'baths', 'carpentry', 'goethe'].map((word) => dict.get(word))).toEqual(['s ɪ ɹ ˈɪ l ɪ k', 'b ˈɑː θ s', 'k ˈɑː p ɪ n t ɹ i', 'ɡ ˈɜː t ə']);
+  expect(['cyrillic', 'baths', 'carpentry', 'goethe'].map((word) => withoutWritten(dict.get(word)!))).toEqual(['s ɪ ɹ ˈɪ l ɪ k', 'b ˈɑː θ s', 'k ˈɑː p ɪ n t ɹ i', 'ɡ ˈɜː t ə']);
 });

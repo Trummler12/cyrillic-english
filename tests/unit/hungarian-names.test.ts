@@ -5,7 +5,7 @@ import { speakerOf } from './speaker.ts';
 const { say, spell } = speakerOf('hu-hu');
 
 it('names that every text about the country has', () => {
-  expect(spell('cyrillic-russian', 'debrecen balaton bartók')).toBe('дэбрэцен балатон барток');
+  expect(spell('cyrillic-russian', 'debrecen balaton bartók')).toBe('дебрецен балатон барток');
   expect(say('győr petőfi')).toBe('ɟˈøːr pˈɛtøːfi');
 });
 

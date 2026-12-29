@@ -23,7 +23,7 @@ export function stripStress(phoneme: string): string {
 }
 
 export function isVowel(phoneme: string): boolean {
-  return VOWELS.has(stripStress(phoneme).normalize('NFD'));
+  return VOWELS.has(withoutWritten(stripStress(phoneme)).normalize('NFD'));
 }
 
 export function isPhoneme(phoneme: string): boolean {
@@ -31,7 +31,10 @@ export function isPhoneme(phoneme: string): boolean {
   return isVowel(phoneme) || CONSONANTS.has(phoneme.replace('ː', ''));
 }
 
-/** Splits a dictionary pronunciation such as "l ˈɛ d" into its phonemes. */
+/** Takes off the written letters that dictionaries add to weak vowels, as in "ə/e". */
+export const withoutWritten = (ipa: string): string => ipa.replace(/\/[a-z]/g, '');
+
+/** Splits a dictionary pronunciation such as "l ˈɛ d" into its phonemes. Those of weak vowels keep their written letters. */
 export function parseIpa(ipa: string): string[] {
   return ipa.split(' ');
 }
@@ -39,5 +42,5 @@ export function parseIpa(ipa: string): string[] {
 /** Joins phonemes for display, and several pronunciations, which "|" divides. The mark stays on the vowel, as no syllable data exists. */
 export function formatIpa(ipa: string): string {
   // German dictionaries write its weak e as ə, although it is not the English sound.
-  return ipa.split('|').map((one) => `/${one.replaceAll(' ', '').replaceAll('ɘ', 'ə')}/`).join(' ');
+  return withoutWritten(ipa).split('|').map((one) => `/${one.replaceAll(' ', '').replaceAll('ɘ', 'ə')}/`).join(' ');
 }

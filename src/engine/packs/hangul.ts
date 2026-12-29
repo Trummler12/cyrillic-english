@@ -131,9 +131,9 @@ const vowels: Grapheme[] = [
   ...vowel('ᅵ에', 'j ɘ', 0.06, FIRSTS), ...vowel('이에', 'j ɘ', 0.06, OPEN), ...vowel('우에', 'w ɘ', 0.06, OPEN),
   // The one of "boat" is a plain ㅗ: "보트".
   ...['o w', 'ɞ w'].flatMap((sounds): Grapheme[] => [
-    { text: 'ᅩ', sounds, after: [...PLAIN, FIRST_S], leaves: LONG, penalty: 0.05 },
-    { text: 'ᅭ', sounds, after: [FIRST_SH], leaves: LONG, penalty: 0.05 },
-    { text: '오', sounds, after: BEFORE_VOWEL, leaves: LONG, penalty: 0.05 },
+    { text: 'ᅩ', sounds, after: [...PLAIN, FIRST_S], leaves: LONG, penalty: 0.05, only: ['en', 'pt'] },
+    { text: 'ᅭ', sounds, after: [FIRST_SH], leaves: LONG, penalty: 0.05, only: ['en', 'pt'] },
+    { text: '오', sounds, after: BEFORE_VOWEL, leaves: LONG, penalty: 0.05, only: ['en', 'pt'] },
   ]),
   // The "-er" of German after a vowel: "비어" for "Bier".
   { text: '어', sounds: 'ɐ', after: OPEN, leaves: LONG, penalty: 0.04 },
@@ -178,6 +178,7 @@ const rolledR = ['ɾ', 'r'].map((sounds): Grapheme => ({ text: '르'.normalize('
 
 export const hangulKorean: ScriptPack = {
   lang: 'ko',
+  follows: ['a$', 'e', 'i', 'ir', 'i$'],
   doubled: 'nasals',
   distinct: true,
   example: '가나다',

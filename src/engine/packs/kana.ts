@@ -200,9 +200,12 @@ const malay: readonly Grapheme[] = [...schwas, { text: 'ン', sounds: 'ŋ', atEn
 
 const additions: ScriptPack['additions'] = { es: fullU, fr: [...schwas, ...oi], hu: gy, id: malay, it: fullU, pt: fullU };
 
-export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', graphemes, distinct: true, additions };
+const follows: ScriptPack['follows'] = ['e', 'i', 'ir', 'i$', 'o', 'or'];
+
+export const kanaKatakana: ScriptPack = { lang: 'ja-Kana', follows, graphemes, distinct: true, additions };
 export const kanaHiragana: ScriptPack = {
   lang: 'ja-Hira',
+  follows,
   distinct: true,
   graphemes: graphemes.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) })),
   additions: Object.fromEntries(Object.entries(additions).map(([language, more]) => [language, more.map((grapheme) => ({ ...grapheme, text: inHiragana(grapheme.text) }))])),

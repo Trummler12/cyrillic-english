@@ -29,6 +29,6 @@ describe('the scripts for a page', () => {
     const lettersOf = createLetterStore(ask);
     await expect(lettersOf('cyrillic-russian', 'en-us')).rejects.toThrow('No answer');
     await expect(lettersOf('cyrillic-russian', 'en-us')).rejects.toThrow('did not load');
-    expect((await lettersOf('cyrillic-russian', 'en-us')).speller()('b ˈæ ŋ k')!.text).toBe('бэнк');
+    expect((await lettersOf('cyrillic-russian', 'en-us')).speller()('b ˈæ ŋ k')!.text).toBe('бенк');
   });
 });

@@ -85,10 +85,10 @@ const withR = (vowel: typeof one, text: string, sounds: readonly string[], limit
 const vowels: Grapheme[] = [
   ...one('ា', 'a', SHORT, { length: 'short' }), ...one('ា', 'a', OPEN, { length: 'short', penalty: 0.01 }), ...one('ា', 'a', OPEN, { length: 'long' }),
   ...one('ា', 'ʌ', SHORT, { penalty: 0.15 }), ...one('ា', 'ʌ', OPEN, { penalty: 0.16 }),
-  ...one('ែ', 'æ', OPEN, { penalty: 0.05 }), ...two('ែ', 'ɛ'), ...one('េ', 'e'), ...one('េ', 'e j', OPEN, GLIDE),
+  ...one('ែ', 'æ', OPEN, { penalty: 0.05 }), ...two('ែ', 'ɛ'), ...one('េ', 'e'), ...one('េ', 'e j', OPEN, { ...GLIDE, only: ['en'] }),
   ...two('ិ', 'ɪ', NEEDS), ...two('ី', 'ɪ', OPEN, { penalty: 0.01 }), ...two('ី', 'i'),
   ...two('ុ', 'ʊ', NEEDS), ...two('ូ', 'ʊ', OPEN, { penalty: 0.01 }), ...two('ូ', 'u'),
-  ...one('ូ', 'o'), ...one('ូ', 'o w', OPEN, GLIDE), ...one('ូ', 'ɞ w', OPEN, { ...GLIDE, penalty: 0.1 }),
+  ...one('ូ', 'o'), ...one('ូ', 'o w', OPEN, { ...GLIDE, only: ['en', 'pt'] }), ...one('ូ', 'ɞ w', OPEN, { ...GLIDE, penalty: 0.1 }),
   // The vowel that a consonant of the first series has by itself: "ហត់". At the end of a syllable, it could be taken for the last consonant of the one before.
   ...one('', 'ɔ', SHORT, { length: 'short' }), ...one('', 'ɔ', NEEDS, { length: 'long' }), ...one('ោ', 'ɔ', OPEN, { penalty: 0.1 }),
   // As in "កាណាដា". British has the same sound for "-er".

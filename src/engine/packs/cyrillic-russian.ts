@@ -1,8 +1,10 @@
-import { type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
+import { ALL_LETTERS, ENGLISH_TH, type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 /** After й, where an э would only spell out what е says by itself. */
 const AFTER_J: Position = '~after-j';
-const APART: Position[] = ['start', 'vowel', AFTER_J];
+/** After и, the j of an е is heard anyway: "диета", "медиа" and "Даниел". */
+const AFTER_I: Position = '~after-i';
+const APART: Position[] = ['start', 'vowel', AFTER_J, AFTER_I];
 // Consonants that are hard or soft depending on the next letter.
 const PAIRED: Position[] = ['consonant'];
 const ANY_CONSONANT: Position[] = [...PAIRED, 'hard', 'soft'];
@@ -12,6 +14,7 @@ const graphemes: Grapheme[] = [
   { text: 'б', sounds: 'b' },
   { text: 'т', sounds: 't' },
   { text: 'д', sounds: 'd' },
+  ...ENGLISH_TH,
   { text: 'к', sounds: 'k' },
   { text: 'г', sounds: 'ɡ' },
   { text: 'ф', sounds: 'f' },
@@ -40,20 +43,26 @@ const graphemes: Grapheme[] = [
   { text: 'а', sounds: 'a' },
   // The one of French is an е, as in "Рено".
   { text: 'а', sounds: 'ə', unstressed: true, except: ['fr', 'id'] },
-  { text: 'э', sounds: 'ɛ', after: [...APART, ...PAIRED] },
-  { text: 'эй', sounds: 'e j', after: [...APART, ...PAIRED] },
+  { text: 'э', sounds: 'ɛ', after: APART },
+  { text: 'эй', sounds: 'e j', after: APART },
+  // After a consonant, loanwords have an е even where it stays hard, as in "тест" and "интернет". An э there is rare.
+  ...['ɛ', 'e'].map((sounds): Grapheme => ({ text: 'е', sounds, after: PAIRED, penalty: 0.05 })),
+  { text: 'ей', sounds: 'e j', after: PAIRED, penalty: 0.05 },
+  { text: 'э', sounds: 'ɛ', after: PAIRED, penalty: 0.15 },
+  { text: 'эй', sounds: 'e j', after: PAIRED, penalty: 0.15 },
   // Loanwords spell a foreign i with и, so ы is the last to win for being rare.
   { text: 'ы', sounds: 'ɨ', after: PAIRED, penalty: 0.1 },
   // Between o and ɔ. As a close o, it would be as far from the vowel of the British "not" as а is.
   { text: 'о', sounds: 'o̞' },
   { text: 'у', sounds: 'u' },
-  { text: 'и', sounds: 'i', after: [...APART, 'soft'] },
+  { text: 'и', sounds: 'i', after: [...APART, 'soft'], leaves: AFTER_I },
+  ...['ɛ', 'e'].map((sounds): Grapheme => ({ text: 'е', sounds, after: [AFTER_I], penalty: 0.02 })),
 
   // Russian has no ɜ; without a consonant to soften, names such as "Эрл" (Earl) use э.
   { text: 'э', sounds: 'ɜ', after: ['start'], penalty: 0.2 },
 
   // These soften the consonant before them.
-  { text: 'и', sounds: 'i', after: PAIRED, softens: true },
+  { text: 'и', sounds: 'i', after: PAIRED, softens: true, leaves: AFTER_I },
   { text: 'е', sounds: 'e', after: PAIRED, softens: true },
   { text: 'ё', sounds: 'ɵ', after: PAIRED, softens: true },
   { text: 'ю', sounds: 'u', after: PAIRED, softens: true },
@@ -68,7 +77,7 @@ const graphemes: Grapheme[] = [
   { text: 'е', sounds: 'ɘ', after: [...PAIRED, 'soft', 'hard'], unstressed: true, penalty: 0.15 },
   { text: 'э', sounds: 'ɘ', after: APART, unstressed: true, penalty: 0.15 },
   // After a consonant that is soft in the source as well, no other letter would do.
-  ...Object.entries({ 'ʲ ɛ': 'е', 'ʲ o': 'ё', 'ʲ ɔ': 'ё' }).map(([sounds, text]): Grapheme => ({ text, sounds, after: PAIRED })),
+  ...Object.entries({ 'ʲ ɛ': 'е', 'ʲ e': 'е', 'ʲ o': 'ё', 'ʲ ɔ': 'ё' }).map(([sounds, text]): Grapheme => ({ text, sounds, after: PAIRED })),
   // As in "сеньор" and "каньон".
   ...['ʝ o', 'ʝ ɔ'].map((sounds): Grapheme => ({ text: 'ьо', sounds, after: PAIRED })),
   // As in the Turkish "Йылмаз".
@@ -78,16 +87,16 @@ const graphemes: Grapheme[] = [
   { text: 'е', sounds: 'ɛ', after: ['soft'] },
   { text: 'ё', sounds: 'ɵ', after: ['soft'] },
   // ш, ж and ц are always hard, so и and е are read like ы and э, and ё comes close to о.
-  { text: 'и', sounds: 'ɨ', after: ['hard'] },
+  { text: 'и', sounds: 'ɨ', after: ['hard'], leaves: AFTER_I },
   // Readers still know и there for a foreign i, from loanwords such as "суши".
-  { text: 'и', sounds: 'i', after: ['hard'], penalty: 0.1 },
+  { text: 'и', sounds: 'i', after: ['hard'], penalty: 0.1, leaves: AFTER_I },
   { text: 'е', sounds: 'ɛ', after: ['hard'] },
   { text: 'ей', sounds: 'e j', after: ['hard'] },
   // Has to cost about as much as щ: with more, "shirt" becomes "щёрт"; with less, "show" can become "шёу" for its rare letter.
   { text: 'ё', sounds: 'ɵ', after: ['hard'], penalty: 0.15 },
 
   // At a word start and after a vowel these letters begin with j; after a consonant ь restores it.
-  { text: 'е', sounds: 'j ɛ', after: APART },
+  ...['j ɛ', 'j e'].map((sounds): Grapheme => ({ text: 'е', sounds, after: APART })),
   // As in "Yale".
   { text: 'ей', sounds: 'j e j', after: APART },
   { text: 'ё', sounds: 'j o̞', after: APART },
@@ -98,7 +107,7 @@ const graphemes: Grapheme[] = [
   { text: 'е', sounds: 'j ɘ', after: APART, unstressed: true, penalty: 0.1 },
   { text: 'ю', sounds: 'j y', after: APART, penalty: 0.15 },
   // An и does as well for a whole i after ц and the like, and is the usual one: "национальный".
-  { text: 'ье', sounds: 'j ɛ', after: ANY_CONSONANT, unusual: 1 },
+  ...['j ɛ', 'j e'].map((sounds): Grapheme => ({ text: 'ье', sounds, after: ANY_CONSONANT, unusual: 1 })),
   { text: 'ьё', sounds: 'j o̞', after: ANY_CONSONANT, unusual: 1 },
   { text: 'ью', sounds: 'j u', after: ANY_CONSONANT, unusual: 1 },
   { text: 'ья', sounds: 'j a', after: ANY_CONSONANT, except: ['de'], unusual: 1 },
@@ -118,6 +127,7 @@ const MALAY_SCHWA: Grapheme[] = [{ text: 'е', sounds: 'ə', after: [...PAIRED, 
 
 export const cyrillicRussian: ScriptPack = {
   lang: 'ru-Cyrl',
+  follows: ALL_LETTERS,
   // As in "де Голль" and "Рено".
   additions: {
     ...SPANISH_Z, pl: POLISH_L, id: [...MALAY_SCHWA, ...MALAY_W.map((one): Grapheme => (one.text === 'в' ? { ...one, leaves: 'hard' } : one)), ...SLAVIC_E], hr: SLAVIC_E, sk: SLAVIC_E, bg: [{ text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED] }], fi: FINNISH_A, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],
@@ -126,6 +136,6 @@ export const cyrillicRussian: ScriptPack = {
     fr: [{ text: 'е', sounds: 'ə', after: [...PAIRED, 'soft', 'hard'], penalty: 0.1 }],
   },
   graphemes: graphemes.flatMap((one) => (one.text.startsWith('э') && one.after?.includes(AFTER_J)
-    ? [{ ...one, notAfter: [AFTER_J] }, { ...one, after: [AFTER_J], penalty: (one.penalty ?? 0) + 0.2 }]
+    ? [{ ...one, notAfter: [AFTER_J, AFTER_I] }, { ...one, after: [AFTER_J, AFTER_I], penalty: (one.penalty ?? 0) + 0.6 }]
     : [one])),
 };

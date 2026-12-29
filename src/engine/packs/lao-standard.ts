@@ -42,8 +42,8 @@ const vowels: Grapheme[] = [
   ...same('າ', 'ə', { only: ['en-us'], atEnd: true, penalty: 0.08 }).slice(0, 1),
   ...same('ິ', 'ɪ'), ...same('ີ', 'i'), ...same('ຸ', 'ʊ'), ...same('ູ', 'u'), ...same('ຶ', 'ɯ'),
   // As in "ອິນເຕີເນັດ".
-  ...pair('ເັ', 'ເ', 'ɛ', { length: 'short' }), ...same('ເ', 'ɛ', { length: 'long' }), ...same('ເ', 'e'), ...same('ເ', 'e j', GLIDE), ...same('ແ', 'æ'),
-  ...same('ໂ', 'o'), ...same('ໂ', 'o w', GLIDE), ...same('ໂ', 'ɞ w', { ...GLIDE, penalty: 0.1 }),
+  ...pair('ເັ', 'ເ', 'ɛ', { length: 'short' }), ...same('ເ', 'ɛ', { length: 'long' }), ...same('ເ', 'e'), ...same('ເ', 'e j', { ...GLIDE, only: ['en'] }), ...same('ແ', 'æ'),
+  ...same('ໂ', 'o'), ...same('ໂ', 'o w', { ...GLIDE, only: ['en', 'pt'] }), ...same('ໂ', 'ɞ w', { ...GLIDE, penalty: 0.1 }),
   // As in "ລອນດອນ" and "ຟລໍຣິດາ".
   ...pair('ອ', 'ໍ', 'ɔ'),
   ...pair('ເິ', 'ເິ', 'ɤ', { length: 'short' }), ...same('ເີ', 'ɤ', { length: 'long' }), ...same('ເີ', 'ø', { penalty: 0.2 }), ...same('ຶ', 'y', { penalty: 0.2 }),

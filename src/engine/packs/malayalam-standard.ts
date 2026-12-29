@@ -134,8 +134,9 @@ const graphemes: Grapheme[] = [
   ...vowel('അ', '', 'a', { ...FULL, atEnd: true, penalty: 0.02 }), ...vowel('ആ', 'ാ', 'a', { ...FULL, notAtEnd: true }), ...vowel('ആ', 'ാ', 'æ', { ...FULL, penalty: 0.05 }),
   ...vowel('ഇ', 'ി', 'ɪ', { ...FULL, unstressed: true, leaves: WEAK_I }), ...vowel('ഇ', 'ി', 'ɪ', { ...FULL, penalty: 0.01 }), ...vowel('ഈ', 'ീ', 'i', { ...FULL, notAtEnd: true, leaves: LONG_I }).filter(({ text }) => text), ...vowel('ഇ', 'ി', 'i', { ...FULL, atEnd: true }), ...vowel('ഇ', 'ി', 'i', { ...FULL, notAtEnd: true, leaves: SHORT_I }),
   ...vowel('ഉ', 'ു', 'ʊ', { ...FULL, leaves: BACK }), ...vowel('ഊ', 'ൂ', 'u', { ...FULL, leaves: BACK }),
-  ...vowel('എ', 'െ', 'ɛ', { ...FULL, length: 'short' }), ...vowel('ഏ', 'േ', 'ɛ', { ...FULL, length: 'long' }), ...vowel('ഏ', 'േ', 'e', FULL), ...vowel('ഏ', 'േ', 'e j'),
-  ...vowel('ഓ', 'ോ', 'o', { ...FULL, leaves: BACK }), ...vowel('ഓ', 'ോ', 'o w', { leaves: BACK }), ...vowel('ഓ', 'ോ', 'ɔ', { ...FULL, leaves: BACK, penalty: 0.05 }),
+  // The long letter is for the e of languages that have an ɛ besides. An only e is as short as it sounds: "പെഡ്രോ".
+  ...['ɛ', 'E'].flatMap((sounds) => vowel('എ', 'െ', sounds, { ...FULL, length: 'short' })), ...vowel('ഏ', 'േ', 'ɛ', { ...FULL, length: 'long' }), ...vowel('ഏ', 'േ', 'e', FULL), ...vowel('ഏ', 'േ', 'e j', { only: ['en'] }),
+  ...vowel('ഓ', 'ോ', 'o', { ...FULL, leaves: BACK }), ...vowel('ഓ', 'ോ', 'o w', { only: ['en', 'pt'], leaves: BACK }), ...vowel('ഓ', 'ോ', 'ɔ', { ...FULL, leaves: BACK, penalty: 0.05 }),
 
   // "ടൈം" and "ഹൗസ്", but "ഫയർ" and "പവർ" before another vowel; "ബോയ്" and "പോയിന്റ്".
   ...vowel('ഐ', 'ൈ', 'a j', { leaves: LONG_I }), ...vowel('അയ', 'യ', 'a j', { leaves: GLIDE, notAtEnd: true }),
@@ -154,6 +155,7 @@ const graphemes: Grapheme[] = [
 
 export const malayalamStandard: ScriptPack = {
   lang: 'ml',
+  follows: ['i', 'ir', 'i$'],
   doubled: 'none',
   graphemes,
   distinct: true,

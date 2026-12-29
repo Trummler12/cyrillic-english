@@ -23,6 +23,7 @@ const SHORT = ['j u', 'j ʊ'].flatMap((sounds): Grapheme[] => [
 
 export const gujaratiStandard: ScriptPack = {
   lang: 'gu',
+  follows: ['a', 'e', 'i', 'ir', 'i$', 'or'],
   doubled: 'single',
   graphemes: [...SHORT, ...devanagariHindi.graphemes.map((grapheme) => ({ ...grapheme, text: toGujarati(grapheme.text) })).filter(isDot)],
   distinct: true,
