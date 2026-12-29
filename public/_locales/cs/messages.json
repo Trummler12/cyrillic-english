@@ -168,5 +168,17 @@
   "unsaved": { "message": "Prohlížeč neuložil poslední změnu. Zkusí se to znovu při další." },
   "unsavedList": { "message": "Prohlížeč neuložil změnu." },
   "pairOf": { "message": "Přepisovat: $1 – $2" },
-  "noPair": { "message": "Do těchto písem se teď nepřepisuje žádný jazyk. Jazyky lze vybrat v nastavení každého písma." }
+  "noPair": { "message": "Do těchto písem se teď nepřepisuje žádný jazyk. Jazyky lze vybrat v nastavení každého písma." },
+  "backupTitle": { "message": "Záloha a obnovení" },
+  "backupHint": { "message": "Odebráním rozšíření se smaže jeho nastavení. Soubor ho uchová, včetně seznamu filtrů výše." },
+  "backupSave": { "message": "Uložit do souboru" },
+  "backupLoad": { "message": "Načíst ze souboru" },
+  "resetAll": { "message": "Vše obnovit na výchozí" },
+  "undo": { "message": "Vrátit zpět" },
+  "undoHint": { "message": "Dokud je tato stránka otevřená." },
+  "backupLoaded": { "message": "Nastavení bylo načteno." },
+  "backupBad": { "message": "Tato verze rozšíření v souboru nenachází žádné nastavení." },
+  "resetDone": { "message": "Všechna nastavení mají opět výchozí hodnoty a seznam filtrů je prázdný." },
+  "undone": { "message": "Předchozí nastavení je zpět." },
+  "manageBackup": { "message": "Záloha a obnovení nastavení" }
 }

@@ -1,3 +1,4 @@
+import './backup.ts';
 import { type Exclusion, hasPage, isSame, pageOf, parseAddress, reachOf, siteOf } from '../../src/shared/exclusions.ts';
 import { changeExcluded, loadSettings, onSettingsChanged } from '../../src/shared/settings.ts';
 import { byId, localize, translate } from '../../src/ui/dom.ts';
@@ -141,3 +142,5 @@ const reload = async (): Promise<void> => {
 // Listening comes first, so that no change gets lost while the list loads.
 onSettingsChanged(() => void reload());
 show((await loadSettings()).excluded);
+// Not before the list is there, as it moves this section.
+if (location.hash === '#backup') byId('backup').scrollIntoView();

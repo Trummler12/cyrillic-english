@@ -168,5 +168,17 @@
   "unsaved": { "message": "De browser heeft de laatste wijziging niet opgeslagen. Bij de volgende wordt het opnieuw geprobeerd." },
   "unsavedList": { "message": "De browser heeft de wijziging niet opgeslagen." },
   "pairOf": { "message": "$1 herschrijven in $2" },
-  "noPair": { "message": "Op dit moment wordt geen taal in deze schriften herschreven. Talen zijn te kiezen in de instellingen van elk schrift." }
+  "noPair": { "message": "Op dit moment wordt geen taal in deze schriften herschreven. Talen zijn te kiezen in de instellingen van elk schrift." },
+  "backupTitle": { "message": "Back-up en herstel" },
+  "backupHint": { "message": "Als de extensie wordt verwijderd, gaan de instellingen verloren. Een bestand bewaart ze, ook de lijst met filters hierboven." },
+  "backupSave": { "message": "Opslaan in een bestand" },
+  "backupLoad": { "message": "Laden uit een bestand" },
+  "resetAll": { "message": "Alles terugzetten" },
+  "undo": { "message": "Ongedaan maken" },
+  "undoHint": { "message": "Zolang deze pagina open blijft." },
+  "backupLoaded": { "message": "De instellingen zijn geladen." },
+  "backupBad": { "message": "Deze versie van de extensie vindt geen instellingen in dit bestand." },
+  "resetDone": { "message": "Alle instellingen hebben weer hun beginwaarde en de lijst met filters is leeg." },
+  "undone": { "message": "De vorige instellingen zijn terug." },
+  "manageBackup": { "message": "Back-up en herstel van instellingen" }
 }

@@ -168,5 +168,17 @@
   "unsaved": { "message": "Preglednik nije spremio zadnju promjenu. Pokušat će ponovno uz sljedeću." },
   "unsavedList": { "message": "Preglednik nije spremio promjenu." },
   "pairOf": { "message": "Mijenjaj zapis: $1 – $2" },
-  "noPair": { "message": "Trenutačno se nijedan jezik ne zapisuje ovim pismima. Jezici se biraju u postavkama svakog pisma." }
+  "noPair": { "message": "Trenutačno se nijedan jezik ne zapisuje ovim pismima. Jezici se biraju u postavkama svakog pisma." },
+  "backupTitle": { "message": "Sigurnosna kopija i vraćanje" },
+  "backupHint": { "message": "Uklanjanjem proširenja brišu se njegove postavke. Datoteka ih čuva, zajedno s gornjim popisom filtara." },
+  "backupSave": { "message": "Spremi u datoteku" },
+  "backupLoad": { "message": "Učitaj iz datoteke" },
+  "resetAll": { "message": "Vrati sve na početno" },
+  "undo": { "message": "Poništi" },
+  "undoHint": { "message": "Dok je ova stranica otvorena." },
+  "backupLoaded": { "message": "Postavke su učitane." },
+  "backupBad": { "message": "Ova verzija proširenja ne pronalazi postavke u toj datoteci." },
+  "resetDone": { "message": "Sve postavke opet imaju početne vrijednosti, a popis filtara je prazan." },
+  "undone": { "message": "Prethodne postavke su vraćene." },
+  "manageBackup": { "message": "Sigurnosna kopija i vraćanje postavki" }
 }
