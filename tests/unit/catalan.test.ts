@@ -13,6 +13,8 @@ it.each([
   ['parlar carrer molt sant', 'pərlˈa kərˈe mˈol sˈan', 'paɾlˈaɾ karˈeɾ mˈolt sˈant'],
   // The v and the j have a sound of their own there.
   ['vida jove caixa', 'bˈidə ʒˈobə kˈaʃə', 'vˈida dʒˈove kˈajʃa'],
+  // Neither the name of the letter o nor what is only said in passing.
+  ['ho part', 'u pˈart', 'o pˈaɾt'],
   // Words that carry no stress.
   ['que de la', 'kə də lə', 'kˈe dˈe lˈa'],
   // An apostrophe joins two words, which no dictionary lists as one.

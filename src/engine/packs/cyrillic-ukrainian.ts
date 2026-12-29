@@ -74,7 +74,7 @@ const graphemes: Grapheme[] = [
   { text: 'ю', sounds: 'u', after: PAIRED, softens: true },
   { text: 'я', sounds: 'a', after: PAIRED, softens: true },
   // For ü, as in "Цюрих", and in "Мюнхен" without an apostrophe, which would tell of a j.
-  { text: 'ю', sounds: 'ʉ', after: PAIRED, softens: true },
+  { text: 'ю', sounds: 'u̟', after: PAIRED, softens: true },
   { text: 'ю', sounds: 'y', after: HARD, penalty: 0.15 },
   { text: 'ю', sounds: 'y', after: APART, penalty: 0.25 },
 

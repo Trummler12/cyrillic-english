@@ -16,13 +16,16 @@ function add(dict: Dict, key: string, ipa: string): void {
 
 const unstressed = (ipa: string): string => ipa.replace(/[ˈˌ]/g, '');
 
+/** Accents differ in their vowels, so other consonants are a slip of an author, as in "ankle" with a b. Only the "ch" of "loch" is a sound of its own. */
+const consonants = (ipa: string): string => ipa.split(' ').filter((one) => !/^[ˈˌ]?[aeiouæɑɒɔəɛɜɪʊʌɐʉøœɵɘɯ]|^[jwɹ]$/.test(one)).join(' ').replaceAll('x', 'k');
+
 /** The words of an accent by its rules, but as Wiktionary has them where it does, as well as their forms. */
 async function corrected(rules: Dict, accent: keyof typeof ACCENTS): Promise<Dict> {
   const known = await accentWiktionary(new Set(rules.keys()), accent);
   return new Map([...rules].map(([word, list]) => {
     if (list.length > 1) return [word, list];
     const own = known.get(word)?.[0] ?? likeItsBase(word, list[0]!, rules, (base) => known.get(base), (ending) => ending);
-    return [word, own ? [own] : list];
+    return [word, own && consonants(own) === consonants(list[0]!) && !/ə ə/.test(own) ? [own] : list];
   }));
 }
 

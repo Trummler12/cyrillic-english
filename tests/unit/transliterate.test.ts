@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
 import { distance, toSegments } from '../../src/engine/phonetics.ts';
 import { createTransliterator, matchCase } from '../../src/engine/transliterate.ts';
+import { packFor } from '../../src/engine/packs/index.ts';
 
 const respell = createTransliterator(cyrillicRussian);
 const GOOD_MATCH = 0.8;
@@ -92,4 +93,9 @@ describe('matchCase', () => {
     ['Tea', 'ტი', 'ტი'],
     ['TEA', 'ტი', 'ტი'],
   ])('%s', (original, text, expected) => expect(matchCase(original, text)).toBe(expected));
+});
+
+it('tells the short o of British from an a in Russian', () => {
+  const spell = createTransliterator(packFor('cyrillic-russian', 'en-gb'));
+  expect(['n ˈɒ t', 'f ɹ ˈɒ m', 'dʒ ˈɒ b'].map((ipa) => spell(ipa)!.text)).toEqual(['нот', 'фром', 'джоб']);
 });

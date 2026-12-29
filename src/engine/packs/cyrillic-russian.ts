@@ -44,7 +44,8 @@ const graphemes: Grapheme[] = [
   { text: 'эй', sounds: 'e j', after: [...APART, ...PAIRED] },
   // Loanwords spell a foreign i with и, so ы is the last to win for being rare.
   { text: 'ы', sounds: 'ɨ', after: PAIRED, penalty: 0.1 },
-  { text: 'о', sounds: 'o' },
+  // Between o and ɔ. As a close o, it would be as far from the vowel of the British "not" as а is.
+  { text: 'о', sounds: 'o̞' },
   { text: 'у', sounds: 'u' },
   { text: 'и', sounds: 'i', after: [...APART, 'soft'] },
 
@@ -58,7 +59,7 @@ const graphemes: Grapheme[] = [
   { text: 'ю', sounds: 'u', after: PAIRED, softens: true },
   { text: 'я', sounds: 'a', after: PAIRED, softens: true },
   // Next to a soft consonant, у comes closer to ü, for which ю stands in "Мюллер", "Цюрих" and "юберменш".
-  { text: 'ю', sounds: 'ʉ', after: PAIRED, softens: true },
+  { text: 'ю', sounds: 'u̟', after: PAIRED, softens: true },
   { text: 'ю', sounds: 'y', after: ['soft', 'hard'], penalty: 0.15 },
   { text: 'ю', sounds: 'y', after: APART, penalty: 0.25 },
   // A foreign ö without a consonant before it, as in "Эрстед" for "Ørsted".
@@ -89,7 +90,7 @@ const graphemes: Grapheme[] = [
   { text: 'е', sounds: 'j ɛ', after: APART },
   // As in "Yale".
   { text: 'ей', sounds: 'j e j', after: APART },
-  { text: 'ё', sounds: 'j o', after: APART },
+  { text: 'ё', sounds: 'j o̞', after: APART },
   { text: 'ю', sounds: 'j u', after: APART },
   { text: 'я', sounds: 'j a', after: APART },
   { text: 'я', sounds: 'j ə', after: APART, unstressed: true },
@@ -98,7 +99,7 @@ const graphemes: Grapheme[] = [
   { text: 'ю', sounds: 'j y', after: APART, penalty: 0.15 },
   // An и does as well for a whole i after ц and the like, and is the usual one: "национальный".
   { text: 'ье', sounds: 'j ɛ', after: ANY_CONSONANT, unusual: 1 },
-  { text: 'ьё', sounds: 'j o', after: ANY_CONSONANT, unusual: 1 },
+  { text: 'ьё', sounds: 'j o̞', after: ANY_CONSONANT, unusual: 1 },
   { text: 'ью', sounds: 'j u', after: ANY_CONSONANT, unusual: 1 },
   { text: 'ья', sounds: 'j a', after: ANY_CONSONANT, except: ['de'], unusual: 1 },
   // In German, it should not win for its rare letters where there is a whole i, as in "wir" and "passiert".

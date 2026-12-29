@@ -57,9 +57,9 @@ const finish = (phonemes: string, word: string): string => (/m[fv]/.test(word) ?
 const FUNCTION_WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   'ca-es': {
     a: 'ə', i: 'i', de: 'd ə', la: 'l ə', en: 'ə n', les: 'l ə s', es: 'ə s', ens: 'ə n s', me: 'm ə', te: 't ə', se: 's ə', des: 'd ˈe s', que: 'k ə', per: 'p ə r', ser: 's ˈe', fer: 'f ˈe', poder: 'p u d ˈe',
-    por: 'p ˈo', mes: 'm ˈe s', son: 's ˈɔ n', ton: 't u n', mel: 'm ˈɛ l', ses: 's ə s', nos: 'n u s', mons: 'm ˈo n s',
+    por: 'p ˈo', mes: 'm ˈe s', son: 's ˈɔ n', ton: 't u n', mel: 'm ˈɛ l', ses: 's ə s', nos: 'n u s', ho: 'u', mons: 'm ˈo n s',
   },
-  'ca-valencia': { i: 'i', per: 'p e ɾ', jo: 'dʒ ˈɔ', llavors: 'ʎ a v ˈɔ ɾ s' },
+  'ca-valencia': { i: 'i', ho: 'o', per: 'p e ɾ', jo: 'dʒ ˈɔ', llavors: 'ʎ a v ˈɔ ɾ s' },
 };
 
 /** Two entries of one word often differ in whether a last r is heard, which speakers do not agree about. */
@@ -74,7 +74,7 @@ export async function catalan(): Promise<Dictionaries> {
     code: 'ca',
     letters: /^[a-zàçèéíïòóúü·]+$/,
     dialects: {
-      'ca-es': (tags) => (tags.includes('Central') ? 0 : tags.length === 0 ? 0.5 : null),
+      'ca-es': (tags) => (tags.includes('Central') && !tags.includes('colloquial') ? 0 : tags.length === 0 ? 0.5 : null),
       'ca-valencia': (tags) => (tags.includes('Valencia') ? 0 : tags.length === 0 ? 0.5 : null),
     },
     // Stops that are weaker between vowels are the same sounds to speakers, as in Spanish.

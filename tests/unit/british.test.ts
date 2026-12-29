@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { australian, newZealand, scottish } from '../../scripts/dict/en-accents.ts';
 import { likeItsBase, readBritish } from '../../scripts/dict/en-wiktionary.ts';
+import { packFor } from '../../src/engine/packs/index.ts';
+import { createTransliterator } from '../../src/engine/transliterate.ts';
 import { homographWords, matches, type Sound, soundsOf } from '../../src/lang/en/homographs.ts';
 import { parseDictionary } from '../../src/lang/dictionary.ts';
 
@@ -11,6 +13,12 @@ describe('British entries of Wiktionary', () => {
   it.each([
     ['/ˈmɑː.kɪt/', 'm ˈɑː k ɪ t'],
     ['/ˈkʌlə(ɹ)/', 'k ˈʌ l ə'],
+    ['/d͡ʒoʊˈhænɪsbɜːrɡ/', 'dʒ əʊ h ˈæ n ɪ s b ɜː ɡ'],
+    ['/ˈvɪɹjʊlənt/', 'v ˈɪ ɹ j ʊ l ə n t'],
+    ['/ˈtəːnstaɪl/', 't ˈɜː n s t aɪ l'],
+    ['/ˈwɒɹɪŋtən/', 'w ˈɒ ɹ ɪ ŋ t ə n'],
+    ['/ˌɛkskəˈveɪʃn/', 'ˌɛ k s k ə v ˈeɪ ʃ ə n'],
+    ['/ˈmɒɹəlɪzm/', 'm ˈɒ ɹ ə l ɪ z ə m'],
     ['/ˈvaɪ̯n/', 'v ˈaɪ n'],
     ['/ˈsaj.kəw/', 's ˈaɪ k əʊ'],
     ['/tʃɪn/', 'tʃ ˈɪ n'],
@@ -26,6 +34,7 @@ describe('British entries of Wiktionary', () => {
     expect(readBritish(entry('/ˈbæθ/', 'General-American'))).toBeNull();
     expect(readBritish(entry('[ˈbɑːθ]', 'UK'))).toBeNull();
     expect(readBritish(entry('/dʒɛnəɹəlaɪzd/', 'UK'))).toBeNull();
+    expect(readBritish(entry('/ˈblʌndəː/', 'UK'))).toBeNull();
   });
 });
 
@@ -38,6 +47,9 @@ describe('forms of words', () => {
   it('bring back an r before a vowel', () => {
     expect(like('coloring', 'k ˈʌ l ə ɹ ɪ ŋ')).toBe('k ˈʌ l ə ɹ ɪ ŋ');
     expect(like('colors', 'k ˈʌ l ə ɹ z')).toBe('k ˈʌ l ə z');
+  });
+  it('do not take over a word without a main stress', () => {
+    expect(likeItsBase('nominees', 'n ˌɑː m ə n ˈiː z', new Map([['nominee', ['n ˌɑː m ə n ˈiː']]]), () => ['n ˌɒ m ɪ n i'])).toBeNull();
   });
   it('are left alone if the word has several readings or sounds different', () => {
     expect(like('uses', 'j ˈuː z ɪ z')).toBeNull();
@@ -67,6 +79,17 @@ describe('other accents', () => {
   it('is unknown in Scotland if British and American differ by more than the accent', () => {
     expect(scottish('laboratory', 'l ə b ˈɒ ɹ ə t ɹ i', 'l ˈæ b ɹ ə t ˌɔː ɹ i')).toBe('l ə b ˈɔ ɹ ə t ɹ e');
     expect(scottish('lieutenant', 'l ɛ f t ˈɛ n ə n t', 'l uː t ˈɛ n')).toBeNull();
+  });
+
+  const read = (dialect: string) => parseDictionary(readFileSync(new URL(`../../public/dict/${dialect}.tsv`, import.meta.url), 'utf8'));
+  it('leaves slips of authors and weak forms to the table', () => {
+    expect(['ankle', 'choose', 'there'].map((word) => read('en-au').get(word))).toEqual(['ˈæ ŋ k ə l', 'tʃ ˈʉː z', 'ð ˈeː']);
+    expect(['peer', 'choose'].map((word) => read('en-nz').get(word))).toEqual(['p ˈɪə', 'tʃ ˈʉː z']);
+    expect(['caring', 'action', 'loch'].map((word) => read('en-sct').get(word))).toEqual(['k ˈe ɹ ɪ ŋ', 'ˈa k ʃ ə n', 'l ˈɔ x']);
+  });
+  it.each(['cyrillic-russian', 'cyrillic-serbian', 'cyrillic-bulgarian', 'georgian-mkhedruli'] as const)('hears an u in "do" and "shoe" in %s', (script) => {
+    const [ours, usual] = (['en-au', 'en-us'] as const).map((dialect) => createTransliterator(packFor(script, dialect)));
+    expect(['d ˈʉː', 'ʃ ˈʉː'].map((ipa) => ours!(ipa)?.text)).toEqual(['d ˈuː', 'ʃ ˈuː'].map((ipa) => usual!(ipa)?.text));
   });
 
   const british = parseDictionary(readFileSync(new URL('../../public/dict/en-gb.tsv', import.meta.url), 'utf8'));

@@ -13,6 +13,10 @@ test('a system in another language on offer starts with that and English', () =>
   expect(defaultLanguages('de-CH')).toEqual([{ id: 'de', on: true, variant: 'de-de' }, { id: 'en', on: true, variant: 'en-us' }]);
 });
 
+test.each([['ca-ES', 'ca-es'], ['ca-AD', 'ca-es'], ['ca-valencia', 'ca-valencia'], ['ca-ES-valencia', 'ca-valencia']])('a system in %s starts with %s', (system, variant) => {
+  expect(defaultLanguages(system)[0]).toEqual({ id: 'ca', on: true, variant });
+});
+
 test('entries from a later version are dropped', () => {
   const cyrillic = newScript('cyrillic');
   expect(known([cyrillic, { ...cyrillic, id: 'kana' }, { ...cyrillic, id: 'toString' }], SCRIPTS)).toEqual([cyrillic]);

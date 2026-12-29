@@ -182,6 +182,8 @@ const REGIONS: Partial<Record<Dialect, RegExp>> = {
   'en-gb': /^en-(GB|IE|IN|ZA)\b/i,
   'es-419': /^es-(?!ES\b)/i,
   'pt-pt': /^pt-(?!BR\b)/i,
+  // Firefox is available in Valencian as a language of its own.
+  'ca-valencia': /^ca-(?:ES-)?valencia\b/i,
 };
 
 /** Follows the language of the system, as far as it says something about the new entry. */
