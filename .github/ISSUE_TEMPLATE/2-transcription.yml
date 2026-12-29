@@ -50,6 +50,7 @@ body:
         - Catalan (Central)
         - Catalan (Valencian)
         - Swedish (Standard)
+        - Norwegian (Bokmål)
     validations:
       required: true
   - type: dropdown

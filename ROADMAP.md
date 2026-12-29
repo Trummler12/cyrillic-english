@@ -95,7 +95,7 @@ Wishes are welcome as an [issue](https://github.com/Trummler12/cyrillic-english/
   - [x] Central
   - [x] Valencian
 - [x] Swedish
-- [ ] Norwegian (Bokmål)
+- [x] Norwegian (Bokmål)
 - [ ] Danish, if the data turns out to be good enough
 
 ## More Accurate Sounds

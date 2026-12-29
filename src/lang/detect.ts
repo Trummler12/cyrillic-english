@@ -11,9 +11,9 @@ const lists: Record<string, string> = {
   es: 'el he a la los las de del y es un una que en por para con no se su sus lo al como más pero este esta yo tú él ella ha han son está fue muy me mi te le qué si entre también cuando desde sobre donde hasta sin uno ser era tu ya nos ti ni o os e has les ve u',
   pt: 'o a os as de do da dos das e é um uma que em no na nos nas por para com não se seu sua mais mas como eu ele ela você está foi são muito me meu minha isso tem pelo pela também ao aos à às entre quando até são ser foram num numa te era ou ter sobre esse essa este esta sem nem desde pro tu ti lhe seus suas há já',
   it: "il lo la i gli le di del della dei delle nel nella e è è un una che in per con non si su al alla da come più ma questo questa io tu lui lei sono ha ho hanno era mi ti ci se mio mia l' un' d' c' dell' all' nell' dall' sull' anche alla dal dalla sul essere stato era tra a no qui me te quando ne va mai o sua ad vi ce però fra ve do",
-  sv: 'och att det som en ett på är av för med den till inte har de jag han hon vi du om var men sig från så kan när man ska min mig i',
-  da: 'og at det som en et på er af for med den til ikke har de jeg han hun vi du om var men sig fra så kan når man skal min mig i',
-  no: 'og at det som en et på er av for med den til ikke har de jeg han hun vi du om var men seg fra så kan når man skal min meg i ei hva',
+  sv: 'och att det som en ett på är av för med den till inte har de jag han hon vi du om var men sig från så kan när man ska min mig i upp efter eller också vara varit blir blev hade skulle kunde ville någon något mycket mellan bara vad',
+  da: 'og at det som en et på er af for med den til ikke har de jeg han hun vi du om var men sig fra så kan når man skal min mig i ud op efter eller også være været bliver blev hvor havde skulle kunne ville nogen noget meget mellem bare hvad',
+  no: 'og at det som en et på er av for med den til ikke har de jeg han hun vi du om var men seg fra så kan når man skal min meg i ei hva ut opp etter eller også være vært blir ble hvor hadde skulle kunne ville noen noe mye enn mellom nå bare',
   pl: 'i to a go by w na z się nie to do że jest o jak po co za od tak dla był ma są ale czy mnie mi ja ty on ona już tylko przez są jego oraz lub przy być został która który które ci tu ze nas no ich te je ta sam was u my im ile nad pan we',
   cs: 'a je v na se že to s z do o k i ve za by ale jako po jsou byl byla bylo si jeho nebo pro od které který která při tak jsem není být má co jen už až také podle ne já mi jak ty tu ho ji ta sem u on ze ona ke nad velmi když protože jsme jste jejich mezi ještě pouze mohou tohle jít ven než čas nemám nechce',
   sk: 'a je v na sa že to s z do o k aj vo za by ale ako po sú bol bola bolo si jeho alebo pre od ktoré ktorý ktorá pri tak som nie byť má čo len už až tiež podľa mi tu ja ma ho ty ti so my tú nad im ona pretože keď veľmi toto čas iba nemám nechce ísť',
@@ -70,6 +70,7 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   hr: new Set('me pa on no ma par van sin jest ha e k kim um dat nad bol mir para kaj at dal co'.split(' ')),
   ca: new Set('van era entre se on des sobre dos ja si any qui dia lo ella los e est ben pas mai ni di et to du son can dit em te meu na esta me vi ve pro nos fra da aus o li sa ha mes sol cap tal bon nit pot'.split(' ')),
   id: new Set('sana kan para i si to um bu no bila ha man bola hi on kim up ma yo as na tu but se n ve pas ki po her era bin ta sal'.split(' ')),
+  no: new Set('sin under over da to der ut ha a mai dem and in ta kun per se her én ett e by ti si ser di ni an din tak be do sy mit'.split(' ')),
   sv: new Set('a se ser dig er my jo bi under sin in ut ha del e alla ca per son når dem nu ta par hem just ben tak må era by an'.split(' ')),
 };
 

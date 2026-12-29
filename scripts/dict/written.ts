@@ -97,6 +97,7 @@ export const WEAK: Partial<Record<Language, Weak>> = {
   ru: { a: 'a', i: 'i' },
   ca: { ə: '', u: 'u' },
   // As in "oktober" and "politik".
+  no: { ʊ: 'u' },
   sv: { ʊ: 'u' },
 };
 

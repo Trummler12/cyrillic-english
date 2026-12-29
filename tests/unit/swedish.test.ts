@@ -22,7 +22,7 @@ it.each([
 ])('%s', (words, expected) => expect(swedish.say(words)).toBe(expected));
 
 it('has "rt", "rd" and "rst" from Wiktionary, which writes them as one sound', () => {
-  expect(swedish.spell('cyrillic-russian', 'stort världen först rapport')).toBe('стурт верден ферст рапорт');
+  expect(swedish.spell('cyrillic-russian', 'stort världen först rapport')).toBe('стурт верден фёрст рапорт');
 });
 
 it('has an e in front of an r, which only sounds more open', () => {
@@ -47,7 +47,7 @@ it.each([
 it('is told from its neighbours', () => {
   expect(swedish.detect('Katten ligger i soffan och vill inte gå ut.')).toEqual(['sv']);
   expect(swedish.detect('Det är en bok som jag har läst.')).toEqual(['sv']);
-  expect(swedish.detect('Katten ligger på sofaen og vil ikke gå ut.')).toEqual([]);
+  expect(swedish.detect('Katten ligger på sofaen og vil ikke gå ut.')).toEqual(['no']);
   expect(swedish.detect('Katten ligger i sofaen og vil ikke gå ud.')).toEqual([]);
   expect(swedish.detect('Der Hund liegt im Haus und will nicht hinaus.')).toEqual(['de']);
 });

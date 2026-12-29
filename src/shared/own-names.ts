@@ -31,6 +31,7 @@ export const OWN_LANGUAGE_NAMES: Record<Language, OwnName> = {
   id: { text: 'Indonesia', lang: 'id' },
   ca: { text: 'Català', lang: 'ca' },
   sv: { text: 'Svenska', lang: 'sv' },
+  no: { text: 'Norsk', lang: 'no' },
 };
 
 export const OWN_SCRIPT_NAMES: Record<Script, OwnName> = {

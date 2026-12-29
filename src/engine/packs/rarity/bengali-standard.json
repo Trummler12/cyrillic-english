@@ -29,7 +29,8 @@
     "id-id": "50bc898e6cee815c",
     "ca-es": "e06f3adabc9bc4e3",
     "ca-valencia": "084e6325853e0058",
-    "sv-se": "5bb26859a7a359e0"
+    "sv-se": "5bb26859a7a359e0",
+    "nb-no": "bfc9894fdd5da8c1"
   },
   "en-us":       {},
   "en-gb":       {},
@@ -59,5 +60,6 @@
   "id-id":       {},
   "ca-es":       {},
   "ca-valencia": {},
-  "sv-se":       {}
+  "sv-se":       {},
+  "nb-no":       {}
 }
