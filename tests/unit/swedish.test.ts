@@ -34,6 +34,16 @@ it.each<[ScriptVariant, string]>([
   ['cyrillic-russian', 'чёпинг шён шу лунд кунген'], ['cyrillic-serbian', 'ћепинг шен шу лунд кунген'], ['kana-katakana', 'シェーピング シェーン シュー ルンド クンゲン'],
 ])('is spelled in %s as names are', (variant, expected) => expect(swedish.spell(variant, 'köping sjön sju lund kungen')).toBe(expected));
 
+it('keeps the letter of a weak o, which sounds like an u', () => {
+  expect(swedish.spell('cyrillic-russian', 'oktober politik procent moskva radio')).toBe('октубер политик просент москва радио');
+  expect(swedish.spell('kana-katakana', 'november politik')).toBe('ノヴェンベル ポリティーク');
+});
+
+it.each([
+  ['björn ystad halland', 'бьёрн истад халланд'],
+  ['deltog ledamot kvadratkilometer', 'делтуг ледамут квадратчилометер'],
+])('has names and compounds as they are said: %s', (words, expected) => expect(swedish.spell('cyrillic-russian', words)).toBe(expected));
+
 it('is told from its neighbours', () => {
   expect(swedish.detect('Katten ligger i soffan och vill inte gå ut.')).toEqual(['sv']);
   expect(swedish.detect('Det är en bok som jag har läst.')).toEqual(['sv']);

@@ -30,6 +30,13 @@ it.each<[ScriptVariant, string]>([
   ['cyrillic-russian', 'тронхейм трумсё берген хел'], ['cyrillic-ukrainian', 'тронгейм трумсе берґен хел'], ['kana-katakana', 'トロンハイム トルムセー ベルゲン ヘル'],
 ])('is spelled in %s as names are', (variant, expected) => expect(norwegian.spell(variant, 'trondheim tromsø bergen kjell')).toBe(expected));
 
+it.each([
+  ['a weak o by its letter', 'oktober politikk kommune', 'октубер политик комуне'],
+  ['months, which the rules would stress elsewhere', 'januar desember', 'януар десембер'],
+  ['names as they are usual', 'bjørn åse maria', 'бьёрн осе мариа'],
+  ['compounds', 'deltok overtok', 'делтук овертук'],
+])('spells %s', (_what, words, expected) => expect(norwegian.spell('cyrillic-russian', words)).toBe(expected));
+
 it('is told from its neighbours', () => {
   expect(norwegian.detect('Katten ligger på sofaen og vil ikke gå ut.')).toEqual(['no']);
   expect(norwegian.detect('Hun ble født i Bergen, men bor nå i Oslo.')).toEqual(['no']);

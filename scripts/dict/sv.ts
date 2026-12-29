@@ -17,6 +17,7 @@ const letters = reader([
   [/(?:ti|ssi|si|gi)(?=ˈo[-+]?n)/, 'ʂ'], [/tion(?=ˈ[ae]l)/, 'ʂ ʊ n'], [/(?<=männ)isk/, 'ɪ ʂ'], [/(?<=[aeiouyåäö].*ˈa)ge$/, 'ʂ'], [/[-+]/, ''], [/(?<=i)ˈo[-+]?n(?=$|e|s)/, 'ˈuː n'], [/ˈö[-+]?r(?=$|e|s)/, 'ˈœː r'],
   // Endings that keep the full vowel of the word they once were.
   [/(?<=[^ˈ]{2})het(?=$|en$|s$|er)/, 'h eː t'], [/(?<=[^ˈ]{2})bar(?=$|a$|t$)/, 'b ɑː r'], [/(?<=[^ˈ]{2})lös(?=$|a$|t$)/, 'l øː s'], [/(?<=[^ˈ]{2})skap(?=$|e)/, 's k ɑː p'], [/(?<=[^ˈ]{2})tid(?=$|en$|er|s$)/, 't iː d'], [/(?<=[^ˈ]{2})dag(?=$|en$|ar|s$)/, 'd ɑː ɡ'], [/(?<=[^ˈ]{2})hus(?=$|et|en)/, 'h ʉː s'],
+  [/(?<=[^ˈ]{2})tog(?=s?$)/, 't uː ɡ'], [/(?<=[^ˈ]{2})stod(?=s?$)/, 's t uː d'], [/(?<=[^ˈ]{2})bord(?=$|et|en|s$)/, 'b uː r d'],
   // Vowels.
   [/ˈau/, 'ˈa w'], [/ˈeu/, 'ˈɛ w'], [/ˈ/, 'ˈ'],
   [long('a'), 'ɑː'], [/a/, 'a'], [/é/, 'eː'], [long('e'), 'eː'], [/e/, 'ɛ'], [long('i'), 'iː'], [/i/, 'ɪ'], [long('o'), 'uː'], [/(?<!ˈ)o(?=r(?:na)?s?$|$)/, 'ʊ'], [/o/, 'ɔ'],
@@ -31,9 +32,9 @@ const letters = reader([
 
 /** Beginnings without the stress. */
 const PREFIX = /^(?:(?:be|ge|för)(?=[^aeiouyåäö]+(?:[aiouyåäö]|e(?!$|[nrlt]s?$)))|i(?=gen$|dag|går|kväll|morgon|morse|håg|väg|gång|från|hjäl|stället)|e(?=mot$)|ty(?=värr$)|a(?=djö$))/;
-/** Endings from other languages, which take the stress, and what can follow them. */
 /** The stress is right before these: "politisk", "professor". */
 const BEFORE = /(?<=[aeiouyåäö].*)[aeiouyåäö](?=[^aeiouyåäö]+(?:(?<!s[rd]|[^aeiouynr]d|[^aeioy]f|fr)isk(?:a|as|e|t)?|(?<=[aiu]t|[aeiou]kt|[fpr]ess|ens)or(?:n|ns|s)?)$)/;
+/** Endings from other languages, which take the stress, and what can follow them. */
 const FOREIGN = new RegExp('(?:(?<=[^aeiouyåäö]i)on|(?<=[aeiouyåäö].*[^k])ör|(?<=[aeiouyåäö].*)er(?=(?:a|ar|as|at|ats|ad|ade|ades|ande|ing|ingen|ingar|ingarna)$)|ist|eral|onal|ital|ial|ikal|iral|(?<=b)lem|(?<=it)et|(?<=[aeiouyåäö].*[^hdaeiouyåäö])är(?!n)|(?<=(?:iv|r[mtn]|er|in|on|ok|ot|tr|ap))al|(?<=ol)og|(?<!v)ent|ant'
   + '|ell|(?<!l)ik(?=en$|er$|$)|(?<=[aeiouyåäö].*)eri(?=$|er|et|n)|(?:er|ig|ist|et|id|kv)ens|(?:ul|er|st|in|li)ans|at(?=er)|(?<=t)ur(?=en$|er$|$)|(?<=[aeiouyåäö].*)ekt|(?<=ex)akt|(?<=pol)is|(?<=min)ut|(?<=hist)ori|(?<=fam)ilj|(?<=kapt)en|(?<=(?:ut|sk|ic))in(?=$|en|er))'
   + '(?:en|er|et|n|t|a|ar|as|at|ats|ad|ade|ades|ande|ing|ingen|ingar|ingarna|erna|na|igt?|iga)?s?$');
@@ -78,6 +79,8 @@ const NAMES: Readonly<Record<string, string>> = {
   köping: 'ɕ ˈøː p ɪ ŋ', lidköping: 'l ˈiː d ɕ øː p ɪ ŋ', enköping: 'ˈeː n ɕ øː p ɪ ŋ', eskilstuna: 'ˈɛ s k ɪ l s t ʉː n a', karlstad: 'k ˈɑː r l s t a d', södertälje: 's œ d ɛ r t ˈɛ l j ɘ', trollhättan: 't r ɔ l h ˈɛ tː a n',
   luleå: 'l ˈʉː l ɘ ɔ', skellefteå: 'ʂ ɛ l ˈɛ f t ɘ ɔ', kalmar: 'k ˈa l m a r', mölndal: 'm ˈœ l n d ɑː l', skövde: 'ʂ ˈœ v d ɘ', karlskrona: 'k ɑː r l s k r ˈuː n a', uddevalla: 'ʉ̞ d ɛ v ˈa lː a', landskrona: 'l a n d s k r ˈuː n a',
   motala: 'm ˈuː t a l a', borlänge: 'b ˈuː r l ɛ ŋ ɘ', kiruna: 'k ˈiː r ʉ n a', varberg: 'v ˈɑː r b ɛ r j', norrland: 'n ˈɔ r l a n d', svealand: 's v ˈeː a l a n d', götaland: 'j ˈøː t a l a n d', västergötland: 'v ˈɛ s t ɘ r j œ t l a n d', östergötland: 'ˈœ s t ɘ r j œ t l a n d',
+  halland: 'h ˈa lː a n d', jämtland: 'j ˈɛ m t l a n d', härjedalen: 'h ˈɛ r j ɘ d ɑː l ɘ n', södermanland: 's ˈœ d ɘ r m a n l a n d', dalsland: 'd ˈɑː l s l a n d', närke: 'n ˈɛ r k ɘ', medelpad: 'm ˈeː d ɘ l p ɑː d', vättern: 'v ˈɛ tː ɘ r n', vänern: 'v ˈɛː n ɘ r n', mälaren: 'm ˈɛː l a r ɘ n',
+  trelleborg: 't r ɛ l ɘ b ˈɔ r j', mora: 'm ˈuː r a', sigtuna: 's ˈɪ ɡ t ʉː n a', arvika: 'ˈa r v iː k a', palme: 'p ˈa l m ɘ', åsa: 'ˈoː s a', ingmar: 'ˈɪ ŋ m a r', selma: 's ˈɛ l m a', alfred: 'ˈa l f r ɛ d', ericsson: 'ˈeː r ɪ k s ɔ n',
   uppland: 'ˈʉ̞ p l a n d', lars: 'l ˈɑː r s', nils: 'n ˈɪ l s', karin: 'k ˈɑː r ɪ n', elisabeth: 'ɛ l ˈiː s a b ɛ t', ingrid: 'ˈɪ ŋ r ɪ d', astrid: 'ˈa s t r ɪ d', håkan: 'h ˈoː k a n', lennart: 'l ˈɛ nː a r t', gunnar: 'ɡ ˈʉ̞ nː a r',
   svensson: 's v ˈɛ n s ɔ n', johansson: 'j ˈuː h a n s ɔ n', karlsson: 'k ˈɑː r l s ɔ n', nilsson: 'n ˈɪ l s ɔ n', eriksson: 'ˈeː r ɪ k s ɔ n', larsson: 'l ˈɑː r s ɔ n', olsson: 'ˈuː l s ɔ n', persson: 'p ˈɛ r s ɔ n', gustafsson: 'ɡ ˈʉ̞ s t a f s ɔ n', pettersson: 'p ˈɛ tː ɘ r s ɔ n',
   hansson: 'h ˈa n s ɔ n', jansson: 'j ˈɑː n s ɔ n', bengtsson: 'b ˈɛ ŋ t s ɔ n', strindberg: 's t r ˈɪ n d b ɛ r j', lagerlöf: 'l ˈɑː ɡ ɘ r l øː v', bergman: 'b ˈɛ r j m a n', umeå: 'ˈʉː m ɘ ɔ',
@@ -91,6 +94,9 @@ const USUAL: Readonly<Record<string, string>> = {
   ens: 'ɛ n s', ont: 'ʊ n t', ok: 'ʊ k ˈeː', gamla: 'ɡ ˈa m l a', trodde: 't r ˈʊ dː ɛ', miljoner: 'm ɪ l j ˈuː n ɛ r', herregud: 'h ɛ rː ɛ ɡ ˈʉː d',
   andra: 'ˈa n d r a', fan: 'f ɑː n', båt: 'b oː t', hustru: 'h ˈʉ̞ s t r ʉ', fyra: 'f ˈyː r a', middag: 'm ˈɪ dː a ɡ', sade: 's ˈɑː d ɛ', varann: 'v a r ˈa n', karl: 'k ɑː r', drog: 'd r uː ɡ', drogs: 'd r uː ɡ s', mod: 'm uː d', arbetet: 'ˈa r b eː t ɛ t', arbeten: 'ˈa r b eː t ɛ n', bit: 'b iː t', lov: 'l oː v', öst: 'œ s t', svans: 's v a n s', beter: 'b ɛ t ˈeː r', inför: 'ˈɪ n f œː r',
   människor: 'm ˈɛ nː ɪ ʂ ʊ r', människorna: 'm ˈɛ nː ɪ ʂ ʊ r n a', genast: 'j ˈeː n a s t', sin: 's ɪ n', din: 'd ɪ n', plats: 'p l a t s', första: 'f ˈœ r s t a', sjön: 'ʂ øː n', vän: 'v ɛ n', erik: 'ˈeː r ɪ k', universitet: 'ʉ̞ n ɪ v ɛ r s ɪ t ˈeː t',
+  // Compounds and loanwords that the rules take for others.
+  kvadratkilometer: 'k v a d r ˈɑː t ɕ ɪ l ʊ m eː t ɘ r', ledamot: 'l ˈeː d a m uː t', ordförande: 'ˈuː r d f œ r a n d ɘ', exempel: 'ɛ k s ˈɛ m p ɘ l', amerikansk: 'a m ɛ r ɪ k ˈɑː n s k', amerikanska: 'a m ɛ r ɪ k ˈɑː n s k a', amerikanskt: 'a m ɛ r ɪ k ˈɑː n s k t', arbetade: 'ˈa r b eː t a d ɘ', online: 'ˈɔ n l aj n',
+  terrängen: 't ɛ r ˈɛ ŋ ɘ n', gången: 'ɡ ˈɔ ŋ ɘ n', engelska: 'ˈɛ ŋ ɘ l s k a',
   vars: 'v a r s', genom: 'j ˈeː n ɔ m', kön: 'ɕ øː n', dags: 'd a k s', ledsen: 'l ˈɛ s ɛ n', ovan: 'ˈoː v a n', skjuts: 'ʂ ʉ̞ t s', vikt: 'v ɪ k t', kalle: 'k ˈa lː ɛ', paris: 'p a r ˈiː s',
 };
 

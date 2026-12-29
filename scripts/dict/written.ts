@@ -96,6 +96,9 @@ export const WEAK: Partial<Record<Language, Weak>> = {
   en: { ə: '' },
   ru: { a: 'a', i: 'i' },
   ca: { ə: '', u: 'u' },
+  // As in "oktober" and "politik".
+  no: { ʊ: 'u' },
+  sv: { ʊ: 'u' },
 };
 
 const LATIN: Readonly<Record<string, string>> = { y: 'i', à: 'a', è: 'e', é: 'e', í: 'i', ï: 'i', ò: 'o', ó: 'o', ú: 'u', ü: 'u', а: 'a', я: 'a', е: 'e', ё: 'o', э: 'e', и: 'i', ы: 'i', о: 'o', у: 'u', ю: 'u' };

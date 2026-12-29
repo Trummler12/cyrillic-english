@@ -18,7 +18,7 @@ const letters = reader([
   // Endings from other languages.
   [/llion/, 'l j uː n'],   [/(?:s?sj|tj|ti)(?=ˈo[-+]?n)/, 'ʃ'], [/(?<=sj)ˈo[-+]?n(?=$|e|s)/, 'ˈuː n'], [/(?<=a)sje/, 'ʃ ɛ'], [/[-+]/, ''],
   // Endings that keep the full vowel of the word they once were.
-  [/(?<=[^ˈ]{2})het(?=$|en$|s$|er)/, 'h eː t'], [/(?<=[^ˈ]{2})bar(?=$|e$|t$)/, 'b ɑː r'], [/(?<=[^ˈ]{2})løs(?=$|e$|t$)/, 'l øː s'], [/(?<=[^ˈ]{2})skap(?=$|e)/, 's k ɑː p'], [/(?<=[^ˈ]{2})dag(?=$|en|er|s$)/, 'd ɑː ɡ'], [/(?<=[^ˈ]{2})hus(?=$|e)/, 'h ʉː s'],
+  [/(?<=[^ˈ]{2})het(?=$|en$|s$|er)/, 'h eː t'], [/(?<=[^ˈ]{2})bar(?=$|e$|t$)/, 'b ɑː r'], [/(?<=[^ˈ]{2})løs(?=$|e$|t$)/, 'l øː s'], [/(?<=[^ˈ]{2})skap(?=$|e)/, 's k ɑː p'], [/(?<=[^ˈ]{2})dag(?=$|en|er|s$)/, 'd ɑː ɡ'], [/(?<=[^ˈ]{2})tok(?=$)/, 't uː k'], [/(?<=[^ˈ]{2})hus(?=$|e)/, 'h ʉː s'],
   // Vowels.
   [/ˈei|ˈeg(?=n)/, 'ˈæ j'], [/ei/, 'æ j'], [/ˈau/, 'ˈæ w'], [/ˈøy/, 'ˈœ j'], [/øy/, 'œ j'], [/ˈai/, 'ˈa j'], [/ˈoi/, 'ˈɔ j'], [/ˈ/, 'ˈ'],
   [longBeforeOne('a'), 'ɑː'], [/a/, 'a'], [/é/, 'eː'], [at(`e${LONG}(?=r(?!e))`), 'æː'], [longBeforeOne('e'), 'eː'], [/(?<=ˈ)e(?=r)/, 'æ'], [/e/, 'ɛ'], [long('i'), 'iː'], [/i/, 'ɪ'],
@@ -92,6 +92,22 @@ const USUAL: Readonly<Record<string, string>> = {
   perioden: 'p ɛ r ɪ ˈuː d ɘ n', perioder: 'p ɛ r ɪ ˈuː d ɘ r', erstattet: 'ɛ r s t ˈa tː ɘ t', erstatte: 'ɛ r s t ˈa tː ɘ', etterhvert: 'ɛ t ɘ r v ˈɛ r t',
   område: 'ˈɔ m r oː d ɘ',
   konsert: 'k ʊ n s ˈɛ r t', konserter: 'k ʊ n s ˈɛ r t ɘ r', konserten: 'k ʊ n s ˈɛ r t ɘ n', ekspert: 'ɛ k s p ˈɛ r t', eksperter: 'ɛ k s p ˈɛ r t ɘ r', annethvert: 'ˈɑː n t v ɛ r t',
+  oktober: 'ɔ k t ˈuː b ɘ r', kvadratkilometer: 'k v a d r ˈɑː t ç ɪ l ʊ m eː t ɘ r', kilometer: 'ç ˈɪ l ʊ m eː t ɘ r',
+  // Common on Wikipedia, and read wrongly by the rules.
+  monark: 'm ʊ n ˈa r k', monarken: 'm ʊ n ˈa r k ɘ n', emir: 'ɛ m ˈiː r', januar: 'j a n ʉ̞ ˈɑː r', februar: 'f ɛ b r ʉ̞ ˈɑː r', november: 'n ʊ v ˈɛ m b ɘ r', desember: 'd ɛ s ˈɛ m b ɘ r', katolsk: 'k a t ˈuː l s k',
+  katolske: 'k a t ˈuː l s k ɘ', verdenskrig: 'v ˈɛ r d ɘ n s k r iː ɡ', verdenskrigen: 'v ˈɛ r d ɘ n s k r iː ɡ ɘ n', mottok: 'm ˈuː t uː k', inntok: 'ˈɪ n t uː k', foretok: 'f ˈɔ r ɘ t uː k', roman: 'r ʊ m ˈɑː n',
+  romanen: 'r ʊ m ˈɑː n ɘ n', romaner: 'r ʊ m ˈɑː n ɘ r', politiker: 'p ʊ l ˈiː t ɪ k ɘ r', politikere: 'p ʊ l ˈiː t ɪ k ɘ r ɘ', imidlertid: 'ɪ m ˈɪ d l ɘ r t iː d', selvstendig: 's ɛ l s t ˈɛ n d ɪ',
+  selvstendige: 's ɛ l s t ˈɛ n d ɪ ɘ', moderne: 'm ʊ d ˈɛ r n ɘ', italiensk: 'ɪ t a l ɪ ˈeː n s k', italienske: 'ɪ t a l ɪ ˈeː n s k ɘ', dynastiets: 'd ʏ n a s t ˈiː ɘ t s', hverandre: 'v ɛ r ˈa n d r ɘ', drept: 'd r ˈɛ p t',
+  drepte: 'd r ˈɛ p t ɘ', orden: 'ˈɔ r d ɘ n', ordenen: 'ˈɔ r d ɘ n ɘ n', dessuten: 'd ɛ s ˈʉː t ɘ n', amerikansk: 'a m ɛ r ɪ k ˈɑː n s k', amerikanske: 'a m ɛ r ɪ k ˈɑː n s k ɘ', utgitt: 'ˈʉː t j ɪ t', utgjør: 'ˈʉː t j øː r',
+  utnevnt: 'ˈʉː t n ɛ v n t', utnevnte: 'ˈʉː t n ɛ v n t ɘ', utdannet: 'ˈʉː t d a n ɘ t', utbredt: 'ˈʉː t b r ɛ t', utviklet: 'ˈʉː t v ɪ k l ɘ t', utvidet: 'ˈʉː t v iː d ɘ t', europeisk: 'ɛ ʉ̞ r ʊ p ˈeː ɪ s k',
+  europeiske: 'ɛ ʉ̞ r ʊ p ˈeː ɪ s k ɘ', storbritannia: 's t ˈuː r b r ɪ t a n ɪ a', areal: 'a r ɛ ˈɑː l', arealet: 'a r ɛ ˈɑː l ɘ', rovdyr: 'r ˈoː v d yː r', bispedømmet: 'b ˈɪ s p ɘ d œ m ɘ', innsjøen: 'ˈɪ n ʃ øː ɘ n',
+  innsjø: 'ˈɪ n ʃ øː', overtok: 'ˈoː v ɘ r t uː k', statsoverhoder: 's t ˈɑː t s oː v ɘ r h uː d ɘ r', medlem: 'm ˈeː d l ɛ m', medlemmer: 'm ˈeː d l ɛ m ɘ r',
+  // Names from all over the world.
+  kina: 'ç ˈiː n a', kinas: 'ç ˈiː n a s', canada: 'k ˈa n a d a', usa: 'ʉː ɛ s ˈɑː', india: 'ˈɪ n d ɪ a', afrika: 'ˈɑː f r ɪ k a', amerika: 'a m ˈeː r ɪ k a', asia: 'ˈɑː s ɪ a', england: 'ˈɛ ŋ l a n d', london: 'l ˈɔ n d ɔ n',
+  paris: 'p a r ˈiː s', berlin: 'b ɛ r l ˈiː n', wien: 'v ˈiː n', roma: 'r ˈuː m a', athen: 'a t ˈeː n', jerusalem: 'j ɛ r ˈʉː s a l ɛ m', tibet: 't ˈiː b ɛ t', kashmir: 'k a ʃ m ˈiː r', brasil: 'b r a s ˈiː l',
+  burma: 'b ˈʉ̞ r m a', sovjetunionen: 's ɔ v j ˈɛ t ʉ̞ n ɪ uː n ɘ n', romerriket: 'r ˈuː m ɘ r iː k ɘ', maria: 'm a r ˈiː a', marie: 'm a r ˈiː ɘ', peter: 'p ˈeː t ɘ r', karl: 'k ˈɑː r l', henrik: 'h ˈɛ n r ɪ k',
+  frans: 'f r ˈa n s', frank: 'f r ˈa ŋ k', oscar: 'ˈɔ s k a r', leo: 'l ˈeː u', jerevan: 'j ˈɛ r ɛ v a n', sparta: 's p ˈa r t a', jakob: 'j ˈɑː k ɔ p', vålerenga: 'v ˈoː l ɘ r ɛ ŋ a', stortinget: 's t ˈuː r t ɪ ŋ ɘ',
+  storting: 's t ˈuː r t ɪ ŋ', fylkeskommune: 'f ˈʏ l k ɘ s k ʊ m ʉː n ɘ', online: 'ˈɔ n l aj n', regjeringsledere: 'r ɛ j ˈeː r ɪ ŋ s l eː d ɘ r ɘ', statsledere: 's t ˈɑː t s l eː d ɘ r ɘ',
   // As they are said, not as they are written, or without an entry.
   landet: 'l ˈa nː ɘ', arbeidet: 'ˈa r b æ j d ɘ', vannet: 'v ˈa nː ɘ', rådet: 'r ˈoː d ɘ', stedet: 's t ˈeː d ɘ', forslaget: 'f ˈɔ r s l ɑː ɡ ɘ',
   ok: 'ʊ k ˈeː', herregud: 'h ɛ rː ɘ ɡ ˈʉː d', dit: 'd iː t', jaså: 'j ˈa s ɔ', nødt: 'n œ t', innom: 'ˈɪ nː ɔ m', bortsett: 'b ˈʊ r t s ɛ t', jævlig: 'j ˈæː v l ɪ', overraskelse: 'ɔ v ɘ r ˈa s k ɘ l s ɘ', naturligvis: 'n a t ˈʉː r l ɪ v iː s', jævelen: 'j ˈæː v ɘ l ɘ n',
@@ -102,7 +118,7 @@ const USUAL: Readonly<Record<string, string>> = {
 
 /** Places and names that subtitles have too rarely, but texts about Norway do not. */
 const NAMES: Readonly<Record<string, string>> = {
-  ålesund: 'ˈoː l ɘ s ʉ̞ n', kjell: 'ç ɛ l', trondheim: 't r ˈɔ n h æ j m', bodø: 'b ˈuː d øː', tromsø: 't r ˈʊ m s øː', sandnes: 's ˈa n n eː s', haugesund: 'h ˈæ w ɡ ɘ s ʉ̞ n', arendal: 'ˈɑː r ɘ n d ɑː l', skien: 'ʃ ˈeː ɘ n', narvik: 'n ˈa r v iː k', kirkenes: 'ç ˈɪ r k ɘ n eː s', lofoten: 'l ˈuː f uː t ɘ n', trøndelag: 't r ˈœ n d ɘ l ɑː ɡ',
+  åse: 'ˈoː s ɘ', ingmar: 'ˈɪ ŋ m a r', ålesund: 'ˈoː l ɘ s ʉ̞ n', kjell: 'ç ɛ l', trondheim: 't r ˈɔ n h æ j m', bodø: 'b ˈuː d øː', tromsø: 't r ˈʊ m s øː', sandnes: 's ˈa n n eː s', haugesund: 'h ˈæ w ɡ ɘ s ʉ̞ n', arendal: 'ˈɑː r ɘ n d ɑː l', skien: 'ʃ ˈeː ɘ n', narvik: 'n ˈa r v iː k', kirkenes: 'ç ˈɪ r k ɘ n eː s', lofoten: 'l ˈuː f uː t ɘ n', trøndelag: 't r ˈœ n d ɘ l ɑː ɡ',
   nordland: 'n ˈuː r l a n', troms: 't r ʊ m s', finnmark: 'f ˈɪ n m a r k', hordaland: 'h ˈɔ r d a l a n', rogaland: 'r ˈuː ɡ a l a n', vestfold: 'v ˈɛ s t f ɔ l', telemark: 't ˈeː l ɘ m a r k', buskerud: 'b ˈʉ̞ s k ɘ r ʉː', hedmark: 'h ˈeː d m a r k', oppland: 'ˈɔ p l a n', akershus: 'ɑː k ɘ r s h ˈʉː s',
   ibsen: 'ˈɪ p s ɘ n', bjørnson: 'b j ˈøː r n s ɔ n', grieg: 'ɡ r ɪ ɡ', munch: 'm ʊ ŋ k', nansen: 'n ˈa n s ɘ n', amundsen: 'ˈɑː m ʉ̞ n s ɘ n', harald: 'h ˈɑː r a l', haakon: 'h ˈoː k ɔ n', håkon: 'h ˈoː k ɔ n', solberg: 's ˈuː l b ɛ r ɡ', støre: 's t ˈøː r ɘ', jens: 'j ɛ n s', hansen: 'h ˈa n s ɘ n', johansen: 'j ʊ h ˈa n s ɘ n', olsen: 'ˈuː l s ɘ n', larsen: 'l ˈɑː r s ɘ n', andersen: 'ˈa n ɘ r s ɘ n', nilsen: 'n ˈɪ l s ɘ n', kristiansen: 'k r ɪ s t ɪ ˈa n s ɘ n',
 };
