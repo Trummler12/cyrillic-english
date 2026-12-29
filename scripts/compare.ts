@@ -10,6 +10,8 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { type Dialect, LANGUAGES, SCRIPTS, type ScriptVariant } from '../src/shared/catalog.ts';
 
 const LISTED = 20;
+/** Stands for a word that is not in the dictionary, or that the script cannot spell. */
+const NONE = '–';
 
 interface Change {
   word: string;
@@ -17,8 +19,8 @@ interface Change {
   to: string;
   /** Occurrences per million. */
   weight: number;
-  /** Whether it shows with the minimum that a pair starts with. */
-  visible: boolean;
+  /** Whether it shows with the minimum that a pair starts with, before and after. */
+  shown: [before: boolean, after: boolean];
 }
 interface Pair {
   dialect: Dialect;
@@ -83,10 +85,11 @@ async function compare({ before, variants, dialects }: Job): Promise<Pair[]> {
       }
       const [spellOld, spell] = [old.spellerOf(oldPack), now.spellerOf(pack)];
       for (const { word, from, to, weight } of readings) {
-        const [was, is] = [from && spellOld(from), to && spell(to)];
-        if (!was || !is || was.text === is.text) continue;
-        const visible = was.match * 100 >= starts[0] || is.match * 100 >= starts[1];
-        changes.push({ word, from: was.text, to: is.text, weight, visible });
+        const [was, is] = [from ? spellOld(from) : null, to ? spell(to) : null];
+        const shown: Change['shown'] = [was !== null && was.match * 100 >= starts[0], is !== null && is.match * 100 >= starts[1]];
+        // The same letters can still come to show or to be hidden, by a new match or a new start.
+        if (was?.text === is?.text && shown[0] === shown[1]) continue;
+        changes.push({ word, from: was?.text ?? NONE, to: is?.text ?? NONE, weight, shown });
       }
       pairs.push({ dialect, variant, starts, total, changes });
     }
@@ -129,9 +132,17 @@ if (isMainThread) {
         continue;
       }
       const sum = (some: readonly Change[]): number => some.reduce((result, { weight }) => result + weight, 0);
-      const listed = changes.sort((a, b) => Number(b.visible) - Number(a.visible) || b.weight - a.weight).slice(0, all ? undefined : LISTED);
-      console.log(`\n${variant} for ${dialect}: ${percent(sum(changes), total)} of running text changes, ${percent(sum(changes.filter(({ visible }) => visible)), total)} visibly; starts at ${starts[0] === starts[1] ? `${starts[0]} % as before` : `${starts[1]} % instead of ${starts[0]} %`}`);
-      if (listed.length > 0) console.log(`  ${listed.map(({ word, from, to, visible }) => `${word}: ${from} => ${to}${visible ? '' : ' (hidden)'}`).join(', ')}`);
+      const visible = ({ shown }: Change): boolean => shown[0] || shown[1];
+      const respelled = changes.filter(({ from, to }) => from !== to);
+      const appear = changes.filter(({ shown }) => !shown[0] && shown[1]);
+      const vanish = changes.filter(({ shown }) => shown[0] && !shown[1]);
+      const list = (some: Change[], text: (one: Change) => string): string =>
+        some.sort((a, b) => Number(visible(b)) - Number(visible(a)) || b.weight - a.weight).slice(0, all ? undefined : LISTED).map(text).join(', ');
+      console.log(`\n${variant} for ${dialect}: ${percent(sum(respelled), total)} of running text changes, ${percent(sum(respelled.filter(visible)), total)} visibly; ${percent(sum(appear), total)} comes to show, ${percent(sum(vanish), total)} no longer does; starts at ${starts[0] === starts[1] ? `${starts[0]} % as before` : `${starts[1]} % instead of ${starts[0]} %`}`);
+      if (respelled.length > 0) console.log(`  ${list(respelled, (one) => `${one.word}: ${one.from} => ${one.to}${visible(one) ? '' : ' (hidden)'}`)}`);
+      const alike = (some: Change[]): Change[] => some.filter(({ from, to }) => from === to);
+      if (alike(appear).length > 0) console.log(`  Come to show: ${list(alike(appear), ({ word, to }) => `${word} ${to}`)}`);
+      if (alike(vanish).length > 0) console.log(`  No longer show: ${list(alike(vanish), ({ word, from }) => `${word} ${from}`)}`);
     }
     console.log(`\n${same} of ${pairs.length} pairs are as before.`);
   } finally {
