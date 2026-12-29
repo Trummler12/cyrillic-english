@@ -100,10 +100,10 @@ Wishes are welcome as an [issue](https://github.com/Trummler12/cyrillic-english/
 
 ## More Accurate Sounds
 
-- [x] British pronunciations from a source of their own, instead of deriving them from American ones
+- [x] More British pronunciations from a source of their own, so that fewer are derived from American ones
 - [x] Weak vowels follow the letter that they are written with
 - [ ] More of the words that are spelled the same but read differently, such as "read" and "lead"
-- [ ] Letters that share a sound ([#24](https://github.com/Trummler12/cyrillic-english/issues/24))
+- [ ] Greek letters that share a sound, such as ι, υ and ει ([#24](https://github.com/Trummler12/cyrillic-english/issues/24))
 
 ## More Scripts
 
@@ -122,6 +122,7 @@ For whoever knows one spelling and wants to read another: "large" as "lardsch" i
   - [ ] Croatian, Czech, Finnish, Hungarian, Indonesian, Italian, Polish, Slovak, Spanish, Turkish
   - [ ] Dutch, German, Portuguese, Romanian, Swedish
   - [ ] French
+  - [ ] others, such as Catalan, Danish and Norwegian
 
 ## Right-to-Left Scripts
 
@@ -144,7 +145,7 @@ Among the languages with the most speakers, these are written in the least phone
 
 Writing that says little about the sound, or sound that says little about the writing:
 
-- **Chinese:** each character stands for a syllable with a meaning. Many characters share the same sound, and most sounds of other languages have none.
+- **Chinese:** each character stands for a syllable with a meaning. Many characters share the same sound, and most syllables of other languages have none.
 - **Japanese kanji:** most characters have several readings, depending on the word.
 - **English:** "though", "through", "tough" and "cough" share their ending in writing only.
 - **Tibetan:** the spelling still follows a pronunciation of many centuries ago.
