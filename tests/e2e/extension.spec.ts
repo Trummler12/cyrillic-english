@@ -1275,14 +1275,15 @@ test('the menu copies the selected text as it is shown', async ({ context }) => 
   const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
   const reader = await context.newPage();
   await reader.goto(PAGE);
-  for (const address of [PAGE, plain]) {
+  // Another text each time, so that the first copy cannot pass for the second.
+  for (const [address, part] of [[PAGE, '#en'], [plain, '#inline']] as const) {
     const page = await context.newPage();
     await page.goto(address);
-    const words = page.locator('#en cyren-w');
+    const words = page.locator(`${part} cyren-w`);
     await expect(words.first()).toBeAttached();
-    await page.evaluate(() => getSelection()!.selectAllChildren(document.querySelector('#en')!));
+    await page.evaluate((part) => getSelection()!.selectAllChildren(document.querySelector(part)!), part);
     // Playwright cannot reach the menu, which opens by this click.
-    await page.locator('#en').click({ button: 'right' });
+    await page.locator(part).click({ button: 'right', position: { x: 5, y: 10 } });
     await worker.evaluate(async () => {
       const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
       chrome.contextMenus.onClicked.dispatch({ menuItemId: 'copy-respelled', selectionText: 'from the browser', frameId: 0 }, tab);
@@ -1290,7 +1291,6 @@ test('the menu copies the selected text as it is shown', async ({ context }) => 
     const shown = (await words.evaluateAll((all) => all.map((w) => (w as HTMLElement).dataset.cyren))).join(' ');
     await reader.bringToFront();
     await expect.poll(async () => (await reader.evaluate(() => navigator.clipboard.readText())).match(/\p{Script=Cyrillic}+/gu)?.join(' '), address).toBe(shown);
-    await reader.evaluate(() => navigator.clipboard.writeText(''));
     await page.close();
   }
 });
