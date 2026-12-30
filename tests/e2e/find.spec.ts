@@ -9,6 +9,8 @@ async function search(page: Page) {
   await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true })));
   await expect(page.locator('cyren-w[data-findable]').first()).toBeAttached();
   await expect(page.locator('cyren-w:not([data-findable])')).toHaveCount(0);
+  // The widths are put right one step later.
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
 }
 
 /** Whether the browser finds a text from the start of the page on. */
@@ -47,18 +49,19 @@ test('both spellings of a word are found', async ({ page }) => {
 
 test('a page looks the same while someone searches', async ({ page }) => {
   await add(page, `<div id="sizes"><button>${TEXT}</button><table><tr><td>${TEXT}</td><td>${TEXT}</td></tr></table>
-    <p style="font: bold 30px/1.1 serif; letter-spacing: 3px; width: 300px">${TEXT}</p><p dir="rtl" style="letter-spacing: 3px; width: 300px">${TEXT}</p></div>`);
+    <p style="font: bold 30px/1.1 serif; letter-spacing: 3px; width: 300px">${TEXT}</p><p style="transform: scale(0.5)">${TEXT}</p><p dir="rtl" style="letter-spacing: 3px; width: 300px">${TEXT}</p></div>`);
   await expect(page.locator('#sizes p cyren-w').last()).toBeAttached();
-  const look = () => page.evaluate(() => [...document.querySelectorAll('p, button, td, cyren-w')].flatMap((e) => {
+  const look = () => page.evaluate(() => [...document.querySelectorAll('p, button, td, cyren-w')].map((e) => {
     const { x, y, width, height } = e.getBoundingClientRect();
-    return [x, y, width, height].map(Math.round);
+    return { name: `${e.closest('p, button, td')!.outerHTML.slice(0, 40)} ${(e as HTMLElement).dataset.cyren}`, sizes: [x, y, width, height] };
   }));
   const before = await look();
   await search(page);
   const after = await look();
   expect(after.length).toBe(before.length);
   // Fractions of a pixel add up within a line.
-  expect(Math.max(...after.map((x, i) => Math.abs(x - before[i]!)))).toBeLessThanOrEqual(1);
+  const moved = after.flatMap(({ name, sizes }, i) => (sizes.some((size, k) => Math.abs(size - before[i]!.sizes[k]!) > 1.5) ? [[name, before[i]!.sizes, sizes]] : []));
+  expect(moved).toEqual([]);
 });
 
 test('the original stays the text of the page while someone searches', async ({ page }) => {

@@ -38,8 +38,18 @@ interface Fit {
   scale: number;
   /** Between them. */
   gap: number;
-  /** Of the original, with both. */
+  /** Of the original, with both. An estimate at first, as browsers round the widths of small letters in different ways. */
   width: number;
+  /** The font size in pixels. */
+  em: number;
+}
+
+/** What is left to put right once the browser has laid out a word. */
+interface Prepared {
+  word: HTMLElement;
+  original: HTMLElement;
+  back: HTMLElement;
+  fit: Fit;
 }
 
 /**
@@ -61,6 +71,7 @@ export class Finder {
   readonly #signal: AbortSignal;
   #waiting = new Set<HTMLElement>();
   #searching = false;
+  #prepared: Prepared[] = [];
   #sheet: CSSStyleSheet | undefined;
   #pen: CanvasRenderingContext2D | null | undefined;
 
@@ -100,9 +111,14 @@ export class Finder {
       if (word.isConnected) part.push(word);
     }
     // First all sizes and then all changes, or else the browser would lay out the page for every word.
+    const last = this.#prepared.map(({ word, original, fit }) => widthOf(original, word) / fit.em);
     const fits = part.map((word) => this.#measure(word));
-    this.#quietly(() => part.forEach((word, i) => this.#prepare(word, fits[i]!)));
-    if (this.#waiting.size > 0) setTimeout(() => this.#work(), 0);
+    this.#prepared.forEach(({ back, fit }, i) => {
+      // None if the page hides it at the moment.
+      if (last[i] && Math.abs(last[i] - fit.width) > 0.0005) back.style.setProperty('--width', last[i].toFixed(4));
+    });
+    this.#quietly(() => { this.#prepared = part.map((word, i) => this.#prepare(word, fits[i]!)); });
+    if (this.#waiting.size > 0 || part.length > 0) setTimeout(() => this.#work(), 0);
   }
 
   #measure(word: HTMLElement): Fit {
@@ -111,23 +127,22 @@ export class Finder {
     this.#pen ??= this.#doc.createElement('canvas').getContext('2d');
     const pen = this.#pen;
     if (pen) pen.font = font;
-    const widthOf = (text: string, spacing = 0): number => {
+    const lengthOf = (text: string, spacing = 0): number => {
       if (!pen) return 0;
       pen.letterSpacing = `${spacing}px`;
       return pen.measureText(text).width;
     };
-    const shown = [...word.getClientRects()].reduce((sum, { width }) => sum + width, 0);
     // The page may hide the word at the moment.
-    const width = shown || widthOf(word.dataset.cyren!, parseFloat(letterSpacing) || 0);
+    const width = widthOf(word) || lengthOf(word.dataset.cyren!, parseFloat(letterSpacing) || 0);
     const original = word.textContent;
-    const own = widthOf(original);
+    const own = lengthOf(original);
     const scale = own ? Math.min(1, Math.max(SMALLEST, width / own)) : 1;
     // Signs that combine into one letter count once.
-    const gaps = Math.round((widthOf(original, 100) - own) / 100) || 1;
-    return { scale, gap: Math.max(0, width - own * scale) / gaps / em, width: Math.max(width, own * scale) / em };
+    const gaps = Math.round((lengthOf(original, 100) - own) / 100) || 1;
+    return { scale, gap: Math.max(0, width - own * scale) / gaps / em, width: Math.max(width, own * scale) / em, em };
   }
 
-  #prepare(word: HTMLElement, fit: Fit): void {
+  #prepare(word: HTMLElement, fit: Fit): Prepared {
     const source = word.firstElementChild as HTMLElement;
     const root = source.attachShadow({ mode: 'closed' });
     this.#sheet ??= this.#createSheet();
@@ -141,6 +156,7 @@ export class Finder {
     annotation.setAttribute('aria-hidden', 'true');
     root.append(original, back, annotation);
     word.dataset.findable = '';
+    return { word, original, back, fit };
   }
 
   #span(name: string, ...content: (string | Node)[]): HTMLElement {
@@ -163,6 +179,15 @@ export class Finder {
     sheet.replaceSync(CSS);
     return sheet;
   }
+}
+
+/** The width in the pixels of the page, also where the page shows a part of itself larger or smaller. */
+function widthOf(element: HTMLElement, word = element): number {
+  const width = [...element.getClientRects()].reduce((sum, rect) => sum + rect.width, 0);
+  const outer = word.closest('cyren-t')?.parentElement;
+  const scale = outer?.offsetWidth ? outer.getBoundingClientRect().width / outer.offsetWidth : 1;
+  // The width of an element is rounded, that of a text is not.
+  return Math.abs(scale - 1) < 0.02 ? width : width / scale;
 }
 
 /** Ctrl+F, Ctrl+G and F3, on a Mac with the command key. */
