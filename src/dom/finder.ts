@@ -1,5 +1,5 @@
-/** How many words are prepared at once. */
-const PART = 400;
+/** How many words are prepared at once: few at first, so that the page reacts soon, and then more, as the browser lays out all of the page after each part. */
+const PART = { first: 400, most: 1600 };
 
 const CSS = `
 span {
@@ -87,6 +87,7 @@ export class Finder {
   readonly #signal: AbortSignal;
   #waiting = new Set<HTMLElement>();
   #searching = false;
+  #size = PART.first;
   #prepared: Prepared[] = [];
   #sheet: CSSStyleSheet | undefined;
   #pen: CanvasRenderingContext2D | null | undefined;
@@ -126,7 +127,7 @@ export class Finder {
     if (this.#signal.aborted) return;
     const part: HTMLElement[] = [];
     for (const word of this.#waiting) {
-      if (part.length === PART) break;
+      if (part.length === this.#size) break;
       this.#waiting.delete(word);
       if (word.isConnected) part.push(word);
     }
@@ -138,6 +139,7 @@ export class Finder {
       if (last[i] && Math.abs(last[i] - fit.width) > 0.0005) back.style.setProperty('--width', last[i].toFixed(4));
     });
     this.#quietly(() => { this.#prepared = part.map((word, i) => this.#prepare(word, fits[i]!)); });
+    this.#size = this.#waiting.size > 0 ? Math.min(PART.most, this.#size * 2) : PART.first;
     if (this.#waiting.size > 0 || part.length > 0) setTimeout(() => this.#work(), 0);
   }
 
