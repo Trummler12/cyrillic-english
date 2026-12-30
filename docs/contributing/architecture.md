@@ -31,7 +31,7 @@ The original word stays in the page at font size 0, and the respelling is a CSS 
 
 Some cases need extra care:
 
-- **Copies** would carry the extension's elements and styles along. The selected text is put back as it was for the moment in which the browser collects the copy. For dragged text only the styles are switched off.
+- **Copies** would carry the extension's elements and styles along. The selected text is put back as it was for the moment in which the browser collects the copy, and respelled again before the next frame is painted. Pages may work on a copy as well: Wikipedia marks where it begins, and puts the text and the selection back in a timer. So the renderer waits for that, or selects the same text once more if a frame came first. The rest of the page is left alone, as laying out a long one anew takes seconds. For dragged text only the styles are switched off, on the whole page, as a drag ends if its text leaves the page.
 - **The shown text** can be copied as well, by an entry in the menu of a selection. For the moment in which the browser reads the selection, `selectedText()` in `src/dom/renderer.ts` puts the respelled words in place of the originals, so lines end where they do in a usual copy. What is selected far from the view is respelled first. The content script writes to the clipboard in Chrome and the background script in Firefox, as each only allows it there without a permission of its own.
 - **Frameworks** such as React keep references to their text nodes. The page's node is emptied but stays where it was; when the page writes to it or moves it, the respelling follows. A node that leaves the page gets its text back at once, so it is intact if it returns.
 - **`normalize()`** deletes empty text nodes, and so the page's emptied ones, which looks as if the page had removed its text. An empty node of the extension's own at the end of each respelled text tells the two apart: `normalize()` deletes it too, and the text is then put back.
@@ -140,7 +140,7 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 - A framework that takes over server HTML in parts, long after the page has loaded, can find it already respelled and render that part again.
 - A word split over two elements stays as it is, and so do links that only a margin keeps apart.
 - Words are only marked by the search if it was opened from the keyboard while the page or the frame with the words had the focus. A search for several words finds them in the original spelling only, as the originals stand between the respelled words in the text. On right-to-left pages the original is found, but not marked.
-- Firefox can have several places selected at once. The menu entry for the shown text copies one of them, and the others are no longer selected then.
+- Firefox can have several places selected at once. The menu entry for the shown text copies only the first of them.
 - The menu entry for the shown text is missing in frames without an address of their own, such as those with `srcdoc`, although their words are respelled.
 - The bubble needs a pointer; there is no way to reach it by keyboard yet.
 - Selecting tens of thousands of words at once takes the browser some tenths of a second.

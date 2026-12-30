@@ -54,6 +54,8 @@ export class Renderer {
   readonly #finder: Finder;
   #selected = new Set<Element>();
   #marking = false;
+  /** How many copies have the page's own text in place. */
+  #lending = 0;
   #tints: Tints = new Map();
 
   /** `quietly` runs a change so that whoever watches the page does not take it for the page's own. */
@@ -66,11 +68,8 @@ export class Renderer {
     for (const type of ['copy', 'cut']) {
       doc.addEventListener(type, () => this.#handOver(), { capture: true, signal });
     }
-    // Rich text carries computed styles, so it would come out invisible unless the
-    // page is unstyled at the moment the browser collects it.
-    for (const type of ['copy', 'cut', 'dragstart']) {
-      doc.addEventListener(type, () => this.#showNativeBriefly(), { capture: true, signal });
-    }
+    // Rich text carries computed styles, so it would come out invisible. A drag ends if its text leaves the page, so here only the styles go.
+    doc.addEventListener('dragstart', () => this.#showNativeBriefly(), { capture: true, signal });
     doc.addEventListener('selectionchange', () => this.#scheduleMarking(), { signal });
   }
 
@@ -236,16 +235,60 @@ export class Renderer {
 
   /** Runs a change to text nodes and puts a selection that touches them back in place. */
   keepSelection(change: () => void): void {
+    const selectAgain = this.#rememberSelection();
+    change();
+    selectAgain();
+  }
+
+  /** By its places in the original text, so that it can be found again however that is shown. */
+  #rememberSelection(): () => void {
+    const selection = this.#doc.getSelection();
+    if (selection && selection.rangeCount > 1) return this.#rememberRanges(selection);
     const ends = endsOf(this.#doc, this.#shadows);
-    if (!ends) return change();
+    if (!ends) return () => {};
     const from = this.#locate(...ends.anchor);
     const to = this.#locate(...ends.focus);
-    change();
-    const now = endsOf(this.#doc, this.#shadows);
-    const anchor = from ? this.#resolve(from) : (now?.anchor ?? ends.anchor);
-    const focus = to ? this.#resolve(to) : (now?.focus ?? ends.focus);
-    const moved = !now || [...anchor, ...focus].some((x, i) => x !== [...now.anchor, ...now.focus][i]);
-    if (moved && anchor[0].isConnected && focus[0].isConnected) this.#doc.getSelection()?.setBaseAndExtent(...anchor, ...focus);
+    return () => {
+      const now = endsOf(this.#doc, this.#shadows);
+      const anchor = from ? this.#resolve(from) : (now?.anchor ?? ends.anchor);
+      const focus = to ? this.#resolve(to) : (now?.focus ?? ends.focus);
+      const moved = !now || [...anchor, ...focus].some((x, i) => x !== [...now.anchor, ...now.focus][i]);
+      if (moved && anchor[0].isConnected && focus[0].isConnected) this.#doc.getSelection()?.setBaseAndExtent(...anchor, ...focus);
+    };
+  }
+
+  /** The same for several places, which only Firefox can have selected at once. */
+  #rememberRanges(selection: Selection): () => void {
+    const ranges = rangesOf(selection);
+    const places = ranges.map((r) => [this.#locate(r.startContainer, r.startOffset), this.#locate(r.endContainer, r.endOffset)] as const);
+    return () => {
+      const now = ranges.map((range, i) => {
+        const [from, to] = places[i]!;
+        const kept = this.#doc.createRange();
+        kept.setStart(...(from ? this.#resolve(from) : [range.startContainer, range.startOffset] as const));
+        kept.setEnd(...(to ? this.#resolve(to) : [range.endContainer, range.endOffset] as const));
+        return kept;
+      });
+      const same = selection.rangeCount === now.length && rangesOf(selection).every((range, i) =>
+        range.compareBoundaryPoints(Range.START_TO_START, now[i]!) === 0 && range.compareBoundaryPoints(Range.END_TO_END, now[i]!) === 0);
+      if (same) return;
+      selection.removeAllRanges();
+      for (const range of now) selection.addRange(range);
+    };
+  }
+
+  /** The ends of each place that is selected. */
+  #allEnds(): Ends[] {
+    const selection = this.#doc.getSelection();
+    if (selection && selection.rangeCount > 1) {
+      return rangesOf(selection).map((range) => {
+        const start: Ends['start'] = [range.startContainer, range.startOffset];
+        const end: Ends['end'] = [range.endContainer, range.endOffset];
+        return { anchor: start, focus: end, start, end };
+      });
+    }
+    const ends = endsOf(this.#doc, this.#shadows);
+    return ends ? [ends] : [];
   }
 
   #attach(node: Text, rendering: Rendering): void {
@@ -287,28 +330,49 @@ export class Renderer {
     return last ? [last, last.length] : [container, 0];
   }
 
-  /** Puts the page's own text in place while the browser collects a copy, so that no trace of ours gets into it. */
+  /**
+   * Puts the page's own text in place while the browser collects a copy, so that no trace of ours gets into it.
+   * Only what is selected, as a long page takes seconds to be laid out anew.
+   */
   #handOver(): void {
-    const ends = endsOf(this.#doc, this.#shadows);
-    if (!ends) return;
-    const lent: [Text, Rendering][] = [];
-    for (const { container } of this.#selectedContainers(ends)) {
-      const node = this.#owners.get(container);
-      const rendering = node && this.#anchors.get(node);
-      if (rendering) lent.push([node, rendering]);
+    const lent = new Map<Text, Rendering>();
+    for (const ends of this.#allEnds()) {
+      for (const { container } of this.#selectedContainers(ends)) {
+        const node = this.#owners.get(container);
+        const rendering = node && this.#anchors.get(node);
+        if (rendering) lent.set(node, rendering);
+      }
     }
+    if (lent.size === 0) return;
     const change = (apply: () => void): void => this.#quietly(() => this.keepSelection(apply));
+    const selectAgain = this.#rememberSelection();
+    this.#lending++;
     change(() => {
-      for (const [node] of lent) this.restore(node);
+      for (const node of lent.keys()) this.restore(node);
     });
-    setTimeout(() => {
+    const giveBack = (): void => change(() => {
+      for (const [node, rendering] of lent) {
+        // Not if the page has changed the text, or has split it to mark where the copy begins.
+        if (node.isConnected && node.data === rendering.original && !this.#anchors.has(node)) this.#attach(node, rendering);
+      }
+    });
+    let early = false;
+    const frame = requestAnimationFrame(() => {
+      // So that the browser does not paint the original.
       if (this.#abort.signal.aborted) return;
-      change(() => {
-        for (const [node, rendering] of lent) {
-          if (node.isConnected && node.data === rendering.original) this.#attach(node, rendering);
-        }
-      });
-    }, 0);
+      early = true;
+      giveBack();
+    });
+    // The page may put things back after a copy as well, as Wikipedia does. Its timer started after the first one, and so comes before the second.
+    setTimeout(() => setTimeout(() => {
+      cancelAnimationFrame(frame);
+      this.#lending--;
+      if (this.#abort.signal.aborted) return;
+      giveBack();
+      // What the page kept of the selection did not fit any more. If there is none now, the page wanted that.
+      if (early && this.#doc.getSelection()?.isCollapsed === false) this.#quietly(selectAgain);
+      this.#scheduleMarking();
+    }, 0), 0);
   }
 
   /** The element of the page that holds all that is selected. */
@@ -370,11 +434,23 @@ export class Renderer {
     root.setAttribute(NATIVE, '');
     this.#styles.showNative(true);
     this.#finder.showNative(true);
-    setTimeout(() => {
+    this.#beforeNextPaint(() => {
       root.removeAttribute(NATIVE);
       this.#styles.showNative(false);
       this.#finder.showNative(false);
-    }, 0);
+    });
+  }
+
+  /** Runs once the event is over and the browser has done its part, but before anything of it is seen. */
+  #beforeNextPaint(change: () => void): void {
+    const once = (): void => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      change();
+    };
+    const timer = setTimeout(once, 0);
+    // The browser may paint before the timer. In a tab that is hidden there are no frames.
+    const frame = requestAnimationFrame(once);
   }
 
   #scheduleMarking(): void {
@@ -382,15 +458,15 @@ export class Renderer {
     this.#marking = true;
     requestAnimationFrame(() => {
       this.#marking = false;
-      this.#markSelection();
+      // Otherwise the words would lose their mark for a moment.
+      if (this.#lending === 0) this.#markSelection();
     });
   }
 
   // Text at font size 0 has no visible selection highlight, so words get their own.
   #markSelection(): void {
     const now = new Set<Element>();
-    const ends = endsOf(this.#doc, this.#shadows);
-    if (ends) {
+    for (const ends of this.#allEnds()) {
       for (const { container, range } of this.#selectedContainers(ends)) {
         for (const word of container.querySelectorAll('cyren-w')) if (range.intersectsNode(word)) now.add(word);
       }
@@ -400,6 +476,8 @@ export class Renderer {
     this.#selected = now;
   }
 }
+
+const rangesOf = (selection: Selection): Range[] => Array.from({ length: selection.rangeCount }, (_, i) => selection.getRangeAt(i));
 
 function containersIn(root: Element | ShadowRoot): Element[] {
   return root instanceof Element && root.matches('cyren-t') ? [root] : [...root.querySelectorAll('cyren-t')];
