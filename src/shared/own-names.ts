@@ -51,6 +51,7 @@ export const OWN_SCRIPT_NAMES: Record<Script, OwnName> = {
   kannada: { text: 'ಕನ್ನಡ', lang: 'kn' },
   khmer: { text: 'ខ្មែរ', lang: 'km' },
   lao: { text: 'ລາວ', lang: 'lo' },
+  latin: { text: 'Latina', lang: 'la' },
   malayalam: { text: 'മലയാളം', lang: 'ml' },
   sinhala: { text: 'සිංහල', lang: 'si' },
   telugu: { text: 'తెలుగు', lang: 'te' },

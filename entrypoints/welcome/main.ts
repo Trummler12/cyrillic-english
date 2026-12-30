@@ -5,7 +5,7 @@ import { Tooltip } from '../../src/dom/tooltip.ts';
 import { createLetterStore } from '../../src/engine/letters.ts';
 import { loadSpelling, wantedOf } from '../../src/engine/wanted.ts';
 import { defaultLanguages, known, newScript, type Script, type ScriptChoice, SCRIPTS, startsPaired } from '../../src/shared/catalog.ts';
-import { SHOWN_FIRST } from '../../src/shared/config.ts';
+import { SHOWN_FIRST, SUGGESTED_TINT } from '../../src/shared/config.ts';
 import type { LettersRequest, LookupRequest, Pronunciations } from '../../src/shared/messages.ts';
 import { OWN_SCRIPT_NAMES } from '../../src/shared/own-names.ts';
 import { loadSettings, onSettingsChanged, saveSettings, type Settings } from '../../src/shared/settings.ts';
@@ -13,7 +13,7 @@ import { byId, localize, translate } from '../../src/ui/dom.ts';
 import { make } from '../../src/ui/make.ts';
 import { scriptName, variantName } from '../../src/ui/names.ts';
 import { scriptColors } from '../../src/ui/script-colors.ts';
-import { huesOf } from '../../src/ui/tint-settings.ts';
+import { huesOf, looksLikePage } from '../../src/ui/tint-settings.ts';
 import { unfold } from '../../src/ui/unfold.ts';
 
 localize();
@@ -37,7 +37,7 @@ const showTint = ({ id, tint }: ScriptChoice): void => respeller?.setTints(new M
 async function respell(script: ScriptChoice): Promise<void> {
   const turn = ++latest;
   // A text that is in this script already would stay as it is.
-  const language = startsPaired(own!.id, script.id) ? own! : english;
+  const language = startsPaired(own!.id, script) ? own! : english;
   const wanted = wantedOf({ languages: [{ ...language, on: true }], scripts: [{ ...script, on: true }], matches, pairs: {} });
   const spell = await loadSpelling(wanted, lettersOf);
   if (turn !== latest) return;
@@ -98,12 +98,18 @@ function show(script: ScriptChoice): Promise<void> {
   return respell(script);
 }
 
+/** Words in the same letters as the page need a colour to be noticed. */
+function firstTry(id: string): ScriptChoice {
+  const script = newScript(id);
+  return looksLikePage(script, [own!, english]) ? { ...script, tint: { hue: huesOf([script])[0]!, strength: SUGGESTED_TINT } } : script;
+}
+
 const radios = new Map<string, HTMLInputElement>();
 function option(id: string): HTMLElement {
   const radio = make('input', { type: 'radio', name: 'script', value: id });
   radios.set(id, radio);
   radio.addEventListener('change', () => {
-    const shown = show({ ...(tried.get(id) ?? newScript(id)), on: true });
+    const shown = show({ ...(tried.get(id) ?? firstTry(id)), on: true });
     save();
     void shown;
   });

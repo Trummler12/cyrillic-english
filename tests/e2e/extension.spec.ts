@@ -1423,3 +1423,18 @@ test.describe('the declared language of a page', () => {
     for (const id of ['en', 'de']) await expect(words(page, id).first()).toBeAttached();
   });
 });
+
+test('Latin letters respell words of the same letters, in a colour from the start', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
+  await popup.getByRole('button', { name: '+ Add script' }).click();
+  await popup.locator('#scripts .offers [data-id="latin"]').click();
+  const word = page.locator('#en cyren-w').filter({ hasText: 'large' });
+  await expect(word).toHaveAttribute('data-cyren', 'lardž');
+  await expect(word).toHaveAttribute('data-tinted', '');
+  await popup.locator('#scripts li[data-id="latin"] select').selectOption('latin-turkish');
+  await expect(word).toHaveAttribute('data-cyren', 'larc');
+});

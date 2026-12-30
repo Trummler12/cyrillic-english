@@ -14,7 +14,7 @@ import { languageName, scriptName, variantName } from '../../src/ui/names.ts';
 import { placeAbove } from '../../src/ui/place.ts';
 import { rareSettings } from '../../src/ui/rare-settings.ts';
 import { scriptColors } from '../../src/ui/script-colors.ts';
-import { huesOf } from '../../src/ui/tint-settings.ts';
+import { huesOf, looksLikePage } from '../../src/ui/tint-settings.ts';
 import { estimate, exampleWordsOf, spellerOf } from './samples.ts';
 import { limited, save } from './saving.ts';
 
@@ -33,7 +33,7 @@ export function showLists(settings: Settings): void {
   function showNoPair(): void {
     const wanted = known(languages, LANGUAGES).filter(({ on }) => on);
     const used = known(scripts, SCRIPTS).filter(({ on }) => on);
-    const isMissing = wanted.length > 0 && used.length > 0 && !wanted.some(({ id }) => used.some((script) => isPaired(pairs, id, script.id)));
+    const isMissing = wanted.length > 0 && used.length > 0 && !wanted.some(({ id }) => used.some((script) => isPaired(pairs, id, script)));
     byId('no-pair').textContent = isMissing ? translate('noPair') : '';
   }
   showNoPair();
@@ -67,8 +67,8 @@ export function showLists(settings: Settings): void {
     },
     estimate,
     pairs: {
-      isOn: (language, script) => isPaired(pairs, language.id, script.id),
-      startsOn: (language, script) => startsPaired(language.id, script.id),
+      isOn: (language, script) => isPaired(pairs, language.id, script),
+      startsOn: (language, script) => startsPaired(language.id, script),
       save: (language, script, on) => {
         pairs = withPair(pairs, language.id, script.id, on);
         changes.pairs = pairs;
@@ -92,7 +92,7 @@ export function showLists(settings: Settings): void {
         example: ({ word, text, closest }) => translate('rareExample', [word, text, closest]),
       },
       examples: async (strength, matches) => {
-        const possible = rareLanguages(script, ({ id }) => isPaired(pairs, id, script.id));
+        const possible = rareLanguages(script, ({ id }) => isPaired(pairs, id, script));
         // Few swaps come in at the same strength for all languages, so another one may have an example already.
         for (const language of possible) {
           const found = rareExamples(await exampleWordsOf(language), spellerOf(script.variant, language.variant), {
@@ -146,8 +146,8 @@ export function showLists(settings: Settings): void {
     create: (id) => {
       const added = newScript(id);
       const similar = lookalikeOf(id, scripts.map((script) => script.id));
-      // Without a colour, a reader could not tell which of the two a word is in.
-      if (similar && !scripts.some((script) => script.id === similar.id && script.tint?.strength)) {
+      // Without a colour, a reader could not tell which of the two a word is in, or that it is respelled at all.
+      if (looksLikePage(added, languages) || (similar && !scripts.some((script) => script.id === similar.id && script.tint?.strength))) {
         added.tint = { hue: huesOf([...scripts, added]).at(-1)!, strength: SUGGESTED_TINT };
       }
       return added;
@@ -157,7 +157,7 @@ export function showLists(settings: Settings): void {
       scripts: known(scripts, SCRIPTS),
       estimate,
       minOf: (language, script) => match.minOf(language, script),
-      isPaired: (language, script) => isPaired(pairs, language.id, script.id),
+      isPaired: (language, script) => isPaired(pairs, language.id, script),
     }),
     save: (entries) => {
       scripts = entries;

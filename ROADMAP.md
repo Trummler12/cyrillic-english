@@ -124,7 +124,9 @@ Further kinds of Cyrillic come first, as most of their letters are known from th
 For whoever knows one spelling and wants to read another: "large" as "lardsch" in German or "larc" in Turkish. The languages with the most regular spelling come first.
 
 - [ ] Latin
-  - [ ] Croatian, Czech, Finnish, Hungarian, Indonesian, Italian, Polish, Slovak, Spanish, Turkish
+  - [x] Croatian
+  - [x] Turkish
+  - [ ] Czech, Finnish, Hungarian, Indonesian, Italian, Polish, Slovak, Spanish
   - [ ] Dutch, German, Portuguese, Romanian, Swedish
   - [ ] French
   - [ ] others, such as Catalan, Danish and Norwegian
