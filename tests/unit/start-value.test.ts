@@ -39,4 +39,9 @@ it.each<[string, Dialect, ScriptVariant, string]>([
   // Nor may it come up where no letter of its kind stands.
   ['historia', 'es-es', 'cyrillic-russian', 'исторья'],
   ['källa', 'sv-se', 'cyrillic-russian', 'челла'],
+  ['juga', 'id-id', 'georgian-mkhedruli', 'ჯუგა'],
 ])('%s in %s and %s stays %s', (word, dialect, variant, expected) => expect(spell(word, dialect, variant)).toBe(expected));
+
+it('lets a Greek word get longer where that tells a sound', () => {
+  expect(spell('fille', 'fr-fr', 'greek-modern')).toBe('φιγι');
+});
