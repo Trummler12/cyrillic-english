@@ -29,6 +29,19 @@ The source code is open, and wrong spellings can be reported there.
 The first three screenshots show the article "Tree" from the English Wikipedia (https://en.wikipedia.org/wiki/Tree), respelled by the extension; its text, also as respelled, is under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Photos: "Usamljeni jasen" by menergo, CC BY-SA 3.0 (https://commons.wikimedia.org/wiki/File:Usamljeni_jasen_-_panoramio_(cropped).jpg), and "Larix decidua Aletschwald" by Sciadopitys, CC BY-SA 2.0 (https://commons.wikimedia.org/wiki/File:Larix_decidua_Aletschwald.jpg). This extension is not affiliated with Wikipedia.
 ```
 
+## What is new
+
+For the release notes of Firefox Add-ons. The Chrome Web Store has no field for them.
+
+```text
+Version 1.1.0
+- Five more languages: Catalan, Swedish, Norwegian, Macedonian and Serbian (in Cyrillic letters)
+- Four more kinds of Cyrillic: Belarusian, Tajik, Bashkir and Uzbek
+- Three more accents of English: Australian, New Zealand and Scottish
+- More accurate vowels in many languages, and more British pronunciations
+- Favouring rare letters no longer leads to spelling mistakes
+```
+
 ## Chrome Web Store: privacy tab
 
 - **Single purpose:** Respells the words of web pages by their sound in other scripts, to practise reading these scripts

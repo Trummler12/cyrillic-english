@@ -27,7 +27,7 @@ It pairs well with [Read Aloud](https://addons.mozilla.org/firefox/addon/read-al
 
 If you like it, you can [support its development on Ko-fi](https://ko-fi.com/trummler).
 
-**Status:** version 1.0, not in the browser stores yet. More languages and scripts are planned, see the [roadmap](ROADMAP.md). See [development](docs/contributing/development.md) for how to install it until then.
+**Status:** version 1.1, not in the browser stores yet. More languages and scripts are planned, see the [roadmap](ROADMAP.md). See [development](docs/contributing/development.md) for how to install it until then.
 
 Further reading: [privacy policy](docs/privacy.md), [architecture](docs/contributing/architecture.md), [pronunciation data](docs/contributing/pronunciation-data.md).
 
