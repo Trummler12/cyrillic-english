@@ -176,7 +176,7 @@ export class Finder {
     const width = widthOf(word) || lengthOf(word.dataset.cyren!, parseFloat(letterSpacing) || 0);
     const original = word.textContent;
     if (this.#blank) {
-      const family = this.#familyFor(`${fontStyle} ${fontWeight} 1000px ${fontFamily}`);
+      const family = this.#familyFor(em * (this.#doc.defaultView?.devicePixelRatio || 1), `${fontStyle} ${fontWeight}`, fontFamily);
       return { gap: width / [...original].length / em - BLANK_WIDTH, width: width / em, em, family };
     }
     const own = lengthOf(original);
@@ -185,24 +185,25 @@ export class Finder {
     return { gap: (width - own) / gaps / em, width: width / em, em };
   }
 
-  /** An empty font as high as one of the page, which is given at 1000 pixels. */
-  #familyFor(font: string): string {
+  /** An empty font as high as one of the page. By its size on the screen, as Firefox rounds the height to whole pixels there. */
+  #familyFor(size: number, style: string, family: string): string {
+    const font = `${style} ${size}px ${family}`;
     const known = this.#families.get(font);
     if (known) return known;
     let height: Height = { ascent: 0.9, descent: 0.2 };
     if (this.#pen) {
       this.#pen.font = font;
       const { fontBoundingBoxAscent, fontBoundingBoxDescent } = this.#pen.measureText('');
-      height = { ascent: fontBoundingBoxAscent / 1000, descent: fontBoundingBoxDescent / 1000 };
+      height = { ascent: Math.round(fontBoundingBoxAscent) / size, descent: Math.round(fontBoundingBoxDescent) / size };
     }
-    const family = familyOf(height);
-    this.#families.set(font, family);
-    if (!this.#fonts.has(family)) {
+    const name = familyOf(height);
+    this.#families.set(font, name);
+    if (!this.#fonts.has(name)) {
       const face = createBlankFont(this.#doc.defaultView!, height);
-      this.#fonts.set(family, face);
+      this.#fonts.set(name, face);
       this.#doc.fonts.add(face);
     }
-    return family;
+    return name;
   }
 
   #addMarks(): void {

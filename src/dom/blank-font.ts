@@ -13,7 +13,7 @@ export interface Height {
   descent: number;
 }
 
-export const familyOf = ({ ascent, descent }: Height): string => `cyren-blank-${Math.round(ascent * 1000)}-${Math.round(descent * 1000)}`;
+export const familyOf = ({ ascent, descent }: Height): string => `cyren-blank-${Math.round(ascent * 100000)}-${Math.round(descent * 100000)}`;
 
 /** As high as the font it stands in for, or else its marks would stick out. From its bytes, as the page may forbid fonts from elsewhere. */
 export function createBlankFont(view: Window & typeof globalThis, height: Height): FontFace {
