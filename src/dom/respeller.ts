@@ -179,6 +179,26 @@ export class Respeller {
     return this.#run();
   }
 
+  /** Respells what is selected but still waits far from the view, so that a copy is not half in one spelling and half in the other. */
+  async respellSelected(): Promise<void> {
+    const around = this.#renderer.aroundSelection();
+    if (!around || this.#editable()) return;
+    const blocks = this.#collect([around]).filter(({ pieces }) => pieces.some(({ node }) => this.#renderer.isSelected(node)));
+    // Shown at once: with all of a long page selected, the browser takes long to draw it after each change.
+    const found: Job[] = [];
+    for (const batch of batches(blocks)) {
+      const jobs = batch.map((block) => this.#read(block));
+      if (await this.#lookUp(jobs)) found.push(...jobs);
+      if (this.#stopped) return;
+    }
+    this.#show(found);
+  }
+
+  /** The selected text as it is shown, with the respelled words. */
+  selectedText(): string {
+    return this.#renderer.selectedText();
+  }
+
   /** Returns the changed nodes that were still waiting. */
   stop(): ReadonlyMap<Node, number> {
     this.#stopped = true;

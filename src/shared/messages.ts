@@ -32,6 +32,13 @@ export interface PageChange {
   type: 'page-changed';
 }
 
+/** Asks a page or frame for the selected text as it is shown, with the respelled words. The answer is null if nothing runs there or nothing is respelled. */
+export interface SelectionRequest {
+  type: 'selection';
+  /** What the browser takes for the selected text. */
+  text: string;
+}
+
 /** A bubble came up in a frame, so the page has to hide its own: it may not notice that the pointer went into the frame. */
 export interface FrameBubble {
   type: 'frame-bubble';

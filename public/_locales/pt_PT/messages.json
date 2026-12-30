@@ -1,6 +1,7 @@
 {
   "locale": { "message": "pt-PT" },
   "extDescription": { "message": "Reescreve palavras de páginas web pelo som noutras escritas, como a cirílica, para praticar a sua leitura." },
+  "copyRespelled": { "message": "Copiar o texto transcrito" },
   "notHere": { "message": "Não está ativa neste separador. Se já estava aberto antes da instalação, recarregue-o." },
   "showIpa": { "message": "Mostrar o AFI no balão" },
   "minMatch": { "message": "Correspondência fonética mínima" },

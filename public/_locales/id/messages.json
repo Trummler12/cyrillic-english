@@ -1,6 +1,7 @@
 {
   "locale": { "message": "id" },
   "extDescription": { "message": "Menulis ulang kata di halaman web menurut bunyinya dalam aksara lain, seperti Sirilik, untuk berlatih membacanya." },
+  "copyRespelled": { "message": "Salin teks hasil transkripsi" },
   "notHere": { "message": "Tidak aktif di tab ini. Jika sudah terbuka sebelum pemasangan, muat ulang tab ini." },
   "showIpa": { "message": "Tampilkan IPA di balon" },
   "minMatch": { "message": "Kecocokan bunyi minimal" },

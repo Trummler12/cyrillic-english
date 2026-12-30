@@ -20,7 +20,7 @@ It does not teach you Russian or any other language, as the words stay those of 
 - A slider for how closely the sounds must match: more words, or closer sounds
 - Several scripts at once, each in a colour of its own
 - Pages, whole sites, and parts such as headings or menus can be left out
-- Copying a text still gives the original
+- Copying a text still gives the original; the menu of selected text can copy it with the respelled words instead
 
 Everything runs in your browser. No text is sent anywhere, and nothing is collected.
 
@@ -45,6 +45,7 @@ Version 1.1.0
 ## Chrome Web Store: privacy tab
 
 - **Single purpose:** Respells the words of web pages by their sound in other scripts, to practise reading these scripts
+- **`contextMenus`:** Adds one entry to the menu of selected text, which copies the text as it is shown, with the respelled words
 - **`storage`:** Keeps the settings, such as the chosen languages and scripts and the pages that are left out
 - **Host permissions (all sites):** The extension replaces words in the text of the page that is being read, which can be any page. It has to read that text to find the words, and does so on the device only
 - **Remote code:** No. All code and all dictionaries are part of the package

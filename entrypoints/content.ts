@@ -3,13 +3,14 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 import '../src/styles/page.css';
 import styles from '../src/styles/page.css?inline';
 import { closestAcross } from '../src/dom/trees.ts';
+import { copyText } from '../src/dom/clipboard.ts';
 import { PART_NAMES, scopeOf } from '../src/dom/parts.ts';
 import { noteLanguage, Respeller } from '../src/dom/respeller.ts';
 import { Tooltip } from '../src/dom/tooltip.ts';
 import { createLetterStore } from '../src/engine/letters.ts';
 import { loadSpelling, wantedOf } from '../src/engine/wanted.ts';
 import { exclusionOf } from '../src/shared/exclusions.ts';
-import type { AddressRequest, FrameBubble, LettersRequest, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
+import type { AddressRequest, FrameBubble, LettersRequest, LookupRequest, PageAddressRequest, PageChange, Pronunciations, SelectionRequest } from '../src/shared/messages.ts';
 import { loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 /** Longest wait, in milliseconds, for a page that never finishes loading. */
@@ -200,10 +201,21 @@ export default defineContentScript({
       timer = setTimeout(() => void refresh(), wait);
     };
 
-    browser.runtime.onMessage.addListener((message: AddressRequest | PageChange | FrameBubble, _sender, sendResponse) => {
+    browser.runtime.onMessage.addListener((message: AddressRequest | PageChange | FrameBubble | SelectionRequest, _sender, sendResponse) => {
       if (IN_FRAME && started && message?.type === 'page-changed') refreshSoon();
       if (message?.type === 'frame-bubble') tooltip?.hide();
       if (!IN_FRAME && message?.type === 'address') sendResponse(location.href);
+      if (message?.type === 'selection') {
+        const answer = (): void => {
+          // What the browser hands over has no line breaks.
+          const text = (respeller ? respeller.selectedText() : getSelection()?.toString()) || message.text;
+          // Firefox only lets the background do it, as the click on the menu counts there.
+          if (!import.meta.env.FIREFOX) void copyText(document, text);
+          sendResponse(text);
+        };
+        void Promise.resolve(respeller?.respellSelected()).then(answer, answer);
+        return true;
+      }
     });
     ctx.onInvalidated(() => void clear());
     if (IN_FRAME) await frameSeen();
