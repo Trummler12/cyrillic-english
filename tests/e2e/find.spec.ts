@@ -92,6 +92,17 @@ test('Firefox has room for its marks under the words while someone searches', as
   expect(await colour()).toBe('rgba(0, 0, 0, 0)');
 });
 
+test('words in Firefox have an outline in the colour behind them while someone searches', async ({ page, browserName }) => {
+  test.skip(browserName !== 'firefox');
+  await add(page, `<div style="background: rgb(51, 102, 204)"><p id="blue" style="background: rgba(0, 0, 0, 0.1)">${TEXT}</p></div><p id="own" style="text-shadow: 2px 2px red">${TEXT}</p>`);
+  await expect(page.locator('#own cyren-w').first()).toBeAttached();
+  await search(page);
+  const outline = (id: string) => page.locator(`${id} cyren-w`).first().evaluate((w) => getComputedStyle(w, '::after').textShadow);
+  expect(await outline('#blue')).toContain('rgb(51, 102, 204) 1px 0px');
+  // A shadow of the page stays.
+  expect(await outline('#own')).toBe('rgb(255, 0, 0) 2px 2px 0px');
+});
+
 test('the original stays the text of the page while someone searches', async ({ page }) => {
   await add(page, `<p id="sought">${TEXT}</p>`);
   await expect(page.locator('#sought cyren-w').first()).toBeAttached();

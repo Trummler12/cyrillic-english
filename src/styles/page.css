@@ -84,6 +84,8 @@ html:not([data-cyren-native]) cyren-w[data-findable='']::after {
 
 html:not([data-cyren-native]) cyren-w[data-findable='blank']::after {
   content: '\2060' attr(data-cyren) '\2060' / '';
+  /* An outline in the colour behind the word. It only shows on a mark or a selection, where the word keeps its colour and may be hard to read. */
+  text-shadow: 1px 0 var(--cyren-behind), -1px 0 var(--cyren-behind), 0 1px var(--cyren-behind), 0 -1px var(--cyren-behind);
 }
 
 /* Kana and Hangul could otherwise break between any two syllables. These are words between spaces. */

@@ -60,6 +60,8 @@ interface Fit {
   em: number;
   /** In Firefox: the name of the empty font. */
   family?: string;
+  /** In Firefox: the colour behind the word, if it has no shadow of its own. */
+  behind?: string | undefined;
 }
 
 /** What is left to put right once Chrome has laid out a word. */
@@ -103,6 +105,8 @@ export class Finder {
   /** The empty fonts, and their names by the font of the page that they stand in for. */
   readonly #fonts = new Map<string, FontFace>();
   readonly #families = new Map<string, string>();
+  /** The colours behind elements, for one part. */
+  #behind = new Map<Element, string>();
 
   /** `words` gives all respelled words of the page. */
   constructor(doc: Document, words: () => Iterable<HTMLElement>, quietly: (change: () => void) => void, signal: AbortSignal) {
@@ -149,6 +153,9 @@ export class Finder {
     // First all sizes and then all changes, or else the browser would lay out the page for every word.
     const last = this.#prepared.map(({ word, original, fit }) => widthOf(original, word) / fit.em);
     const fits = part.map((word) => this.#measure(word));
+    this.#behind.clear();
+    // Not while measuring, as each new font makes the browser lay out the page. Those that are there already stay.
+    for (const font of this.#fonts.values()) this.#doc.fonts.add(font);
     this.#prepared.forEach(({ back, fit }, i) => {
       // None if the page hides it at the moment.
       if (last[i] && Math.abs(last[i] - fit.width) > 0.0005) back.style.setProperty('--width', last[i].toFixed(4));
@@ -162,7 +169,7 @@ export class Finder {
   }
 
   #measure(word: HTMLElement): Fit {
-    const { font, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing } = getComputedStyle(word);
+    const { font, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing, textShadow } = getComputedStyle(word);
     const em = parseFloat(fontSize) || 1;
     this.#pen ??= this.#doc.createElement('canvas').getContext('2d');
     const pen = this.#pen;
@@ -177,12 +184,23 @@ export class Finder {
     const original = word.textContent;
     if (this.#blank) {
       const family = this.#familyFor(em * (this.#doc.defaultView?.devicePixelRatio || 1), `${fontStyle} ${fontWeight}`, fontFamily);
-      return { gap: width / [...original].length / em - BLANK_WIDTH, width: width / em, em, family };
+      return { gap: width / [...original].length / em - BLANK_WIDTH, width: width / em, em, family, behind: textShadow === 'none' ? this.#colourBehind(word.parentElement!) : undefined };
     }
     const own = lengthOf(original);
     // Signs that combine into one letter count once.
     const gaps = Math.round((lengthOf(original, 100) - own) / 100) || 1;
     return { gap: (width - own) / gaps / em, width: width / em, em };
+  }
+
+  /** The first background around an element that lets nothing through. */
+  #colourBehind(element: Element): string {
+    const known = this.#behind.get(element);
+    if (known) return known;
+    const { backgroundColor } = getComputedStyle(element);
+    const around = element.parentElement ?? (element.getRootNode() as Partial<ShadowRoot>).host;
+    const colour = /^rgb\(/.test(backgroundColor) ? backgroundColor : around ? this.#colourBehind(around) : 'Canvas';
+    this.#behind.set(element, colour);
+    return colour;
   }
 
   /** An empty font as high as one of the page. By its size on the screen, as Firefox rounds the height to whole pixels there. */
@@ -201,7 +219,6 @@ export class Finder {
     if (!this.#fonts.has(name)) {
       const face = createBlankFont(this.#doc.defaultView!, height);
       this.#fonts.set(name, face);
-      this.#doc.fonts.add(face);
     }
     return name;
   }
@@ -221,6 +238,7 @@ export class Finder {
     word.style.setProperty('--cyren-gap', fit.gap.toFixed(5));
     word.style.setProperty('--cyren-blank', fit.family!);
     word.style.setProperty('--cyren-width', fit.width.toFixed(5));
+    if (fit.behind) word.style.setProperty('--cyren-behind', fit.behind);
     word.dataset.findable = 'blank';
   }
 
