@@ -68,6 +68,8 @@ const NORDIC_U: Grapheme[] = [{ text: 'у', sounds: 'ʉ̞' }, { text: 'ю', soun
 export const cyrillicTajik: ScriptPack = {
   lang: 'tg-Cyrl',
   follows: ALL_LETTERS,
+  // The place in a word decides between letters such as ӣ and й, so that none of them is up for choice.
+  distinct: true,
   additions: {
     ...SPANISH_Z, fr: WEAK_E, id: WEAK_E, ro: WEAK_E, no: NORDIC_U, sv: NORDIC_U,
     // As in "Тирново".

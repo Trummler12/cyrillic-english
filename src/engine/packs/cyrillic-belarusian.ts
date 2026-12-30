@@ -136,6 +136,8 @@ const SLAVIC_SOFT: Grapheme[] = [...soft('н', 'ɲ', ['ɲ', 'n ʝ']), ...soft('�
 export const cyrillicBelarusian: ScriptPack = {
   lang: 'be-Cyrl',
   follows: ALL_LETTERS,
+  // The place in a word decides between letters such as ў, ф and в, so that none of them is up for choice.
+  distinct: true,
   additions: {
     ...SPANISH_Z,
     // As in "Семаранг", "Рэно" and "Бэсеску".
