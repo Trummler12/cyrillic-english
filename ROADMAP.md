@@ -98,25 +98,26 @@ Wishes are welcome as an [issue](https://github.com/Trummler12/cyrillic-english/
 - [x] Norwegian (Bokmål)
 - [x] Macedonian
 - [x] Serbian
-- [ ] Danish, if the data turns out to be good enough
 
 ## More Accurate Sounds
 
 - [x] More British pronunciations from a source of their own, so that fewer are derived from American ones
 - [x] Weak vowels follow the letter that they are written with
-- [ ] More of the words that are spelled the same but read differently, such as "read" and "lead"
-- [ ] Greek letters that share a sound, such as ι, υ and ει ([#24](https://github.com/Trummler12/cyrillic-english/issues/24))
+- [x] Rare letters come up without spelling mistakes, also with languages other than English
 
 ## More Scripts
 
 Further kinds of Cyrillic come first, as most of their letters are known from the others already.
 
-- [ ] Cyrillic
+- [x] Cyrillic
   - [x] Belarusian
   - [x] Tajik
   - [x] Bashkir
   - [x] Uzbek
-  - [ ] others, by how much they add to the ones above
+
+## Version 1.1.0 Release
+
+- [ ] Submitted to Firefox Add-ons and the Chrome Web Store
 
 ## Latin
 
@@ -127,6 +128,15 @@ For whoever knows one spelling and wants to read another: "large" as "lardsch" i
   - [ ] Dutch, German, Portuguese, Romanian, Swedish
   - [ ] French
   - [ ] others, such as Catalan, Danish and Norwegian
+
+## Refinements
+
+These are done in between, as soon as there is a good way.
+
+- [ ] More of the words that are spelled the same but read differently, such as "read" and "lead"
+- [ ] Greek letters that share a sound, such as ι, υ and ει ([#24](https://github.com/Trummler12/cyrillic-english/issues/24))
+- [ ] Danish, if the data turns out to be good enough
+- [ ] Other kinds of Cyrillic, by how much they add to the ones above
 
 ## Right-to-Left Scripts
 
