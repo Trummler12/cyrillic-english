@@ -7,6 +7,7 @@ import { loadSpelling, wantedOf } from '../../src/engine/wanted.ts';
 import { defaultLanguages, known, newScript, type Script, type ScriptChoice, SCRIPTS, startsPaired } from '../../src/shared/catalog.ts';
 import { SHOWN_FIRST } from '../../src/shared/config.ts';
 import type { LettersRequest, LookupRequest, Pronunciations } from '../../src/shared/messages.ts';
+import { examplePage } from '../../src/shared/example-pages.ts';
 import { OWN_SCRIPT_NAMES } from '../../src/shared/own-names.ts';
 import { loadSettings, onSettingsChanged, saveSettings, type Settings } from '../../src/shared/settings.ts';
 import { byId, localize, translate } from '../../src/ui/dom.ts';
@@ -153,5 +154,5 @@ onSettingsChanged(async () => {
   // Only the sample, so that a slider in use stays in place.
   else if (moved) await respell(current);
 });
-byId<HTMLAnchorElement>('try').href = `https://${own!.id}.wikipedia.org/`;
+byId<HTMLAnchorElement>('try').href = examplePage(own!.id);
 await show(current);
