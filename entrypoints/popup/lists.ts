@@ -4,7 +4,7 @@ import { rareExamples } from '../../src/engine/rarity.ts';
 import {
   isPaired, known, type Language, type LanguageChoice, LANGUAGES, lookalikeOf, matchOf, newLanguage, newScript, type Script, type ScriptChoice, SCRIPTS, startsPaired, withPair,
 } from '../../src/shared/catalog.ts';
-import { SUGGESTED_TINT } from '../../src/shared/config.ts';
+import { SUGGESTED_TINT, TINT_IN_SAME_LETTERS } from '../../src/shared/config.ts';
 import { OWN_LANGUAGE_NAMES, OWN_SCRIPT_NAMES } from '../../src/shared/own-names.ts';
 import type { Settings } from '../../src/shared/settings.ts';
 import { showChoices } from '../../src/ui/choices.ts';
@@ -144,11 +144,12 @@ export function showLists(settings: Settings): void {
     entries: scripts,
     catalog: SCRIPTS,
     create: (id) => {
-      const added = newScript(id);
+      const added = newScript(id, browser.i18n.getUILanguage());
       const similar = lookalikeOf(id, scripts.map((script) => script.id));
       // Without a colour, a reader could not tell which of the two a word is in, or that it is respelled at all.
-      if (looksLikePage(added, languages) || (similar && !scripts.some((script) => script.id === similar.id && script.tint?.strength))) {
-        added.tint = { hue: huesOf([...scripts, added]).at(-1)!, strength: SUGGESTED_TINT };
+      const sameLetters = looksLikePage(added, languages);
+      if (sameLetters || (similar && !scripts.some((script) => script.id === similar.id && script.tint?.strength))) {
+        added.tint = { hue: huesOf([...scripts, added]).at(-1)!, strength: sameLetters ? TINT_IN_SAME_LETTERS : SUGGESTED_TINT };
       }
       return added;
     },

@@ -5,7 +5,7 @@ import { Tooltip } from '../../src/dom/tooltip.ts';
 import { createLetterStore } from '../../src/engine/letters.ts';
 import { loadSpelling, wantedOf } from '../../src/engine/wanted.ts';
 import { defaultLanguages, known, newScript, type Script, type ScriptChoice, SCRIPTS, startsPaired } from '../../src/shared/catalog.ts';
-import { SHOWN_FIRST, SUGGESTED_TINT } from '../../src/shared/config.ts';
+import { SHOWN_FIRST, TINT_IN_SAME_LETTERS } from '../../src/shared/config.ts';
 import type { LettersRequest, LookupRequest, Pronunciations } from '../../src/shared/messages.ts';
 import { OWN_SCRIPT_NAMES } from '../../src/shared/own-names.ts';
 import { loadSettings, onSettingsChanged, saveSettings, type Settings } from '../../src/shared/settings.ts';
@@ -100,8 +100,8 @@ function show(script: ScriptChoice): Promise<void> {
 
 /** Words in the same letters as the page need a colour to be noticed. */
 function firstTry(id: string): ScriptChoice {
-  const script = newScript(id);
-  return looksLikePage(script, [own!, english]) ? { ...script, tint: { hue: huesOf([script])[0]!, strength: SUGGESTED_TINT } } : script;
+  const script = newScript(id, browser.i18n.getUILanguage());
+  return looksLikePage(script, [own!, english]) ? { ...script, tint: { hue: huesOf([script])[0]!, strength: TINT_IN_SAME_LETTERS } } : script;
 }
 
 const radios = new Map<string, HTMLInputElement>();
