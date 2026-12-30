@@ -253,7 +253,11 @@ export function newLanguage(id: string, systemLanguage: string): LanguageChoice 
   return { id, on: true, variant };
 }
 
-export const newScript = (id: string): ScriptChoice => ({ id, on: true, variant: SCRIPTS[id]![0]! });
+/** Starts with the spelling that a reader of the system's language knows, if there is one. */
+export function newScript(id: string, systemLanguage = ''): ScriptChoice {
+  const language = languageIn(systemLanguage);
+  return { id, on: true, variant: SCRIPTS[id]!.find((variant) => SPELLS_LIKE[variant] === language) ?? SCRIPTS[id]![0]! };
+}
 
 /** "en" for "en-GB". Norwegian is declared as either "no" or "nb", by pages and by browsers. */
 export const languageIn = (tag: string): string => tag.toLowerCase().split(/[-_]/)[0]!.replace(/^nb$/, 'no');

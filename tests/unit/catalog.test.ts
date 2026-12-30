@@ -58,3 +58,8 @@ test('Latin letters are for every language but the one that is spelled like that
   expect(['en', 'hr', 'tr', 'ru'].map((language) => startsPaired(language, turkish))).toEqual([true, true, false, true]);
   expect(['en', 'hr', 'tr', 'ru'].map((language) => startsPaired(language, { ...turkish, variant: 'latin-croatian' }))).toEqual([true, false, true, true]);
 });
+
+test.each([['pl', 'latin-polish'], ['pt-BR', 'latin-portuguese'], ['de-CH', 'latin-german'], ['en-US', 'latin-german'], ['nb', 'latin-german'], ['', 'latin-german']])(
+  'starts Latin letters in a browser in "%s" with %s', (system, variant) => expect(newScript('latin', system)).toEqual({ id: 'latin', on: true, variant }),
+);
+test('starts Cyrillic letters with Russian everywhere', () => expect(newScript('cyrillic', 'uk').variant).toBe('cyrillic-russian'));

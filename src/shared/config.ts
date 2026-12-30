@@ -32,6 +32,8 @@ export const RARE_EXAMPLES = 3;
 export const SUGGESTED_TINT = 35;
 /** Chosen so that text with a contrast of 4.5:1 mostly keeps at least 3:1; see page.spec.ts. */
 export const STRONGEST_TINT = 50;
+/** What a colour starts with for a script in the letters of the page, where nothing else tells that a word is respelled. */
+export const TINT_IN_SAME_LETTERS = STRONGEST_TINT;
 /**
  * How much lighter and more colourful a colour makes dark text, which light pages have. At 0 it
  * hardly shows there. More costs contrast, above all on coloured buttons. Light text is not affected.

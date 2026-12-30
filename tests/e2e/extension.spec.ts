@@ -1448,5 +1448,5 @@ test('the introduction shows Latin letters in a colour', async ({ context, exten
   const word = page.locator('#sample cyren-w').first();
   await expect(word).toHaveAttribute('data-script', 'latin');
   await expect(word).toHaveAttribute('data-tinted', '');
-  await expect.poll(() => page.evaluate(() => chrome.storage.sync.get())).toMatchObject({ scripts: [{ id: 'latin', variant: 'latin-german', tint: { strength: 35 } }] });
+  await expect.poll(() => page.evaluate(() => chrome.storage.sync.get())).toMatchObject({ scripts: [{ id: 'latin', variant: 'latin-german', tint: { strength: 50 } }] });
 });
