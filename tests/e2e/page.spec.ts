@@ -176,17 +176,29 @@ test('a new tint does not respell the page again', async ({ page }) => {
   await expect(page.locator('#later cyren-w[data-tinted]').first()).toBeAttached();
 });
 
-test('unstyles the page while the browser collects a copy', async ({ page }) => {
-  const sizes = await page.evaluate(async () => {
-    const source = document.querySelector('#en cyren-o')!;
-    const size = () => getComputedStyle(source).fontSize;
-    const before = size();
+test('has the text of the page in place of what is selected while the browser collects a copy, and never shows it', async ({ page }) => {
+  await expect(page.locator('#inline cyren-w').first()).toBeAttached();
+  await page.evaluate(() => getSelection()!.selectAllChildren(document.querySelector('#en')!));
+  await expect(page.locator('#en cyren-w[data-selected]').first()).toBeAttached();
+  const seen = await page.evaluate(async () => {
+    const [selected, other] = [document.querySelector('#en')!, document.querySelector('#inline cyren-o')!];
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const state = () => [selected.querySelectorAll('cyren-w[data-selected]').length, getComputedStyle(other).fontSize, getSelection()!.toString()];
+    const before = state();
+    const painted: ReturnType<typeof state>[] = [];
     document.dispatchEvent(new Event('copy'));
-    const during = size();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    return [before, during, size()];
+    const during = [selected.innerHTML, getComputedStyle(other).fontSize, getSelection()!.toString()];
+    // Runs after the callbacks of the extension in the same frame, so just before it is painted.
+    for (let i = 0; i < 4; i++) {
+      await frame();
+      painted.push(state());
+    }
+    return { before, during, painted };
   });
-  expect(sizes).toEqual(['0px', '16px', '0px']);
+  expect(seen.before[0]).toBeGreaterThan(0);
+  // The rest of the page stays as it is.
+  expect(seen.during).toEqual([ORIGINAL, '0px', ORIGINAL]);
+  expect(seen.painted).toEqual(Array(4).fill(seen.before));
 });
 
 test('shows the original word in a bubble on hover', async ({ page }) => {

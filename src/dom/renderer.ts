@@ -54,6 +54,8 @@ export class Renderer {
   readonly #finder: Finder;
   #selected = new Set<Element>();
   #marking = false;
+  /** How many copies have the page's own text in place. */
+  #lending = 0;
   #tints: Tints = new Map();
 
   /** `quietly` runs a change so that whoever watches the page does not take it for the page's own. */
@@ -66,11 +68,8 @@ export class Renderer {
     for (const type of ['copy', 'cut']) {
       doc.addEventListener(type, () => this.#handOver(), { capture: true, signal });
     }
-    // Rich text carries computed styles, so it would come out invisible unless the
-    // page is unstyled at the moment the browser collects it.
-    for (const type of ['copy', 'cut', 'dragstart']) {
-      doc.addEventListener(type, () => this.#showNativeBriefly(), { capture: true, signal });
-    }
+    // Rich text carries computed styles, so it would come out invisible. A drag ends if its text leaves the page, so here only the styles go.
+    doc.addEventListener('dragstart', () => this.#showNativeBriefly(), { capture: true, signal });
     doc.addEventListener('selectionchange', () => this.#scheduleMarking(), { signal });
   }
 
@@ -287,7 +286,10 @@ export class Renderer {
     return last ? [last, last.length] : [container, 0];
   }
 
-  /** Puts the page's own text in place while the browser collects a copy, so that no trace of ours gets into it. */
+  /**
+   * Puts the page's own text in place while the browser collects a copy, so that no trace of ours gets into it.
+   * Only what is selected, as a long page takes seconds to be laid out anew.
+   */
   #handOver(): void {
     const ends = endsOf(this.#doc, this.#shadows);
     if (!ends) return;
@@ -297,18 +299,22 @@ export class Renderer {
       const rendering = node && this.#anchors.get(node);
       if (rendering) lent.push([node, rendering]);
     }
+    if (lent.length === 0) return;
     const change = (apply: () => void): void => this.#quietly(() => this.keepSelection(apply));
+    this.#lending++;
     change(() => {
       for (const [node] of lent) this.restore(node);
     });
-    setTimeout(() => {
+    this.#beforeNextPaint(() => {
+      this.#lending--;
       if (this.#abort.signal.aborted) return;
       change(() => {
         for (const [node, rendering] of lent) {
           if (node.isConnected && node.data === rendering.original) this.#attach(node, rendering);
         }
       });
-    }, 0);
+      this.#scheduleMarking();
+    });
   }
 
   /** The element of the page that holds all that is selected. */
@@ -370,11 +376,23 @@ export class Renderer {
     root.setAttribute(NATIVE, '');
     this.#styles.showNative(true);
     this.#finder.showNative(true);
-    setTimeout(() => {
+    this.#beforeNextPaint(() => {
       root.removeAttribute(NATIVE);
       this.#styles.showNative(false);
       this.#finder.showNative(false);
-    }, 0);
+    });
+  }
+
+  /** Runs once the event is over and the browser has done its part, but before anything of it is seen. */
+  #beforeNextPaint(change: () => void): void {
+    const once = (): void => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      change();
+    };
+    const timer = setTimeout(once, 0);
+    // The browser may paint before the timer. In a tab that is hidden there are no frames.
+    const frame = requestAnimationFrame(once);
   }
 
   #scheduleMarking(): void {
@@ -382,7 +400,8 @@ export class Renderer {
     this.#marking = true;
     requestAnimationFrame(() => {
       this.#marking = false;
-      this.#markSelection();
+      // Otherwise the words would lose their mark for a moment.
+      if (this.#lending === 0) this.#markSelection();
     });
   }
 
