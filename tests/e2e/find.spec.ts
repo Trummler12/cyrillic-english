@@ -1,0 +1,106 @@
+import { type Page, expect } from '@playwright/test';
+import { test } from './setup.ts';
+
+// Firefox searches what CSS adds to a page by itself.
+test.skip(({ browserName }) => browserName !== 'chromium');
+
+/** Opens the search as far as the page can tell, and waits until every word is prepared. */
+async function search(page: Page) {
+  await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true })));
+  await expect(page.locator('cyren-o[data-findable]').first()).toBeAttached();
+  await expect(page.locator('cyren-o:not([data-findable])')).toHaveCount(0);
+}
+
+/** Whether the browser finds a text from the start of the page on. */
+const finds = (page: Page, text: string) => page.evaluate((text) => {
+  getSelection()!.removeAllRanges();
+  return (window as unknown as { find(text: string): boolean }).find(text);
+}, text);
+
+const add = (page: Page, html: string) => page.evaluate((html) => document.body.insertAdjacentHTML('beforeend', html), html);
+
+const TEXT = 'The large model can speak good English, and most people like it.';
+
+test('nothing is prepared before someone searches', async ({ page }) => {
+  await page.keyboard.press('f');
+  await page.keyboard.press('Control+b');
+  await expect(page.locator('#en cyren-w').first()).toBeAttached();
+  await expect(page.locator('cyren-o[data-findable]')).toHaveCount(0);
+});
+
+for (const key of ['F3', 'Control+f', 'Meta+g']) {
+  test(`${key} prepares the words`, async ({ page }) => {
+    await page.keyboard.press(key);
+    await expect(page.locator('#en cyren-o[data-findable]').first()).toBeAttached();
+  });
+}
+
+test('both spellings of a word are found', async ({ page }) => {
+  await add(page, `<p id="sought">${TEXT}</p>`);
+  await expect(page.locator('#sought cyren-w').first()).toBeAttached();
+  const respelled = await page.locator('#sought cyren-w').first().getAttribute('data-cyren');
+  expect(await finds(page, respelled!)).toBe(false);
+  await search(page);
+  expect(await finds(page, respelled!)).toBe(true);
+  expect(await finds(page, 'people')).toBe(true);
+});
+
+test('a page looks the same while someone searches', async ({ page }) => {
+  await add(page, `<div id="sizes"><button>${TEXT}</button><table><tr><td>${TEXT}</td><td>${TEXT}</td></tr></table>
+    <p style="font: bold 30px/1.1 serif; letter-spacing: 3px; width: 300px">${TEXT}</p><p dir="rtl" style="letter-spacing: 3px; width: 300px">${TEXT}</p></div>`);
+  await expect(page.locator('#sizes p cyren-w').last()).toBeAttached();
+  const look = () => page.evaluate(() => [...document.querySelectorAll('p, button, td, cyren-w')].flatMap((e) => {
+    const { x, y, width, height } = e.getBoundingClientRect();
+    return [x, y, width, height].map(Math.round);
+  }));
+  const before = await look();
+  await search(page);
+  const after = await look();
+  expect(after.length).toBe(before.length);
+  // Fractions of a pixel add up within a line.
+  expect(Math.max(...after.map((x, i) => Math.abs(x - before[i]!)))).toBeLessThanOrEqual(1);
+});
+
+test('the original stays the text of the page while someone searches', async ({ page }) => {
+  await add(page, `<p id="sought">${TEXT}</p>`);
+  await expect(page.locator('#sought cyren-w').first()).toBeAttached();
+  await search(page);
+  expect(await page.evaluate(() => {
+    const p = document.querySelector<HTMLElement>('#sought')!;
+    getSelection()!.selectAllChildren(p);
+    return [getSelection()!.toString(), p.innerText, p.textContent];
+  })).toEqual([TEXT, TEXT, TEXT]);
+});
+
+test('links and buttons keep their names while someone searches', async ({ page }) => {
+  await add(page, `<a id="sought" href="#x">${TEXT}</a><button>${TEXT}</button>`);
+  await expect(page.locator('button cyren-w').first()).toBeAttached();
+  await search(page);
+  // Asked of the browser itself, as Playwright works the names out in its own way.
+  const devtools = await page.context().newCDPSession(page);
+  const { nodes } = await devtools.send('Accessibility.getFullAXTree');
+  const names = nodes.filter(({ role }) => /^(link|button)$/.test(role?.value)).map(({ name }) => name?.value).sort();
+  expect(names).toEqual([TEXT, TEXT, 'simple link']);
+});
+
+test('text that comes later is prepared as well', async ({ page }) => {
+  await search(page);
+  await add(page, `<p id="later">${TEXT}</p>`);
+  await expect(page.locator('#later cyren-o[data-findable]').first()).toBeAttached();
+});
+
+test('what is dragged shows the original while someone searches', async ({ page }) => {
+  await search(page);
+  const word = page.locator('#en cyren-o').first();
+  const heights = await word.evaluate((source) => {
+    const height = () => {
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      return Math.round(range.getBoundingClientRect().height);
+    };
+    document.dispatchEvent(new Event('dragstart'));
+    return [height(), Math.round(source.parentElement!.parentElement!.getBoundingClientRect().height)];
+  });
+  expect(heights[0]).toBeGreaterThan(10);
+  await expect(page.locator('html[data-cyren-native]')).toHaveCount(0);
+});

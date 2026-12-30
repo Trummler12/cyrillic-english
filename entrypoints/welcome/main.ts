@@ -50,6 +50,7 @@ async function respell(script: ScriptChoice): Promise<void> {
     spell,
     scope: { ...scope, skipped: `${scope.skipped}, :not(#sample, #sample *, :has(#sample))` },
     styles: '',
+    findable: !import.meta.env.FIREFOX,
     lookup: async (id, words) => {
       const found: Pronunciations | null = await browser.runtime.sendMessage({ type: 'lookup', dialect: wanted.dialects.get(id)!, words } satisfies LookupRequest);
       if (!found) throw new Error('The dictionary did not load');

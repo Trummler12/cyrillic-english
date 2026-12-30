@@ -67,6 +67,16 @@ test('respells every language, also in paragraphs without a Latin letter', async
   await expect.poll(without, { timeout: 20_000 }).toEqual([]);
 });
 
+test('Ctrl+F lets the browser find the respelled words', async ({ context }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  await expect(page.locator('#en cyren-w').first()).toBeAttached();
+  await page.keyboard.press('Control+f');
+  await expect(page.locator('#en cyren-o[data-findable]').first()).toBeAttached();
+  const word = await page.locator('#en cyren-w').first().getAttribute('data-cyren');
+  expect(await page.evaluate((text) => (window as unknown as { find(text: string): boolean }).find(text), word!)).toBe(true);
+});
+
 const startOf = (dialect: Dialect, variant: ScriptVariant): string => `≥ ${defaultMatchOf(dialect, variant)} %`;
 /** For tests about certain words, which must not depend on where the sliders start. */
 async function chooseMatches(context: BrowserContext, matches: Record<string, number>): Promise<void> {
@@ -340,7 +350,7 @@ test('capitals of a page leave Georgian alone, as its capitals are other letters
   await page.goto(PAGE);
   await page.addStyleTag({ content: '#en { text-transform: uppercase }' });
   const word = page.locator('#en cyren-w').first();
-  const shownAs = () => word.evaluate((e) => `${(e as HTMLElement).dataset.script} ${getComputedStyle(e, '::before').textTransform}`);
+  const shownAs = () => word.evaluate((e) => `${(e as HTMLElement).dataset.script} ${getComputedStyle(e, '::after').textTransform}`);
   await expect.poll(shownAs).toBe('cyrillic uppercase');
   await popup.evaluate(() => chrome.storage.sync.set({ scripts: [{ id: 'georgian', variant: 'georgian-mkhedruli', on: true }] }));
   await expect.poll(shownAs).toBe('georgian none');
@@ -678,7 +688,7 @@ test('Greek can be added and takes the words that Cyrillic leaves', async ({ con
   await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'лардж');
   // Told apart from the start, as many letters look the same.
   await expect(words.filter({ hasText: /^The$/ }).first()).toHaveAttribute('data-cyren', 'Δε');
-  const color = (script: string) => page.locator(`#en [data-script="${script}"]`).first().evaluate((w) => getComputedStyle(w, '::before').color);
+  const color = (script: string) => page.locator(`#en [data-script="${script}"]`).first().evaluate((w) => getComputedStyle(w, '::after').color);
   expect(await color('greek')).not.toBe(await color('cyrillic'));
   await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
   await expect(words.and(page.locator('[data-script="greek"]')).first()).toBeAttached();
@@ -782,7 +792,7 @@ test('colours can be chosen in the popup and show on the page', async ({ context
   await page.goto(PAGE);
   const word = page.locator('#en cyren-w').first();
   await expect(word).toBeAttached();
-  const plain = await word.evaluate((w) => getComputedStyle(w, '::before').color);
+  const plain = await word.evaluate((w) => getComputedStyle(w, '::after').color);
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   // With a single script its colour is one of its settings.
@@ -790,10 +800,10 @@ test('colours can be chosen in the popup and show on the page', async ({ context
   await expect(popup.locator('.hue')).toBeHidden();
   await popup.locator('#scripts .settings').click();
   await popup.locator('.hue').fill('200');
-  await expect.poll(() => word.evaluate((w) => getComputedStyle(w, '::before').color)).not.toBe(plain);
+  await expect.poll(() => word.evaluate((w) => getComputedStyle(w, '::after').color)).not.toBe(plain);
   expect(await popup.evaluate(async () => (await chrome.storage.sync.get()).scripts[0].tint)).toEqual({ hue: 200, strength: 35 });
   await popup.locator('.strength').fill('0');
-  await expect.poll(() => word.evaluate((w) => getComputedStyle(w, '::before').color)).toBe(plain);
+  await expect.poll(() => word.evaluate((w) => getComputedStyle(w, '::after').color)).toBe(plain);
 });
 
 test('every slider can be set back by its mark, also with several languages', async ({ context, extensionId }) => {

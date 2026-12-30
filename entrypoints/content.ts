@@ -176,6 +176,8 @@ export default defineContentScript({
         spell,
         scope,
         styles,
+        // Firefox searches what CSS adds to a page.
+        findable: !import.meta.env.FIREFOX,
         lookup: async (language, words) => {
           // After an update this script is cut off, and the new one only runs in reloaded tabs.
           if (ctx.isInvalid) {

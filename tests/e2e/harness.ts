@@ -36,6 +36,7 @@ window.startRespeller = async (tsv, styles) => {
   const start = (parts: Partial<Parts>, waiting?: ReadonlyMap<Node, number>) => {
     window.respeller = new Respeller(document, {
       styles,
+      findable: !navigator.userAgent.includes('Firefox'),
       scope: scopeOf({ ...DEFAULT_PARTS, ...parts }),
       languages: ['en'],
       spell: spellFrom(80),
