@@ -25,7 +25,7 @@ Before that review, `npm run build:rarity -- <each script>` and `npm run rate:co
 2. Open a PR from `main` to `release` and go through its manual verification in Chrome and Firefox.
 3. Merge it with a merge commit, so that `release` stays an ancestor-compatible copy of `main`.
 4. Tag the merge commit `vX.Y.Z`.
-5. Upload the packages to each store as soon as it takes a new version, see [publishing](publishing.md). A store that still reviews an older version gets the newest one afterwards; versions in between may be skipped.
+5. Upload the packages to each store as soon as it takes a new version, see [publishing](publishing.md). A store that still reviews an older version gets the newest one afterwards; versions in between may be skipped. Its release notes then also name what the skipped ones brought.
 
 So `release` can be ahead of the stores, but does not depend on how far each of them is.
 

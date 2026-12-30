@@ -14,6 +14,7 @@ Twenty-five languages can be respelled: Bulgarian, Catalan, Croatian, Czech, Dut
 
 - Hovering over a respelled word shows the original and its IPA transcription.
 - Copying a text, and tools that read pages aloud, still get the original. The menu of selected text can copy it with the respelled words instead.
+- Ctrl+F finds respelled words by either spelling, and marks them where they stand.
 - A choice of pronunciation for English (American, British, Australian, New Zealand, Scottish), Catalan (Central, Valencian), Spanish (Spain, Latin America) and Portuguese (Brazil, Portugal), and for each script a slider for how closely the sounds must match.
 - Letters that the sounds of a language hardly ever call for, such as "щ" and "ц", can be favoured, so that they get practised too.
 - Respelled words can take on a slight colour, relative to the colour of the page.
@@ -27,7 +28,7 @@ It pairs well with [Read Aloud](https://addons.mozilla.org/firefox/addon/read-al
 
 If you like it, you can [support its development on Ko-fi](https://ko-fi.com/trummler).
 
-**Status:** version 1.1, not in the browser stores yet. More languages and scripts are planned, see the [roadmap](ROADMAP.md). See [development](docs/contributing/development.md) for how to install it until then.
+**Status:** version 1.2, not in the browser stores yet. More languages and scripts are planned, see the [roadmap](ROADMAP.md). See [development](docs/contributing/development.md) for how to install it until then.
 
 Further reading: [privacy policy](docs/privacy.md), [architecture](docs/contributing/architecture.md), [pronunciation data](docs/contributing/pronunciation-data.md).
 
