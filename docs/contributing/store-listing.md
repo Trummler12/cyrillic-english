@@ -20,6 +20,7 @@ It does not teach you Russian or any other language, as the words stay those of 
 - A slider for how closely the sounds must match: more words, or closer sounds
 - Several scripts at once, each in a colour of its own
 - Pages, whole sites, and parts such as headings or menus can be left out
+- Ctrl+F finds respelled words by either spelling
 - Copying a text still gives the original; the menu of selected text can copy it with the respelled words instead
 
 Everything runs in your browser. No text is sent anywhere, and nothing is collected.
@@ -36,7 +37,7 @@ For the release notes of Firefox Add-ons. The Chrome Web Store has no field for 
 ```text
 Version 1.2.0
 - Latin letters as a script, with the spellings of 16 languages: "large" as "lardsch" in German or "larc" in Turkish
-- Searching the page with Ctrl+F marks respelled words. Chrome also finds them by their new spelling
+- Searching the page with Ctrl+F marks respelled words where they stand, whichever of the two spellings is searched for
 - A new entry in the menu of selected text copies it as it is shown, with the respelled words
 
 Version 1.1.0
