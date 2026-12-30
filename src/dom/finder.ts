@@ -1,20 +1,18 @@
 /** How many words are prepared at once. */
 const PART = 400;
-/** The original gets as small as it takes to fit in the place of the respelling, but not smaller than this. */
-const SMALLEST = 0.5;
 
 const CSS = `
 span {
   line-height: 0;
-  color: transparent;
+  /* Not just "transparent", as the colour of the mark is worked out from it. */
+  color: rgb(from currentColor r g b / 0);
   text-shadow: none;
   white-space: nowrap;
 }
+span::search-text { color: rgb(from currentColor r g b / 0); }
 .original {
-  font-size: calc(var(--cyren-em) * var(--scale));
+  font-size: var(--cyren-em);
   letter-spacing: calc(var(--cyren-em) * var(--gap));
-  /* The mark has to cover the word, whose own colour may be too light for it. */
-  position: relative;
 }
 /* Takes back the width of the original. More than that would make buttons and columns too narrow. */
 .original + .back { margin-left: calc(var(--cyren-em) * var(--width) * -1); }
@@ -25,6 +23,9 @@ span {
 }
 /* From above the word down to its line. Moved by its position it would make the line higher. */
 .respelling { vertical-align: -0.8em; }
+/* Annotations are painted last, so this mark covers the word, and has to show it itself. */
+.respelling::search-text { color: rgb(from currentColor r g b / 1); }
+:host-context([data-selected]) .respelling::search-text { background: transparent; color: transparent; }
 .respelling + .back { margin-left: -99em; }
 ::selection { background: transparent; color: transparent; }
 `;
@@ -34,11 +35,9 @@ const NATIVE_CSS = '.annotation { display: none; }';
 
 /** Sizes for a font size of 1. */
 interface Fit {
-  /** Of the letters of the original. */
-  scale: number;
-  /** Between them. */
+  /** Between the letters of the original, so that it gets as wide as the respelling. Below 0 if it is longer. */
   gap: number;
-  /** Of the original, with both. An estimate at first, as browsers round the widths of small letters in different ways. */
+  /** Of the original, with the gaps. An estimate at first, as browsers round the widths of letters in different ways. */
   width: number;
   /** The font size in pixels. */
   em: number;
@@ -57,13 +56,15 @@ interface Prepared {
  *
  * Chrome does not search pseudo-elements, and marks the original at its own size, which is none.
  * So both spellings stand once more in the place of the word, without colour and without taking
- * space. Chrome paints what it finds in black on its mark, and so shows what was searched for.
+ * space. The mark for the original lies behind the word, which stays as it is. That for the
+ * respelling shows the same letters in the same place.
  * The respelling is a ruby annotation of the original, as Chrome searches the two separately:
  * it does not get in the way of a search for several words. The respelling is in a closed shadow
  * root, where the page and screen readers do not meet it.
  *
  * All this only once someone searches, as a page with thousands of words then takes several
- * times as long to lay out.
+ * times as long to lay out. And not before Chrome 144, which cannot leave the original without
+ * colour on the mark: both spellings would be seen there, one upon the other.
  */
 export class Finder {
   readonly #doc: Document;
@@ -80,9 +81,11 @@ export class Finder {
     this.#doc = doc;
     this.#quietly = quietly;
     this.#signal = signal;
-    doc.defaultView?.addEventListener('keydown', (e) => {
+    if (!doc.defaultView?.CSS.supports('selector(::search-text)')) return;
+    doc.defaultView.addEventListener('keydown', (e) => {
       if (this.#searching || !isSearchKey(e)) return;
       this.#searching = true;
+      doc.documentElement.dataset.cyrenSearched = '';
       for (const word of words()) this.#waiting.add(word);
       this.#work();
       doc.addEventListener('dblclick', (e) => this.#selectWord(e), { capture: true, signal });
@@ -136,10 +139,9 @@ export class Finder {
     const width = widthOf(word) || lengthOf(word.dataset.cyren!, parseFloat(letterSpacing) || 0);
     const original = word.textContent;
     const own = lengthOf(original);
-    const scale = own ? Math.min(1, Math.max(SMALLEST, width / own)) : 1;
     // Signs that combine into one letter count once.
     const gaps = Math.round((lengthOf(original, 100) - own) / 100) || 1;
-    return { scale, gap: Math.max(0, width - own * scale) / gaps / em, width: Math.max(width, own * scale) / em, em };
+    return { gap: (width - own) / gaps / em, width: width / em, em };
   }
 
   #prepare(word: HTMLElement, fit: Fit): Prepared {
@@ -148,7 +150,6 @@ export class Finder {
     this.#sheet ??= this.#createSheet();
     root.adoptedStyleSheets = [this.#sheet];
     const original = this.#span('original', this.#doc.createElement('slot'));
-    original.style.setProperty('--scale', fit.scale.toFixed(4));
     original.style.setProperty('--gap', fit.gap.toFixed(4));
     const back = this.#span('back');
     back.style.setProperty('--width', fit.width.toFixed(4));
