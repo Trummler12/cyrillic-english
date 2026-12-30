@@ -61,6 +61,10 @@ const scripts = {
   lao: ['lao-standard'],
   latin: [
     'latin-croatian',
+    'latin-czech',
+    'latin-hungarian',
+    'latin-polish',
+    'latin-slovak',
     'latin-turkish',
   ],
   malayalam: ['malayalam-standard'],
@@ -159,6 +163,10 @@ export type Pairs = Record<string, boolean>;
 /** The language that a variant spells like, where each language has a spelling of its own. */
 const SPELLS_LIKE: Partial<Record<ScriptVariant, Language>> = {
   'latin-croatian': 'hr',
+  'latin-czech': 'cs',
+  'latin-hungarian': 'hu',
+  'latin-polish': 'pl',
+  'latin-slovak': 'sk',
   'latin-turkish': 'tr',
 };
 

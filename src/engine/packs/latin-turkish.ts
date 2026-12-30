@@ -1,10 +1,11 @@
 import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
+import { LATIN_NG, LATIN_TH, letters, softBeforeI, softLetters, zAs } from './latin.ts';
 
 /** After i, a y comes before the next vowel: "İtalya", "piyano", "biyoloji". */
 const AFTER_I: Position = '~after-i';
+const SOFT = { n: 'ny', l: 'ly', t: 'ky', d: 'gy' };
 const NOT_CONSONANT: Position[] = ['start', 'vowel', AFTER_I];
 
-const letters = (pairs: Readonly<Record<string, string>>): Grapheme[] => Object.entries(pairs).map(([text, sounds]) => ({ text, sounds }));
 /** A vowel, which gets a y after an i. */
 const vowel = (text: string, sounds: string, penalty = 0): Grapheme[] => [
   { text, sounds, notAfter: [AFTER_I], penalty },
@@ -19,23 +20,19 @@ export const latinTurkish: ScriptPack = {
   distinct: true,
   doubled: 'single',
   example: 'çğş',
-  // As in "Saragosa".
-  additions: { es: [{ text: 's', sounds: 'θ', penalty: 0.15 }] },
+  additions: { es: zAs('s') },
   graphemes: [
     ...letters({
       p: 'p', b: 'b', t: 't', d: 'd', k: 'k', g: 'ɡ', f: 'f', v: 'v', s: 's', z: 'z', ş: 'ʃ', j: 'ʒ', ç: 't͡ ʃ', c: 'd͡ ʒ', h: 'h', m: 'm', n: 'n', l: 'l', r: 'r', ğ: 'ɣ',
-      // As in "İspanya" and "Sevilya".
-      ny: 'ɲ', ly: 'ʎ', ky: 'c', gy: 'ɟ',
     }),
+    // As in "İngiliz".
+    { text: 'ng', sounds: 'ɲ ɡ' },
+    // As in "İspanya" and "Sevilya".
+    ...softLetters(SOFT), ...softBeforeI(SOFT).map((one): Grapheme => ({ ...one, leaves: AFTER_I })),
     // As in "Bach".
     { text: 'h', sounds: 'x', penalty: 0.05 },
-    // As in "Smit".
-    { text: 't', sounds: 'θ', penalty: 0.25 },
-    { text: 'd', sounds: 'ð', penalty: 0.25 },
-    // As in "banka" and "miting".
-    { text: 'nk', sounds: 'ŋ k', penalty: 0.05 },
-    { text: 'ng', sounds: 'ŋ ɡ', penalty: 0.05 },
-    { text: 'ng', sounds: 'ŋ', penalty: 0.15 },
+    ...LATIN_TH,
+    ...LATIN_NG,
     // As in "viski", but "şou" at the end of a diphthong.
     { text: 'v', sounds: 'w', notAfter: ['vowel'], penalty: 0.1 },
     { text: 'u', sounds: 'w', after: ['vowel'], leaves: 'consonant' },

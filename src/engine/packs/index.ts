@@ -52,6 +52,14 @@ import { laoStandard } from './lao-standard.ts';
 import laoStandardRarity from './rarity/lao-standard.json' with { type: 'json' };
 import { latinCroatian } from './latin-croatian.ts';
 import latinCroatianRarity from './rarity/latin-croatian.json' with { type: 'json' };
+import { latinCzech } from './latin-czech.ts';
+import latinCzechRarity from './rarity/latin-czech.json' with { type: 'json' };
+import { latinHungarian } from './latin-hungarian.ts';
+import latinHungarianRarity from './rarity/latin-hungarian.json' with { type: 'json' };
+import { latinPolish } from './latin-polish.ts';
+import latinPolishRarity from './rarity/latin-polish.json' with { type: 'json' };
+import { latinSlovak } from './latin-slovak.ts';
+import latinSlovakRarity from './rarity/latin-slovak.json' with { type: 'json' };
 import { latinTurkish } from './latin-turkish.ts';
 import latinTurkishRarity from './rarity/latin-turkish.json' with { type: 'json' };
 import { malayalamStandard } from './malayalam-standard.ts';
@@ -90,6 +98,10 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'khmer-standard': khmerStandard,
   'lao-standard': laoStandard,
   'latin-croatian': latinCroatian,
+  'latin-czech': latinCzech,
+  'latin-hungarian': latinHungarian,
+  'latin-polish': latinPolish,
+  'latin-slovak': latinSlovak,
   'latin-turkish': latinTurkish,
   'malayalam-standard': malayalamStandard,
   'sinhala-standard': sinhalaStandard,
@@ -109,7 +121,7 @@ function softBeforeE({ graphemes }: ScriptPack): Grapheme[] {
  */
 const GREEK_NAMES: Partial<Record<ScriptVariant, Readonly<Record<string, string>>>> = {
   ...Object.fromEntries((['cyrillic-belarusian', 'cyrillic-kazakh', 'cyrillic-kyrgyz', 'cyrillic-mongolian', 'cyrillic-russian', 'cyrillic-tajik', 'cyrillic-ukrainian'] as const).map((variant) => [variant, { ð: 'd', θ: 'f' }])),
-  ...Object.fromEntries((['cyrillic-bulgarian', 'cyrillic-macedonian', 'cyrillic-serbian', 'kana-hiragana', 'kana-katakana', 'latin-croatian', 'latin-turkish'] as const).map((variant) => [variant, { ð: 'd', θ: 't' }])),
+  ...Object.fromEntries((['cyrillic-bulgarian', 'cyrillic-macedonian', 'cyrillic-serbian', 'kana-hiragana', 'kana-katakana', 'latin-croatian', 'latin-czech', 'latin-hungarian', 'latin-polish', 'latin-slovak', 'latin-turkish'] as const).map((variant) => [variant, { ð: 'd', θ: 't' }])),
   'armenian-eastern': { ð: 'd' }, 'georgian-mkhedruli': { ð: 'd' }, 'hangul-korean': { ð: 'd', θ: 't' },
 };
 
@@ -120,7 +132,7 @@ const asInNames = (variant: ScriptVariant): Grapheme[] => Object.entries(GREEK_N
 /** The soft k of Swedish as names have it: "Линчёпинг". In other scripts, it is the letter for sh, which it sounds like: "リンシェーピング". */
 const SWEDISH_K: Partial<Record<ScriptVariant, string>> = {
   'cyrillic-bashkir': 'ч', 'cyrillic-belarusian': 'ч', 'cyrillic-kazakh': 'ч', 'cyrillic-kyrgyz': 'ч', 'cyrillic-macedonian': 'ч', 'cyrillic-mongolian': 'ч', 'cyrillic-russian': 'ч', 'cyrillic-serbian': 'ћ', 'cyrillic-tajik': 'ч', 'cyrillic-ukrainian': 'ч', 'cyrillic-uzbek': 'ч',
-  'armenian-eastern': 'չ', 'georgian-mkhedruli': 'ჩ', 'latin-croatian': 'ć', 'latin-turkish': 'ç',
+  'armenian-eastern': 'չ', 'georgian-mkhedruli': 'ჩ', 'latin-croatian': 'ć', 'latin-czech': 'č', 'latin-hungarian': 'cs', 'latin-polish': 'ć', 'latin-slovak': 'č', 'latin-turkish': 'ç',
 };
 const asSoftK = (variant: ScriptVariant): Grapheme[] => PACKS[variant].graphemes.filter(({ text }) => text === SWEDISH_K[variant]).map((one) => ({ ...one, sounds: 'ɕ' }));
 
@@ -176,6 +188,10 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'khmer-standard': values(khmerStandardRarity),
   'lao-standard': values(laoStandardRarity),
   'latin-croatian': values(latinCroatianRarity),
+  'latin-czech': values(latinCzechRarity),
+  'latin-hungarian': values(latinHungarianRarity),
+  'latin-polish': values(latinPolishRarity),
+  'latin-slovak': values(latinSlovakRarity),
   'latin-turkish': values(latinTurkishRarity),
   'malayalam-standard': values(malayalamStandardRarity),
   'sinhala-standard': values(sinhalaStandardRarity),

@@ -23,3 +23,33 @@ it.each([
   ['es-es', 'zapato', 'sapato'],
   ['tr-tr', 'çocuk güzel ışık italya', 'çocuk güzel ışık italya'],
 ] as const)('Turkish spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-turkish', words)).toBe(expected));
+
+it.each([
+  ['en-us', 'large down house city bird', 'lardż dałn hałs syti berd'],
+  ['fr-fr', 'bonjour vin', 'bążur wę'],
+  // An i softens the consonant before a vowel, and an acute anywhere else.
+  ['pl-pl', 'dziękuję życie koń książka', 'dzienkuje życie koń ksiąszka'],
+  ['it-it', 'gnocchi', 'niokki'],
+] as const)('Polish spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-polish', words)).toBe(expected));
+
+it.each([
+  // An y keeps d, t and n hard before an i.
+  ['en-us', 'large house city think people', 'lárdž haus sity tynk pípel'],
+  ['cs-cz', 'dítě řeka město pět ještě', 'dítě řeka město pět ještě'],
+  ['ru-ru', 'день нет', 'děň nět'],
+  // Only Czech has a ř. Elsewhere, an r and a ž are two sounds.
+  ['fr-fr', 'argent', 'aržan'],
+] as const)('Czech spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-czech', words)).toBe(expected));
+
+it.each([
+  ['en-us', 'large house music', 'lárdž haus miuzik'],
+  ['sk-sk', 'deti nič piatok stôl ľúbiť', 'deti nič piatok stôl ľúbiť'],
+  ['ru-ru', 'день нет', 'deň net'],
+] as const)('Slovak spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-slovak', words)).toBe(expected));
+
+it.each([
+  ['en-us', 'large house bird show', 'lárdzs hausz börd sou'],
+  // Of the letters that count as one, only the first is written twice.
+  ['it-it', 'faccia pizza italia', 'faccsa picca itálja'],
+  ['hu-hu', 'magyar szép könyv barát idő mai', 'magyar szép könyv barát idő mai'],
+] as const)('Hungarian spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-hungarian', words)).toBe(expected));
