@@ -146,6 +146,7 @@ For whoever knows one spelling and wants to read another: "large" as "lardsch" i
 
 These are done in between, as soon as there is a good way.
 
+- [x] An entry in the menu of selected text that copies it as it is shown, with the respelled words
 - [ ] More of the words that are spelled the same but read differently, such as "read" and "lead"
 - [ ] Greek letters that share a sound, such as ι, υ and ει ([#24](https://github.com/Trummler12/cyrillic-english/issues/24))
 - [ ] Danish, if the data turns out to be good enough

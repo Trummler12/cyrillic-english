@@ -179,6 +179,11 @@ export class Respeller {
     return this.#run();
   }
 
+  /** The selected text as it is shown, with the respelled words. */
+  selectedText(): string {
+    return this.#renderer.selectedText();
+  }
+
   /** Returns the changed nodes that were still waiting. */
   stop(): ReadonlyMap<Node, number> {
     this.#stopped = true;

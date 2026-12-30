@@ -32,6 +32,7 @@ The original word stays in the page at font size 0, and the respelling is a CSS 
 Some cases need extra care:
 
 - **Copies** would carry the extension's elements and styles along. The selected text is put back as it was for the moment in which the browser collects the copy. For dragged text only the styles are switched off.
+- **The shown text** can be copied as well, by an entry in the menu of a selection. For the moment in which the browser reads the selection, `selectedText()` in `src/dom/renderer.ts` puts the respelled words in place of the originals, so lines end where they do in a usual copy. The content script writes to the clipboard in Chrome and the background script in Firefox, as each only allows it there without a permission of its own.
 - **Frameworks** such as React keep references to their text nodes. The page's node is emptied but stays where it was; when the page writes to it or moves it, the respelling follows. A node that leaves the page gets its text back at once, so it is intact if it returns.
 - **`normalize()`** deletes empty text nodes, and so the page's emptied ones, which looks as if the page had removed its text. An empty node of the extension's own at the end of each respelled text tells the two apart: `normalize()` deletes it too, and the text is then put back.
 - **Long pages** are respelled only in view and up to one view's height around it, nearest first. Every respelled word adds elements that the browser has to lay out, which is what makes a long page slow. The rest waits in an `IntersectionObserver` until the reader comes closer, and folded text until it is opened. What was respelled stays so, and after a change of settings it follows once it is near again. Small changes are handled at once, wherever they are. Areas that the browser skips through `content-visibility: auto` are not measured, as measuring would force a layout of each one.
@@ -140,4 +141,4 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 
 ## Stack
 
-[WXT](https://wxt.dev) builds the Chrome and Firefox packages from one TypeScript source, both on Manifest V3. There is no UI framework, as the popup and the list of excluded sites are short forms. The extension asks for the `storage` permission and access to web pages, and sends no requests to any server.
+[WXT](https://wxt.dev) builds the Chrome and Firefox packages from one TypeScript source, both on Manifest V3. There is no UI framework, as the popup and the list of excluded sites are short forms. The extension asks for the `storage` and `contextMenus` permissions and access to web pages, and sends no requests to any server.

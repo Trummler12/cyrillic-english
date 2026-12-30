@@ -1,6 +1,7 @@
 {
   "locale": { "message": "nl" },
   "extDescription": { "message": "Schrijft woorden op webpagina's naar hun klank in andere schriften, zoals het cyrillische, om ze te leren lezen." },
+  "copyRespelled": { "message": "Getranscribeerde tekst kopiëren" },
   "notHere": { "message": "Niet actief op dit tabblad. Was het al open voor de installatie, laad het dan opnieuw." },
   "showIpa": { "message": "IPA in het tekstballonnetje tonen" },
   "minMatch": { "message": "Klankovereenkomst minstens" },

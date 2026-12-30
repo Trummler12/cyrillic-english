@@ -13,7 +13,7 @@ Eighteen scripts so far: Armenian, Bengali, Cyrillic (as in Russian, Ukrainian, 
 Twenty-five languages can be respelled: Bulgarian, Catalan, Croatian, Czech, Dutch, English, Finnish, French, German, Greek, Hungarian, Indonesian, Italian, Macedonian, Norwegian, Polish, Portuguese, Romanian, Russian, Serbian (in Cyrillic letters), Slovak, Spanish, Swedish, Turkish and Ukrainian. A page can mix them; each sentence is read in its own language.
 
 - Hovering over a respelled word shows the original and its IPA transcription.
-- Copying a text, and tools that read pages aloud, still get the original.
+- Copying a text, and tools that read pages aloud, still get the original. The menu of selected text can copy it with the respelled words instead.
 - A choice of pronunciation for English (American, British, Australian, New Zealand, Scottish), Catalan (Central, Valencian), Spanish (Spain, Latin America) and Portuguese (Brazil, Portugal), and for each script a slider for how closely the sounds must match.
 - Letters that the sounds of a language hardly ever call for, such as "щ" and "ц", can be favoured, so that they get practised too.
 - Respelled words can take on a slight colour, relative to the colour of the page.
