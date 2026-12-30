@@ -30,6 +30,21 @@ span::search-text { color: rgb(from currentColor r g b / 0); }
 ::selection { background: transparent; color: transparent; }
 `;
 
+/**
+ * For the page itself, and all of its text, as one mark can span several elements. The marks of
+ * Chrome are yellow and orange with black text, but a respelled word keeps its colour. So where
+ * the text is light, the marks are dark. Not in page.css, as the build does not know ":current" there.
+ */
+const MARKS_CSS = `
+::search-text {
+  color: currentColor;
+  background-color: oklch(from currentColor clamp(0.47, (0.65 - l) * 1000, 0.97) clamp(0.09, (0.65 - l) * 1000, 0.21) clamp(75, (0.65 - l) * 100000, 110) / 1);
+}
+::search-text:current {
+  background-color: oklch(from currentColor clamp(0.56, (0.65 - l) * 1000, 0.77) 0.16 clamp(45, (0.65 - l) * 100000, 60) / 1);
+}
+`;
+
 /** Leaves nothing but the original. */
 const NATIVE_CSS = '.annotation { display: none; }';
 
@@ -85,7 +100,9 @@ export class Finder {
     doc.defaultView.addEventListener('keydown', (e) => {
       if (this.#searching || !isSearchKey(e)) return;
       this.#searching = true;
-      doc.documentElement.dataset.cyrenSearched = '';
+      const marks = this.#createSheet(MARKS_CSS);
+      doc.adoptedStyleSheets.push(marks);
+      signal.addEventListener('abort', () => { doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((sheet) => sheet !== marks); });
       for (const word of words()) this.#waiting.add(word);
       this.#work();
       doc.addEventListener('dblclick', (e) => this.#selectWord(e), { capture: true, signal });
@@ -147,7 +164,7 @@ export class Finder {
   #prepare(word: HTMLElement, fit: Fit): Prepared {
     const source = word.firstElementChild as HTMLElement;
     const root = source.attachShadow({ mode: 'closed' });
-    this.#sheet ??= this.#createSheet();
+    this.#sheet ??= this.#createSheet(CSS);
     root.adoptedStyleSheets = [this.#sheet];
     const original = this.#span('original', this.#doc.createElement('slot'));
     original.style.setProperty('--gap', fit.gap.toFixed(4));
@@ -175,9 +192,9 @@ export class Finder {
     if (source?.matches('cyren-w[data-findable] > cyren-o')) selection.selectAllChildren(source);
   }
 
-  #createSheet(): CSSStyleSheet {
+  #createSheet(css: string): CSSStyleSheet {
     const sheet = new this.#doc.defaultView!.CSSStyleSheet();
-    sheet.replaceSync(CSS);
+    sheet.replaceSync(css);
     return sheet;
   }
 }

@@ -62,22 +62,6 @@ html:not([data-cyren-native]) cyren-w:not([data-findable])::before {
   content: attr(data-cyren) / '';
 }
 
-/*
- * The marks of the search, which lie behind the words here. Those of Chrome are yellow and
- * orange with black text, but a respelled word keeps its colour. So on dark pages, whose text
- * is light, the marks are dark. For all text, as one mark can span several elements.
- */
-html[data-cyren-searched]:not([data-cyren-native])::search-text,
-html[data-cyren-searched]:not([data-cyren-native]) *::search-text {
-  color: currentColor;
-  background-color: oklch(from currentColor clamp(0.47, (0.65 - l) * 1000, 0.97) clamp(0.09, (0.65 - l) * 1000, 0.21) clamp(75, (0.65 - l) * 100000, 110) / 1);
-}
-
-html[data-cyren-searched]:not([data-cyren-native])::search-text:current,
-html[data-cyren-searched]:not([data-cyren-native]) *::search-text:current {
-  background-color: oklch(from currentColor clamp(0.56, (0.65 - l) * 1000, 0.77) 0.16 clamp(45, (0.65 - l) * 100000, 60) / 1);
-}
-
 /* The word joiner keeps the line from ending between what is searched and what is seen. */
 html:not([data-cyren-native]) cyren-w[data-findable]::after {
   content: '\2060' attr(data-cyren) / '';
