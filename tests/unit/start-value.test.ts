@@ -13,7 +13,7 @@ const spell = (word: string, dialect: Dialect, variant: ScriptVariant): string |
   return createRareTransliterator(createSpeller(packFor(variant, dialect)), rarity)(ipa.replace('^', ''))?.text;
 };
 
-// In these scripts the place in a word decides between letters, so none may win for being rare.
+// In these scripts the place in a word decides between most letters, so only a few may win for being rare.
 it.each<[string, Dialect, ScriptVariant, string]>([
   ['годов', 'ru-ru', 'cyrillic-belarusian', 'гадоў'],
   ['штат', 'ru-ru', 'cyrillic-belarusian', 'штат'],
@@ -22,4 +22,7 @@ it.each<[string, Dialect, ScriptVariant, string]>([
   ['club', 'en-us', 'cyrillic-bashkir', 'клаб'],
   ['на', 'ru-ru', 'cyrillic-uzbek', 'на'],
   ['english', 'en-us', 'cyrillic-uzbek', 'инглиш'],
+  ['states', 'en-us', 'cyrillic-belarusian', 'стэйц'],
+  ['states', 'en-us', 'cyrillic-bashkir', 'стейц'],
+  ['million', 'en-us', 'cyrillic-uzbek', 'мильён'],
 ])('%s in %s and %s becomes %s', (word, dialect, variant, expected) => expect(spell(word, dialect, variant)).toBe(expected));

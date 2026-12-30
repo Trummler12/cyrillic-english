@@ -86,8 +86,8 @@ const SLAVIC_SOFT: Grapheme[] = Object.entries({ ɛ: 'е', e: 'е', ɔ: 'ё', o:
 export const cyrillicBashkir: ScriptPack = {
   lang: 'ba-Cyrl',
   follows: ALL_LETTERS,
-  // The place in a word decides between letters such as е and й, so that none of them is up for choice.
-  distinct: true,
+  // Between letters such as е and й, the place in a word decides.
+  favoured: 'ц',
   // As in "Семаранг" and "Рено".
   additions: { cs: SLAVIC_SOFT, hr: SLAVIC_SOFT, mk: SLAVIC_SOFT, pl: SLAVIC_SOFT, sk: SLAVIC_SOFT, sr: SLAVIC_SOFT, fr: WEAK_E, id: WEAK_E, ro: WEAK_E },
   graphemes,

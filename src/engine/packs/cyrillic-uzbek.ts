@@ -79,8 +79,8 @@ const SLAVIC_SOFT: Grapheme[] = Object.entries({ ɛ: 'е', e: 'е', ɔ: 'ё', o:
 export const cyrillicUzbek: ScriptPack = {
   lang: 'uz-Cyrl',
   follows: ALL_LETTERS,
-  // The place in a word decides between letters such as ў and о, so that none of them is up for choice.
-  distinct: true,
+  // Between letters such as ў and о, the sound decides.
+  favoured: 'цё',
   // As in "Семаранг" and "Рено".
   additions: { cs: SLAVIC_SOFT, hr: SLAVIC_SOFT, mk: SLAVIC_SOFT, pl: SLAVIC_SOFT, sk: SLAVIC_SOFT, sr: SLAVIC_SOFT, ...SPANISH_Z, fr: WEAK_E, hu: HUNGARIAN_A, id: WEAK_E, ro: WEAK_E },
   graphemes,
