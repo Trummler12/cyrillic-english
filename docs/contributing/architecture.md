@@ -39,6 +39,7 @@ Some cases need extra care:
 - **New settings** for the spelling change only the words they concern. Another dialect or other parts of the page start anew. Tabs out of sight take over new settings once they are looked at, as otherwise all open tabs would work at the same time.
 - **Translation by the browser** takes each respelled word for a text of its own, and Firefox even loses the text around it. Chrome and Firefox both declare the new language at the root element before they collect the text. All text is given back at that moment, and from then on only text in the new language is respelled, marked with `translate="no"`, so that Firefox does not translate it once more. When the page returns to its first language, everything is as before.
 - **Areas that become editable** are restored, so that an editor does not save the extension's elements.
+- **Searching** with Ctrl+F finds both spellings. Firefox does that by itself, as it searches what CSS adds to a page. Chrome does not, and marks the original at font size 0, where nobody sees it. So `src/dom/finder.ts` puts both spellings into the place of the word once more, without colour and without taking space, once Ctrl+F, Ctrl+G or F3 is pressed. Not earlier, as a page of 11,000 words then takes several times as long to lay out. What Chrome finds shows up in black on its mark: "large" in place of "лардж" for as long as one searches for "large".
 - **Clicks** go through the respelled words to the page's own element. The bubble therefore finds its word by position.
 
 ## Web components and frames
@@ -135,6 +136,7 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 - A page that moves a text node and clones its new parent right away gets an empty clone.
 - A framework that takes over server HTML in parts, long after the page has loaded, can find it already respelled and render that part again.
 - A word split over two elements stays as it is, and so do links that only a margin keeps apart.
+- In Chrome, words are only marked by the search if it was opened from the keyboard while the page or the frame with the words had the focus. A search for several words finds them in the original spelling only. On right-to-left pages the original is found, but not marked.
 - The bubble needs a pointer; there is no way to reach it by keyboard yet.
 - Selecting tens of thousands of words at once takes the browser some tenths of a second.
 
