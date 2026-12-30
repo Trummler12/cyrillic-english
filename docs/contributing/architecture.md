@@ -40,6 +40,9 @@ Some cases need extra care:
 - **New settings** for the spelling change only the words they concern. Another dialect or other parts of the page start anew. Tabs out of sight take over new settings once they are looked at, as otherwise all open tabs would work at the same time.
 - **Translation by the browser** takes each respelled word for a text of its own, and Firefox even loses the text around it. Chrome and Firefox both declare the new language at the root element before they collect the text. All text is given back at that moment, and from then on only text in the new language is respelled, marked with `translate="no"`, so that Firefox does not translate it once more. When the page returns to its first language, everything is as before.
 - **Areas that become editable** are restored, so that an editor does not save the extension's elements.
+- **Searching** with Ctrl+F finds both spellings and marks the respelled word, whichever of the two was searched for. Left alone, browsers mark the original at font size 0, where nobody sees it. So `src/dom/finder.ts` prepares the words once Ctrl+F, Ctrl+G or F3 is pressed. Not earlier, as a page of 11,000 words takes some seconds for it, and in Chrome several times as long to lay out from then on. It stays so until the page is loaded anew, as nothing tells when the search is closed.
+  - **Firefox** finds both spellings by itself, as it searches what CSS adds to a page. For its marks, the original gets as wide as the respelled word, in a font of empty glyphs (`src/dom/blank-font.ts`). Firefox then paints its marks, and what is selected, under the word.
+  - **Chrome** does not find the respelling, so both spellings stand in the place of the word once more, without colour and without taking space. As the word keeps its colour on the mark, the marks are dark where the text is light. This takes `::search-text`, which Chrome has from version 144 on.
 - **Clicks** go through the respelled words to the page's own element. The bubble therefore finds its word by position.
 
 ## Web components and frames
@@ -136,6 +139,7 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 - A page that moves a text node and clones its new parent right away gets an empty clone.
 - A framework that takes over server HTML in parts, long after the page has loaded, can find it already respelled and render that part again.
 - A word split over two elements stays as it is, and so do links that only a margin keeps apart.
+- Words are only marked by the search if it was opened from the keyboard while the page or the frame with the words had the focus. A search for several words finds them in the original spelling only, as the originals stand between the respelled words in the text. On right-to-left pages the original is found, but not marked.
 - Firefox can have several places selected at once. The menu entry for the shown text copies one of them, and the others are no longer selected then.
 - The bubble needs a pointer; there is no way to reach it by keyboard yet.
 - Selecting tens of thousands of words at once takes the browser some tenths of a second.

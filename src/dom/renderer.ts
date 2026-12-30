@@ -1,5 +1,6 @@
 import type { Tint } from '../shared/catalog.ts';
 import { DARK_TEXT_BOOST } from '../shared/config.ts';
+import { Finder } from './finder.ts';
 import { ShadowStyles } from './shadow-styles.ts';
 import { type Ends, endsOf, isShadowRoot, selectedIn, type Tree } from './trees.ts';
 
@@ -50,6 +51,7 @@ export class Renderer {
   /** The shadow roots that are part of the page. */
   readonly #shadows = new Set<ShadowRoot>();
   readonly #styles: ShadowStyles;
+  readonly #finder: Finder;
   #selected = new Set<Element>();
   #marking = false;
   #tints: Tints = new Map();
@@ -60,6 +62,7 @@ export class Renderer {
     this.#styles = new ShadowStyles(styles);
     this.#quietly = quietly;
     const signal = this.#abort.signal;
+    this.#finder = new Finder(doc, () => this.#all('cyren-w'), quietly, signal);
     for (const type of ['copy', 'cut']) {
       doc.addEventListener(type, () => this.#handOver(), { capture: true, signal });
     }
@@ -144,6 +147,7 @@ export class Renderer {
       const source = this.#doc.createElement('cyren-o');
       source.textContent = original.slice(start, end);
       word.append(source);
+      this.#finder.add(word);
       container.append(word);
       at = end;
     }
@@ -365,9 +369,11 @@ export class Renderer {
     const root = this.#doc.documentElement;
     root.setAttribute(NATIVE, '');
     this.#styles.showNative(true);
+    this.#finder.showNative(true);
     setTimeout(() => {
       root.removeAttribute(NATIVE);
       this.#styles.showNative(false);
+      this.#finder.showNative(false);
     }, 0);
   }
 

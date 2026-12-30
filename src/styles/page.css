@@ -1,3 +1,10 @@
+/* See finder.ts. Registered, so that it is the size of the word also where the font size is another one. */
+@property --cyren-em {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 cyren-t,
 cyren-w,
 cyren-o {
@@ -23,23 +30,80 @@ html:not([data-cyren-native]) cyren-o {
   word-spacing: 0 !important;
 }
 
-html:not([data-cyren-native]) cyren-w::before {
+/* Words that are prepared for the search of the browser, see finder.ts. Here for Firefox: as wide as the word, which goes back over it. */
+html:not([data-cyren-native]) cyren-w[data-findable='blank'] cyren-o {
+  margin-right: calc(var(--cyren-width) * -1em) !important;
+  font: normal 1em var(--cyren-blank) !important;
+  line-height: 0 !important;
+  letter-spacing: calc(var(--cyren-gap) * 1em) !important;
+  white-space: nowrap;
+}
+
+/* And for Chrome. */
+html:not([data-cyren-native]) cyren-w[data-findable=''] {
+  --cyren-em: 1em;
+}
+
+/* Chrome would put what is searched far beside the word, so there is nothing to see of it here. */
+html:not([data-cyren-native]) cyren-w[data-findable='']:dir(rtl) {
+  --cyren-em: 0px;
+}
+
+html:not([data-cyren-native]) cyren-w[data-findable=''] cyren-o {
+  display: ruby !important;
+  ruby-align: start;
+}
+
+/* For the copy of the respelling, which takes no space whatever its width. */
+html:not([data-cyren-native]) cyren-w[data-findable='']:not(:dir(rtl)) cyren-o {
+  letter-spacing: inherit !important;
+  word-spacing: inherit !important;
+}
+
+/* The word itself shows that it is selected. */
+html:not([data-cyren-native]) cyren-w[data-findable=''] cyren-o::selection {
+  background: transparent;
+  color: transparent;
+}
+
+html:not([data-cyren-native]) cyren-w:not([data-findable])::before {
   /* The empty alternative keeps screen readers from reading both spellings. */
   content: attr(data-cyren) / '';
 }
 
+/* The word joiner keeps the line from ending between what is searched and what is seen. */
+html:not([data-cyren-native]) cyren-w[data-findable]::after {
+  content: '\2060' attr(data-cyren) / '';
+}
+
+/* A full stop would move closer than it was, when the original stood between them. Both of these take no space, but the first would break lines that just fit in Firefox. */
+html:not([data-cyren-native]) cyren-w[data-findable='']::after {
+  margin-right: -0.02px;
+  padding-right: 0.02px;
+}
+
+html:not([data-cyren-native]) cyren-w[data-findable='blank']::after {
+  content: '\2060' attr(data-cyren) '\2060' / '';
+  /* An outline in the colour behind the word. It only shows on a mark or a selection, where the word keeps its colour and may be hard to read. */
+  text-shadow: 1px 0 var(--cyren-behind), -1px 0 var(--cyren-behind), 0 1px var(--cyren-behind), 0 -1px var(--cyren-behind);
+}
+
 /* Kana and Hangul could otherwise break between any two syllables. These are words between spaces. */
-html:not([data-cyren-native]) cyren-w:is([data-script='kana'], [data-script='hangul'])::before {
+html:not([data-cyren-native]) cyren-w:is([data-script='kana'], [data-script='hangul'])::before,
+html:not([data-cyren-native]) cyren-w:is([data-script='kana'], [data-script='hangul'])::after {
   word-break: keep-all;
 }
 
 /* Thai, Lao and Khmer have no spaces, so that browsers look for words in them, and would break a word they do not know. */
-html:not([data-cyren-native]) cyren-w:is([data-script='thai'], [data-script='lao'], [data-script='khmer'])::before {
+html:not([data-cyren-native]) cyren-w:is([data-script='thai'], [data-script='lao'], [data-script='khmer'])::before,
+html:not([data-cyren-native]) cyren-w:is([data-script='thai'], [data-script='lao'], [data-script='khmer'])::after {
   white-space: nowrap;
 }
 
 /* Its capitals are letters of another shape that hardly any text uses, and many fonts lack them. */
-html:not([data-cyren-native]) cyren-w[data-script='georgian']::before {
+html:not([data-cyren-native]) cyren-w[data-script='georgian'][data-findable] cyren-o,
+html:not([data-cyren-native]) cyren-w[data-script='georgian']::before,
+html:not([data-cyren-native]) cyren-w[data-script='georgian']::after {
   text-transform: none;
 }
 
@@ -47,7 +111,8 @@ html:not([data-cyren-native]) cyren-w[data-script='georgian']::before {
  * Mixed into the page's own colour, so that links and dark pages keep their look. Turning
  * the hue alone would not show on black, grey and white text.
  */
-html:not([data-cyren-native]) cyren-w[data-tinted]::before {
+html:not([data-cyren-native]) cyren-w[data-tinted]::before,
+html:not([data-cyren-native]) cyren-w[data-tinted]::after {
   color: color-mix(in oklab, currentColor, oklch(0.62 0.2 var(--cyren-hue)) var(--cyren-tint));
 }
 
@@ -57,12 +122,15 @@ html:not([data-cyren-native]) cyren-w[data-tinted]::before {
  * hue hardly shows near black; how much is set in config.ts. Text the page made transparent stays invisible.
  */
 @supports (color: oklch(from currentColor clamp(0.55, l, 0.85) calc(0.2 + max(0, 0.6 - l)) 30 / alpha)) {
-  html:not([data-cyren-native]) cyren-w[data-tinted]::before {
+  html:not([data-cyren-native]) cyren-w[data-tinted]::before,
+  html:not([data-cyren-native]) cyren-w[data-tinted]::after {
     color: color-mix(in oklab, currentColor, oklch(from currentColor clamp(0.55 + 0.15 * var(--cyren-boost) * (1 - l), l, 0.85) calc(0.2 + 0.25 * var(--cyren-boost) * max(0, 0.6 - l)) var(--cyren-hue) / alpha) var(--cyren-tint));
   }
 }
 
-html:not([data-cyren-native]) cyren-w[data-selected]::before {
+/* Firefox itself shows what is selected in words that are prepared. */
+html:not([data-cyren-native]) cyren-w[data-selected]:not([data-findable='blank'])::before,
+html:not([data-cyren-native]) cyren-w[data-selected]:not([data-findable='blank'])::after {
   background: Highlight;
   color: HighlightText;
 }

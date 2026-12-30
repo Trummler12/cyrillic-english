@@ -69,6 +69,27 @@ test('respells every language, also in paragraphs without a Latin letter', async
   await expect.poll(without, { timeout: 20_000 }).toEqual([]);
 });
 
+test('Ctrl+F lets the browser find the respelled words', async ({ context }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  await expect(page.locator('#en cyren-w').first()).toBeAttached();
+  await page.keyboard.press('Control+f');
+  await expect(page.locator('#en cyren-w[data-findable]').first()).toBeAttached();
+  const word = await page.locator('#en cyren-w').first().getAttribute('data-cyren');
+  expect(await page.evaluate((text) => (window as unknown as { find(text: string): boolean }).find(text), word!)).toBe(true);
+  // The word keeps its colour on the mark, which is dark where the text is light.
+  const mark = (color: string) => page.locator('#en').evaluate((p, color) => {
+    (p as HTMLElement).style.color = color;
+    const pen = document.createElement('canvas').getContext('2d')!;
+    pen.fillStyle = getComputedStyle(p, '::search-text').backgroundColor;
+    pen.fillRect(0, 0, 1, 1);
+    return [...pen.getImageData(0, 0, 1, 1).data];
+  }, color);
+  const [onLight, onDark] = [await mark('#202122'), await mark('#eaecf0')];
+  expect(Math.min(onLight[0]!, onLight[1]!)).toBeGreaterThan(230);
+  expect(Math.max(...onDark.slice(0, 3))).toBeLessThan(150);
+});
+
 const startOf = (dialect: Dialect, variant: ScriptVariant): string => `≥ ${defaultMatchOf(dialect, variant)} %`;
 /** For tests about certain words, which must not depend on where the sliders start. */
 async function chooseMatches(context: BrowserContext, matches: Record<string, number>): Promise<void> {
