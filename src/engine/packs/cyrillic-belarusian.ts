@@ -136,8 +136,10 @@ const SLAVIC_SOFT: Grapheme[] = [...soft('н', 'ɲ', ['ɲ', 'n ʝ']), ...soft('�
 export const cyrillicBelarusian: ScriptPack = {
   lang: 'be-Cyrl',
   follows: ALL_LETTERS,
-  // Between letters such as ў, ф and в, the place in a word decides.
-  favoured: 'цё',
+  // Between letters such as ў, ф and в, the place in a word decides, and an ё only stands for a stressed vowel.
+  favoured: 'ц',
+  // "Cz" and "ć" are closer to each other than a ц is worth: "część" would begin with one as well.
+  distinctFor: ['pl'],
   additions: {
     ...SPANISH_Z,
     // As in "Семаранг", "Рэно" and "Бэсеску".

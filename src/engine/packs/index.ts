@@ -132,10 +132,11 @@ export function packFor(variant: ScriptVariant, dialect: Dialect): ScriptPack {
   const wanted = pack.graphemes.map(({ only, except }) => (!only || covers(only)) && !(except && covers(except)));
   const added = [...(pack.additions?.[languageOf(dialect)] ?? []), ...(pack.additions?.[dialect] ?? []), ...(languageOf(dialect) === 'ru' ? softBeforeE(pack) : []), ...(languageOf(dialect) === 'sv' ? asSoftK(variant) : []), ...(languageOf(dialect) === 'el' ? asInNames(variant) : [])];
   const oneMid = ONE_MID.has(languageOf(dialect));
-  if (!wanted.includes(false) && !added.length && !oneMid) return pack;
-  const key = `${variant} ${oneMid} ${wanted.map(Number).join('')} ${added.map(({ text, sounds }) => text + sounds).join()}`;
+  const distinct = pack.distinct || covers(pack.distinctFor ?? []);
+  if (!wanted.includes(false) && !added.length && !oneMid && !distinct === !pack.distinct) return pack;
+  const key = `${variant} ${oneMid} ${distinct} ${wanted.map(Number).join('')} ${added.map(({ text, sounds }) => text + sounds).join()}`;
   let result = used.get(key);
-  if (!result) used.set(key, (result = { ...pack, ...(oneMid && { oneMid }), graphemes: [...pack.graphemes.filter((_, i) => wanted[i]), ...added] }));
+  if (!result) used.set(key, (result = { ...pack, ...(oneMid && { oneMid }), ...(distinct && { distinct }), graphemes: [...pack.graphemes.filter((_, i) => wanted[i]), ...added] }));
   return result;
 }
 

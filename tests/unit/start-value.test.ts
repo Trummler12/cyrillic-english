@@ -17,6 +17,8 @@ const spell = (word: string, dialect: Dialect, variant: ScriptVariant): string |
 it.each<[string, Dialect, ScriptVariant, string]>([
   ['годов', 'ru-ru', 'cyrillic-belarusian', 'гадоў'],
   ['штат', 'ru-ru', 'cyrillic-belarusian', 'штат'],
+  ['część', 'pl-pl', 'cyrillic-belarusian', 'чэнсць'],
+  ['million', 'en-us', 'cyrillic-belarusian', 'мільян'],
   ['county', 'en-us', 'cyrillic-tajik', 'каунти'],
   ['neue', 'de-de', 'cyrillic-tajik', 'ное'],
   ['club', 'en-us', 'cyrillic-bashkir', 'клаб'],

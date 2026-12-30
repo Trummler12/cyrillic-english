@@ -72,6 +72,8 @@ export interface ScriptPack {
    * one are not up for choice. Favouring rare letters would then only make words wrong, so it is not offered.
    */
   distinct?: boolean;
+  /** Languages for which the pack is `distinct`, as they tell apart what others can swap. */
+  distinctFor?: readonly Language[];
   /**
    * The only letters that may be favoured for being rare. Set where the place in a word decides between most of the others,
    * so that any swap with them would be a spelling mistake. Without it, all may be.
