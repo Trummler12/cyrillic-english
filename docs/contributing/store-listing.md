@@ -8,7 +8,7 @@ What goes into the forms of the [Chrome Web Store](https://chrome.google.com/web
 | 1.2.1 | current, not submitted | [below](#current-version-121) |
 | 1.3.0 | next, being prepared | [below](#next-version-130) |
 
-A change that users notice adds its line to the next version in the same PR. Once that version is defined, its texts take the place of the current ones, and a new next version begins.
+A change that users notice adds its line to the [changelog](../../CHANGELOG.md) in the same PR, and changes the fields of the next version if need be. Once that version is defined, its texts take the place of the current ones, and a new next version begins.
 
 What differs from 1.0.0, and so has to be changed in the forms with the next upload: the description, the release notes and the privacy policy for Firefox, and the reason for `contextMenus` for Chrome.
 
@@ -51,6 +51,8 @@ Everything runs in your browser. No text is sent anywhere, and nothing is collec
 
 The source code is open, and wrong spellings can be reported there.
 
+What is new in each version: https://github.com/Trummler12/cyrillic-english/blob/main/CHANGELOG.md
+
 The first three screenshots show the article "Tree" from the English Wikipedia (https://en.wikipedia.org/wiki/Tree), respelled by the extension; its text, also as respelled, is under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Photos: "Usamljeni jasen" by menergo, CC BY-SA 3.0 (https://commons.wikimedia.org/wiki/File:Usamljeni_jasen_-_panoramio_(cropped).jpg), and "Larix decidua Aletschwald" by Sciadopitys, CC BY-SA 2.0 (https://commons.wikimedia.org/wiki/File:Larix_decidua_Aletschwald.jpg). This extension is not affiliated with Wikipedia.
 ```
 
@@ -66,7 +68,7 @@ https://github.com/Trummler12/cyrillic-english
 https://github.com/Trummler12/cyrillic-english/issues
 ```
 
-**Screenshots**, in this order. Only Firefox has a field for the captions.
+**Screenshots**, in this order. Like the other images, they are not part of the repository, but kept by the maintainer (`_untracked/store/`). Only Firefox has a field for the captions.
 
 | File | Caption |
 |---|---|
@@ -77,7 +79,7 @@ https://github.com/Trummler12/cyrillic-english/issues
 
 ### Firefox Add-ons
 
-**Release notes.** They also name what is new in versions that the stores have skipped.
+**Release notes.** Taken from the [changelog](../../CHANGELOG.md): every version since the last one that was submitted. Chrome has no such field, so the description links the changelog.
 
 ```text
 Version 1.2.1
@@ -182,12 +184,7 @@ No account is needed. Open any page with English text, such as https://en.wikipe
 
 Only the fields that change. All others stay as they are above.
 
-**Release notes**
-
-```text
-Version 1.3.0
--
-```
+**Release notes:** collected in the [changelog](../../CHANGELOG.md).
 
 **Description.** The lines that will change, once there are more languages or scripts:
 
