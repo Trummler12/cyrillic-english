@@ -123,7 +123,7 @@ Further kinds of Cyrillic come first, as most of their letters are known from th
 
 For whoever knows one spelling and wants to read another: "large" as "lardsch" in German or "larc" in Turkish. The languages with the most regular spelling come first.
 
-- [ ] Latin
+- [x] Latin
   - [x] Croatian
   - [x] Czech
   - [x] Finnish

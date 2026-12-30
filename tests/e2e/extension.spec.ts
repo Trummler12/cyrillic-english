@@ -1433,7 +1433,7 @@ test('Latin letters respell words of the same letters, in a colour from the star
   await popup.getByRole('button', { name: '+ Add script' }).click();
   await popup.locator('#scripts .offers [data-id="latin"]').click();
   const word = page.locator('#en cyren-w').filter({ hasText: 'large' });
-  await expect(word).toHaveAttribute('data-cyren', 'lardž');
+  await expect(word).toHaveAttribute('data-cyren', 'lardsch');
   await expect(word).toHaveAttribute('data-tinted', '');
   await popup.locator('#scripts li[data-id="latin"] select').selectOption('latin-turkish');
   await expect(word).toHaveAttribute('data-cyren', 'larc');

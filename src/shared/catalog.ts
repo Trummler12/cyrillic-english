@@ -60,12 +60,12 @@ const scripts = {
   khmer: ['khmer-standard'],
   lao: ['lao-standard'],
   latin: [
+    'latin-german',
     'latin-croatian',
     'latin-czech',
     'latin-dutch',
     'latin-finnish',
     'latin-french',
-    'latin-german',
     'latin-hungarian',
     'latin-indonesian',
     'latin-italian',
