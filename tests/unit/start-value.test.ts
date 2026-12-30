@@ -40,6 +40,8 @@ it.each<[string, Dialect, ScriptVariant, string]>([
   ['historia', 'es-es', 'cyrillic-russian', 'исторья'],
   ['källa', 'sv-se', 'cyrillic-russian', 'челла'],
   ['juga', 'id-id', 'georgian-mkhedruli', 'ჯუგა'],
+  ['later', 'en-us', 'cyrillic-ukrainian', 'лейтер'],
+  ['järvi', 'fi-fi', 'cyrillic-ukrainian', 'ярві'],
 ])('%s in %s and %s stays %s', (word, dialect, variant, expected) => expect(spell(word, dialect, variant)).toBe(expected));
 
 it('lets a Greek word get longer where that tells a sound', () => {

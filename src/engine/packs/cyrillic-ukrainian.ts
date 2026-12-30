@@ -102,6 +102,8 @@ const ROMANCE_IO: Grapheme[] = [{ text: 'іо', sounds: 'j ɔ', after: [...PAIRE
 export const cyrillicUkrainian: ScriptPack = {
   lang: 'uk-Cyrl',
   follows: ALL_LETTERS,
+  // An є only stands after a consonant that is soft, and the place in a word decides where й stands.
+  favoured: 'чшщцьюя',
   // As in "де Голль" and "Рено".
   additions: { es: [...SPANISH_Z.es!, ...ROMANCE_IO], ro: ROMANCE_IO, bg: [{ text: 'и', sounds: 'ɤ', after: [...PAIRED, ...HARD], leaves: OPEN, penalty: 0.1 }], tr: [{ text: 'і', sounds: 'ɯ', after: ['start'], penalty: 0.1 }], pl: POLISH_L, id: MALAY_W, fi: [{ text: 'я', sounds: 'æ', after: [...PAIRED, 'hard'], penalty: 0.04 }, { text: 'я', sounds: 'j æ', penalty: 0.04 }], fr: [{ text: 'е', sounds: 'ə', notAfter: NO_VOWEL, penalty: 0.1 }] },
   graphemes,
