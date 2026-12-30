@@ -1,6 +1,7 @@
 {
   "locale": { "message": "fr" },
   "extDescription": { "message": "Réécrit les mots des pages web selon leur son dans d'autres écritures, comme le cyrillique, pour s'exercer à les lire." },
+  "copyRespelled": { "message": "Copier le texte transcrit" },
   "notHere": { "message": "Inactive dans cet onglet. S'il était déjà ouvert avant l'installation, rechargez-le." },
   "showIpa": { "message": "Afficher l'API dans la bulle" },
   "minMatch": { "message": "Correspondance phonétique minimale" },

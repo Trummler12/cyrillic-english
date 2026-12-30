@@ -71,7 +71,11 @@ test.beforeEach(async () => {
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   profile = await mkdtemp(join(tmpdir(), 'cyrillic-english-'));
-  browser = spawn(firefox.executablePath(), ['--headless', '--no-remote', '--remote-debugging-port', '0', '--profile', profile], { stdio: ['ignore', 'ignore', 'pipe'] });
+  browser = spawn(firefox.executablePath(), ['--headless', '--no-remote', '--remote-debugging-port', '0', '--remote-allow-system-access', '--profile', profile], {
+    // For the test that opens a menu of the browser itself.
+    env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' },
+    stdio: ['ignore', 'ignore', 'pipe'],
+  });
 });
 
 test.afterEach(async () => {
@@ -83,8 +87,8 @@ test.afterEach(async () => {
   await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 });
 
-test('the extension respells a page, a web component and frames in Firefox', async () => {
-  test.setTimeout(60_000);
+/** Installs the extension, and opens the page once it is there. */
+async function openPage() {
   const send = await connect(`${await listening(browser)}/session`);
   await send('session.new', { capabilities: {} });
   // The tab that is open already, as this Firefox never answers a request for a new one.
@@ -97,4 +101,53 @@ test('the extension respells a page, a web component and frames in Firefox', asy
   const shown = async (): Promise<unknown> => (
     await send('script.evaluate', { expression: SHOWN, target: { context }, awaitPromise: false })).result?.value;
   await expect.poll(shown, { timeout: 20_000 }).toBe(Array(4).fill('лардж 0px').join(', '));
+  /** Runs an expression in the page or, if asked to, in the window of the browser. */
+  const run = async (expression: string, target = context): Promise<any> => {
+    const { result, exceptionDetails } = await send('script.evaluate', { expression, target: { context: target }, awaitPromise: true });
+    if (exceptionDetails) throw new Error(exceptionDetails.text);
+    return result.value;
+  };
+  return { send, context, run };
+}
+
+test('the extension respells a page, a web component and frames in Firefox', async () => {
+  test.setTimeout(60_000);
+  await openPage();
+});
+
+/** Picks the entry of the extension from the open menu, and gives what is in the clipboard then. Without a window, Firefox has one of its own. */
+const PICK = `(async () => {
+  const wait = () => new Promise((next) => setTimeout(next, 100));
+  const menu = document.getElementById('contentAreaContextMenu');
+  while (menu.state !== 'open') await wait();
+  menu.activateItem([...menu.querySelectorAll('menuitem')].find(({ label }) => label === 'Copy transcribed text'));
+  let text = '';
+  while (!text) {
+    await wait();
+    text = await navigator.clipboard.readText();
+  }
+  return text;
+})()`;
+
+test('the menu of Firefox copies the selected text as it is shown', async () => {
+  test.setTimeout(60_000);
+  const { send, context, run } = await openPage();
+  const { contexts: [{ context: window }] } = await send('browsingContext.getTree', { 'moz:scope': 'chrome' });
+  // The introduction is in front.
+  await run("gBrowser.selectedTab = [...gBrowser.tabs].find((tab) => tab.linkedBrowser.currentURI.spec.startsWith('http://127')); 0", window);
+  await expect.poll(() => run('document.visibilityState')).toBe('visible');
+  const [x, y] = JSON.parse(await run(`(() => {
+    const p = document.querySelector('#page');
+    getSelection().selectAllChildren(p);
+    const { left, top, height } = p.getBoundingClientRect();
+    return JSON.stringify([Math.round(left + 40), Math.round(top + height / 2)]);
+  })()`));
+  const shown = await run("[...document.querySelectorAll('#page cyren-w')].map((word) => word.dataset.cyren).join(' ')");
+  await send('input.performActions', { context, actions: [{ type: 'pointer', id: 'mouse', actions: [
+    { type: 'pointerMove', x, y }, { type: 'pointerDown', button: 2 }, { type: 'pointerUp', button: 2 },
+  ] }] });
+  const copied: string = await run(PICK, window);
+  expect(copied).toMatch(/^The лардж .*\.$/);
+  // Words that stay as they are stand in between.
+  expect(copied.match(/\p{Script=Cyrillic}+/gu)!.join(' ')).toBe(shown);
 });

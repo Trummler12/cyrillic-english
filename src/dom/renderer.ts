@@ -307,6 +307,47 @@ export class Renderer {
     }, 0);
   }
 
+  /** The element of the page that holds all that is selected. */
+  aroundSelection(): Element | null {
+    const ends = endsOf(this.#doc, this.#shadows);
+    const range = ends && selectedIn(this.#doc, ends);
+    if (!range) return null;
+    const node = range.commonAncestorContainer;
+    const element = node instanceof Element ? node : (node.parentElement ?? this.#doc.documentElement);
+    return element.closest('cyren-t')?.parentElement ?? element;
+  }
+
+  isSelected(node: Node): boolean {
+    const ends = endsOf(this.#doc, this.#shadows);
+    return Boolean(ends && selectedIn(node.getRootNode() as Tree, ends)?.intersectsNode(node));
+  }
+
+  /** The selected text as it is shown. A word of which only a part is selected counts as a whole. */
+  selectedText(): string {
+    const ends = endsOf(this.#doc, this.#shadows);
+    if (!ends) return '';
+    const words = [...this.#selectedContainers(ends)].flatMap(({ container, range }) =>
+      [...container.querySelectorAll<HTMLElement>('cyren-w')].filter((word) => range.intersectsNode(word)));
+    const originals = words.map((word) => word.textContent);
+    const show = (texts: string[]): void => words.forEach((word, i) => (word.firstElementChild!.textContent = texts[i]!));
+    let text = '';
+    // The browser knows best where lines end and what is hidden, so it reads the respelled words in place of the original ones.
+    this.#quietly(() => this.keepSelection(() => {
+      const wordAt = (node: Node): Element | null => (node instanceof Element ? node : node.parentElement)?.closest('cyren-w') ?? null;
+      const [first, last] = [wordAt(ends.start[0]), wordAt(ends.end[0])];
+      show(words.map((word) => word.dataset.cyren!));
+      const range = this.#doc.createRange();
+      first ? range.setStartBefore(first) : range.setStart(...ends.start);
+      last ? range.setEndAfter(last) : range.setEnd(...ends.end);
+      const selection = this.#doc.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+      text = selection.toString() || range.toString();
+      show(originals);
+    }));
+    return text;
+  }
+
   *#selectedContainers(ends: Ends): Generator<{ container: Element; range: Range }> {
     for (const tree of [this.#doc, ...this.#shadows] as Tree[]) {
       const range = selectedIn(tree, ends);

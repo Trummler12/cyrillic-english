@@ -33,7 +33,7 @@ export default defineConfig({
     name: 'Cyrillic English',
     description: '__MSG_extDescription__',
     default_locale: 'en',
-    permissions: ['storage'],
+    permissions: ['storage', 'contextMenus'],
     ...(browser === 'firefox'
       ? {
           browser_specific_settings: {

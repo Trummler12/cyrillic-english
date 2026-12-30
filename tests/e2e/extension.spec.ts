@@ -13,6 +13,8 @@ const PAGE = 'http://localhost/';
 declare const chrome: {
   storage: { sync: { get(): Promise<Record<string, any>>; set(items: object): Promise<void> }; local: { get(): Promise<object>; set(items: object): Promise<void>; remove(key: string): Promise<void> } };
   i18n: { getMessage(key: string, values?: string | string[]): string };
+  tabs: { query(filter: object): Promise<object[]> };
+  contextMenus: { onClicked: { dispatch(info: object, tab: object | undefined): void } };
   action: { getTitle(details: object): Promise<string>; setIcon(details: object): Promise<void> };
 };
 
@@ -1262,6 +1264,35 @@ test('a real copy holds the original as text and visible as rich text', async ({
   expect(text).toBe(ORIGINAL);
   expect(html).not.toMatch(/font-size:\s*0/);
   expect(html).not.toMatch(/cyren-/);
+});
+
+test('the menu copies the selected text as it is shown', async ({ context }) => {
+  test.skip(!process.env.CI, 'would overwrite the clipboard of the machine it runs on');
+  await context.grantPermissions(['clipboard-read'], { origin: PAGE });
+  // Without https, a page has no clipboard API.
+  const plain = 'http://plain.example/';
+  await context.route(`${plain}**`, (route) => route.fulfill({ contentType: 'text/html', body: FIXTURE }));
+  const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
+  const reader = await context.newPage();
+  await reader.goto(PAGE);
+  // Another text each time, so that the first copy cannot pass for the second.
+  for (const [address, part] of [[PAGE, '#en'], [plain, '#inline']] as const) {
+    const page = await context.newPage();
+    await page.goto(address);
+    const words = page.locator(`${part} cyren-w`);
+    await expect(words.first()).toBeAttached();
+    await page.evaluate((part) => getSelection()!.selectAllChildren(document.querySelector(part)!), part);
+    // Playwright cannot reach the menu, which opens by this click.
+    await page.locator(part).click({ button: 'right', position: { x: 5, y: 10 } });
+    await worker.evaluate(async () => {
+      const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+      chrome.contextMenus.onClicked.dispatch({ menuItemId: 'copy-respelled', selectionText: 'from the browser', frameId: 0 }, tab);
+    });
+    const shown = (await words.evaluateAll((all) => all.map((w) => (w as HTMLElement).dataset.cyren))).join(' ');
+    await reader.bringToFront();
+    await expect.poll(async () => (await reader.evaluate(() => navigator.clipboard.readText())).match(/\p{Script=Cyrillic}+/gu)?.join(' '), address).toBe(shown);
+    await page.close();
+  }
 });
 
 test.describe('frames', () => {

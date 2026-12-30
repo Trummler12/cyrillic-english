@@ -1,6 +1,7 @@
 {
   "locale": { "message": "pl" },
   "extDescription": { "message": "Zapisuje słowa na stronach internetowych według brzmienia innym pismem, np. cyrylicą, aby ćwiczyć jego czytanie." },
+  "copyRespelled": { "message": "Kopiuj transkrybowany tekst" },
   "notHere": { "message": "Nieaktywne na tej karcie. Jeśli była otwarta przed instalacją, odśwież ją." },
   "showIpa": { "message": "Pokazuj IPA w dymku" },
   "minMatch": { "message": "Minimalna zgodność fonetyczna" },

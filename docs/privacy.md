@@ -1,6 +1,6 @@
 # Privacy policy
 
-For the browser extension "Cyrillic English". Last changed: 28 December 2026.
+For the browser extension "Cyrillic English". Last changed: 30 December 2026.
 
 **The extension collects nothing and sends nothing to anyone.** It has no server, no analytics, no advertising and no accounts.
 
@@ -23,6 +23,7 @@ None of it is visible to the developer. Removing the extension deletes what is s
 
 - **Access to all websites:** to read the text of a page and show it respelled. Single pages and sites can be left out
 - **Storage:** to keep the settings above
+- **Context menus:** for one entry in the menu of selected text, which puts that text into the clipboard with the respelled words. The clipboard is never read
 
 ## Changes and questions
 

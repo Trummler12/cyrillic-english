@@ -1,6 +1,7 @@
 {
   "locale": { "message": "cs" },
   "extDescription": { "message": "Přepisuje slova na webových stránkách podle zvuku do jiných písem, například do cyrilice, k procvičení jejich čtení." },
+  "copyRespelled": { "message": "Kopírovat přepsaný text" },
   "notHere": { "message": "Na této kartě není aktivní. Pokud byla otevřená už před instalací, načtěte ji znovu." },
   "showIpa": { "message": "Zobrazovat IPA v bublině" },
   "minMatch": { "message": "Minimální zvuková shoda" },
