@@ -33,7 +33,7 @@ html:not([data-cyren-native]) cyren-o {
 /* Words that are prepared for the search of the browser, see finder.ts. Here for Firefox: as wide as the word, which goes back over it. */
 html:not([data-cyren-native]) cyren-w[data-findable='blank'] cyren-o {
   margin-right: calc(var(--cyren-width) * -1em) !important;
-  font: normal 1em cyren-blank !important;
+  font: normal 1em var(--cyren-blank) !important;
   line-height: 0 !important;
   letter-spacing: calc(var(--cyren-gap) * 1em) !important;
   white-space: nowrap;

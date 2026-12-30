@@ -77,7 +77,14 @@ test('Firefox has room for its marks under the words while someone searches', as
   }));
   expect(Math.abs(original!.left - word!.left)).toBeLessThan(0.5);
   expect(Math.abs(original!.right - word!.right)).toBeLessThan(0.5);
-  expect(original!.height).toBeGreaterThan(10);
+  // As high as the marks beside it.
+  const beside = await page.locator('#en').evaluate((p) => {
+    const range = document.createRange();
+    range.setStart(p.querySelector('cyren-t')!.firstChild!, 0);
+    range.setEnd(p.querySelector('cyren-t')!.firstChild!, 2);
+    return range.getBoundingClientRect().height;
+  });
+  expect(Math.abs(original!.height - beside)).toBeLessThan(1);
   // Its own colour would cover the mark.
   const colour = () => page.locator('#en cyren-w').first().evaluate((w) => getComputedStyle(w, '::after').backgroundColor);
   await page.evaluate(() => getSelection()!.selectAllChildren(document.querySelector('#en')!));

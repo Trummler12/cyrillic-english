@@ -1,4 +1,4 @@
-import { BLANK_WIDTH, createBlankFont } from './blank-font.ts';
+import { BLANK_WIDTH, createBlankFont, familyOf, type Height } from './blank-font.ts';
 
 /** How many words are prepared at once: few at first, so that the page reacts soon, and then more, as the browser lays out all of the page after each part. */
 const PART = { first: 400, most: 1600 };
@@ -58,14 +58,15 @@ interface Fit {
   width: number;
   /** The font size in pixels. */
   em: number;
+  /** In Firefox: the name of the empty font. */
+  family?: string;
 }
 
-/** What is left to put right once the browser has laid out a word. */
+/** What is left to put right once Chrome has laid out a word. */
 interface Prepared {
   word: HTMLElement;
   original: HTMLElement;
-  /** Takes the real width once it is known. */
-  setWidth: (width: number) => void;
+  back: HTMLElement;
   fit: Fit;
 }
 
@@ -99,6 +100,9 @@ export class Finder {
   #pen: CanvasRenderingContext2D | null | undefined;
   /** Whether the marks are those of Firefox. */
   #blank = false;
+  /** The empty fonts, and their names by the font of the page that they stand in for. */
+  readonly #fonts = new Map<string, FontFace>();
+  readonly #families = new Map<string, string>();
 
   /** `words` gives all respelled words of the page. */
   constructor(doc: Document, words: () => Iterable<HTMLElement>, quietly: (change: () => void) => void, signal: AbortSignal) {
@@ -109,10 +113,11 @@ export class Finder {
     if (!view) return;
     this.#blank = view.CSS.supports('selector(::-moz-range-thumb)');
     if (!this.#blank && !view.CSS.supports('selector(::search-text)')) return;
+    signal.addEventListener('abort', () => this.#fonts.forEach((font) => doc.fonts.delete(font)));
     view.addEventListener('keydown', (e) => {
       if (this.#searching || !isSearchKey(e)) return;
       this.#searching = true;
-      this.#blank ? this.#addFont(view) : this.#addMarks();
+      if (!this.#blank) this.#addMarks();
       for (const word of words()) this.#waiting.add(word);
       this.#work();
       if (!this.#blank) doc.addEventListener('dblclick', (e) => this.#selectWord(e), { capture: true, signal });
@@ -144,17 +149,20 @@ export class Finder {
     // First all sizes and then all changes, or else the browser would lay out the page for every word.
     const last = this.#prepared.map(({ word, original, fit }) => widthOf(original, word) / fit.em);
     const fits = part.map((word) => this.#measure(word));
-    this.#prepared.forEach(({ setWidth, fit }, i) => {
+    this.#prepared.forEach(({ back, fit }, i) => {
       // None if the page hides it at the moment.
-      if (last[i] && Math.abs(last[i] - fit.width) > 0.0005) setWidth(last[i]);
+      if (last[i] && Math.abs(last[i] - fit.width) > 0.0005) back.style.setProperty('--width', last[i].toFixed(4));
     });
-    this.#quietly(() => { this.#prepared = part.map((word, i) => (this.#blank ? this.#fill(word, fits[i]!) : this.#prepare(word, fits[i]!))); });
+    this.#quietly(() => {
+      if (this.#blank) part.forEach((word, i) => this.#fill(word, fits[i]!));
+      else this.#prepared = part.map((word, i) => this.#prepare(word, fits[i]!));
+    });
     this.#size = this.#waiting.size > 0 ? Math.min(PART.most, this.#size * 2) : PART.first;
     if (this.#waiting.size > 0 || part.length > 0) setTimeout(() => this.#work(), 0);
   }
 
   #measure(word: HTMLElement): Fit {
-    const { font, fontSize, letterSpacing } = getComputedStyle(word);
+    const { font, fontSize, fontStyle, fontWeight, fontFamily, letterSpacing } = getComputedStyle(word);
     const em = parseFloat(fontSize) || 1;
     this.#pen ??= this.#doc.createElement('canvas').getContext('2d');
     const pen = this.#pen;
@@ -167,18 +175,34 @@ export class Finder {
     // The page may hide the word at the moment.
     const width = widthOf(word) || lengthOf(word.dataset.cyren!, parseFloat(letterSpacing) || 0);
     const original = word.textContent;
-    // A little less, as Firefox rounds each gap. A button that is just as wide as its text would otherwise get a second line.
-    if (this.#blank) return { gap: (width / [...original].length - 0.02) / em - BLANK_WIDTH, width: width / em, em };
+    if (this.#blank) {
+      const family = this.#familyFor(`${fontStyle} ${fontWeight} 1000px ${fontFamily}`);
+      return { gap: width / [...original].length / em - BLANK_WIDTH, width: width / em, em, family };
+    }
     const own = lengthOf(original);
     // Signs that combine into one letter count once.
     const gaps = Math.round((lengthOf(original, 100) - own) / 100) || 1;
     return { gap: (width - own) / gaps / em, width: width / em, em };
   }
 
-  #addFont(view: Window & typeof globalThis): void {
-    const font = createBlankFont(view);
-    this.#doc.fonts.add(font);
-    this.#signal.addEventListener('abort', () => this.#doc.fonts.delete(font));
+  /** An empty font as high as one of the page, which is given at 1000 pixels. */
+  #familyFor(font: string): string {
+    const known = this.#families.get(font);
+    if (known) return known;
+    let height: Height = { ascent: 0.9, descent: 0.2 };
+    if (this.#pen) {
+      this.#pen.font = font;
+      const { fontBoundingBoxAscent, fontBoundingBoxDescent } = this.#pen.measureText('');
+      height = { ascent: fontBoundingBoxAscent / 1000, descent: fontBoundingBoxDescent / 1000 };
+    }
+    const family = familyOf(height);
+    this.#families.set(font, family);
+    if (!this.#fonts.has(family)) {
+      const face = createBlankFont(this.#doc.defaultView!, height);
+      this.#fonts.set(family, face);
+      this.#doc.fonts.add(face);
+    }
+    return family;
   }
 
   #addMarks(): void {
@@ -188,13 +212,15 @@ export class Finder {
     this.#signal.addEventListener('abort', () => { doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((sheet) => sheet !== marks); });
   }
 
-  /** For Firefox, by page.css alone. */
-  #fill(word: HTMLElement, fit: Fit): Prepared {
-    const setWidth = (width: number): void => word.style.setProperty('--cyren-width', width.toFixed(4));
-    word.style.setProperty('--cyren-gap', fit.gap.toFixed(4));
-    setWidth(fit.width);
+  /**
+   * For Firefox, by page.css alone. As it rounds the gaps, the original gets a little wider or
+   * narrower than the word. The two end in the same place, or else there would be a slit in the mark.
+   */
+  #fill(word: HTMLElement, fit: Fit): void {
+    word.style.setProperty('--cyren-gap', fit.gap.toFixed(5));
+    word.style.setProperty('--cyren-blank', fit.family!);
+    word.style.setProperty('--cyren-width', fit.width.toFixed(5));
     word.dataset.findable = 'blank';
-    return { word, original: word.firstElementChild as HTMLElement, setWidth, fit };
   }
 
   /** For Chrome. */
@@ -206,13 +232,12 @@ export class Finder {
     const original = this.#span('original', this.#doc.createElement('slot'));
     original.style.setProperty('--gap', fit.gap.toFixed(4));
     const back = this.#span('back');
-    const setWidth = (width: number): void => back.style.setProperty('--width', width.toFixed(4));
-    setWidth(fit.width);
+    back.style.setProperty('--width', fit.width.toFixed(4));
     const annotation = this.#span('annotation', this.#span('respelling', word.dataset.cyren!), this.#span('back'));
     annotation.setAttribute('aria-hidden', 'true');
     root.append(original, back, annotation);
     word.dataset.findable = '';
-    return { word, original, setWidth, fit };
+    return { word, original, back, fit };
   }
 
   #span(name: string, ...content: (string | Node)[]): HTMLElement {
