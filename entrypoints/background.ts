@@ -5,7 +5,7 @@ import { BONUSES, packFor } from '../src/engine/packs/index.ts';
 import { type Dictionary, lookUp, openDictionary } from '../src/lang/dictionary.ts';
 import { RULES } from '../src/lang/rules.ts';
 import { type Dialect, languageOf } from '../src/shared/catalog.ts';
-import type { AddressRequest, FrameBubble, LettersRequest, LookupRequest, PageAddressRequest, PageChange, Pronunciations } from '../src/shared/messages.ts';
+import type { AddressRequest, FrameBubble, LettersRequest, LookupRequest, PageAddressRequest, PageChange, Pronunciations, SelectionRequest } from '../src/shared/messages.ts';
 import { isActive, loadSettings, onSettingsChanged } from '../src/shared/settings.ts';
 
 // One copy here serves all tabs; in the content script every tab would load its own.
@@ -40,16 +40,42 @@ async function showState(): Promise<void> {
   const active = isActive(await loadSettings());
   const name = active ? '' : 'inactive-';
   await Promise.all([
+    browser.contextMenus.update(COPY, { visible: active }).catch(() => {}),
     browser.action.setIcon({ path: Object.fromEntries(ICON_SIZES.map((size) => [size, `/icon/${name}${size}.png`])) }),
     browser.action.setTitle({ title: active ? 'Cyrillic English' : `Cyrillic English (${browser.i18n.getMessage('inactive')})` }),
   ]);
 }
 
+/** The entry in the menu of selected text. */
+const COPY = 'copy-respelled';
+
+/** Anew each time the browser starts, as its language may be another one by then. */
+async function createMenu(): Promise<void> {
+  await browser.contextMenus.removeAll();
+  browser.contextMenus.create({
+    id: COPY,
+    contexts: ['selection'],
+    // Nothing is respelled on pages of the browser itself and in local files.
+    documentUrlPatterns: ['http://*/*', 'https://*/*'],
+    title: browser.i18n.getMessage('copyRespelled'),
+  });
+  await showState();
+}
+
 export default defineBackground(() => {
   // The browser forgets the icon when it closes, and only starts this script for an event.
-  browser.runtime.onStartup.addListener(() => {});
+  browser.runtime.onStartup.addListener(() => void createMenu());
   browser.runtime.onInstalled.addListener(({ reason }) => {
+    void createMenu();
     if (reason === 'install') void browser.tabs.create({ url: browser.runtime.getURL('/welcome.html') });
+  });
+  browser.contextMenus.onClicked.addListener(({ selectionText = '', frameId = 0 }, tab) => {
+    if (tab?.id === undefined) return;
+    const text: Promise<string> = browser.tabs.sendMessage(tab.id, { type: 'selection', text: selectionText } satisfies SelectionRequest, { frameId })
+      // Nothing runs on pages of the browser itself.
+      .then((shown) => shown ?? selectionText, () => selectionText);
+    // Right away and with the text to follow, as Firefox only allows it within this event.
+    if (import.meta.env.FIREFOX) navigator.clipboard.write([new ClipboardItem({ 'text/plain': text })]).catch((error: unknown) => console.warn('Copying failed', error));
   });
   onSettingsChanged(() => void showState());
   void showState();

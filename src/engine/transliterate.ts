@@ -16,7 +16,7 @@ export type Worth = Readonly<Record<string, number>>;
  * Prepares the search for the spelling that sounds closest, after taking off what its letters are worth.
  * It holds the slow part and depends on no setting, so it can be kept when they change.
  */
-export type Speller = ((worth?: Worth) => Transliterator) & Pick<ScriptPack, 'lengthens'>;
+export type Speller = ((worth?: Worth) => Transliterator) & Partial<Pick<ScriptPack, 'lang' | 'lengthens'>>;
 
 // Prefers one letter over two that sound the same.
 const LETTER_COST = 1e-6;
@@ -122,9 +122,12 @@ export function createSpeller(pack: ScriptPack): Speller {
   const long = new Set(pack.graphemes.flatMap(({ text, length }) => (length === 'long' && /^(\p{L})\1$/u.exec(text)?.[1]) || []));
   const tripled = long.size > 0 && new RegExp(`([${[...long].join('')}])\\1{2,}`, 'gu');
 
+  const rewrites = pack.rewrites?.map(([pattern, replacement]) => [new RegExp(pattern, 'gu'), replacement] as const) ?? [];
+
   /** The spelling as it is written: with the mark for stress only where there is a choice, the letters for the end of a word, and those of a Korean syllable as one. */
   function finish(text: string, vowels: number): string {
     if (tripled) text = text.replace(tripled, '$1$1');
+    for (const [pattern, replacement] of rewrites) text = text.replace(pattern, replacement);
     let result = (moved ? text.replace(moved, '$2$1') : text).normalize('NFC');
     if (pack.accented) {
       result = vowels < 2 ? text.replaceAll(ACUTE, '')
@@ -177,7 +180,7 @@ export function createSpeller(pack: ScriptPack): Speller {
       return { text: finish(done.text, done.vowels), match: 1 - Math.sqrt(done.cost / segments.length) };
     };
   };
-  return Object.assign(speller, { lengthens: pack.lengthens });
+  return Object.assign(speller, { lang: pack.lang, lengthens: pack.lengthens });
 }
 
 /** Letters for these stand for nothing else: a "ть" is no t, however rare its ь. */
@@ -190,28 +193,30 @@ const allowed = ({ after, notAfter }: Grapheme, position: Position): boolean =>
 
 export interface Spelling extends Transliteration {
   script: string;
+  /** The language whose capitals it has. */
+  lang?: string;
 }
 
 /** Spells a word in the first of several scripts that matches it well enough. */
 export function spellInFirst(
-  scripts: readonly { id: string; transliterate: Transliterator; minMatch: number }[],
+  scripts: readonly { id: string; lang?: string; transliterate: Transliterator; minMatch: number }[],
 ): (ipa: string) => Spelling | null {
   return (ipa) => {
-    for (const { id, transliterate, minMatch } of scripts) {
+    for (const { id, lang, transliterate, minMatch } of scripts) {
       const result = transliterate(ipa);
-      if (result && result.match >= minMatch / 100) return { ...result, script: id };
+      if (result && result.match >= minMatch / 100) return { ...result, script: id, lang };
     }
     return null;
   };
 }
 
 /** Carries "Word" and "WORD" over to the new spelling. */
-export function matchCase(original: string, text: string): string {
+export function matchCase(original: string, text: string, lang = 'el'): string {
   // Georgian has capitals in Unicode, but never at the beginning of a word or sentence.
   if (/^\p{Script=Georgian}/u.test(text)) return text;
-  // Greek drops the marks for stress in capitals; for other scripts its rules change nothing.
-  if (original.length > 1 && original === original.toUpperCase()) return text.toLocaleUpperCase('el');
+  // Greek drops the marks for stress in capitals, and the capital of a Turkish i is an İ.
+  if (original.length > 1 && original === original.toUpperCase()) return text.toLocaleUpperCase(lang);
   // The same for "l'Italia", which becomes one word.
-  if (/(?:^|['’])\p{Lu}/u.test(original)) return text.charAt(0).toUpperCase() + text.slice(1);
+  if (/(?:^|['’])\p{Lu}/u.test(original)) return (text.startsWith('i') ? 'i'.toLocaleUpperCase(lang) : text.charAt(0).toUpperCase()) + text.slice(1);
   return text;
 }

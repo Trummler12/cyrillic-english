@@ -59,6 +59,24 @@ const scripts = {
   kannada: ['kannada-standard'],
   khmer: ['khmer-standard'],
   lao: ['lao-standard'],
+  latin: [
+    'latin-german',
+    'latin-croatian',
+    'latin-czech',
+    'latin-dutch',
+    'latin-finnish',
+    'latin-french',
+    'latin-hungarian',
+    'latin-indonesian',
+    'latin-italian',
+    'latin-polish',
+    'latin-portuguese',
+    'latin-romanian',
+    'latin-slovak',
+    'latin-spanish',
+    'latin-swedish',
+    'latin-turkish',
+  ],
   malayalam: ['malayalam-standard'],
   sinhala: ['sinhala-standard'],
   telugu: ['telugu-standard'],
@@ -117,7 +135,7 @@ export function withMatch(matches: Matches, dialect: Dialect, variant: ScriptVar
   return value === defaultMatchOf(dialect, variant) ? others : { ...others, [pair(dialect, variant)]: value };
 }
 
-/** The script each language is written in, by its id among the scripts; "latin" is not on offer. */
+/** The script each language is written in, by its id among the scripts. */
 const WRITTEN_IN: Readonly<Record<Language, string>> = {
   en: 'latin',
   de: 'latin',
@@ -152,11 +170,40 @@ const WRITTEN_IN: Readonly<Record<Language, string>> = {
  */
 export type Pairs = Record<string, boolean>;
 
-/** Respelling a language in its own script would mostly give the same words, but may be wanted for another variant. */
-export const startsPaired = (language: string, script: string, writtenIn: Readonly<Record<string, string>> = WRITTEN_IN): boolean =>
-  writtenIn[language] !== script;
-export const isPaired = (pairs: Pairs, language: string, script: string): boolean =>
-  pairs[`${language}/${script}`] ?? startsPaired(language, script);
+/** The language that a variant spells like, where each language has a spelling of its own. */
+const SPELLS_LIKE: Partial<Record<ScriptVariant, Language>> = {
+  'latin-croatian': 'hr',
+  'latin-czech': 'cs',
+  'latin-dutch': 'nl',
+  'latin-finnish': 'fi',
+  'latin-french': 'fr',
+  'latin-german': 'de',
+  'latin-hungarian': 'hu',
+  'latin-indonesian': 'id',
+  'latin-italian': 'it',
+  'latin-polish': 'pl',
+  'latin-portuguese': 'pt',
+  'latin-romanian': 'ro',
+  'latin-slovak': 'sk',
+  'latin-spanish': 'es',
+  'latin-swedish': 'sv',
+  'latin-turkish': 'tr',
+};
+
+type Written = Pick<ScriptChoice, 'id' | 'variant'>;
+
+/** Whether the words of a language stand in the letters of a script already. */
+export const sharesLetters = (language: string, { id }: Pick<Written, 'id'>): boolean => WRITTEN_IN[language as Language] === id;
+/**
+ * Respelling a language in its own script would mostly give the same words, but may be wanted for another variant.
+ * In Latin letters it is what they are for, as "large" becomes "lardž": only the language itself is left out there.
+ */
+export const startsPaired = (language: string, script: Written): boolean => {
+  const like = SPELLS_LIKE[script.variant];
+  return like ? like !== language : !sharesLetters(language, script);
+};
+export const isPaired = (pairs: Pairs, language: string, script: Written): boolean =>
+  pairs[`${language}/${script.id}`] ?? startsPaired(language, script);
 export const withPair = (pairs: Pairs, language: string, script: string, on: boolean): Pairs =>
   ({ ...pairs, [`${language}/${script}`]: on });
 
@@ -174,6 +221,8 @@ export const LOOKALIKES: readonly Lookalikes[] = [
   { scripts: ['devanagari', 'gujarati'], degree: 'some' },
   { scripts: ['devanagari', 'gurmukhi'], degree: 'some' },
   { scripts: ['lao', 'thai'], degree: 'some' },
+  { scripts: ['cyrillic', 'latin'], degree: 'some' },
+  { scripts: ['greek', 'latin'], degree: 'some' },
 ];
 
 /** The entry in a list that a script is most easily mistaken for. */
@@ -204,7 +253,11 @@ export function newLanguage(id: string, systemLanguage: string): LanguageChoice 
   return { id, on: true, variant };
 }
 
-export const newScript = (id: string): ScriptChoice => ({ id, on: true, variant: SCRIPTS[id]![0]! });
+/** Starts with the spelling that a reader of the system's language knows, if there is one. */
+export function newScript(id: string, systemLanguage = ''): ScriptChoice {
+  const language = languageIn(systemLanguage);
+  return { id, on: true, variant: SCRIPTS[id]!.find((variant) => SPELLS_LIKE[variant] === language) ?? SCRIPTS[id]![0]! };
+}
 
 /** "en" for "en-GB". Norwegian is declared as either "no" or "nb", by pages and by browsers. */
 export const languageIn = (tag: string): string => tag.toLowerCase().split(/[-_]/)[0]!.replace(/^nb$/, 'no');

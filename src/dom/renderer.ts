@@ -1,5 +1,6 @@
 import type { Tint } from '../shared/catalog.ts';
 import { DARK_TEXT_BOOST } from '../shared/config.ts';
+import { Finder } from './finder.ts';
 import { ShadowStyles } from './shadow-styles.ts';
 import { type Ends, endsOf, isShadowRoot, selectedIn, type Tree } from './trees.ts';
 
@@ -50,6 +51,7 @@ export class Renderer {
   /** The shadow roots that are part of the page. */
   readonly #shadows = new Set<ShadowRoot>();
   readonly #styles: ShadowStyles;
+  readonly #finder: Finder;
   #selected = new Set<Element>();
   #marking = false;
   #tints: Tints = new Map();
@@ -60,6 +62,7 @@ export class Renderer {
     this.#styles = new ShadowStyles(styles);
     this.#quietly = quietly;
     const signal = this.#abort.signal;
+    this.#finder = new Finder(doc, () => this.#all('cyren-w'), quietly, signal);
     for (const type of ['copy', 'cut']) {
       doc.addEventListener(type, () => this.#handOver(), { capture: true, signal });
     }
@@ -144,6 +147,7 @@ export class Renderer {
       const source = this.#doc.createElement('cyren-o');
       source.textContent = original.slice(start, end);
       word.append(source);
+      this.#finder.add(word);
       container.append(word);
       at = end;
     }
@@ -307,6 +311,47 @@ export class Renderer {
     }, 0);
   }
 
+  /** The element of the page that holds all that is selected. */
+  aroundSelection(): Element | null {
+    const ends = endsOf(this.#doc, this.#shadows);
+    const range = ends && selectedIn(this.#doc, ends);
+    if (!range) return null;
+    const node = range.commonAncestorContainer;
+    const element = node instanceof Element ? node : (node.parentElement ?? this.#doc.documentElement);
+    return element.closest('cyren-t')?.parentElement ?? element;
+  }
+
+  isSelected(node: Node): boolean {
+    const ends = endsOf(this.#doc, this.#shadows);
+    return Boolean(ends && selectedIn(node.getRootNode() as Tree, ends)?.intersectsNode(node));
+  }
+
+  /** The selected text as it is shown. A word of which only a part is selected counts as a whole. */
+  selectedText(): string {
+    const ends = endsOf(this.#doc, this.#shadows);
+    if (!ends) return '';
+    const words = [...this.#selectedContainers(ends)].flatMap(({ container, range }) =>
+      [...container.querySelectorAll<HTMLElement>('cyren-w')].filter((word) => range.intersectsNode(word)));
+    const originals = words.map((word) => word.textContent);
+    const show = (texts: string[]): void => words.forEach((word, i) => (word.firstElementChild!.textContent = texts[i]!));
+    let text = '';
+    // The browser knows best where lines end and what is hidden, so it reads the respelled words in place of the original ones.
+    this.#quietly(() => this.keepSelection(() => {
+      const wordAt = (node: Node): Element | null => (node instanceof Element ? node : node.parentElement)?.closest('cyren-w') ?? null;
+      const [first, last] = [wordAt(ends.start[0]), wordAt(ends.end[0])];
+      show(words.map((word) => word.dataset.cyren!));
+      const range = this.#doc.createRange();
+      first ? range.setStartBefore(first) : range.setStart(...ends.start);
+      last ? range.setEndAfter(last) : range.setEnd(...ends.end);
+      const selection = this.#doc.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+      text = selection.toString() || range.toString();
+      show(originals);
+    }));
+    return text;
+  }
+
   *#selectedContainers(ends: Ends): Generator<{ container: Element; range: Range }> {
     for (const tree of [this.#doc, ...this.#shadows] as Tree[]) {
       const range = selectedIn(tree, ends);
@@ -324,9 +369,11 @@ export class Renderer {
     const root = this.#doc.documentElement;
     root.setAttribute(NATIVE, '');
     this.#styles.showNative(true);
+    this.#finder.showNative(true);
     setTimeout(() => {
       root.removeAttribute(NATIVE);
       this.#styles.showNative(false);
+      this.#finder.showNative(false);
     }, 0);
   }
 

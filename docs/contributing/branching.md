@@ -3,7 +3,7 @@
 | Branch | Holds | Changes through |
 |---|---|---|
 | `main` | the current development state; always builds and passes its tests | a PR from a topic branch |
-| `release` | what was submitted to the stores | a PR from `main` |
+| `release` | the newest full version that is ready for the stores | a PR from `main` |
 | `<type>/<topic>` | one self-contained piece of work | commits; opened as a draft PR after the first commit |
 | `collect/<topic>` | several finished pieces of the same kind, such as new scripts, until they go to `main` together | PRs from topic branches, each reviewed by itself |
 
@@ -24,6 +24,9 @@ Before that review, `npm run build:rarity -- <each script>` and `npm run rate:co
 1. Raise the version in `package.json` on `main`: the last number for corrections alone, the middle one as soon as there is something new, and the first one if stored settings no longer fit ([Semantic Versioning](https://semver.org), as far as it applies to an extension). Stores refuse a version number they have already seen.
 2. Open a PR from `main` to `release` and go through its manual verification in Chrome and Firefox.
 3. Merge it with a merge commit, so that `release` stays an ancestor-compatible copy of `main`.
-4. Tag the merge commit `vX.Y.Z` and upload the packages, see [publishing](publishing.md).
+4. Tag the merge commit `vX.Y.Z`.
+5. Upload the packages to each store as soon as it takes a new version, see [publishing](publishing.md). A store that still reviews an older version gets the newest one afterwards; versions in between may be skipped. Its release notes then also name what the skipped ones brought.
+
+So `release` can be ahead of the stores, but does not depend on how far each of them is.
 
 An urgent fix branches off `release`, returns there by PR, and is merged back into `main` right after.

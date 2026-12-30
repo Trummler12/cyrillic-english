@@ -123,16 +123,41 @@ Further kinds of Cyrillic come first, as most of their letters are known from th
 
 For whoever knows one spelling and wants to read another: "large" as "lardsch" in German or "larc" in Turkish. The languages with the most regular spelling come first.
 
+- [x] Latin
+  - [x] Croatian
+  - [x] Czech
+  - [x] Finnish
+  - [x] Hungarian
+  - [x] Indonesian
+  - [x] Italian
+  - [x] Polish
+  - [x] Slovak
+  - [x] Spanish
+  - [x] Turkish
+  - [x] Dutch
+  - [x] German
+  - [x] Portuguese
+  - [x] Romanian
+  - [x] Swedish
+  - [x] French
+
+## Version 1.2.0 Release
+
+- [ ] Submitted to Firefox Add-ons and the Chrome Web Store
+
+## More Latin
+
 - [ ] Latin
-  - [ ] Croatian, Czech, Finnish, Hungarian, Indonesian, Italian, Polish, Slovak, Spanish, Turkish
-  - [ ] Dutch, German, Portuguese, Romanian, Swedish
-  - [ ] French
-  - [ ] others, such as Catalan, Danish and Norwegian
+  - [ ] Catalan
+  - [ ] Danish
+  - [ ] Norwegian
 
 ## Refinements
 
 These are done in between, as soon as there is a good way.
 
+- [x] Ctrl+F marks respelled words, and finds the respelling in Chrome as well
+- [x] An entry in the menu of selected text that copies it as it is shown, with the respelled words
 - [ ] More of the words that are spelled the same but read differently, such as "read" and "lead"
 - [ ] Greek letters that share a sound, such as ι, υ and ει ([#24](https://github.com/Trummler12/cyrillic-english/issues/24))
 - [ ] Danish, if the data turns out to be good enough

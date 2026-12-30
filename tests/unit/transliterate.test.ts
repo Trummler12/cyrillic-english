@@ -96,6 +96,8 @@ describe('matchCase', () => {
     ['Tea', 'ტი', 'ტი'],
     ['TEA', 'ტი', 'ტი'],
   ])('%s', (original, text, expected) => expect(matchCase(original, text)).toBe(expected));
+
+  it.each([['It', 'it', 'İt'], ['CITY', 'siti', 'SİTİ'], ['Under', 'ındır', 'Indır']])('%s in Turkish', (original, text, expected) => expect(matchCase(original, text, 'tr-Latn')).toBe(expected));
 });
 
 it('tells the short o of British from an a in Russian', () => {

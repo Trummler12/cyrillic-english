@@ -13,6 +13,8 @@ const PAGE = 'http://localhost/';
 declare const chrome: {
   storage: { sync: { get(): Promise<Record<string, any>>; set(items: object): Promise<void> }; local: { get(): Promise<object>; set(items: object): Promise<void>; remove(key: string): Promise<void> } };
   i18n: { getMessage(key: string, values?: string | string[]): string };
+  tabs: { query(filter: object): Promise<object[]> };
+  contextMenus: { onClicked: { dispatch(info: object, tab: object | undefined): void } };
   action: { getTitle(details: object): Promise<string>; setIcon(details: object): Promise<void> };
 };
 
@@ -65,6 +67,27 @@ test('respells every language, also in paragraphs without a Latin letter', async
   await page.goto(`${PAGE}all`);
   const without = () => page.locator('p').evaluateAll((all) => all.filter((p) => p.querySelectorAll('cyren-w').length < 3).map((p) => p.getAttribute('lang')));
   await expect.poll(without, { timeout: 20_000 }).toEqual([]);
+});
+
+test('Ctrl+F lets the browser find the respelled words', async ({ context }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  await expect(page.locator('#en cyren-w').first()).toBeAttached();
+  await page.keyboard.press('Control+f');
+  await expect(page.locator('#en cyren-w[data-findable]').first()).toBeAttached();
+  const word = await page.locator('#en cyren-w').first().getAttribute('data-cyren');
+  expect(await page.evaluate((text) => (window as unknown as { find(text: string): boolean }).find(text), word!)).toBe(true);
+  // The word keeps its colour on the mark, which is dark where the text is light.
+  const mark = (color: string) => page.locator('#en').evaluate((p, color) => {
+    (p as HTMLElement).style.color = color;
+    const pen = document.createElement('canvas').getContext('2d')!;
+    pen.fillStyle = getComputedStyle(p, '::search-text').backgroundColor;
+    pen.fillRect(0, 0, 1, 1);
+    return [...pen.getImageData(0, 0, 1, 1).data];
+  }, color);
+  const [onLight, onDark] = [await mark('#202122'), await mark('#eaecf0')];
+  expect(Math.min(onLight[0]!, onLight[1]!)).toBeGreaterThan(230);
+  expect(Math.max(...onDark.slice(0, 3))).toBeLessThan(150);
 });
 
 const startOf = (dialect: Dialect, variant: ScriptVariant): string => `≥ ${defaultMatchOf(dialect, variant)} %`;
@@ -1176,7 +1199,8 @@ test('the popup explains itself on demand, and by default where nothing can hove
   await expect(popup.locator('#scripts .below-control')).toBeHidden();
   // The warning of a similar script is otherwise only a tooltip.
   await popup.locator('#scripts .add').click();
-  await expect(popup.locator('#scripts .offers .help')).toContainText('Cyrillic');
+  // Greek and Latin have one.
+  await expect(popup.locator('#scripts .offers .help')).toContainText(['Cyrillic', 'Cyrillic']);
   expect(await popup.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await popup.reload();
   await expect(help).toBeVisible();
@@ -1261,6 +1285,35 @@ test('a real copy holds the original as text and visible as rich text', async ({
   expect(text).toBe(ORIGINAL);
   expect(html).not.toMatch(/font-size:\s*0/);
   expect(html).not.toMatch(/cyren-/);
+});
+
+test('the menu copies the selected text as it is shown', async ({ context }) => {
+  test.skip(!process.env.CI, 'would overwrite the clipboard of the machine it runs on');
+  await context.grantPermissions(['clipboard-read'], { origin: PAGE });
+  // Without https, a page has no clipboard API.
+  const plain = 'http://plain.example/';
+  await context.route(`${plain}**`, (route) => route.fulfill({ contentType: 'text/html', body: FIXTURE }));
+  const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
+  const reader = await context.newPage();
+  await reader.goto(PAGE);
+  // Another text each time, so that the first copy cannot pass for the second.
+  for (const [address, part] of [[PAGE, '#en'], [plain, '#inline']] as const) {
+    const page = await context.newPage();
+    await page.goto(address);
+    const words = page.locator(`${part} cyren-w`);
+    await expect(words.first()).toBeAttached();
+    await page.evaluate((part) => getSelection()!.selectAllChildren(document.querySelector(part)!), part);
+    // Playwright cannot reach the menu, which opens by this click.
+    await page.locator(part).click({ button: 'right', position: { x: 5, y: 10 } });
+    await worker.evaluate(async () => {
+      const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+      chrome.contextMenus.onClicked.dispatch({ menuItemId: 'copy-respelled', selectionText: 'from the browser', frameId: 0 }, tab);
+    });
+    const shown = (await words.evaluateAll((all) => all.map((w) => (w as HTMLElement).dataset.cyren))).join(' ');
+    await reader.bringToFront();
+    await expect.poll(async () => (await reader.evaluate(() => navigator.clipboard.readText())).match(/\p{Script=Cyrillic}+/gu)?.join(' '), address).toBe(shown);
+    await page.close();
+  }
 });
 
 test.describe('frames', () => {
@@ -1423,4 +1476,30 @@ test.describe('the declared language of a page', () => {
     }, TEXT);
     for (const id of ['en', 'de']) await expect(words(page, id).first()).toBeAttached();
   });
+});
+
+test('Latin letters respell words of the same letters, in a colour from the start', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
+  await popup.getByRole('button', { name: '+ Add script' }).click();
+  await popup.locator('#scripts .offers [data-id="latin"]').click();
+  const word = page.locator('#en cyren-w').filter({ hasText: 'large' });
+  await expect(word).toHaveAttribute('data-cyren', 'lardsch');
+  await expect(word).toHaveAttribute('data-tinted', '');
+  await popup.locator('#scripts li[data-id="latin"] select').selectOption('latin-turkish');
+  await expect(word).toHaveAttribute('data-cyren', 'larc');
+});
+
+test('the introduction shows Latin letters in a colour', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/welcome.html`);
+  await page.locator('#more-scripts').click();
+  await page.locator('input[value="latin"]').check();
+  const word = page.locator('#sample cyren-w').first();
+  await expect(word).toHaveAttribute('data-script', 'latin');
+  await expect(word).toHaveAttribute('data-tinted', '');
+  await expect.poll(() => page.evaluate(() => chrome.storage.sync.get())).toMatchObject({ scripts: [{ id: 'latin', variant: 'latin-german', tint: { strength: 50 } }] });
 });

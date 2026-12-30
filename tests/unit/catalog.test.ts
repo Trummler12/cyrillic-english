@@ -43,11 +43,23 @@ test('a warning names the script that is mistaken most easily', () => {
 });
 
 test('a language is respelled in every script but its own, unless someone says otherwise', () => {
-  expect(startsPaired('ru', 'cyrillic', { ru: 'cyrillic' })).toBe(false);
-  expect(startsPaired('ru', 'greek', { ru: 'cyrillic' })).toBe(true);
-  expect(isPaired({}, 'de', 'cyrillic')).toBe(true);
+  const [cyrillic, greek] = [newScript('cyrillic'), newScript('greek')];
+  expect(startsPaired('ru', cyrillic)).toBe(false);
+  expect(startsPaired('ru', greek)).toBe(true);
+  expect(isPaired({}, 'de', cyrillic)).toBe(true);
   const pairs = withPair({}, 'de', 'cyrillic', false);
-  expect(isPaired(pairs, 'de', 'cyrillic')).toBe(false);
-  expect(isPaired(pairs, 'en', 'cyrillic')).toBe(true);
-  expect(isPaired(pairs, 'de', 'greek')).toBe(true);
+  expect(isPaired(pairs, 'de', cyrillic)).toBe(false);
+  expect(isPaired(pairs, 'en', cyrillic)).toBe(true);
+  expect(isPaired(pairs, 'de', greek)).toBe(true);
 });
+
+test('Latin letters are for every language but the one that is spelled like that', () => {
+  const turkish = { id: 'latin', variant: 'latin-turkish' } as const;
+  expect(['en', 'hr', 'tr', 'ru'].map((language) => startsPaired(language, turkish))).toEqual([true, true, false, true]);
+  expect(['en', 'hr', 'tr', 'ru'].map((language) => startsPaired(language, { ...turkish, variant: 'latin-croatian' }))).toEqual([true, false, true, true]);
+});
+
+test.each([['pl', 'latin-polish'], ['pt-BR', 'latin-portuguese'], ['de-CH', 'latin-german'], ['en-US', 'latin-german'], ['nb', 'latin-german'], ['', 'latin-german']])(
+  'starts Latin letters in a browser in "%s" with %s', (system, variant) => expect(newScript('latin', system)).toEqual({ id: 'latin', on: true, variant }),
+);
+test('starts Cyrillic letters with Russian everywhere', () => expect(newScript('cyrillic', 'uk').variant).toBe('cyrillic-russian'));

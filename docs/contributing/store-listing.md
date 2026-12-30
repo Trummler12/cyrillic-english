@@ -13,14 +13,15 @@ This extension does that on the websites you visit anyway, and with many more la
 
 It does not teach you Russian or any other language, as the words stay those of the page. But being able to read is a solid foundation: you can make out names, signs and many international words at once, and the letters are no longer in your way when you learn the language itself.
 
-- 17 scripts: Armenian, Bengali, Cyrillic (Russian, Ukrainian, Bulgarian, Serbian and more), Devanagari, Georgian, Greek, Gujarati, Gurmukhi, Hangul, Kana, Kannada, Khmer, Lao, Malayalam, Sinhala, Telugu and Thai
+- 18 scripts: Armenian, Bengali, Cyrillic (Russian, Ukrainian, Bulgarian, Serbian and more), Devanagari, Georgian, Greek, Gujarati, Gurmukhi, Hangul, Kana, Kannada, Khmer, Lao, Latin (as spelled in another language), Malayalam, Sinhala, Telugu and Thai
 - 25 languages can be respelled, also mixed on one page: English, German, French, Spanish, Italian, Portuguese, Catalan, Dutch, Swedish, Norwegian, Polish, Czech, Slovak, Hungarian, Romanian, Croatian, Finnish, Turkish, Indonesian, Russian, Ukrainian, Bulgarian, Macedonian, Serbian (in Cyrillic letters) and Greek
 - Pointing at a word shows the original and its pronunciation
 - Words that a script cannot express well stay as they are, and give context to guess from
 - A slider for how closely the sounds must match: more words, or closer sounds
 - Several scripts at once, each in a colour of its own
 - Pages, whole sites, and parts such as headings or menus can be left out
-- Copying a text still gives the original
+- Ctrl+F finds respelled words by either spelling
+- Copying a text still gives the original; the menu of selected text can copy it with the respelled words instead
 
 Everything runs in your browser. No text is sent anywhere, and nothing is collected.
 
@@ -34,6 +35,11 @@ The first three screenshots show the article "Tree" from the English Wikipedia (
 For the release notes of Firefox Add-ons. The Chrome Web Store has no field for them.
 
 ```text
+Version 1.2.0
+- Latin letters as a script, with the spellings of 16 languages: "large" as "lardsch" in German or "larc" in Turkish
+- Searching the page with Ctrl+F marks respelled words where they stand, whichever of the two spellings is searched for
+- A new entry in the menu of selected text copies it as it is shown, with the respelled words
+
 Version 1.1.0
 - Five more languages: Catalan, Swedish, Norwegian, Macedonian and Serbian (in Cyrillic letters)
 - Four more kinds of Cyrillic: Belarusian, Tajik, Bashkir and Uzbek
@@ -45,6 +51,7 @@ Version 1.1.0
 ## Chrome Web Store: privacy tab
 
 - **Single purpose:** Respells the words of web pages by their sound in other scripts, to practise reading these scripts
+- **`contextMenus`:** Adds one entry to the menu of selected text, which copies the text as it is shown, with the respelled words
 - **`storage`:** Keeps the settings, such as the chosen languages and scripts and the pages that are left out
 - **Host permissions (all sites):** The extension replaces words in the text of the page that is being read, which can be any page. It has to read that text to find the words, and does so on the device only
 - **Remote code:** No. All code and all dictionaries are part of the package

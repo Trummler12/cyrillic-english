@@ -280,3 +280,49 @@ test('text that comes to a left out element later', async ({ page }) => {
   expect(await respelled(page, '#live')).toEqual([]);
   await expect(page.locator('#live h2')).toHaveText('This is a big line.We like the lake.');
 });
+
+test('the selected text can be read as it is shown', async ({ page }) => {
+  const [text, selected, kept] = await page.evaluate(() => {
+    document.body.insertAdjacentHTML('afterbegin', '<p id="other" translate="no">One line.</p>');
+    const [first, last] = [document.querySelector('#other')!.firstChild!, document.querySelector('#en cyren-w cyren-o')!.firstChild!];
+    // From the middle of a word to the middle of a respelled one.
+    getSelection()!.setBaseAndExtent(first, 4, last, 2);
+    const before = getSelection()!.toString();
+    return [window.respeller.selectedText(), before, getSelection()!.toString()];
+  });
+  const [word] = await shown(page, '#en');
+  expect(selected).toMatch(/^line\.\s+The la$/);
+  // Between lines there is what the browser puts there.
+  expect(text).toBe(selected!.replace(/la$/, word!));
+  expect(kept).toBe(selected);
+  await expect(page.locator('#en')).toHaveText(ORIGINAL);
+});
+
+test('text that is selected backwards stays so when it is read', async ({ page }) => {
+  const backwards = await page.evaluate(() => {
+    const p = document.querySelector('#en')!;
+    getSelection()!.setBaseAndExtent(p, p.childNodes.length, p, 0);
+    window.respeller.selectedText();
+    const { anchorNode, focusNode } = getSelection()!;
+    return Boolean(anchorNode!.compareDocumentPosition(focusNode!) & Node.DOCUMENT_POSITION_PRECEDING);
+  });
+  expect(backwards).toBe(true);
+});
+
+test('selected text far from the view is respelled before it is read', async ({ page }) => {
+  const [before, text, untouched, kept] = await page.evaluate(async () => {
+    const line = '<p>The large model can speak good English, and most people like it.</p>';
+    document.body.insertAdjacentHTML('beforeend', `<div id="long">${line.repeat(400)}</div><div id="after">${line}</div>`);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    getSelection()!.selectAllChildren(document.querySelector('#long')!);
+    const selected = getSelection()!.toString();
+    const before = window.respeller.selectedText();
+    await window.respeller.respellSelected();
+    return [before, window.respeller.selectedText(), document.querySelectorAll('#after cyren-w').length, getSelection()!.toString() === selected];
+  });
+  expect(before).toContain('large');
+  expect(text).not.toContain('large');
+  expect(text!.match(/лардж/g)).toHaveLength(400);
+  expect(untouched).toBe(0);
+  expect(kept).toBe(true);
+});
