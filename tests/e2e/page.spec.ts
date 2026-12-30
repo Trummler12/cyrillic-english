@@ -176,17 +176,96 @@ test('a new tint does not respell the page again', async ({ page }) => {
   await expect(page.locator('#later cyren-w[data-tinted]').first()).toBeAttached();
 });
 
-test('unstyles the page while the browser collects a copy', async ({ page }) => {
-  const sizes = await page.evaluate(async () => {
-    const source = document.querySelector('#en cyren-o')!;
-    const size = () => getComputedStyle(source).fontSize;
-    const before = size();
+test('has the text of the page in place of what is selected while the browser collects a copy, and never shows it', async ({ page }) => {
+  await expect(page.locator('#inline cyren-w').first()).toBeAttached();
+  await page.evaluate(() => getSelection()!.selectAllChildren(document.querySelector('#en')!));
+  await expect(page.locator('#en cyren-w[data-selected]').first()).toBeAttached();
+  const seen = await page.evaluate(async () => {
+    const [selected, other] = [document.querySelector('#en')!, document.querySelector('#inline cyren-o')!];
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const state = () => [selected.querySelectorAll('cyren-w[data-selected]').length, getComputedStyle(other).fontSize, getSelection()!.toString()];
+    const before = state();
+    const painted: ReturnType<typeof state>[] = [];
     document.dispatchEvent(new Event('copy'));
-    const during = size();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    return [before, during, size()];
+    const during = [selected.innerHTML, getComputedStyle(other).fontSize, getSelection()!.toString()];
+    // Runs after the callbacks of the extension in the same frame, so just before it is painted.
+    for (let i = 0; i < 4; i++) {
+      await frame();
+      painted.push(state());
+    }
+    return { before, during, painted };
   });
-  expect(sizes).toEqual(['0px', '16px', '0px']);
+  expect(seen.before[0]).toBeGreaterThan(0);
+  // The rest of the page stays as it is.
+  expect(seen.during).toEqual([ORIGINAL, '0px', ORIGINAL]);
+  expect(seen.painted).toEqual(Array(4).fill(seen.before));
+});
+
+// As the editor of Wikipedia does: it marks where the copy begins, and puts the text and the selection back in a timer.
+for (const first of ['timer', 'frame']) {
+  test(`the selection stays whole if the page puts it back after a copy, with the ${first} first`, async ({ page }) => {
+    await expect(page.locator('#inline cyren-w').first()).toBeAttached();
+    const seen = await page.evaluate(async (first) => {
+      const selection = getSelection()!;
+      const later = window.setTimeout.bind(window);
+      if (first === 'frame') window.setTimeout = ((f: () => void, ms = 0) => later(f, ms + 60)) as typeof setTimeout;
+      else window.requestAnimationFrame = ((f: FrameRequestCallback) => later(() => f(0), 60)) as unknown as typeof requestAnimationFrame;
+      document.addEventListener('copy', () => {
+        const range = selection.getRangeAt(0).cloneRange();
+        const text = range.startContainer as Text;
+        const marker = document.createElement('span');
+        range.insertNode(marker);
+        selection.setBaseAndExtent(range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+        window.setTimeout(() => {
+          const rest = marker.nextSibling as Text;
+          marker.remove();
+          text.appendData(rest.data);
+          rest.remove();
+          selection.setBaseAndExtent(range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+        });
+      }, { once: true });
+      const texts = ['#en', '#inline'].map((id) => document.querySelector(id)!);
+      const lastWord = [...texts[1]!.querySelectorAll('cyren-o')].at(-1)!.firstChild!;
+      selection.setBaseAndExtent(texts[0]!.querySelector('cyren-o')!.firstChild!, 0, lastWord, 2);
+      const wait = (ms: number) => new Promise((resolve) => later(resolve, ms));
+      const state = () => [selection.toString(), texts.map((e) => e.querySelectorAll('cyren-w').length), document.querySelectorAll('cyren-w[data-selected]').length];
+      await wait(200);
+      const before = state();
+      document.dispatchEvent(new Event('copy'));
+      const during = texts.map((e) => e.querySelectorAll('cyren-w').length);
+      await wait(400);
+      return { before, during, after: state(), text: texts[0]!.textContent };
+    }, first);
+    expect(seen.during[0]).toBe(0);
+    expect(seen.after).toEqual(seen.before);
+    expect(seen.text).toBe(ORIGINAL);
+  });
+}
+
+test('several places that are selected at once in Firefox are all marked and copied', async ({ page, browserName }) => {
+  test.skip(browserName !== 'firefox', 'only Firefox can select several places');
+  await expect(page.locator('#inline cyren-w').first()).toBeAttached();
+  const seen = await page.evaluate(async () => {
+    const selection = getSelection()!;
+    selection.removeAllRanges();
+    for (const id of ['#en', '#inline']) {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector(id)!);
+      selection.addRange(range);
+    }
+    const wait = () => new Promise((resolve) => setTimeout(resolve, 100));
+    const state = () => [selection.rangeCount, selection.toString(), document.querySelectorAll('cyren-w[data-selected]').length];
+    const own = () => ['#en', '#inline'].map((id) => document.querySelectorAll(`${id} cyren-w`).length);
+    await wait();
+    const [before, words] = [state(), own()];
+    document.dispatchEvent(new Event('copy'));
+    const during = [...state().slice(0, 2), ...own()];
+    await wait();
+    return { before, words, during, after: state() };
+  });
+  expect(seen.before).toEqual([2, expect.any(String), seen.words[0]! + seen.words[1]!]);
+  expect(seen.during).toEqual([2, seen.before[1], 0, 0]);
+  expect(seen.after).toEqual(seen.before);
 });
 
 test('shows the original word in a bubble on hover', async ({ page }) => {
