@@ -139,7 +139,7 @@ For whoever knows one spelling and wants to read another: "large" as "lardsch" i
   - [x] Portuguese
   - [x] Romanian
   - [x] Swedish
-  - [ ] French
+  - [x] French
   - [ ] others, such as Catalan, Danish and Norwegian
 
 ## Refinements

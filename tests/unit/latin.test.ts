@@ -115,3 +115,10 @@ it.each([
   ['fr-fr', 'qui', 'qui'],
   ['pt-br', 'não quando mãe', 'não quandu mãe'],
 ] as const)('Portuguese spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-portuguese', words)).toBe(expected));
+
+it.each([
+  // Without a silent e, the last consonant would be silent itself.
+  ['en-us', 'large house dog city show winter', 'lardje haousse dogue siti cho ouinnteure'],
+  ['es-es', 'niño', 'nigno'],
+  ['fr-fr', 'bonjour vin dans qui bien', 'bonjoure vin dan qui bien'],
+] as const)('French spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-french', words)).toBe(expected));

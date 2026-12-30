@@ -58,6 +58,8 @@ import { latinDutch } from './latin-dutch.ts';
 import latinDutchRarity from './rarity/latin-dutch.json' with { type: 'json' };
 import { latinFinnish } from './latin-finnish.ts';
 import latinFinnishRarity from './rarity/latin-finnish.json' with { type: 'json' };
+import { latinFrench } from './latin-french.ts';
+import latinFrenchRarity from './rarity/latin-french.json' with { type: 'json' };
 import { latinGerman } from './latin-german.ts';
 import latinGermanRarity from './rarity/latin-german.json' with { type: 'json' };
 import { latinHungarian } from './latin-hungarian.ts';
@@ -119,6 +121,7 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'latin-czech': latinCzech,
   'latin-dutch': latinDutch,
   'latin-finnish': latinFinnish,
+  'latin-french': latinFrench,
   'latin-german': latinGerman,
   'latin-hungarian': latinHungarian,
   'latin-indonesian': latinIndonesian,
@@ -148,7 +151,7 @@ function softBeforeE({ graphemes }: ScriptPack): Grapheme[] {
  */
 const GREEK_NAMES: Partial<Record<ScriptVariant, Readonly<Record<string, string>>>> = {
   ...Object.fromEntries((['cyrillic-belarusian', 'cyrillic-kazakh', 'cyrillic-kyrgyz', 'cyrillic-mongolian', 'cyrillic-russian', 'cyrillic-tajik', 'cyrillic-ukrainian'] as const).map((variant) => [variant, { ð: 'd', θ: 'f' }])),
-  ...Object.fromEntries((['cyrillic-bulgarian', 'cyrillic-macedonian', 'cyrillic-serbian', 'kana-hiragana', 'kana-katakana', 'latin-croatian', 'latin-czech', 'latin-dutch', 'latin-finnish', 'latin-german', 'latin-hungarian', 'latin-indonesian', 'latin-italian', 'latin-polish', 'latin-portuguese', 'latin-romanian', 'latin-slovak', 'latin-swedish', 'latin-turkish'] as const).map((variant) => [variant, { ð: 'd', θ: 't' }])),
+  ...Object.fromEntries((['cyrillic-bulgarian', 'cyrillic-macedonian', 'cyrillic-serbian', 'kana-hiragana', 'kana-katakana', 'latin-croatian', 'latin-czech', 'latin-dutch', 'latin-finnish', 'latin-french', 'latin-german', 'latin-hungarian', 'latin-indonesian', 'latin-italian', 'latin-polish', 'latin-portuguese', 'latin-romanian', 'latin-slovak', 'latin-swedish', 'latin-turkish'] as const).map((variant) => [variant, { ð: 'd', θ: 't' }])),
   'armenian-eastern': { ð: 'd' }, 'georgian-mkhedruli': { ð: 'd' }, 'hangul-korean': { ð: 'd', θ: 't' },
 };
 
@@ -218,6 +221,7 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'latin-czech': values(latinCzechRarity),
   'latin-dutch': values(latinDutchRarity),
   'latin-finnish': values(latinFinnishRarity),
+  'latin-french': values(latinFrenchRarity),
   'latin-german': values(latinGermanRarity),
   'latin-hungarian': values(latinHungarianRarity),
   'latin-indonesian': values(latinIndonesianRarity),
