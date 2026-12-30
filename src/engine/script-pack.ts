@@ -87,6 +87,11 @@ export interface ScriptPack {
   /** Letters that look different at the end of a word. */
   finals?: Readonly<Record<string, string>>;
   /**
+   * What changes in a finished word, by regular expressions and their replacements, in this order. For rules that depend on what
+   * comes next: a short vowel leaves a mark in its text, and a consonant between it and another vowel is written twice, as in "sitti".
+   */
+  rewrites?: readonly (readonly [pattern: string, replacement: string])[];
+  /**
    * Vowels that are written before the consonants they follow in speech. Such consonants begin with
    * `ONSET`, which tells where the vowel goes: "|ก" and "เ" become "เก".
    */

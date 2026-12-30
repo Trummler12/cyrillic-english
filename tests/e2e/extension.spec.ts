@@ -1019,6 +1019,7 @@ test('the introduction respells its example in the script that is picked', async
   await expect(page.locator('cyren-w')).toHaveCount(await words.count());
   // Looking at the page alone chooses nothing.
   expect(await page.evaluate(() => chrome.storage.sync.get())).toEqual({});
+  await expect(page.locator('#try')).toHaveAttribute('href', 'https://en.wikipedia.org/wiki/Tree');
 
   await page.locator('input[value="greek"]').check();
   await expect(words.first()).toHaveAttribute('data-script', 'greek');
@@ -1175,7 +1176,8 @@ test('the popup explains itself on demand, and by default where nothing can hove
   await expect(popup.locator('#scripts .below-control')).toBeHidden();
   // The warning of a similar script is otherwise only a tooltip.
   await popup.locator('#scripts .add').click();
-  await expect(popup.locator('#scripts .offers .help')).toContainText('Cyrillic');
+  // Greek and Latin have one.
+  await expect(popup.locator('#scripts .offers .help')).toContainText(['Cyrillic', 'Cyrillic']);
   expect(await popup.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await popup.reload();
   await expect(help).toBeVisible();
@@ -1422,4 +1424,30 @@ test.describe('the declared language of a page', () => {
     }, TEXT);
     for (const id of ['en', 'de']) await expect(words(page, id).first()).toBeAttached();
   });
+});
+
+test('Latin letters respell words of the same letters, in a colour from the start', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.locator('#scripts li[data-id="cyrillic"] input[type="checkbox"]').first().uncheck();
+  await popup.getByRole('button', { name: '+ Add script' }).click();
+  await popup.locator('#scripts .offers [data-id="latin"]').click();
+  const word = page.locator('#en cyren-w').filter({ hasText: 'large' });
+  await expect(word).toHaveAttribute('data-cyren', 'lardsch');
+  await expect(word).toHaveAttribute('data-tinted', '');
+  await popup.locator('#scripts li[data-id="latin"] select').selectOption('latin-turkish');
+  await expect(word).toHaveAttribute('data-cyren', 'larc');
+});
+
+test('the introduction shows Latin letters in a colour', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/welcome.html`);
+  await page.locator('#more-scripts').click();
+  await page.locator('input[value="latin"]').check();
+  const word = page.locator('#sample cyren-w').first();
+  await expect(word).toHaveAttribute('data-script', 'latin');
+  await expect(word).toHaveAttribute('data-tinted', '');
+  await expect.poll(() => page.evaluate(() => chrome.storage.sync.get())).toMatchObject({ scripts: [{ id: 'latin', variant: 'latin-german', tint: { strength: 50 } }] });
 });

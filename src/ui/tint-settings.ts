@@ -1,4 +1,4 @@
-import type { ScriptChoice, Tint } from '../shared/catalog.ts';
+import { type LanguageChoice, type ScriptChoice, sharesLetters, startsPaired, type Tint } from '../shared/catalog.ts';
 import { DARK_TEXT_BOOST, STRONGEST_TINT, SUGGESTED_TINT } from '../shared/config.ts';
 import { make } from './make.ts';
 import { onSet } from './slider.ts';
@@ -24,6 +24,10 @@ export function huesOf(scripts: readonly ScriptChoice[]): number[] {
     return hue;
   });
 }
+
+/** Whether respelled words stand in the same letters as those around them. */
+export const looksLikePage = (script: ScriptChoice, languages: readonly LanguageChoice[]): boolean =>
+  languages.some(({ id, on }) => on && sharesLetters(id, script) && startsPaired(id, script));
 
 export interface TintTexts {
   hue: string;

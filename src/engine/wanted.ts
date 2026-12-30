@@ -22,7 +22,7 @@ export function wantedOf({ languages, scripts, matches, pairs }: Pick<Settings, 
   return {
     dialects,
     scripts: known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant, rare = DEFAULT_RARE }) => ({
-      id, variant, rare, minMatches: [...dialects].map(([language, dialect]) => (isPaired(pairs, language, id) ? matchOf(matches, dialect, variant) : null)),
+      id, variant, rare, minMatches: [...dialects].map(([language, dialect]) => (isPaired(pairs, language, { id, variant }) ? matchOf(matches, dialect, variant) : null)),
     })),
   };
 }
@@ -34,7 +34,7 @@ export async function loadSpelling({ dialects, scripts }: Wanted, lettersOf: Ret
       const minMatch = minMatches[i];
       if (minMatch == null) return [];
       const { speller, bonuses } = await lettersOf(variant, dialect);
-      return [{ id, minMatch, transliterate: createRareTransliterator(speller, { bonuses, strength: rare, minMatch }) }];
+      return [{ id, lang: speller.lang, minMatch, transliterate: createRareTransliterator(speller, { bonuses, strength: rare, minMatch }) }];
     }))).flat(),
   )] as const)));
   return (language, ipa) => spellIn.get(language)!(ipa);

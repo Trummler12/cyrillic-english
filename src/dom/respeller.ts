@@ -572,7 +572,7 @@ export class Respeller {
       if (!result || spellings.some((other) => other?.text !== result.text || other.script !== result.script)) return [];
       const ipa = picked ?? allReadings(variants);
       const { start, end, text } = word;
-      return [{ start: offset + start, end: offset + end, text: matchCase(text, result.text), ipa, script: result.script, language }];
+      return [{ start: offset + start, end: offset + end, text: matchCase(text, result.text, result.lang), ipa, script: result.script, language }];
     });
   }
 }

@@ -50,6 +50,38 @@ import { khmerStandard } from './khmer-standard.ts';
 import khmerStandardRarity from './rarity/khmer-standard.json' with { type: 'json' };
 import { laoStandard } from './lao-standard.ts';
 import laoStandardRarity from './rarity/lao-standard.json' with { type: 'json' };
+import { latinCroatian } from './latin-croatian.ts';
+import latinCroatianRarity from './rarity/latin-croatian.json' with { type: 'json' };
+import { latinCzech } from './latin-czech.ts';
+import latinCzechRarity from './rarity/latin-czech.json' with { type: 'json' };
+import { latinDutch } from './latin-dutch.ts';
+import latinDutchRarity from './rarity/latin-dutch.json' with { type: 'json' };
+import { latinFinnish } from './latin-finnish.ts';
+import latinFinnishRarity from './rarity/latin-finnish.json' with { type: 'json' };
+import { latinFrench } from './latin-french.ts';
+import latinFrenchRarity from './rarity/latin-french.json' with { type: 'json' };
+import { latinGerman } from './latin-german.ts';
+import latinGermanRarity from './rarity/latin-german.json' with { type: 'json' };
+import { latinHungarian } from './latin-hungarian.ts';
+import latinHungarianRarity from './rarity/latin-hungarian.json' with { type: 'json' };
+import { latinIndonesian } from './latin-indonesian.ts';
+import latinIndonesianRarity from './rarity/latin-indonesian.json' with { type: 'json' };
+import { latinItalian } from './latin-italian.ts';
+import latinItalianRarity from './rarity/latin-italian.json' with { type: 'json' };
+import { latinPolish } from './latin-polish.ts';
+import latinPolishRarity from './rarity/latin-polish.json' with { type: 'json' };
+import { latinPortuguese } from './latin-portuguese.ts';
+import latinPortugueseRarity from './rarity/latin-portuguese.json' with { type: 'json' };
+import { latinRomanian } from './latin-romanian.ts';
+import latinRomanianRarity from './rarity/latin-romanian.json' with { type: 'json' };
+import { latinSlovak } from './latin-slovak.ts';
+import latinSlovakRarity from './rarity/latin-slovak.json' with { type: 'json' };
+import { latinSpanish } from './latin-spanish.ts';
+import latinSpanishRarity from './rarity/latin-spanish.json' with { type: 'json' };
+import { latinSwedish } from './latin-swedish.ts';
+import latinSwedishRarity from './rarity/latin-swedish.json' with { type: 'json' };
+import { latinTurkish } from './latin-turkish.ts';
+import latinTurkishRarity from './rarity/latin-turkish.json' with { type: 'json' };
 import { malayalamStandard } from './malayalam-standard.ts';
 import malayalamStandardRarity from './rarity/malayalam-standard.json' with { type: 'json' };
 import { sinhalaStandard } from './sinhala-standard.ts';
@@ -85,6 +117,22 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'kannada-standard': kannadaStandard,
   'khmer-standard': khmerStandard,
   'lao-standard': laoStandard,
+  'latin-croatian': latinCroatian,
+  'latin-czech': latinCzech,
+  'latin-dutch': latinDutch,
+  'latin-finnish': latinFinnish,
+  'latin-french': latinFrench,
+  'latin-german': latinGerman,
+  'latin-hungarian': latinHungarian,
+  'latin-indonesian': latinIndonesian,
+  'latin-italian': latinItalian,
+  'latin-polish': latinPolish,
+  'latin-portuguese': latinPortuguese,
+  'latin-romanian': latinRomanian,
+  'latin-slovak': latinSlovak,
+  'latin-spanish': latinSpanish,
+  'latin-swedish': latinSwedish,
+  'latin-turkish': latinTurkish,
   'malayalam-standard': malayalamStandard,
   'sinhala-standard': sinhalaStandard,
   'telugu-standard': teluguStandard,
@@ -103,7 +151,7 @@ function softBeforeE({ graphemes }: ScriptPack): Grapheme[] {
  */
 const GREEK_NAMES: Partial<Record<ScriptVariant, Readonly<Record<string, string>>>> = {
   ...Object.fromEntries((['cyrillic-belarusian', 'cyrillic-kazakh', 'cyrillic-kyrgyz', 'cyrillic-mongolian', 'cyrillic-russian', 'cyrillic-tajik', 'cyrillic-ukrainian'] as const).map((variant) => [variant, { ð: 'd', θ: 'f' }])),
-  ...Object.fromEntries((['cyrillic-bulgarian', 'cyrillic-macedonian', 'cyrillic-serbian', 'kana-hiragana', 'kana-katakana'] as const).map((variant) => [variant, { ð: 'd', θ: 't' }])),
+  ...Object.fromEntries((['cyrillic-bulgarian', 'cyrillic-macedonian', 'cyrillic-serbian', 'kana-hiragana', 'kana-katakana', 'latin-croatian', 'latin-czech', 'latin-dutch', 'latin-finnish', 'latin-french', 'latin-german', 'latin-hungarian', 'latin-indonesian', 'latin-italian', 'latin-polish', 'latin-portuguese', 'latin-romanian', 'latin-slovak', 'latin-swedish', 'latin-turkish'] as const).map((variant) => [variant, { ð: 'd', θ: 't' }])),
   'armenian-eastern': { ð: 'd' }, 'georgian-mkhedruli': { ð: 'd' }, 'hangul-korean': { ð: 'd', θ: 't' },
 };
 
@@ -114,7 +162,7 @@ const asInNames = (variant: ScriptVariant): Grapheme[] => Object.entries(GREEK_N
 /** The soft k of Swedish as names have it: "Линчёпинг". In other scripts, it is the letter for sh, which it sounds like: "リンシェーピング". */
 const SWEDISH_K: Partial<Record<ScriptVariant, string>> = {
   'cyrillic-bashkir': 'ч', 'cyrillic-belarusian': 'ч', 'cyrillic-kazakh': 'ч', 'cyrillic-kyrgyz': 'ч', 'cyrillic-macedonian': 'ч', 'cyrillic-mongolian': 'ч', 'cyrillic-russian': 'ч', 'cyrillic-serbian': 'ћ', 'cyrillic-tajik': 'ч', 'cyrillic-ukrainian': 'ч', 'cyrillic-uzbek': 'ч',
-  'armenian-eastern': 'չ', 'georgian-mkhedruli': 'ჩ',
+  'armenian-eastern': 'չ', 'georgian-mkhedruli': 'ჩ', 'latin-croatian': 'ć', 'latin-czech': 'č', 'latin-hungarian': 'cs', 'latin-polish': 'ć', 'latin-slovak': 'č', 'latin-turkish': 'ç',
 };
 const asSoftK = (variant: ScriptVariant): Grapheme[] => PACKS[variant].graphemes.filter(({ text }) => text === SWEDISH_K[variant]).map((one) => ({ ...one, sounds: 'ɕ' }));
 
@@ -169,6 +217,22 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'kannada-standard': values(kannadaStandardRarity),
   'khmer-standard': values(khmerStandardRarity),
   'lao-standard': values(laoStandardRarity),
+  'latin-croatian': values(latinCroatianRarity),
+  'latin-czech': values(latinCzechRarity),
+  'latin-dutch': values(latinDutchRarity),
+  'latin-finnish': values(latinFinnishRarity),
+  'latin-french': values(latinFrenchRarity),
+  'latin-german': values(latinGermanRarity),
+  'latin-hungarian': values(latinHungarianRarity),
+  'latin-indonesian': values(latinIndonesianRarity),
+  'latin-italian': values(latinItalianRarity),
+  'latin-polish': values(latinPolishRarity),
+  'latin-portuguese': values(latinPortugueseRarity),
+  'latin-romanian': values(latinRomanianRarity),
+  'latin-slovak': values(latinSlovakRarity),
+  'latin-spanish': values(latinSpanishRarity),
+  'latin-swedish': values(latinSwedishRarity),
+  'latin-turkish': values(latinTurkishRarity),
   'malayalam-standard': values(malayalamStandardRarity),
   'sinhala-standard': values(sinhalaStandardRarity),
   'telugu-standard': values(teluguStandardRarity),

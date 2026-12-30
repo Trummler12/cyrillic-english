@@ -54,7 +54,7 @@ export async function loadSettings(): Promise<Settings> {
 /** Whether anything is respelled at all, apart from excluded pages. */
 export const isActive = ({ enabled, languages, scripts, pairs }: Settings): boolean => {
   const used = known(scripts, SCRIPTS).filter(({ on }) => on);
-  return enabled && known(languages, LANGUAGES).some(({ id, on }) => on && used.some((script) => isPaired(pairs, id, script.id)));
+  return enabled && known(languages, LANGUAGES).some(({ id, on }) => on && used.some((script) => isPaired(pairs, id, script)));
 };
 
 export const saveSettings = (changes: Partial<Omit<Settings, 'excluded'>>): Promise<void> => browser.storage.sync.set(changes);
