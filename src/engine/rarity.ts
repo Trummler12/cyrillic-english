@@ -138,7 +138,7 @@ export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): 
     const pace = round === 0 ? 1 : PACE;
     shares = new Map(letters.map((letter) => [letter, (1 - pace) * (shares.get(letter) ?? 0) + (pace * counts.get(letter)!) / total]));
     bonuses = Object.fromEntries(letters.map((letter) => (
-      [letter, Math.max(0, Math.log(1 / letters.length / Math.max(shares.get(letter)!, LEAST)))])));
+      [letter, pack.favoured?.includes(letter) === false ? 0 : Math.max(0, Math.log(1 / letters.length / Math.max(shares.get(letter)!, LEAST)))])));
     if (round >= ROUNDS - ROUNDS_TO_AVERAGE) for (const letter of letters) sums.set(letter, sums.get(letter)! + bonuses[letter]!);
   }
   return Object.fromEntries(letters.map((letter) => [letter, Number((sums.get(letter)! / ROUNDS_TO_AVERAGE).toFixed(2))]).filter(([, value]) => value !== 0));

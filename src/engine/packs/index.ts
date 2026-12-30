@@ -5,6 +5,10 @@ import { armenianEastern } from './armenian-eastern.ts';
 import armenianEasternRarity from './rarity/armenian-eastern.json' with { type: 'json' };
 import { bengaliStandard } from './bengali-standard.ts';
 import bengaliStandardRarity from './rarity/bengali-standard.json' with { type: 'json' };
+import { cyrillicBashkir } from './cyrillic-bashkir.ts';
+import cyrillicBashkirRarity from './rarity/cyrillic-bashkir.json' with { type: 'json' };
+import { cyrillicBelarusian } from './cyrillic-belarusian.ts';
+import cyrillicBelarusianRarity from './rarity/cyrillic-belarusian.json' with { type: 'json' };
 import { cyrillicBulgarian } from './cyrillic-bulgarian.ts';
 import cyrillicBulgarianRarity from './rarity/cyrillic-bulgarian.json' with { type: 'json' };
 import { cyrillicKazakh } from './cyrillic-kazakh.ts';
@@ -19,8 +23,12 @@ import { cyrillicRussian } from './cyrillic-russian.ts';
 import cyrillicRussianRarity from './rarity/cyrillic-russian.json' with { type: 'json' };
 import { cyrillicSerbian } from './cyrillic-serbian.ts';
 import cyrillicSerbianRarity from './rarity/cyrillic-serbian.json' with { type: 'json' };
+import { cyrillicTajik } from './cyrillic-tajik.ts';
+import cyrillicTajikRarity from './rarity/cyrillic-tajik.json' with { type: 'json' };
 import { cyrillicUkrainian } from './cyrillic-ukrainian.ts';
 import cyrillicUkrainianRarity from './rarity/cyrillic-ukrainian.json' with { type: 'json' };
+import { cyrillicUzbek } from './cyrillic-uzbek.ts';
+import cyrillicUzbekRarity from './rarity/cyrillic-uzbek.json' with { type: 'json' };
 import { devanagariHindi } from './devanagari-hindi.ts';
 import devanagariHindiRarity from './rarity/devanagari-hindi.json' with { type: 'json' };
 import { georgianMkhedruli } from './georgian-mkhedruli.ts';
@@ -54,6 +62,8 @@ import thaiStandardRarity from './rarity/thai-standard.json' with { type: 'json'
 export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'armenian-eastern': armenianEastern,
   'bengali-standard': bengaliStandard,
+  'cyrillic-bashkir': cyrillicBashkir,
+  'cyrillic-belarusian': cyrillicBelarusian,
   'cyrillic-bulgarian': cyrillicBulgarian,
   'cyrillic-kazakh': cyrillicKazakh,
   'cyrillic-kyrgyz': cyrillicKyrgyz,
@@ -61,7 +71,9 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'cyrillic-mongolian': cyrillicMongolian,
   'cyrillic-russian': cyrillicRussian,
   'cyrillic-serbian': cyrillicSerbian,
+  'cyrillic-tajik': cyrillicTajik,
   'cyrillic-ukrainian': cyrillicUkrainian,
+  'cyrillic-uzbek': cyrillicUzbek,
   'devanagari-hindi': devanagariHindi,
   'georgian-mkhedruli': georgianMkhedruli,
   'greek-modern': greekModern,
@@ -90,7 +102,7 @@ function softBeforeE({ graphemes }: ScriptPack): Grapheme[] {
  * Those of English are in the packs, as names in English have them.
  */
 const GREEK_NAMES: Partial<Record<ScriptVariant, Readonly<Record<string, string>>>> = {
-  ...Object.fromEntries((['cyrillic-kazakh', 'cyrillic-kyrgyz', 'cyrillic-mongolian', 'cyrillic-russian', 'cyrillic-ukrainian'] as const).map((variant) => [variant, { ð: 'd', θ: 'f' }])),
+  ...Object.fromEntries((['cyrillic-belarusian', 'cyrillic-kazakh', 'cyrillic-kyrgyz', 'cyrillic-mongolian', 'cyrillic-russian', 'cyrillic-tajik', 'cyrillic-ukrainian'] as const).map((variant) => [variant, { ð: 'd', θ: 'f' }])),
   ...Object.fromEntries((['cyrillic-bulgarian', 'cyrillic-macedonian', 'cyrillic-serbian', 'kana-hiragana', 'kana-katakana'] as const).map((variant) => [variant, { ð: 'd', θ: 't' }])),
   'armenian-eastern': { ð: 'd' }, 'georgian-mkhedruli': { ð: 'd' }, 'hangul-korean': { ð: 'd', θ: 't' },
 };
@@ -99,11 +111,18 @@ const asInNames = (variant: ScriptVariant): Grapheme[] => Object.entries(GREEK_N
   .filter(({ sounds }) => sounds.split(' ').includes(like))
   .map((one) => ({ ...one, sounds: one.sounds.split(' ').map((part) => (part === like ? sound : part)).join(' '), penalty: Math.max(one.penalty ?? 0, 0.13) })));
 
+/** The soft k of Swedish as names have it: "Линчёпинг". In other scripts, it is the letter for sh, which it sounds like: "リンシェーピング". */
+const SWEDISH_K: Partial<Record<ScriptVariant, string>> = {
+  'cyrillic-bashkir': 'ч', 'cyrillic-belarusian': 'ч', 'cyrillic-kazakh': 'ч', 'cyrillic-kyrgyz': 'ч', 'cyrillic-macedonian': 'ч', 'cyrillic-mongolian': 'ч', 'cyrillic-russian': 'ч', 'cyrillic-serbian': 'ћ', 'cyrillic-tajik': 'ч', 'cyrillic-ukrainian': 'ч', 'cyrillic-uzbek': 'ч',
+  'armenian-eastern': 'չ', 'georgian-mkhedruli': 'ჩ',
+};
+const asSoftK = (variant: ScriptVariant): Grapheme[] => PACKS[variant].graphemes.filter(({ text }) => text === SWEDISH_K[variant]).map((one) => ({ ...one, sounds: 'ɕ' }));
+
 /** Accents that scripts treat like another one where it matters to them, as those without an r before a consonant. */
 const LIKE: Partial<Record<Dialect, Dialect>> = { 'en-au': 'en-gb', 'en-nz': 'en-gb' };
 
 /** Languages with a single e and a single o. Others tell é from è, or have a third one that is neither. */
-const ONE_MID: ReadonlySet<Language> = new Set<Language>(['bg', 'cs', 'el', 'es', 'fi', 'hr', 'id', 'pl', 'ro', 'ru', 'sk', 'tr', 'uk']);
+const ONE_MID: ReadonlySet<Language> = new Set<Language>(['bg', 'cs', 'el', 'es', 'fi', 'hr', 'id', 'mk', 'pl', 'ro', 'ru', 'sk', 'sr', 'tr', 'uk']);
 
 const used = new Map<string, ScriptPack>();
 /** The script as it is used for a dialect. Always the same object for the same letters, so that results can be kept by it. */
@@ -111,12 +130,13 @@ export function packFor(variant: ScriptVariant, dialect: Dialect): ScriptPack {
   const pack = PACKS[variant];
   const covers = (list: Grapheme['only']): boolean => [dialect, LIKE[dialect], languageOf(dialect)].some((one) => one && list!.includes(one));
   const wanted = pack.graphemes.map(({ only, except }) => (!only || covers(only)) && !(except && covers(except)));
-  const added = [...(pack.additions?.[languageOf(dialect)] ?? []), ...(pack.additions?.[dialect] ?? []), ...(languageOf(dialect) === 'ru' ? softBeforeE(pack) : []), ...(languageOf(dialect) === 'el' ? asInNames(variant) : [])];
+  const added = [...(pack.additions?.[languageOf(dialect)] ?? []), ...(pack.additions?.[dialect] ?? []), ...(languageOf(dialect) === 'ru' ? softBeforeE(pack) : []), ...(languageOf(dialect) === 'sv' ? asSoftK(variant) : []), ...(languageOf(dialect) === 'el' ? asInNames(variant) : [])];
   const oneMid = ONE_MID.has(languageOf(dialect));
-  if (!wanted.includes(false) && !added.length && !oneMid) return pack;
-  const key = `${variant} ${oneMid} ${wanted.map(Number).join('')} ${added.map(({ text, sounds }) => text + sounds).join()}`;
+  const distinct = pack.distinct || covers(pack.distinctFor ?? []);
+  if (!wanted.includes(false) && !added.length && !oneMid && !distinct === !pack.distinct) return pack;
+  const key = `${variant} ${oneMid} ${distinct} ${wanted.map(Number).join('')} ${added.map(({ text, sounds }) => text + sounds).join()}`;
   let result = used.get(key);
-  if (!result) used.set(key, (result = { ...pack, ...(oneMid && { oneMid }), graphemes: [...pack.graphemes.filter((_, i) => wanted[i]), ...added] }));
+  if (!result) used.set(key, (result = { ...pack, ...(oneMid && { oneMid }), ...(distinct && { distinct }), graphemes: [...pack.graphemes.filter((_, i) => wanted[i]), ...added] }));
   return result;
 }
 
@@ -126,6 +146,8 @@ const values = ({ description: _, inputs: __, ...bonuses }: Bonuses & { descript
 export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'armenian-eastern': values(armenianEasternRarity),
   'bengali-standard': values(bengaliStandardRarity),
+  'cyrillic-bashkir': values(cyrillicBashkirRarity),
+  'cyrillic-belarusian': values(cyrillicBelarusianRarity),
   'cyrillic-bulgarian': values(cyrillicBulgarianRarity),
   'cyrillic-kazakh': values(cyrillicKazakhRarity),
   'cyrillic-kyrgyz': values(cyrillicKyrgyzRarity),
@@ -133,7 +155,9 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'cyrillic-mongolian': values(cyrillicMongolianRarity),
   'cyrillic-russian': values(cyrillicRussianRarity),
   'cyrillic-serbian': values(cyrillicSerbianRarity),
+  'cyrillic-tajik': values(cyrillicTajikRarity),
   'cyrillic-ukrainian': values(cyrillicUkrainianRarity),
+  'cyrillic-uzbek': values(cyrillicUzbekRarity),
   'devanagari-hindi': values(devanagariHindiRarity),
   'georgian-mkhedruli': values(georgianMkhedruliRarity),
   'greek-modern': values(greekModernRarity),

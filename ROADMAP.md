@@ -94,8 +94,10 @@ Wishes are welcome as an [issue](https://github.com/Trummler12/cyrillic-english/
 - [x] Catalan
   - [x] Central
   - [x] Valencian
-- [ ] Swedish
-- [ ] Norwegian (Bokmål)
+- [x] Swedish
+- [x] Norwegian (Bokmål)
+- [x] Macedonian
+- [x] Serbian
 - [ ] Danish, if the data turns out to be good enough
 
 ## More Accurate Sounds
@@ -110,8 +112,10 @@ Wishes are welcome as an [issue](https://github.com/Trummler12/cyrillic-english/
 Further kinds of Cyrillic come first, as most of their letters are known from the others already.
 
 - [ ] Cyrillic
-  - [ ] Belarusian
-  - [ ] Tajik
+  - [x] Belarusian
+  - [x] Tajik
+  - [x] Bashkir
+  - [x] Uzbek
   - [ ] others, by how much they add to the ones above
 
 ## Latin

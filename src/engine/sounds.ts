@@ -46,6 +46,8 @@ export const TABLE: Readonly<Record<string, Vowel | Consonant>> = {
   'u̟': vowel(1, 0.4, true),
   // The one of "goose" in Australia and Scotland. Being rounded, it is heard as an u rather than an i.
   ʉ: vowel(1, 0.7, true),
+  // The short u of Swedish, which is an u to other ears as well.
+  'ʉ̞': vowel(0.83, 0.7, true),
   // Back without rounding, like the ъ of Bulgarian and the ы of Kazakh.
   ɤ: vowel(0.45, 0.7), ɯ: vowel(1, 0.8),
   j: vowel(1, 0, false, true), w: vowel(1, 1, true, true), ɥ: vowel(1, 0, true, true),

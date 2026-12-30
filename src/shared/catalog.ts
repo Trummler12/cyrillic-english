@@ -24,19 +24,27 @@ const languages = {
   hr: ['hr-hr'],
   id: ['id-id'],
   ca: ['ca-es', 'ca-valencia'],
+  sv: ['sv-se'],
+  no: ['nb-no'],
+  mk: ['mk-mk'],
+  sr: ['sr-rs'],
 } as const;
 const scripts = {
   armenian: ['armenian-eastern'],
   bengali: ['bengali-standard'],
   cyrillic: [
     'cyrillic-russian',
+    'cyrillic-bashkir',
+    'cyrillic-belarusian',
     'cyrillic-bulgarian',
     'cyrillic-kazakh',
     'cyrillic-kyrgyz',
     'cyrillic-macedonian',
     'cyrillic-mongolian',
     'cyrillic-serbian',
+    'cyrillic-tajik',
     'cyrillic-ukrainian',
+    'cyrillic-uzbek',
   ],
   devanagari: ['devanagari-hindi'],
   georgian: ['georgian-mkhedruli'],
@@ -132,6 +140,10 @@ const WRITTEN_IN: Readonly<Record<Language, string>> = {
   hr: 'latin',
   id: 'latin',
   ca: 'latin',
+  sv: 'latin',
+  no: 'latin',
+  mk: 'cyrillic',
+  sr: 'cyrillic',
 };
 
 /**
@@ -194,9 +206,12 @@ export function newLanguage(id: string, systemLanguage: string): LanguageChoice 
 
 export const newScript = (id: string): ScriptChoice => ({ id, on: true, variant: SCRIPTS[id]![0]! });
 
+/** "en" for "en-GB". Norwegian is declared as either "no" or "nb", by pages and by browsers. */
+export const languageIn = (tag: string): string => tag.toLowerCase().split(/[-_]/)[0]!.replace(/^nb$/, 'no');
+
 /** The list before anyone changed it: the system's language if it is on offer, and English, which much of the web is in. */
 export function defaultLanguages(systemLanguage: string): LanguageChoice[] {
-  const id = systemLanguage.split('-')[0]!.toLowerCase();
+  const id = languageIn(systemLanguage);
   return [...new Set([Object.hasOwn(LANGUAGES, id) ? id : 'en', 'en'])].map((one) => newLanguage(one, systemLanguage));
 }
 

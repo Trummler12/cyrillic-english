@@ -11,9 +11,9 @@ const lists: Record<string, string> = {
   es: 'el he a la los las de del y es un una que en por para con no se su sus lo al como más pero este esta yo tú él ella ha han son está fue muy me mi te le qué si entre también cuando desde sobre donde hasta sin uno ser era tu ya nos ti ni o os e has les ve u',
   pt: 'o a os as de do da dos das e é um uma que em no na nos nas por para com não se seu sua mais mas como eu ele ela você está foi são muito me meu minha isso tem pelo pela também ao aos à às entre quando até são ser foram num numa te era ou ter sobre esse essa este esta sem nem desde pro tu ti lhe seus suas há já',
   it: "il lo la i gli le di del della dei delle nel nella e è è un una che in per con non si su al alla da come più ma questo questa io tu lui lei sono ha ho hanno era mi ti ci se mio mia l' un' d' c' dell' all' nell' dall' sull' anche alla dal dalla sul essere stato era tra a no qui me te quando ne va mai o sua ad vi ce però fra ve do",
-  sv: 'och att det som en ett på är av för med den till inte har de jag han hon vi du om var men sig från så kan när man ska min mig i',
-  da: 'og at det som en et på er af for med den til ikke har de jeg han hun vi du om var men sig fra så kan når man skal min mig i',
-  no: 'og at det som en et på er av for med den til ikke har de jeg han hun vi du om var men seg fra så kan når man skal min meg i ei hva',
+  sv: 'och att det som en ett på är av för med den till inte har de jag han hon vi du om var men sig från så kan när man ska min mig i upp efter eller också vara varit blir blev hade skulle kunde ville någon något mycket mellan bara vad',
+  da: 'og at det som en et på er af for med den til ikke har de jeg han hun vi du om var men sig fra så kan når man skal min mig i ud op efter eller også være været bliver blev hvor havde skulle kunne ville nogen noget meget mellem bare hvad',
+  no: 'og at det som en et på er av for med den til ikke har de jeg han hun vi du om var men seg fra så kan når man skal min meg i ei hva ut opp etter eller også være vært blir ble hvor hadde skulle kunne ville noen noe mye enn mellom nå bare',
   pl: 'i to a go by w na z się nie to do że jest o jak po co za od tak dla był ma są ale czy mnie mi ja ty on ona już tylko przez są jego oraz lub przy być został która który które ci tu ze nas no ich te je ta sam was u my im ile nad pan we',
   cs: 'a je v na se že to s z do o k i ve za by ale jako po jsou byl byla bylo si jeho nebo pro od které který která při tak jsem není být má co jen už až také podle ne já mi jak ty tu ho ji ta sem u on ze ona ke nad velmi když protože jsme jste jejich mezi ještě pouze mohou tohle jít ven než čas nemám nechce',
   sk: 'a je v na sa že to s z do o k aj vo za by ale ako po sú bol bola bolo si jeho alebo pre od ktoré ktorý ktorá pri tak som nie byť má čo len už až tiež podľa mi tu ja ma ho ty ti so my tú nad im ona pretože keď veľmi toto čas iba nemám nechce ísť',
@@ -32,8 +32,8 @@ const lists: Record<string, string> = {
   uk: 'і в у не на що з він як це по але я до та за а то все вона так його від про же був для би ми ти ви вони або її їх бути при також була було були який які є й із зі да о уже без той во ще дуже якщо коли тільки цей ця ці того може щоб себе мене нас вас їм немає після через там много добре',
   be: 'і ў у не на што з ён як гэта па але я да за а то усё яна так яго ад аб жа быў для бы мы ты вы яны або яе іх пры таксама была было былі які якія',
   bg: 'и в на не се да от за са е с по но като че той тя това аз ти ние вие те или си от към при го му ги през беше бе които който която ще също след ми може ви как я би до без им нас вас себе ако няма какво защо много тук там сега само нещо добре този тази тези имам искам трябва',
-  mk: 'и во на не се да од за се е со по но како дека тој таа тоа јас ти ние вие тие или си кон при го му ги преку беше кои кој која ќе исто меѓу',
-  sr: 'и у на не се да од за су је са с по али као то он она ја ти ми ви они или што из до није би ће који која које био била',
+  mk: 'и во на не се да од за е со по но како дека тој таа тоа јас ти ние вие тие или си кон при го му ги преку беше кои кој која ќе исто меѓу а ја ме ни би само што ова оваа овој оној сум сме сте има нема нè сè може треба кога каде сите многу еден една едно односно според биле била било бил своја своите неговата негов поради додека потоа помеѓу кое бидејќи затоа сега уште веќе дали ако до без над под околу низ',
+  sr: 'и у на не се да од за су је са с по али као то он она ја ти ми ви они или што из до није би ће који која које био била а о ли си сте смо сам га ме ју јој му их им нам вам нас вас шта како кад када где само још већ јер ако па после пре код уз између током према због свој своје своју његов његова његове њен њена бити било били биле буде нема овај ова ово тај та те неки све сви један једна једно међу нисам немам имам веома врло може треба чији којој којем којим којих',
   el: 'ο η το οι τα του της των τον την και να είναι δεν με σε από για που ότι θα στο στη στην στον στα στις ένα μια ένας τους τις αυτό αλλά ως μας μου σου κατά ή',
 };
 
@@ -44,7 +44,7 @@ const ALPHABETS: Readonly<Record<string, string>> = {
   en: 'a-z', de: 'a-zäöüß', nl: 'a-zéëïöüèêó', af: 'a-zéëïôûêè', fr: 'a-zàâæçéèêëîïôœùûüÿ', es: 'a-záéíñóúü', pt: 'a-zàáâãçéêíóôõúü', it: 'a-zàèéìíîòóùú',
   sv: 'a-zåäöé', da: 'a-zæøåé', no: 'a-zæøåéòôó', pl: 'a-ząćęłńóśźż', cs: 'a-záčďéěíňóřšťúůýž', sk: 'a-záäčďéíĺľňóôŕšťúýž', hu: 'a-záéíóöőúüű', fi: 'a-zäöåšž',
   tr: 'a-zçğıöşüâîû\u0307', ro: 'a-zăâîșțşţ', hr: 'a-zčćđšž', sl: 'a-zčšž', ca: 'a-zàçèéíïòóúü·', id: 'a-z', et: 'a-zäõöüšž', lt: 'a-ząčęėįšųūž', la: 'a-zæœāēīōū',
-  ru: 'а-яё', uk: 'а-щьюяєіїґ', be: 'а-зй-шы-яёіў', bg: 'а-ъьюяѝ', mk: 'а-ик-шѓѕјљњќџѐѝ', sr: 'а-ик-шђјљњћџ', el: 'α-ωάέήίόύώϊϋΐΰ',
+  ru: 'а-яё', uk: 'а-щьюяєіїґ', be: 'а-зй-шы-яёіў', bg: 'а-ъьюяѝ', mk: 'а-ик-шѓѕјљњќџѐѝè', sr: 'а-ик-шђјљњћџ', el: 'α-ωάέήίόύώϊϋΐΰ',
 };
 const LETTERS = new Map(Object.entries(ALPHABETS).map(([language, letters]) => [language, new RegExp(`^[${letters}']+$`, 'u')]));
 
@@ -60,16 +60,20 @@ const ALSO_HERE: Readonly<Record<string, ReadonlySet<string>>> = {
   pl: new Set('jako wie sie we och da s pa and de um nos but'.split(' ')),
   cs: new Set('jo ti no my den ses dal pan ni um and och au nos'.split(' ')),
   hu: new Set('mit most nos ad al ti s'.split(' ')),
-  ru: new Set('те той яна'.split(' ')),
-  uk: new Set('мне но его от к те'.split(' ')),
+  ru: new Set('те той яна после под где го над через е ни сам ли код нам ти'.split(' ')),
+  uk: new Set('мне но его от к те над буде сам'.split(' ')),
   fi: new Set('n o a sua'.split(' ')),
   tr: new Set('son iki a in et e para al an un ha kes on at ses ek kan el la den u be le ta dans te der bil er van'.split(' ')),
-  bg: new Set('а о й все била у то що та кои из кон'.split(' ')),
+  bg: new Set('а о й все била у то що та кои из кон има под една над според бил поради едно своите неговата негов после сам'.split(' ')),
+  mk: new Set('им па после те ли она свој били сам'.split(' ')),
+  sr: new Set('под има без при односно над много е ни овој низ себе кога'.split(' ')),
   ro: new Set('e ar meu in ta dat jos i as las an pa ci pat plus n tem des bei est me han mit lei'.split(' ')),
   sk: new Set('no ich on sem ne ta i u och von'.split(' ')),
   hr: new Set('me pa on no ma par van sin jest ha e k kim um dat nad bol mir para kaj at dal co'.split(' ')),
   ca: new Set('van era entre se on des sobre dos ja si any qui dia lo ella los e est ben pas mai ni di et to du son can dit em te meu na esta me vi ve pro nos fra da aus o li sa ha mes sol cap tal bon nit pot'.split(' ')),
   id: new Set('sana kan para i si to um bu no bila ha man bola hi on kim up ma yo as na tu but se n ve pas ki po her era bin ta sal'.split(' ')),
+  no: new Set('sin under over da to der ut ha a mai dem and in ta kun per se her én ett e by ti si ser di ni an din tak be do sy mit'.split(' ')),
+  sv: new Set('a se ser dig er my jo bi under sin in ut ha del e alla ca per son når dem nu ta par hem just ben tak må era by an'.split(' ')),
 };
 
 /** A single consonant is mostly a name or a sign, as in "Vitamin K" and "Arsenal v Chelsea", although a few languages have such words. */
