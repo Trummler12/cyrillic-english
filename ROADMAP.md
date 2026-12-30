@@ -140,7 +140,17 @@ For whoever knows one spelling and wants to read another: "large" as "lardsch" i
   - [x] Romanian
   - [x] Swedish
   - [x] French
-  - [ ] others, such as Catalan, Danish and Norwegian
+
+## Version 1.2.0 Release
+
+- [ ] Submitted to Firefox Add-ons and the Chrome Web Store
+
+## More Latin
+
+- [ ] Latin
+  - [ ] Catalan
+  - [ ] Danish
+  - [ ] Norwegian
 
 ## Refinements
 

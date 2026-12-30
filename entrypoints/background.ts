@@ -55,7 +55,7 @@ async function createMenu(): Promise<void> {
   browser.contextMenus.create({
     id: COPY,
     contexts: ['selection'],
-    // Nothing is respelled on pages of the browser, in its stores and in PDF files.
+    // Nothing is respelled on pages of the browser itself and in local files.
     documentUrlPatterns: ['http://*/*', 'https://*/*'],
     title: browser.i18n.getMessage('copyRespelled'),
   });
