@@ -1,10 +1,6 @@
 import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
-import { LATIN_NG, LATIN_TH, letters, softLetters } from './latin.ts';
+import { FRONT, HARD, hardAndFront, LATIN_TH, letters, softLetters } from './latin.ts';
 
-/** After a c or g that has its own sound before an a, o or u only. */
-const HARD: Position = 'hard';
-/** After a qu or gu, which only stands before an e or i. */
-const FRONT: Position = '~front';
 const PLAIN: Position[] = ['start', 'vowel', 'consonant', 'soft'];
 
 export const latinSpanish: ScriptPack = {
@@ -16,13 +12,11 @@ export const latinSpanish: ScriptPack = {
   example: 'ñqu',
   graphemes: ([
     ...letters({ p: 'p', b: 'b', t: 't', d: 'd', f: 'f', s: 's', ch: 't͡ ʃ', j: 'x', m: 'm', n: 'n', l: 'l' }),
-    ...letters({ c: 'k', g: 'ɡ' }, { leaves: HARD }),
-    ...letters({ qu: 'k', gu: 'ɡ' }, { leaves: FRONT }),
+    ...hardAndFront({ k: ['c', 'qu'], g: ['g', 'gu'] }),
     // An r at the start is rolled as well, and a single one elsewhere is short.
     { text: 'r', sounds: 'r' },
     ...softLetters({ n: 'ñ', l: 'll' }).map((one): Grapheme => ({ ...one, notAtEnd: true })),
     ...LATIN_TH.filter(({ text }) => text === 'd'),
-    ...LATIN_NG,
     // No sound of Spanish, but known from "show" and "sushi".
     { text: 'sh', sounds: 'ʃ', penalty: 0.05 },
     { text: 'v', sounds: 'v', penalty: 0.1 },

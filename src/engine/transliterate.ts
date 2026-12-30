@@ -122,9 +122,12 @@ export function createSpeller(pack: ScriptPack): Speller {
   const long = new Set(pack.graphemes.flatMap(({ text, length }) => (length === 'long' && /^(\p{L})\1$/u.exec(text)?.[1]) || []));
   const tripled = long.size > 0 && new RegExp(`([${[...long].join('')}])\\1{2,}`, 'gu');
 
+  const rewrites = pack.rewrites?.map(([pattern, replacement]) => [new RegExp(pattern, 'gu'), replacement] as const) ?? [];
+
   /** The spelling as it is written: with the mark for stress only where there is a choice, the letters for the end of a word, and those of a Korean syllable as one. */
   function finish(text: string, vowels: number): string {
     if (tripled) text = text.replace(tripled, '$1$1');
+    for (const [pattern, replacement] of rewrites) text = text.replace(pattern, replacement);
     let result = (moved ? text.replace(moved, '$2$1') : text).normalize('NFC');
     if (pack.accented) {
       result = vowels < 2 ? text.replaceAll(ACUTE, '')

@@ -34,7 +34,7 @@ export const latinTurkish: ScriptPack = {
     ...LATIN_TH,
     ...LATIN_NG,
     // As in "viski", but "şou" at the end of a diphthong.
-    { text: 'v', sounds: 'w', notAfter: ['vowel'], penalty: 0.1 },
+    { text: 'v', sounds: 'w', notAfter: ['vowel'], strict: true, penalty: 0.1 },
     { text: 'u', sounds: 'w', after: ['vowel'], leaves: 'consonant' },
 
     ...vowel('a', 'a'),

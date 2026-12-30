@@ -30,7 +30,7 @@ export const latinFinnish: ScriptPack = {
     ...LATIN_TH,
     ...LATIN_NG,
     // As in "viski" and "kvartsi", but "u" at the end of a diphthong, as in "auto".
-    { text: 'v', sounds: 'w', notAfter: ['vowel'], penalty: 0.1 },
+    { text: 'v', sounds: 'w', notAfter: ['vowel'], strict: true, penalty: 0.1 },
     { text: 'u', sounds: 'w', after: ['vowel'], leaves: 'consonant' },
     // As in "laiva" and "koira".
     { text: 'i', sounds: 'j', after: ['vowel'], leaves: 'consonant' },

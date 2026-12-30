@@ -77,8 +77,41 @@ it.each([
 ] as const)('Spanish spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-spanish', words)).toBe(expected));
 
 it.each([
-  ['en-us', 'jungle question show', 'giangel questchen sciou'],
+  ['en-us', 'jungle question show', 'gianghel questchen sciou'],
   ['fr-fr', 'qui guerre', 'chi gher'],
   ['hr-hr', 'kuća njegov', 'cucia gnegov'],
   ['it-it', 'chiesa famiglia luglio giugno maggio scuola squadra pizza', 'chiesa famiglia luglio giugno maggio scuola squadra pizza'],
 ] as const)('Italian spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-italian', words)).toBe(expected));
+
+it.each([
+  ['en-us', 'large jungle city letter water people', 'lardsch dschengel sitti letter woter piepel'],
+  // An s between vowels is written twice, as it would be voiced. "ei" and "eu" have sounds of their own.
+  ['en-us', 'missing house nation night', 'missing haus nejschen nait'],
+  ['fr-fr', 'rue bonjour', 'rü bongschur'],
+  ['it-it', 'pizza', 'pitza'],
+] as const)('German spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-german', words)).toBe(expected));
+
+it.each([
+  // A long vowel is written once where its syllable ends with it.
+  ['en-us', 'large city letter nation show people', 'laardzj sittie letter nesjen sjo piepel'],
+  ['de-de', 'ich', 'ich'],
+  ['nl-nl', 'water huis ijs', 'vater huis ijs'],
+] as const)('Dutch spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-dutch', words)).toBe(expected));
+
+it.each([
+  ['en-us', 'large water city house', 'lardj våter sitti haus'],
+  ['de-de', 'schön über', 'sjön yba'],
+] as const)('Swedish spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-swedish', words)).toBe(expected));
+
+it.each([
+  ['en-us', 'house letter jungle show', 'haus letăr giangăl șou'],
+  ['fr-fr', 'qui bonjour', 'chi bonjur'],
+  ['ro-ro', 'iulie martie funcția', 'iulie martie funcția'],
+] as const)('Romanian spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-romanian', words)).toBe(expected));
+
+it.each([
+  // An r is an h at the start in Brazil, where an h is silent.
+  ['en-us', 'house show large jungle', 'raus chou lardj djanguel'],
+  ['fr-fr', 'qui', 'qui'],
+  ['pt-br', 'não quando mãe', 'não quandu mãe'],
+] as const)('Portuguese spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-portuguese', words)).toBe(expected));

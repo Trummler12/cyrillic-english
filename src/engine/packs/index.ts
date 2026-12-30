@@ -54,8 +54,12 @@ import { latinCroatian } from './latin-croatian.ts';
 import latinCroatianRarity from './rarity/latin-croatian.json' with { type: 'json' };
 import { latinCzech } from './latin-czech.ts';
 import latinCzechRarity from './rarity/latin-czech.json' with { type: 'json' };
+import { latinDutch } from './latin-dutch.ts';
+import latinDutchRarity from './rarity/latin-dutch.json' with { type: 'json' };
 import { latinFinnish } from './latin-finnish.ts';
 import latinFinnishRarity from './rarity/latin-finnish.json' with { type: 'json' };
+import { latinGerman } from './latin-german.ts';
+import latinGermanRarity from './rarity/latin-german.json' with { type: 'json' };
 import { latinHungarian } from './latin-hungarian.ts';
 import latinHungarianRarity from './rarity/latin-hungarian.json' with { type: 'json' };
 import { latinIndonesian } from './latin-indonesian.ts';
@@ -64,10 +68,16 @@ import { latinItalian } from './latin-italian.ts';
 import latinItalianRarity from './rarity/latin-italian.json' with { type: 'json' };
 import { latinPolish } from './latin-polish.ts';
 import latinPolishRarity from './rarity/latin-polish.json' with { type: 'json' };
+import { latinPortuguese } from './latin-portuguese.ts';
+import latinPortugueseRarity from './rarity/latin-portuguese.json' with { type: 'json' };
+import { latinRomanian } from './latin-romanian.ts';
+import latinRomanianRarity from './rarity/latin-romanian.json' with { type: 'json' };
 import { latinSlovak } from './latin-slovak.ts';
 import latinSlovakRarity from './rarity/latin-slovak.json' with { type: 'json' };
 import { latinSpanish } from './latin-spanish.ts';
 import latinSpanishRarity from './rarity/latin-spanish.json' with { type: 'json' };
+import { latinSwedish } from './latin-swedish.ts';
+import latinSwedishRarity from './rarity/latin-swedish.json' with { type: 'json' };
 import { latinTurkish } from './latin-turkish.ts';
 import latinTurkishRarity from './rarity/latin-turkish.json' with { type: 'json' };
 import { malayalamStandard } from './malayalam-standard.ts';
@@ -107,13 +117,18 @@ export const PACKS: Record<ScriptVariant, ScriptPack> = {
   'lao-standard': laoStandard,
   'latin-croatian': latinCroatian,
   'latin-czech': latinCzech,
+  'latin-dutch': latinDutch,
   'latin-finnish': latinFinnish,
+  'latin-german': latinGerman,
   'latin-hungarian': latinHungarian,
   'latin-indonesian': latinIndonesian,
   'latin-italian': latinItalian,
   'latin-polish': latinPolish,
+  'latin-portuguese': latinPortuguese,
+  'latin-romanian': latinRomanian,
   'latin-slovak': latinSlovak,
   'latin-spanish': latinSpanish,
+  'latin-swedish': latinSwedish,
   'latin-turkish': latinTurkish,
   'malayalam-standard': malayalamStandard,
   'sinhala-standard': sinhalaStandard,
@@ -133,7 +148,7 @@ function softBeforeE({ graphemes }: ScriptPack): Grapheme[] {
  */
 const GREEK_NAMES: Partial<Record<ScriptVariant, Readonly<Record<string, string>>>> = {
   ...Object.fromEntries((['cyrillic-belarusian', 'cyrillic-kazakh', 'cyrillic-kyrgyz', 'cyrillic-mongolian', 'cyrillic-russian', 'cyrillic-tajik', 'cyrillic-ukrainian'] as const).map((variant) => [variant, { ð: 'd', θ: 'f' }])),
-  ...Object.fromEntries((['cyrillic-bulgarian', 'cyrillic-macedonian', 'cyrillic-serbian', 'kana-hiragana', 'kana-katakana', 'latin-croatian', 'latin-czech', 'latin-finnish', 'latin-hungarian', 'latin-indonesian', 'latin-italian', 'latin-polish', 'latin-slovak', 'latin-turkish'] as const).map((variant) => [variant, { ð: 'd', θ: 't' }])),
+  ...Object.fromEntries((['cyrillic-bulgarian', 'cyrillic-macedonian', 'cyrillic-serbian', 'kana-hiragana', 'kana-katakana', 'latin-croatian', 'latin-czech', 'latin-dutch', 'latin-finnish', 'latin-german', 'latin-hungarian', 'latin-indonesian', 'latin-italian', 'latin-polish', 'latin-portuguese', 'latin-romanian', 'latin-slovak', 'latin-swedish', 'latin-turkish'] as const).map((variant) => [variant, { ð: 'd', θ: 't' }])),
   'armenian-eastern': { ð: 'd' }, 'georgian-mkhedruli': { ð: 'd' }, 'hangul-korean': { ð: 'd', θ: 't' },
 };
 
@@ -201,13 +216,18 @@ export const BONUSES: Record<ScriptVariant, Bonuses> = {
   'lao-standard': values(laoStandardRarity),
   'latin-croatian': values(latinCroatianRarity),
   'latin-czech': values(latinCzechRarity),
+  'latin-dutch': values(latinDutchRarity),
   'latin-finnish': values(latinFinnishRarity),
+  'latin-german': values(latinGermanRarity),
   'latin-hungarian': values(latinHungarianRarity),
   'latin-indonesian': values(latinIndonesianRarity),
   'latin-italian': values(latinItalianRarity),
   'latin-polish': values(latinPolishRarity),
+  'latin-portuguese': values(latinPortugueseRarity),
+  'latin-romanian': values(latinRomanianRarity),
   'latin-slovak': values(latinSlovakRarity),
   'latin-spanish': values(latinSpanishRarity),
+  'latin-swedish': values(latinSwedishRarity),
   'latin-turkish': values(latinTurkishRarity),
   'malayalam-standard': values(malayalamStandardRarity),
   'sinhala-standard': values(sinhalaStandardRarity),

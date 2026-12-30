@@ -1,10 +1,6 @@
 import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
-import { LATIN_NG, LATIN_TH, letters, softBeforeI, softLetters, softWith, zAs } from './latin.ts';
+import { FRONT, HARD, hardAndFront, LATIN_TH, letters, softBeforeI, softLetters, softWith, zAs } from './latin.ts';
 
-/** After a c or g with its hard sound, which it has before anything but an e or i. */
-const HARD: Position = 'hard';
-/** After a ch or gh, which only stands before an e or i. */
-const FRONT: Position = '~front';
 const PLAIN: Position[] = ['start', 'vowel', 'consonant', 'soft'];
 const BACK_VOWELS = { a: 'a', o: 'ɔ', u: 'u' };
 
@@ -26,8 +22,7 @@ export const latinItalian: ScriptPack = {
     // Between vowels, an s is mostly read like this.
     { text: 's', sounds: 'z', penalty: 0.05 },
     { text: 'z', sounds: 'd͡ z' },
-    ...letters({ c: 'k', g: 'ɡ' }, { leaves: HARD }),
-    ...letters({ ch: 'k', gh: 'ɡ' }, { leaves: FRONT }),
+    ...hardAndFront({ k: ['c', 'ch'], g: ['g', 'gh'] }),
     { text: 'qu', sounds: 'k w', leaves: 'consonant' },
     // As in "scuola".
     { text: 'scuo', sounds: 's k w ɔ', unusual: -1 },
@@ -42,7 +37,6 @@ export const latinItalian: ScriptPack = {
     ...softLetters({ n: 'gn' }).map((one): Grapheme => ({ ...one, notAtEnd: true })), ...softBeforeI({ n: 'gn', l: 'gl' }), ...softLetters({ l: 'gli' }),
     ...Object.entries({ ...BACK_VOWELS, e: 'ɛ' }).flatMap(([vowel, sound]) => softWith('l', `gli${vowel}`, sound)),
     ...LATIN_TH,
-    ...LATIN_NG,
     // Silent in Italian, but known from other languages.
     ...letters({ h: 'h' }, { penalty: 0.05 }), ...letters({ h: 'x' }, { penalty: 0.15 }),
     // As in "uomo" and "guerra".

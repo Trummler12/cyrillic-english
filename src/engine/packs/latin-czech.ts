@@ -25,7 +25,7 @@ export const czechoslovak: readonly Grapheme[] = [
   ...LATIN_TH.map((one) => ({ ...one, leaves: DENTAL })),
   ...LATIN_NG,
   // As in "viski", but "au" and "ou" are diphthongs.
-  { text: 'v', sounds: 'w', notAfter: ['vowel'], penalty: 0.1, leaves: LABIAL },
+  { text: 'v', sounds: 'w', notAfter: ['vowel'], strict: true, penalty: 0.1, leaves: LABIAL },
   { text: 'u', sounds: 'w', after: ['vowel'], leaves: 'consonant' },
 
   ...vowel('a', 'á', 'a'), ...vowel('e', 'é', 'ɛ'), ...vowel('o', 'ó', 'ɔ'), ...vowel('u', 'ú', 'u', { full: true }),

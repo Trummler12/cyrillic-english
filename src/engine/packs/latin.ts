@@ -1,4 +1,4 @@
-import type { Grapheme } from '../script-pack.ts';
+import type { Grapheme, Position } from '../script-pack.ts';
 
 /** Letters by their sounds. */
 export const letters = (pairs: Readonly<Record<string, string>>, rules: Omit<Grapheme, 'text' | 'sounds'> = {}): Grapheme[] =>
@@ -11,6 +11,17 @@ export const LATIN_NG: readonly Grapheme[] = [
   ...letters({ nk: 'ŋ k', ng: 'ŋ ɡ' }, { penalty: 0.05 }),
   { text: 'ng', sounds: 'ŋ', penalty: 0.15 },
 ];
+/** After a c or g with its hard sound, which it has before anything but an e or i: "casa". */
+export const HARD: Position = 'hard';
+/** After letters for a k or g that only stand before an e or i: "chiesa", "guerra". */
+export const FRONT: Position = '~front';
+/** The consonants k and g, and an n before them, with the letters before an e or i and those before anything else. */
+export const hardAndFront = ({ k, g }: Readonly<Record<'k' | 'g', readonly [plain: string, front: string]>>): Grapheme[] => ([HARD, FRONT] as const).flatMap((leaves, i) => [
+  ...letters({ [k[i]!]: 'k', [g[i]!]: 'ɡ' }, { leaves }),
+  ...letters({ [`n${k[i]!}`]: 'ŋ k', [`n${g[i]!}`]: 'ŋ ɡ' }, { leaves, penalty: 0.05 }),
+  { text: `n${g[i]!}`, sounds: 'ŋ', leaves, penalty: 0.15 },
+]);
+
 /** How soft consonants sound: by themselves or before an i, and before any other vowel. */
 const SOFT = { t: ['c', 't ʝ', 't ʲ'], d: ['ɟ', 'd ʝ', 'd ʲ'], n: ['ɲ', 'n ʝ', 'n ʲ'], l: ['ʎ', 'l ʝ', 'l ʲ'] } as const;
 export type Soft = keyof typeof SOFT;
@@ -29,3 +40,11 @@ export const glideBefore = (text: string, sound: string, vowels: readonly Graphe
 
 /** Names from Spain have the z of Latin America: "Saragosa". */
 export const zAs = (text: string): Grapheme[] => [{ text, sounds: 'θ', penalty: 0.15 }];
+
+/** Left by a short vowel for `rewrites`, which take it away again. It is never shown. */
+export const SHORT = '\u0306';
+/** Left by an s after a vowel, which has to be written twice before another one, as it would be voiced there. */
+export const SHARP = '\u0307';
+/** Letters for short vowels, where the consonant after them tells how long they are. */
+export const shortVowels = (pairs: Readonly<Record<string, string>>): Grapheme[] =>
+  Object.entries(pairs).map(([text, sounds]) => ({ text: text + SHORT, sounds, length: 'short', full: true }));

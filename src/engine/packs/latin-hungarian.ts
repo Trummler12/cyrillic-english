@@ -32,7 +32,7 @@ export const latinHungarian: ScriptPack = {
     ...LATIN_TH,
     ...LATIN_NG,
     // As in "viszki", but "u" at the end of a diphthong, as in "autó".
-    { text: 'v', sounds: 'w', notAfter: ['vowel'], penalty: 0.1 },
+    { text: 'v', sounds: 'w', notAfter: ['vowel'], strict: true, penalty: 0.1 },
     { text: 'u', sounds: 'w', after: ['vowel'], leaves: 'consonant' },
 
     // The a sounds darker, but stands for any short one, as in "taxi" and "Itália".

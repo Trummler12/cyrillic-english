@@ -134,7 +134,11 @@ For whoever knows one spelling and wants to read another: "large" as "lardsch" i
   - [x] Slovak
   - [x] Spanish
   - [x] Turkish
-  - [ ] Dutch, German, Portuguese, Romanian, Swedish
+  - [x] Dutch
+  - [x] German
+  - [x] Portuguese
+  - [x] Romanian
+  - [x] Swedish
   - [ ] French
   - [ ] others, such as Catalan, Danish and Norwegian
 
