@@ -16,7 +16,7 @@ The type check and `tests/unit/catalog-complete.test.ts` name whatever is missin
 2. **Data:** let `scripts/dict/<language>.ts` provide the words and their pronunciations, and list it in `scripts/build-dict.ts`. `npm run build:dict -- <language>` writes `public/dict/<dialect>.tsv`, and `npm run build:sample -- <language>` then `public/sample/<dialect>.tsv`; see [Pronunciation data](pronunciation-data.md). Check the licences. For a language of the English Wiktionary, a recipe for `scripts/dict/from-wiktionary.ts` is enough; the report of the build names what is missing or unclear.
 3. **Rules:** describe the letters, abbreviations and readings in `src/lang/<language>/` and list them in `src/lang/rules.ts`. If words are read the same wherever they stand, `commonRules` does it. `src/lang/detect.ts` needs its function words and its alphabet, if it lacks them.
 4. **Sounds:** add sounds that no language had before to `src/engine/phonemes.ts` and `sounds.ts`. That alone leaves all letter values as they are, while a change to `phonetics.ts` makes those of every pair out of date. A language with only one e and one o belongs in `ONE_MID` in `src/engine/packs/index.ts`, and one whose weak vowels are written with letters of other vowels in `WEAK` in `scripts/dict/written.ts`.
-5. **Names, rare letters and tests** as above, and words for `src/lang/examples.ts`.
+5. **Names, rare letters and tests** as above, and words for `src/lang/examples.ts` and an article for `src/shared/example-pages.ts`.
 
 ## Changing letters or sounds
 

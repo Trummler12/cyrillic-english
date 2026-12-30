@@ -1019,6 +1019,7 @@ test('the introduction respells its example in the script that is picked', async
   await expect(page.locator('cyren-w')).toHaveCount(await words.count());
   // Looking at the page alone chooses nothing.
   expect(await page.evaluate(() => chrome.storage.sync.get())).toEqual({});
+  await expect(page.locator('#try')).toHaveAttribute('href', 'https://en.wikipedia.org/wiki/Tree');
 
   await page.locator('input[value="greek"]').check();
   await expect(words.first()).toHaveAttribute('data-script', 'greek');
