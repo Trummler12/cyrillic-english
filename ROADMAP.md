@@ -141,8 +141,10 @@ For whoever knows one spelling and wants to read another: "large" as "lardsch" i
   - [x] Swedish
   - [x] French
 
-## Version 1.2.0 Release
+## Version 1.2 Release
 
+- [x] 1.2.0: Latin, search and copying
+- [x] 1.2.1: copying no longer shows the original for a moment
 - [ ] Submitted to Firefox Add-ons and the Chrome Web Store
 
 ## More Latin
