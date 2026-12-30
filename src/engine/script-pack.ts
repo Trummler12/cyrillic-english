@@ -80,6 +80,8 @@ export interface ScriptPack {
    * along with its rival: with щ alone, it would replace every ш.
    */
   favoured?: string;
+  /** Whether a word may get longer by that, as in Greek, where a γι tells a j that ι alone hides: "φιγι" for "fille". */
+  lengthens?: boolean;
   /** Shown for the script's colour, where its first letters would not do. */
   example?: string;
   /** Letters that look different at the end of a word. */

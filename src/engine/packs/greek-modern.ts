@@ -84,6 +84,7 @@ const graphemes: Grapheme[] = [
 
 export const greekModern: ScriptPack = {
   lang: 'el-Grek',
+  lengthens: true,
   follows: ALL_LETTERS.filter((letter) => !letter.startsWith('u')),
   doubled: 'none',
   graphemes,

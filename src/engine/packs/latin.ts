@@ -45,6 +45,13 @@ export const zAs = (text: string): Grapheme[] => [{ text, sounds: 'θ', penalty:
 export const SHORT = '\u0306';
 /** Left by an s after a vowel, which has to be written twice before another one, as it would be voiced there. */
 export const SHARP = '\u0307';
-/** Letters for short vowels, where the consonant after them tells how long they are. */
+/** Letters for short vowels, where the consonant after them tells how long they are. One without a stress leaves it as it is: "bikejm". */
 export const shortVowels = (pairs: Readonly<Record<string, string>>): Grapheme[] =>
-  Object.entries(pairs).map(([text, sounds]) => ({ text: text + SHORT, sounds, length: 'short', full: true }));
+  Object.entries(pairs).flatMap(([text, sounds]): Grapheme[] => [
+    { text: text + SHORT, sounds, length: 'short', full: true }, { text, sounds, length: 'short', full: true, unstressed: true },
+  ]);
+
+/** A letter for a weak vowel. With a stress, as in "other", it would only be the last choice. */
+export const weak = (text: string, rules: Omit<Grapheme, 'text' | 'sounds'> = {}): Grapheme[] => [
+  { text, sounds: 'ə', ...rules, unstressed: true }, { text, sounds: 'ə', ...rules, penalty: 0.2 },
+];

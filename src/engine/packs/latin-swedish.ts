@@ -1,5 +1,5 @@
 import type { Grapheme, ScriptPack } from '../script-pack.ts';
-import { LATIN_NG, LATIN_TH, letters, SHORT, shortVowels, softBeforeI, softLetters, zAs } from './latin.ts';
+import { LATIN_NG, LATIN_TH, letters, SHORT, shortVowels, softBeforeI, softLetters, weak, zAs } from './latin.ts';
 
 const SOFT = { n: 'nj', l: 'lj', t: 'tj', d: 'dj' };
 
@@ -34,7 +34,7 @@ export const latinSwedish: ScriptPack = {
 
     ...shortVowels({ a: 'a', e: 'ɛ', ä: 'æ', i: 'i', å: 'ɔ', o: 'ʊ', u: 'ɵ', y: 'y', ö: 'œ' }),
     ...letters({ a: 'ɑ', e: 'e', ä: 'ɛ', i: 'i', å: 'o', o: 'u', u: 'ʉ', y: 'y', ö: 'ø' }, { length: 'long', full: true }),
-    { text: 'e', sounds: 'ə' },
+    ...weak('e'),
     { text: 'ö', sounds: 'ɜ', penalty: 0.1 },
     ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'y', sounds, penalty: 0.15 })),
   ],

@@ -84,7 +84,7 @@ it.each([
 ] as const)('Italian spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-italian', words)).toBe(expected));
 
 it.each([
-  ['en-us', 'large jungle city letter water people', 'lardsch dschengel sitti letter woter piepel'],
+  ['en-us', 'large jungle city letter water people', 'lardsch dschangel sitti letter woter piepel'],
   // An s between vowels is written twice, as it would be voiced. "ei" and "eu" have sounds of their own.
   ['en-us', 'missing house nation night', 'missing haus nejschen nait'],
   ['fr-fr', 'rue bonjour', 'rü bongschur'],

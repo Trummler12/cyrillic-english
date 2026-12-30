@@ -1,5 +1,5 @@
 import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
-import { LATIN_NG, LATIN_TH, letters, SHORT, shortVowels, softBeforeI, softLetters, zAs } from './latin.ts';
+import { LATIN_NG, LATIN_TH, letters, SHORT, shortVowels, softBeforeI, softLetters, weak, zAs } from './latin.ts';
 
 const SOFT = { n: 'nj', l: 'lj', t: 'tj', d: 'dj' };
 /** After ie, a j stays one: "fiej". */
@@ -35,7 +35,7 @@ export const latinDutch: ScriptPack = {
     { text: 'ie', sounds: 'i', length: 'long', full: true, leaves: AFTER_IE }, { text: 'ie', sounds: 'i', length: 'short', full: true, penalty: 0.05, leaves: AFTER_IE },
     // The diphthongs of English and Dutch: "nation" as "neesjen", "show" as "sjoo".
     ...letters({ ee: 'e j', oo: 'o w', ij: 'ɛ j', ui: 'œ j' }, { strict: true }),
-    { text: 'e', sounds: 'ə' },
+    ...weak('e'),
     // As in "freule", the closest to the vowel of "bird".
     { text: 'eu', sounds: 'ɜ', penalty: 0.15 },
     ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'i', sounds, penalty: 0.15 })),

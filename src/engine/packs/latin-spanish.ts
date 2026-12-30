@@ -1,5 +1,5 @@
 import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
-import { FRONT, HARD, hardAndFront, LATIN_TH, letters, softLetters } from './latin.ts';
+import { FRONT, HARD, hardAndFront, letters, softLetters } from './latin.ts';
 
 const PLAIN: Position[] = ['start', 'vowel', 'consonant', 'soft'];
 
@@ -16,7 +16,8 @@ export const latinSpanish: ScriptPack = {
     // An r at the start is rolled as well, and a single one elsewhere is short.
     { text: 'r', sounds: 'r' },
     ...softLetters({ n: 'ñ', l: 'll' }).map((one): Grapheme => ({ ...one, notAtEnd: true })),
-    ...LATIN_TH.filter(({ text }) => text === 'd'),
+    // As in "nada".
+    { text: 'd', sounds: 'ð' },
     // No sound of Spanish, but known from "show" and "sushi".
     { text: 'sh', sounds: 'ʃ', penalty: 0.05 },
     { text: 'v', sounds: 'v', penalty: 0.1 },

@@ -1,9 +1,9 @@
 import type { ScriptPack } from '../script-pack.ts';
-import { glideBefore, LATIN_TH, letters, softBeforeI, softLetters, zAs } from './latin.ts';
+import { glideBefore, LATIN_TH, letters, softBeforeI, softLetters, weak, zAs } from './latin.ts';
 
 /** The e stands for a schwa as well. */
 const VOWELS = letters({ a: 'a', e: 'ɛ', i: 'i', o: 'ɔ', u: 'u' });
-const SCHWA = letters({ e: 'ə' });
+const SCHWA = weak('e');
 const SOFT = { n: 'ny', l: 'ly', t: 'ty', d: 'dy' };
 
 export const latinIndonesian: ScriptPack = {

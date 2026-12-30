@@ -1,5 +1,5 @@
 import type { Grapheme, ScriptPack } from '../script-pack.ts';
-import { glideBefore, LATIN_NG, LATIN_TH, letters, softBeforeI, softLetters, zAs } from './latin.ts';
+import { glideBefore, LATIN_NG, LATIN_TH, letters, softBeforeI, softLetters, weak, zAs } from './latin.ts';
 
 /** A long vowel is written twice. */
 const VOWELS = Object.entries({ a: 'ɑ', e: 'e̞', i: 'i', o: 'o̞', u: 'u', y: 'y', ä: 'æ', ö: 'ø' }).flatMap(([text, sounds]): Grapheme[] => [
@@ -7,7 +7,7 @@ const VOWELS = Object.entries({ a: 'ɑ', e: 'e̞', i: 'i', o: 'o̞', u: 'u', y: 
 ]);
 /** As in "letör" and "böörd", the way Finnish books spell out English words. */
 const SCHWA: Grapheme[] = [
-  { text: 'ö', sounds: 'ə', penalty: 0.1 },
+  ...weak('ö', { penalty: 0.1 }),
   { text: 'ö', sounds: 'ɜ', length: 'short', penalty: 0.1 }, { text: 'öö', sounds: 'ɜ', length: 'long', penalty: 0.1 },
 ];
 const SOFT = { n: 'nj', l: 'lj', t: 'tj', d: 'dj' };

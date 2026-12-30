@@ -16,7 +16,7 @@ export type Worth = Readonly<Record<string, number>>;
  * Prepares the search for the spelling that sounds closest, after taking off what its letters are worth.
  * It holds the slow part and depends on no setting, so it can be kept when they change.
  */
-export type Speller = ((worth?: Worth) => Transliterator) & Partial<Pick<ScriptPack, 'lang'>>;
+export type Speller = ((worth?: Worth) => Transliterator) & Partial<Pick<ScriptPack, 'lang' | 'lengthens'>>;
 
 // Prefers one letter over two that sound the same.
 const LETTER_COST = 1e-6;
@@ -138,7 +138,7 @@ export function createSpeller(pack: ScriptPack): Speller {
     return last ? result.slice(0, -1) + last : result;
   }
 
-  const speller = (worth: Worth = {}): Transliterator => {
+  const speller: Speller = (worth = {}) => {
     // Of the letters that can come next for a run of sounds, only the best of each kind can be part of the best spelling.
     const stepsFor = cached((key, position: Position, run: readonly Segment[], last: boolean): Step[] => {
       const steps = new Map<string, Step>();
@@ -180,7 +180,7 @@ export function createSpeller(pack: ScriptPack): Speller {
       return { text: finish(done.text, done.vowels), match: 1 - Math.sqrt(done.cost / segments.length) };
     };
   };
-  return Object.assign(speller, { lang: pack.lang });
+  return Object.assign(speller, { lang: pack.lang, lengthens: pack.lengthens });
 }
 
 /** Letters for these stand for nothing else: a "ть" is no t, however rare its ь. */

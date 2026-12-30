@@ -1,5 +1,5 @@
 import type { Grapheme, Position, ScriptPack } from '../script-pack.ts';
-import { letters, LATIN_NG, LATIN_TH, SHARP, SHORT, shortVowels, softBeforeI, softLetters, zAs } from './latin.ts';
+import { LATIN_NG, LATIN_TH, letters, SHARP, SHORT, shortVowels, softBeforeI, softLetters, weak, zAs } from './latin.ts';
 
 /** After an e or i, a j stays one: "ei" would be read like "ai". */
 const AFTER_E: Position = '~after-e';
@@ -40,7 +40,7 @@ export const latinGerman: ScriptPack = {
     ...letters({ a: 'a', ä: 'ɛ', o: 'o', u: 'u', ü: 'y', ö: 'ø' }, { length: 'long', full: true }),
     { text: 'ie', sounds: 'i', length: 'long', full: true, leaves: AFTER_E },
     { text: 'e', sounds: 'e', length: 'long', leaves: AFTER_E },
-    { text: 'e', sounds: 'ə', leaves: AFTER_E },
+    ...weak('e', { leaves: AFTER_E }),
     // As in "Börger", as many say "burger".
     { text: 'ö', sounds: 'ɜ', penalty: 0.1 },
     ...['ɨ', 'ɯ'].map((sounds): Grapheme => ({ text: 'i', sounds, penalty: 0.15, leaves: AFTER_E })),
