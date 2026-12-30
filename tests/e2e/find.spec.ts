@@ -131,9 +131,10 @@ test('what is dragged shows the original while someone searches', async ({ page 
 });
 
 test('words do not break, and a double click selects the original, while someone searches', async ({ page }) => {
-  await search(page);
+  await expect(page.locator('#en cyren-w').first()).toBeAttached();
   // Kana can break between any two, and also after the original.
   await page.locator('#en cyren-w').evaluateAll((all) => all.forEach((w) => Object.assign((w as HTMLElement).dataset, { script: 'kana', cyren: 'らーじ' })));
+  await search(page);
   for (let width = 90; width <= 200; width += 10) {
     await page.locator('#en').evaluate((p, w) => { (p as HTMLElement).style.width = `${w}px`; }, width);
     expect(await page.locator('#en cyren-w').evaluateAll((all) => all.filter((w) => new Set([...w.getClientRects()].map(({ top }) => top)).size > 1).length)).toBe(0);
