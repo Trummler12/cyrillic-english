@@ -206,10 +206,15 @@ export default defineContentScript({
       if (message?.type === 'frame-bubble') tooltip?.hide();
       if (!IN_FRAME && message?.type === 'address') sendResponse(location.href);
       if (message?.type === 'selection') {
-        const text = respeller?.selectedText() || message.text;
-        // Firefox only lets the background do it, as the click on the menu counts there.
-        if (!import.meta.env.FIREFOX) void copyText(document, text);
-        sendResponse(text);
+        const answer = (): void => {
+          // What the browser hands over has no line breaks.
+          const text = (respeller ? respeller.selectedText() : getSelection()?.toString()) || message.text;
+          // Firefox only lets the background do it, as the click on the menu counts there.
+          if (!import.meta.env.FIREFOX) void copyText(document, text);
+          sendResponse(text);
+        };
+        void Promise.resolve(respeller?.respellSelected()).then(answer, answer);
+        return true;
       }
     });
     ctx.onInvalidated(() => void clear());

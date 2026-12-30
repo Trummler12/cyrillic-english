@@ -307,6 +307,21 @@ export class Renderer {
     }, 0);
   }
 
+  /** The element of the page that holds all that is selected. */
+  aroundSelection(): Element | null {
+    const ends = endsOf(this.#doc, this.#shadows);
+    const range = ends && selectedIn(this.#doc, ends);
+    if (!range) return null;
+    const node = range.commonAncestorContainer;
+    const element = node instanceof Element ? node : (node.parentElement ?? this.#doc.documentElement);
+    return element.closest('cyren-t')?.parentElement ?? element;
+  }
+
+  isSelected(node: Node): boolean {
+    const ends = endsOf(this.#doc, this.#shadows);
+    return Boolean(ends && selectedIn(node.getRootNode() as Tree, ends)?.intersectsNode(node));
+  }
+
   /** The selected text as it is shown. A word of which only a part is selected counts as a whole. */
   selectedText(): string {
     const ends = endsOf(this.#doc, this.#shadows);

@@ -52,7 +52,13 @@ const COPY = 'copy-respelled';
 /** Anew each time the browser starts, as its language may be another one by then. */
 async function createMenu(): Promise<void> {
   await browser.contextMenus.removeAll();
-  browser.contextMenus.create({ id: COPY, contexts: ['selection'], title: browser.i18n.getMessage('copyRespelled') });
+  browser.contextMenus.create({
+    id: COPY,
+    contexts: ['selection'],
+    // Nothing is respelled on pages of the browser, in its stores and in PDF files.
+    documentUrlPatterns: ['http://*/*', 'https://*/*'],
+    title: browser.i18n.getMessage('copyRespelled'),
+  });
   await showState();
 }
 

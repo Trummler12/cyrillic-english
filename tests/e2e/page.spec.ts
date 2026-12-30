@@ -308,3 +308,21 @@ test('text that is selected backwards stays so when it is read', async ({ page }
   });
   expect(backwards).toBe(true);
 });
+
+test('selected text far from the view is respelled before it is read', async ({ page }) => {
+  const [before, text, untouched, kept] = await page.evaluate(async () => {
+    const line = '<p>The large model can speak good English, and most people like it.</p>';
+    document.body.insertAdjacentHTML('beforeend', `<div id="long">${line.repeat(400)}</div><div id="after">${line}</div>`);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    getSelection()!.selectAllChildren(document.querySelector('#long')!);
+    const selected = getSelection()!.toString();
+    const before = window.respeller.selectedText();
+    await window.respeller.respellSelected();
+    return [before, window.respeller.selectedText(), document.querySelectorAll('#after cyren-w').length, getSelection()!.toString() === selected];
+  });
+  expect(before).toContain('large');
+  expect(text).not.toContain('large');
+  expect(text!.match(/лардж/g)).toHaveLength(400);
+  expect(untouched).toBe(0);
+  expect(kept).toBe(true);
+});

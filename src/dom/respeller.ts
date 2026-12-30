@@ -179,6 +179,16 @@ export class Respeller {
     return this.#run();
   }
 
+  /** Respells what is selected but still waits far from the view, so that a copy is not half in one spelling and half in the other. */
+  async respellSelected(): Promise<void> {
+    const around = this.#renderer.aroundSelection();
+    if (!around || this.#editable()) return;
+    const blocks = this.#collect([around]).filter(({ pieces }) => pieces.some(({ node }) => this.#renderer.isSelected(node)));
+    for (const batch of batches(blocks)) {
+      if (this.#stopped || !(await this.#respell(batch))) return;
+    }
+  }
+
   /** The selected text as it is shown, with the respelled words. */
   selectedText(): string {
     return this.#renderer.selectedText();
