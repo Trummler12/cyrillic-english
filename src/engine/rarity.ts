@@ -64,12 +64,12 @@ function stepsDown(strength: number): number[] {
  * would only get longer: a rare letter can take the place of others, but next to those that say the same it is a mistake,
  * as in "майа" for "мая" or "тья" for "тя". The last step favours nothing.
  */
-function firstAbove(steps: readonly Transliterator[], minMatch: number, ipa: string): Transliteration | null {
+function firstAbove(steps: readonly Transliterator[], { lengthens }: Speller, minMatch: number, ipa: string): Transliteration | null {
   const closest = steps.at(-1)!(ipa);
   if (!closest) return null;
   for (const step of steps.slice(0, -1)) {
     const result = step(ipa)!;
-    if (result.match >= minMatch / 100 && result.text.length <= closest.text.length) return result;
+    if (result.match >= minMatch / 100 && (lengthens || result.text.length <= closest.text.length)) return result;
   }
   return closest;
 }
@@ -77,7 +77,7 @@ function firstAbove(steps: readonly Transliterator[], minMatch: number, ipa: str
 export function createRareTransliterator(speller: Speller, { bonuses, strength, minMatch }: Rarity): Transliterator {
   // Without anything to favour, all steps would give the same spelling.
   const steps = (Object.keys(bonuses).length > 0 ? stepsDown(strength) : [0]).map((step) => (step === 0 ? closestOf(speller) : speller(worthOf(bonuses, step))));
-  return cached((ipa) => firstAbove(steps, minMatch, ipa));
+  return cached((ipa) => firstAbove(steps, speller, minMatch, ipa));
 }
 
 export interface Example {
@@ -98,7 +98,7 @@ export function rareExamples(
   const steps = stepsDown(strength).map((step) => (step === 0 ? closestOf(speller) : cached(speller(worthOf(bonuses, step)))));
   const examples = new Map<number, Example>();
   for (const { word, ipa } of words) {
-    const results = steps.map((_, i) => firstAbove(steps.slice(i), minMatch, ipa));
+    const results = steps.map((_, i) => firstAbove(steps.slice(i), speller, minMatch, ipa));
     const [now, closest] = [results[0], results.at(-1)];
     if (!now || !closest || now.match < minMatch / 100 || now.text === closest.text) continue;
     const age = results.findIndex((result) => result!.text !== now.text);
