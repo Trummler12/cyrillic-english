@@ -1,3 +1,5 @@
+import { BLANK_WIDTH, createBlankFont } from './blank-font.ts';
+
 /** How many words are prepared at once: few at first, so that the page reacts soon, and then more, as the browser lays out all of the page after each part. */
 const PART = { first: 400, most: 1600 };
 
@@ -62,12 +64,16 @@ interface Fit {
 interface Prepared {
   word: HTMLElement;
   original: HTMLElement;
-  back: HTMLElement;
+  /** Takes the real width once it is known. */
+  setWidth: (width: number) => void;
   fit: Fit;
 }
 
 /**
- * Lets the search of Chrome find both spellings of a word and mark it where it stands.
+ * Lets the search of the browser mark respelled words where they stand, and find both spellings.
+ *
+ * Firefox finds both by itself. But it marks the original at its own size, which is none, so there
+ * the original gets its size back, in a font without shapes. The word is painted upon it.
  *
  * Chrome does not search pseudo-elements, and marks the original at its own size, which is none.
  * So both spellings stand once more in the place of the word, without colour and without taking
@@ -91,22 +97,25 @@ export class Finder {
   #prepared: Prepared[] = [];
   #sheet: CSSStyleSheet | undefined;
   #pen: CanvasRenderingContext2D | null | undefined;
+  /** Whether the marks are those of Firefox. */
+  #blank = false;
 
   /** `words` gives all respelled words of the page. */
   constructor(doc: Document, words: () => Iterable<HTMLElement>, quietly: (change: () => void) => void, signal: AbortSignal) {
     this.#doc = doc;
     this.#quietly = quietly;
     this.#signal = signal;
-    if (!doc.defaultView?.CSS.supports('selector(::search-text)')) return;
-    doc.defaultView.addEventListener('keydown', (e) => {
+    const view = doc.defaultView;
+    if (!view) return;
+    this.#blank = view.CSS.supports('selector(::-moz-range-thumb)');
+    if (!this.#blank && !view.CSS.supports('selector(::search-text)')) return;
+    view.addEventListener('keydown', (e) => {
       if (this.#searching || !isSearchKey(e)) return;
       this.#searching = true;
-      const marks = this.#createSheet(MARKS_CSS);
-      doc.adoptedStyleSheets.push(marks);
-      signal.addEventListener('abort', () => { doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((sheet) => sheet !== marks); });
+      this.#blank ? this.#addFont(view) : this.#addMarks();
       for (const word of words()) this.#waiting.add(word);
       this.#work();
-      doc.addEventListener('dblclick', (e) => this.#selectWord(e), { capture: true, signal });
+      if (!this.#blank) doc.addEventListener('dblclick', (e) => this.#selectWord(e), { capture: true, signal });
     }, { capture: true, signal });
   }
 
@@ -129,16 +138,17 @@ export class Finder {
     for (const word of this.#waiting) {
       if (part.length === this.#size) break;
       this.#waiting.delete(word);
-      if (word.isConnected) part.push(word);
+      // Firefox would put the original beside the word on right-to-left pages.
+      if (word.isConnected && !(this.#blank && word.matches(':dir(rtl)'))) part.push(word);
     }
     // First all sizes and then all changes, or else the browser would lay out the page for every word.
     const last = this.#prepared.map(({ word, original, fit }) => widthOf(original, word) / fit.em);
     const fits = part.map((word) => this.#measure(word));
-    this.#prepared.forEach(({ back, fit }, i) => {
+    this.#prepared.forEach(({ setWidth, fit }, i) => {
       // None if the page hides it at the moment.
-      if (last[i] && Math.abs(last[i] - fit.width) > 0.0005) back.style.setProperty('--width', last[i].toFixed(4));
+      if (last[i] && Math.abs(last[i] - fit.width) > 0.0005) setWidth(last[i]);
     });
-    this.#quietly(() => { this.#prepared = part.map((word, i) => this.#prepare(word, fits[i]!)); });
+    this.#quietly(() => { this.#prepared = part.map((word, i) => (this.#blank ? this.#fill(word, fits[i]!) : this.#prepare(word, fits[i]!))); });
     this.#size = this.#waiting.size > 0 ? Math.min(PART.most, this.#size * 2) : PART.first;
     if (this.#waiting.size > 0 || part.length > 0) setTimeout(() => this.#work(), 0);
   }
@@ -157,12 +167,37 @@ export class Finder {
     // The page may hide the word at the moment.
     const width = widthOf(word) || lengthOf(word.dataset.cyren!, parseFloat(letterSpacing) || 0);
     const original = word.textContent;
+    // A little less, as Firefox rounds each gap. A button that is just as wide as its text would otherwise get a second line.
+    if (this.#blank) return { gap: (width / [...original].length - 0.02) / em - BLANK_WIDTH, width: width / em, em };
     const own = lengthOf(original);
     // Signs that combine into one letter count once.
     const gaps = Math.round((lengthOf(original, 100) - own) / 100) || 1;
     return { gap: (width - own) / gaps / em, width: width / em, em };
   }
 
+  #addFont(view: Window & typeof globalThis): void {
+    const font = createBlankFont(view);
+    this.#doc.fonts.add(font);
+    this.#signal.addEventListener('abort', () => this.#doc.fonts.delete(font));
+  }
+
+  #addMarks(): void {
+    const doc = this.#doc;
+    const marks = this.#createSheet(MARKS_CSS);
+    doc.adoptedStyleSheets.push(marks);
+    this.#signal.addEventListener('abort', () => { doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((sheet) => sheet !== marks); });
+  }
+
+  /** For Firefox, by page.css alone. */
+  #fill(word: HTMLElement, fit: Fit): Prepared {
+    const setWidth = (width: number): void => word.style.setProperty('--cyren-width', width.toFixed(4));
+    word.style.setProperty('--cyren-gap', fit.gap.toFixed(4));
+    setWidth(fit.width);
+    word.dataset.findable = 'blank';
+    return { word, original: word.firstElementChild as HTMLElement, setWidth, fit };
+  }
+
+  /** For Chrome. */
   #prepare(word: HTMLElement, fit: Fit): Prepared {
     const source = word.firstElementChild as HTMLElement;
     const root = source.attachShadow({ mode: 'closed' });
@@ -171,12 +206,13 @@ export class Finder {
     const original = this.#span('original', this.#doc.createElement('slot'));
     original.style.setProperty('--gap', fit.gap.toFixed(4));
     const back = this.#span('back');
-    back.style.setProperty('--width', fit.width.toFixed(4));
+    const setWidth = (width: number): void => back.style.setProperty('--width', width.toFixed(4));
+    setWidth(fit.width);
     const annotation = this.#span('annotation', this.#span('respelling', word.dataset.cyren!), this.#span('back'));
     annotation.setAttribute('aria-hidden', 'true');
     root.append(original, back, annotation);
     word.dataset.findable = '';
-    return { word, original, back, fit };
+    return { word, original, setWidth, fit };
   }
 
   #span(name: string, ...content: (string | Node)[]): HTMLElement {

@@ -30,29 +30,38 @@ html:not([data-cyren-native]) cyren-o {
   word-spacing: 0 !important;
 }
 
-/* Words that are prepared for the search of the browser, see finder.ts. */
-html:not([data-cyren-native]) cyren-w[data-findable] {
+/* Words that are prepared for the search of the browser, see finder.ts. Here for Firefox: as wide as the word, which goes back over it. */
+html:not([data-cyren-native]) cyren-w[data-findable='blank'] cyren-o {
+  margin-right: calc(var(--cyren-width) * -1em) !important;
+  font: normal 1em cyren-blank !important;
+  line-height: 0 !important;
+  letter-spacing: calc(var(--cyren-gap) * 1em) !important;
+  white-space: nowrap;
+}
+
+/* And for Chrome. */
+html:not([data-cyren-native]) cyren-w[data-findable=''] {
   --cyren-em: 1em;
 }
 
 /* Chrome would put what is searched far beside the word, so there is nothing to see of it here. */
-html:not([data-cyren-native]) cyren-w[data-findable]:dir(rtl) {
+html:not([data-cyren-native]) cyren-w[data-findable='']:dir(rtl) {
   --cyren-em: 0px;
 }
 
-html:not([data-cyren-native]) cyren-w[data-findable] cyren-o {
+html:not([data-cyren-native]) cyren-w[data-findable=''] cyren-o {
   display: ruby !important;
   ruby-align: start;
 }
 
 /* For the copy of the respelling, which takes no space whatever its width. */
-html:not([data-cyren-native]) cyren-w[data-findable]:not(:dir(rtl)) cyren-o {
+html:not([data-cyren-native]) cyren-w[data-findable='']:not(:dir(rtl)) cyren-o {
   letter-spacing: inherit !important;
   word-spacing: inherit !important;
 }
 
 /* The word itself shows that it is selected. */
-html:not([data-cyren-native]) cyren-w[data-findable] cyren-o::selection {
+html:not([data-cyren-native]) cyren-w[data-findable=''] cyren-o::selection {
   background: transparent;
   color: transparent;
 }
@@ -65,9 +74,16 @@ html:not([data-cyren-native]) cyren-w:not([data-findable])::before {
 /* The word joiner keeps the line from ending between what is searched and what is seen. */
 html:not([data-cyren-native]) cyren-w[data-findable]::after {
   content: '\2060' attr(data-cyren) / '';
-  /* Nothing in sum, but it keeps a full stop from moving closer than it was, when the original stood between them. */
+}
+
+/* A full stop would move closer than it was, when the original stood between them. Both of these take no space, but the first would break lines that just fit in Firefox. */
+html:not([data-cyren-native]) cyren-w[data-findable='']::after {
   margin-right: -0.02px;
   padding-right: 0.02px;
+}
+
+html:not([data-cyren-native]) cyren-w[data-findable='blank']::after {
+  content: '\2060' attr(data-cyren) '\2060' / '';
 }
 
 /* Kana and Hangul could otherwise break between any two syllables. These are words between spaces. */
@@ -110,8 +126,9 @@ html:not([data-cyren-native]) cyren-w[data-tinted]::after {
   }
 }
 
-html:not([data-cyren-native]) cyren-w[data-selected]::before,
-html:not([data-cyren-native]) cyren-w[data-selected]::after {
+/* Firefox itself shows what is selected in words that are prepared. */
+html:not([data-cyren-native]) cyren-w[data-selected]:not([data-findable='blank'])::before,
+html:not([data-cyren-native]) cyren-w[data-selected]:not([data-findable='blank'])::after {
   background: Highlight;
   color: HighlightText;
 }

@@ -51,18 +51,18 @@ export class Renderer {
   /** The shadow roots that are part of the page. */
   readonly #shadows = new Set<ShadowRoot>();
   readonly #styles: ShadowStyles;
-  readonly #finder: Finder | null;
+  readonly #finder: Finder;
   #selected = new Set<Element>();
   #marking = false;
   #tints: Tints = new Map();
 
   /** `quietly` runs a change so that whoever watches the page does not take it for the page's own. */
-  constructor(doc: Document, styles: string, findable: boolean, quietly: (change: () => void) => void) {
+  constructor(doc: Document, styles: string, quietly: (change: () => void) => void) {
     this.#doc = doc;
     this.#styles = new ShadowStyles(styles);
     this.#quietly = quietly;
     const signal = this.#abort.signal;
-    this.#finder = findable ? new Finder(doc, () => this.#all('cyren-w'), quietly, signal) : null;
+    this.#finder = new Finder(doc, () => this.#all('cyren-w'), quietly, signal);
     for (const type of ['copy', 'cut']) {
       doc.addEventListener(type, () => this.#handOver(), { capture: true, signal });
     }
@@ -147,7 +147,7 @@ export class Renderer {
       const source = this.#doc.createElement('cyren-o');
       source.textContent = original.slice(start, end);
       word.append(source);
-      this.#finder?.add(word);
+      this.#finder.add(word);
       container.append(word);
       at = end;
     }
@@ -328,11 +328,11 @@ export class Renderer {
     const root = this.#doc.documentElement;
     root.setAttribute(NATIVE, '');
     this.#styles.showNative(true);
-    this.#finder?.showNative(true);
+    this.#finder.showNative(true);
     setTimeout(() => {
       root.removeAttribute(NATIVE);
       this.#styles.showNative(false);
-      this.#finder?.showNative(false);
+      this.#finder.showNative(false);
     }, 0);
   }
 

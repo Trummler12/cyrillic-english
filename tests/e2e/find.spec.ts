@@ -1,14 +1,12 @@
 import { type Page, expect } from '@playwright/test';
 import { test } from './setup.ts';
 
-// Firefox searches what CSS adds to a page by itself.
-test.skip(({ browserName }) => browserName !== 'chromium');
 
 /** Opens the search as far as the page can tell, and waits until every word is prepared. */
 async function search(page: Page) {
   await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true })));
   await expect(page.locator('cyren-w[data-findable]').first()).toBeAttached();
-  await expect(page.locator('cyren-w:not([data-findable])')).toHaveCount(0);
+  await expect(page.locator('cyren-w:not([data-findable], :dir(rtl))')).toHaveCount(0);
   // The widths are put right one step later.
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
 }
@@ -42,7 +40,8 @@ test('Ctrl+F prepares the words on a Russian keyboard as well', async ({ page })
   await expect(page.locator('#en cyren-w[data-findable]').first()).toBeAttached();
 });
 
-test('both spellings of a word are found', async ({ page }) => {
+test('both spellings of a word are found', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Firefox finds what CSS adds to a page, but not when a page asks for it');
   await add(page, `<p id="sought">${TEXT}</p>`);
   await expect(page.locator('#sought cyren-w').first()).toBeAttached();
   const respelled = await page.locator('#sought cyren-w').first().getAttribute('data-cyren');
@@ -53,7 +52,7 @@ test('both spellings of a word are found', async ({ page }) => {
 });
 
 test('a page looks the same while someone searches', async ({ page }) => {
-  await add(page, `<div id="sizes"><button>${TEXT}</button><table><tr><td>${TEXT}</td><td>${TEXT}</td></tr></table>
+  await add(page, `<div id="sizes"><button>${TEXT}</button><button>The large model</button><button>most people</button><table><tr><td>${TEXT}</td><td>${TEXT}</td></tr></table>
     <p style="font: bold 30px/1.1 serif; letter-spacing: 3px; width: 300px">${TEXT}</p><p style="transform: scale(0.5)">${TEXT}</p><p dir="rtl" style="letter-spacing: 3px; width: 300px">${TEXT}</p></div>`);
   await expect(page.locator('#sizes p cyren-w').last()).toBeAttached();
   const look = () => page.evaluate(() => [...document.querySelectorAll('p, button, td, cyren-w')].map((e) => {
@@ -69,6 +68,23 @@ test('a page looks the same while someone searches', async ({ page }) => {
   expect(moved).toEqual([]);
 });
 
+test('Firefox has room for its marks under the words while someone searches', async ({ page, browserName }) => {
+  test.skip(browserName !== 'firefox');
+  await search(page);
+  const [word, original] = await page.locator('#en cyren-w').first().evaluate((w) => [w, w.firstElementChild!].map((e) => {
+    const { left, right, height } = e.getBoundingClientRect();
+    return { left, right, height };
+  }));
+  expect(Math.abs(original!.left - word!.left)).toBeLessThan(0.5);
+  expect(Math.abs(original!.right - word!.right)).toBeLessThan(0.5);
+  expect(original!.height).toBeGreaterThan(10);
+  // Its own colour would cover the mark.
+  const colour = () => page.locator('#en cyren-w').first().evaluate((w) => getComputedStyle(w, '::after').backgroundColor);
+  await page.evaluate(() => getSelection()!.selectAllChildren(document.querySelector('#en')!));
+  await expect(page.locator('#en cyren-w[data-selected]').first()).toBeAttached();
+  expect(await colour()).toBe('rgba(0, 0, 0, 0)');
+});
+
 test('the original stays the text of the page while someone searches', async ({ page }) => {
   await add(page, `<p id="sought">${TEXT}</p>`);
   await expect(page.locator('#sought cyren-w').first()).toBeAttached();
@@ -80,7 +96,8 @@ test('the original stays the text of the page while someone searches', async ({ 
   })).toEqual([TEXT, TEXT, TEXT]);
 });
 
-test('links and buttons keep their names while someone searches', async ({ page }) => {
+test('links and buttons keep their names while someone searches', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'asks Chrome for the names');
   await add(page, `<a id="sought" href="#x">${TEXT}</a><button>${TEXT}</button>`);
   await expect(page.locator('button cyren-w').first()).toBeAttached();
   await search(page);

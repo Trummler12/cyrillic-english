@@ -20,8 +20,6 @@ export interface RespellerOptions {
   scope: Scope;
   /** The style sheet of respelled words, for shadow roots. */
   styles: string;
-  /** Whether to help the search of a browser that does not find respelled words by itself, see finder.ts. */
-  findable: boolean;
 }
 
 interface Sentence {
@@ -139,7 +137,7 @@ export class Respeller {
     this.#options = options;
     this.#letters = new RegExp(`[${options.languages.map((language) => RULES[language].letters).join('')}]`, 'u');
     noteLanguage(doc);
-    this.#renderer = new Renderer(doc, options.styles, options.findable, (change) => this.#quietly(change));
+    this.#renderer = new Renderer(doc, options.styles, (change) => this.#quietly(change));
     this.#observer = new MutationObserver((records) => {
       this.#onMutations(records);
       this.#showAgain(records);
