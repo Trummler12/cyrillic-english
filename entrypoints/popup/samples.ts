@@ -28,7 +28,7 @@ export function spellerOf(variant: ScriptVariant, dialect: Dialect): Speller {
     const create = createSpeller(pack);
     // The examples need the same few spellings again whenever a slider moves.
     const kept = cached((_key, worth: Worth) => cached(create(worth)));
-    speller = (worth = {}) => kept(JSON.stringify(worth), worth);
+    speller = Object.assign((worth: Worth = {}) => kept(JSON.stringify(worth), worth), { ...create });
     spellers.set(pack, speller);
   }
   return speller;

@@ -137,6 +137,8 @@ const NORDIC: Grapheme[] = [
 export const cyrillicRussian: ScriptPack = {
   lang: 'ru-Cyrl',
   follows: ALL_LETTERS,
+  // The place in a word decides where й and э stand.
+  favoured: 'чшщцыьюяё',
   // As in "де Голль" and "Рено".
   additions: {
     ...SPANISH_Z, pl: POLISH_L, id: [...MALAY_SCHWA, ...MALAY_W.map((one): Grapheme => (one.text === 'в' ? { ...one, leaves: 'hard' } : one)), ...SLAVIC_E], hr: SLAVIC_E, mk: SLAVIC_E, sk: SLAVIC_E, sr: SLAVIC_E, bg: [{ text: 'ы', sounds: 'ɤ', after: [...APART, ...PAIRED] }], fi: FINNISH_A, uk: UKRAINIAN, ru: [{ text: 'щ', sounds: 'ɕ' }],

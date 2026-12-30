@@ -28,3 +28,22 @@ it.each<[string, Dialect, ScriptVariant, string]>([
   ['states', 'en-us', 'cyrillic-bashkir', 'стейц'],
   ['million', 'en-us', 'cyrillic-uzbek', 'мильён'],
 ])('%s in %s and %s becomes %s', (word, dialect, variant, expected) => expect(spell(word, dialect, variant)).toBe(expected));
+
+// Next to letters that say the same, a rare one is a mistake.
+it.each<[string, Dialect, ScriptVariant, string]>([
+  ['после', 'ru-ru', 'cyrillic-ukrainian', 'послє'],
+  ['мая', 'ru-ru', 'cyrillic-kyrgyz', 'мая'],
+  ['населения', 'ru-ru', 'cyrillic-mongolian', 'населения'],
+  ['тя', 'bg-bg', 'cyrillic-russian', 'тя'],
+  ['як', 'uk-ua', 'cyrillic-russian', 'як'],
+  // Nor may it come up where no letter of its kind stands.
+  ['historia', 'es-es', 'cyrillic-russian', 'исторья'],
+  ['källa', 'sv-se', 'cyrillic-russian', 'челла'],
+  ['juga', 'id-id', 'georgian-mkhedruli', 'ჯუგა'],
+  ['later', 'en-us', 'cyrillic-ukrainian', 'лейтер'],
+  ['järvi', 'fi-fi', 'cyrillic-ukrainian', 'ярві'],
+])('%s in %s and %s stays %s', (word, dialect, variant, expected) => expect(spell(word, dialect, variant)).toBe(expected));
+
+it('lets a Greek word get longer where that tells a sound', () => {
+  expect(spell('fille', 'fr-fr', 'greek-modern')).toBe('φιγι');
+});

@@ -73,6 +73,8 @@ const graphemes: Grapheme[] = [
 export const cyrillicMongolian: ScriptPack = {
   lang: 'mn-Cyrl',
   follows: ALL_LETTERS,
+  // The other vowels of a word decide between о and ө or у and ү, and the place in it where й stands.
+  favoured: 'цюяё',
   graphemes: [
     ...graphemes.map((one) => (/^[эи]$/.test(one.text) ? { ...one, leaves: AFTER_FRONT } : one)).map((one) => (/^[аоэиүө]/.test(one.text) ? { ...one, notAfter: [after(one.text[0]!), ...(one.text[0] === 'э' ? [AFTER_J] : [])] } : one)),
     ...['ɛ', 'e', 'ɘ'].map((sounds): Grapheme => ({ text: 'э', sounds, after: [AFTER_J], penalty: 0.2 })),
