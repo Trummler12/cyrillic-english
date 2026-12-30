@@ -21,7 +21,7 @@ Before that review, `npm run build:rarity -- <each script>` and `npm run rate:co
 
 ## Releasing
 
-1. Raise the version in `package.json` on `main`: the last number for corrections alone, the middle one as soon as there is something new, and the first one if stored settings no longer fit ([Semantic Versioning](https://semver.org), as far as it applies to an extension). Stores refuse a version number they have already seen.
+1. Raise the version in `package.json` on `main`: the last number for corrections alone, the middle one as soon as there is something new, and the first one if stored settings no longer fit ([Semantic Versioning](https://semver.org), as far as it applies to an extension). Stores refuse a version number they have already seen. In [the texts for the stores](store-listing.md), those of the next version become the current ones.
 2. Open a PR from `main` to `release` and go through its manual verification in Chrome and Firefox.
 3. Merge it with a merge commit, so that `release` stays an ancestor-compatible copy of `main`.
 4. Tag the merge commit `vX.Y.Z`.
