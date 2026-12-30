@@ -23,8 +23,10 @@ export const latinTurkish: ScriptPack = {
   additions: { es: zAs('s') },
   graphemes: [
     ...letters({
-      p: 'p', b: 'b', t: 't', d: 'd', k: 'k', g: 'ɡ', f: 'f', v: 'v', s: 's', z: 'z', ş: 'ʃ', j: 'ʒ', ç: 't͡ ʃ', c: 'd͡ ʒ', h: 'h', m: 'm', n: 'n', l: 'l', r: 'r', ğ: 'ɣ',
+      p: 'p', b: 'b', t: 't', d: 'd', k: 'k', g: 'ɡ', f: 'f', v: 'v', s: 's', z: 'z', ş: 'ʃ', j: 'ʒ', ç: 't͡ ʃ', c: 'd͡ ʒ', h: 'h', m: 'm', n: 'n', l: 'l', r: 'r',
     }),
+    // As in "Agora". A ğ is hardly heard at all, and never begins a word.
+    { text: 'g', sounds: 'ɣ', penalty: 0.05 },
     // As in "İngiliz".
     { text: 'ng', sounds: 'ɲ ɡ' },
     // As in "İspanya" and "Sevilya".

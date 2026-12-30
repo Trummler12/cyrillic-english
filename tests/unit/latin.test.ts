@@ -21,6 +21,8 @@ it.each([
   ['fr-fr', 'rue bonjour', 'rü bonjur'],
   ['it-it', 'italia famiglia', 'italya familya'],
   ['es-es', 'zapato', 'sapato'],
+  // A ğ would not be heard.
+  ['el-gr', 'γάτα', 'gata'],
   ['tr-tr', 'çocuk güzel ışık italya', 'çocuk güzel ışık italya'],
 ] as const)('Turkish spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-turkish', words)).toBe(expected));
 
@@ -101,6 +103,9 @@ it.each([
 it.each([
   ['en-us', 'large water city house', 'lardj våter sitti haus'],
   ['de-de', 'schön über', 'sjön yba'],
+  // The letters for ш and ч are told apart, as in "Chrusjtjov".
+  ['ru-ru', 'что школа', 'sjtå sjkålla'],
+  ['pl-pl', 'przez', 'psjes'],
 ] as const)('Swedish spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-swedish', words)).toBe(expected));
 
 it.each([

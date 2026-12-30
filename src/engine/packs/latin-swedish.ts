@@ -16,6 +16,8 @@ export const latinSwedish: ScriptPack = {
       p: 'p', b: 'b', t: 't', d: 'd', k: 'k', g: 'ɡ', f: 'f', v: 'v', s: 's', tj: 'ɕ', h: 'h', m: 'm', n: 'n', l: 'l', r: 'r', ts: 't͡ s',
     }),
     ...letters({ sj: 'ʃ' }),
+    // As in "Pusjkin" and "Sjostakovitj". The tj is closer to this one, but would make ш and ч the same.
+    { text: 'sj', sounds: 'ʂ' },
     // As in "tjeckisk" and "djungel".
     ...letters({ tj: 't͡ ʃ', dj: 'd͡ ʒ' }, { penalty: 0.05 }),
     // Swedish has no voiced s, but knows the letter from names.
