@@ -7,8 +7,8 @@ test.skip(({ browserName }) => browserName !== 'chromium');
 /** Opens the search as far as the page can tell, and waits until every word is prepared. */
 async function search(page: Page) {
   await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true })));
-  await expect(page.locator('cyren-o[data-findable]').first()).toBeAttached();
-  await expect(page.locator('cyren-o:not([data-findable])')).toHaveCount(0);
+  await expect(page.locator('cyren-w[data-findable]').first()).toBeAttached();
+  await expect(page.locator('cyren-w:not([data-findable])')).toHaveCount(0);
 }
 
 /** Whether the browser finds a text from the start of the page on. */
@@ -25,13 +25,13 @@ test('nothing is prepared before someone searches', async ({ page }) => {
   await page.keyboard.press('f');
   await page.keyboard.press('Control+b');
   await expect(page.locator('#en cyren-w').first()).toBeAttached();
-  await expect(page.locator('cyren-o[data-findable]')).toHaveCount(0);
+  await expect(page.locator('cyren-w[data-findable]')).toHaveCount(0);
 });
 
 for (const key of ['F3', 'Control+f', 'Meta+g']) {
   test(`${key} prepares the words`, async ({ page }) => {
     await page.keyboard.press(key);
-    await expect(page.locator('#en cyren-o[data-findable]').first()).toBeAttached();
+    await expect(page.locator('#en cyren-w[data-findable]').first()).toBeAttached();
   });
 }
 
@@ -86,7 +86,7 @@ test('links and buttons keep their names while someone searches', async ({ page 
 test('text that comes later is prepared as well', async ({ page }) => {
   await search(page);
   await add(page, `<p id="later">${TEXT}</p>`);
-  await expect(page.locator('#later cyren-o[data-findable]').first()).toBeAttached();
+  await expect(page.locator('#later cyren-w[data-findable]').first()).toBeAttached();
 });
 
 test('what is dragged shows the original while someone searches', async ({ page }) => {
@@ -103,4 +103,17 @@ test('what is dragged shows the original while someone searches', async ({ page 
   });
   expect(heights[0]).toBeGreaterThan(10);
   await expect(page.locator('html[data-cyren-native]')).toHaveCount(0);
+});
+
+test('words do not break, and a double click selects the original, while someone searches', async ({ page }) => {
+  await search(page);
+  // Kana can break between any two, and also after the original.
+  await page.locator('#en cyren-w').evaluateAll((all) => all.forEach((w) => Object.assign((w as HTMLElement).dataset, { script: 'kana', cyren: 'らーじ' })));
+  for (let width = 90; width <= 200; width += 10) {
+    await page.locator('#en').evaluate((p, w) => { (p as HTMLElement).style.width = `${w}px`; }, width);
+    expect(await page.locator('#en cyren-w').evaluateAll((all) => all.filter((w) => new Set([...w.getClientRects()].map(({ top }) => top)).size > 1).length)).toBe(0);
+  }
+  const box = (await page.locator('#en cyren-w', { hasText: 'big' }).boundingBox())!;
+  await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
+  expect((await page.evaluate(() => getSelection()!.toString())).trim()).toBe('big');
 });

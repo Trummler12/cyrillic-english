@@ -4,48 +4,42 @@ const PART = 400;
 const SMALLEST = 0.5;
 
 const CSS = `
-.respelling, .letters {
-  font-size: var(--cyren-em);
+span {
   line-height: 0;
   color: transparent;
   text-shadow: none;
   white-space: nowrap;
 }
-.respelling {
+.original {
+  font-size: calc(var(--cyren-em) * var(--scale));
+  letter-spacing: calc(var(--cyren-em) * var(--gap));
   /* The mark has to cover the word, whose own colour may be too light for it. */
   position: relative;
 }
-.original {
+/* Takes back the width of the original. More than that would make buttons and columns too narrow. */
+.original + .back { margin-left: calc(var(--cyren-em) * var(--width) * -1); }
+.annotation {
   display: ruby-text;
   margin: -1em 0;
   font-size: var(--cyren-em);
-  line-height: 0;
 }
-.letters {
-  font-size: calc(1em * var(--scale));
-  letter-spacing: calc(var(--cyren-em) * var(--gap));
-  /* From above the word down to its line. Moved by its position it would make the line higher. */
-  vertical-align: calc(var(--cyren-em) * -0.8);
-}
-/* Takes back the width of the text before it. */
-.back { line-height: 0; }
-/* Not more than that, or else buttons and columns would get too narrow. */
-.respelling + .back { margin-left: calc(var(--cyren-em) * var(--width) * -1); }
-.letters + .back { margin-left: calc(var(--cyren-em) * -99); }
+/* From above the word down to its line. Moved by its position it would make the line higher. */
+.respelling { vertical-align: -0.8em; }
+.respelling + .back { margin-left: -99em; }
 ::selection { background: transparent; color: transparent; }
 `;
 
 /** Leaves nothing but the original. */
-const NATIVE_CSS = '.respelling { display: none; }';
+const NATIVE_CSS = '.annotation { display: none; }';
 
 /** Sizes for a font size of 1. */
 interface Fit {
-  /** Of the respelling. */
-  width: number;
   /** Of the letters of the original. */
   scale: number;
-  /** Between the letters of the original. */
+  /** Between them. */
   gap: number;
+  /** Of the original, with both. */
+  width: number;
 }
 
 /**
@@ -54,8 +48,8 @@ interface Fit {
  * Chrome does not search pseudo-elements, and marks the original at its own size, which is none.
  * So both spellings stand once more in the place of the word, without colour and without taking
  * space. Chrome paints what it finds in black on its mark, and so shows what was searched for.
- * The original is a ruby annotation of the respelling, as Chrome searches the two separately:
- * neither gets in the way of a search for several words. The respelling is in a closed shadow
+ * The respelling is a ruby annotation of the original, as Chrome searches the two separately:
+ * it does not get in the way of a search for several words. The respelling is in a closed shadow
  * root, where the page and screen readers do not meet it.
  *
  * All this only once someone searches, as a page with thousands of words then takes several
@@ -80,6 +74,7 @@ export class Finder {
       this.#searching = true;
       for (const word of words()) this.#waiting.add(word);
       this.#work();
+      doc.addEventListener('dblclick', (e) => this.#selectWord(e), { capture: true, signal });
     }, { capture: true, signal });
   }
 
@@ -122,14 +117,14 @@ export class Finder {
       return pen.measureText(text).width;
     };
     const shown = [...word.getClientRects()].reduce((sum, { width }) => sum + width, 0);
-    // The page may hide the word at the moment, or a full stop may have moved closer to its last letter.
-    const width = Math.max(shown, widthOf(word.dataset.cyren!, parseFloat(letterSpacing) || 0));
+    // The page may hide the word at the moment.
+    const width = shown || widthOf(word.dataset.cyren!, parseFloat(letterSpacing) || 0);
     const original = word.textContent;
     const own = widthOf(original);
     const scale = own ? Math.min(1, Math.max(SMALLEST, width / own)) : 1;
     // Signs that combine into one letter count once.
     const gaps = Math.round((widthOf(original, 100) - own) / 100) || 1;
-    return { width: width / em, scale, gap: Math.max(0, width - own * scale) / gaps / em };
+    return { scale, gap: Math.max(0, width - own * scale) / gaps / em, width: Math.max(width, own * scale) / em };
   }
 
   #prepare(word: HTMLElement, fit: Fit): void {
@@ -137,16 +132,15 @@ export class Finder {
     const root = source.attachShadow({ mode: 'closed' });
     this.#sheet ??= this.#createSheet();
     root.adoptedStyleSheets = [this.#sheet];
-    const respelling = this.#span('respelling', word.dataset.cyren!);
-    respelling.setAttribute('aria-hidden', 'true');
+    const original = this.#span('original', this.#doc.createElement('slot'));
+    original.style.setProperty('--scale', fit.scale.toFixed(4));
+    original.style.setProperty('--gap', fit.gap.toFixed(4));
     const back = this.#span('back');
     back.style.setProperty('--width', fit.width.toFixed(4));
-    const letters = this.#span('letters', this.#doc.createElement('slot'));
-    letters.style.setProperty('--scale', fit.scale.toFixed(3));
-    letters.style.setProperty('--gap', fit.gap.toFixed(3));
-    // Not an "rt": screen readers would leave it out of the names of links and buttons.
-    root.append(respelling, back, this.#span('original', letters, this.#span('back')));
-    source.dataset.findable = '';
+    const annotation = this.#span('annotation', this.#span('respelling', word.dataset.cyren!), this.#span('back'));
+    annotation.setAttribute('aria-hidden', 'true');
+    root.append(original, back, annotation);
+    word.dataset.findable = '';
   }
 
   #span(name: string, ...content: (string | Node)[]): HTMLElement {
@@ -154,6 +148,14 @@ export class Finder {
     span.className = name;
     span.append(...content);
     return span;
+  }
+
+  /** Chrome comes away with nothing selected if a word has an annotation. */
+  #selectWord({ clientX, clientY }: MouseEvent): void {
+    const selection = this.#doc.getSelection();
+    if (!selection || selection.toString().trim() !== '') return;
+    const source = this.#doc.caretPositionFromPoint?.(clientX, clientY)?.offsetNode.parentElement;
+    if (source?.matches('cyren-w[data-findable] > cyren-o')) selection.selectAllChildren(source);
   }
 
   #createSheet(): CSSStyleSheet {

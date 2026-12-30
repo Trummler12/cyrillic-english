@@ -19,7 +19,7 @@ test('respells text in a shadow root, and hides the original there', async ({ pa
   await build(page, `<p>${TEXT}</p>`);
   await expect(wordsIn(page).filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'лардж');
   expect(await wordsIn(page).first().locator('cyren-o').evaluate((o) => getComputedStyle(o).fontSize)).toBe('0px');
-  expect(await wordsIn(page).first().evaluate((w) => getComputedStyle(w, '::after').content)).toContain('"');
+  expect(await wordsIn(page).first().evaluate((w) => getComputedStyle(w, '::before').content)).toContain('"');
 });
 
 test('reads text directly in a shadow root together with its inline elements', async ({ page }) => {

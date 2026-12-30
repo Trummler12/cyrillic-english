@@ -36,7 +36,7 @@ test('keeps the lines as high as they were, however the page gives their height'
 test('rules of the page for any element leave respelled text alone', async ({ page }) => {
   await page.addStyleTag({ content: '* { color: green; font-size: 14px } #inline a { color: red; font-size: 30px } #inline a > * { display: block; margin: 9px; padding: 9px }' });
   const styles = await page.locator('#inline a cyren-w').first().evaluate((word) => {
-    const { color, fontSize } = getComputedStyle(word, '::after');
+    const { color, fontSize } = getComputedStyle(word, '::before');
     return [color, fontSize, getComputedStyle(word.parentElement!).display];
   });
   expect(styles).toEqual(['rgb(255, 0, 0)', '30px', 'inline']);
@@ -57,7 +57,7 @@ test('a tint shifts the colour of the page and leaves the text alone', async ({ 
   // Read through a canvas, as browsers write mixed colours in different ways.
   const color = (selector: string) => page.locator(`${selector} cyren-w`).first().evaluate((w) => {
     const pen = document.createElement('canvas').getContext('2d')!;
-    pen.fillStyle = getComputedStyle(w, '::after').color;
+    pen.fillStyle = getComputedStyle(w, '::before').color;
     pen.fillRect(0, 0, 1, 1);
     return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3) as [number, number, number];
   });
@@ -78,7 +78,7 @@ test('a tint does not reveal transparent text', async ({ page }) => {
   await page.evaluate(() => window.chooseTint({ hue: 30, strength: 50 }));
   const alpha = await page.locator('#en cyren-w').first().evaluate((w) => {
     const pen = document.createElement('canvas').getContext('2d')!;
-    pen.fillStyle = getComputedStyle(w, '::after').color;
+    pen.fillStyle = getComputedStyle(w, '::before').color;
     pen.fillRect(0, 0, 1, 1);
     return pen.getImageData(0, 0, 1, 1).data[3];
   });
@@ -104,7 +104,7 @@ test('the strongest tint keeps text readable that was readable before', async ({
       const back = luminance(background!);
       for (let hue = 0; hue < 360; hue += 15) {
         window.chooseTint({ hue, strength });
-        const front = luminance(getComputedStyle(word, '::after').color);
+        const front = luminance(getComputedStyle(word, '::before').color);
         contrasts.push((Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05));
       }
     }
@@ -119,7 +119,7 @@ test('a tint shows on dark text as clearly as on light text', async ({ page }) =
   const [light, dark] = await page.locator('#en cyren-w').first().evaluate((word) => ['#f0f6fc', '#202122'].map((color) => {
     document.querySelector<HTMLElement>('#en')!.style.color = color;
     const pen = document.createElement('canvas').getContext('2d')!;
-    pen.fillStyle = getComputedStyle(word, '::after').color;
+    pen.fillStyle = getComputedStyle(word, '::before').color;
     pen.fillRect(0, 0, 1, 1);
     const channels = [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3);
     return Math.max(...channels) - Math.min(...channels);
@@ -142,7 +142,7 @@ test('a tint of the suggested strength keeps dark text on coloured buttons reada
       document.querySelector<HTMLElement>('#en')!.style.color = color!;
       return Array.from({ length: 24 }, (_, i) => {
         window.chooseTint({ hue: i * 15, strength });
-        return (luminance(background!) + 0.05) / (luminance(getComputedStyle(word, '::after').color) + 0.05);
+        return (luminance(background!) + 0.05) / (luminance(getComputedStyle(word, '::before').color) + 0.05);
       });
     }));
   }, SUGGESTED_TINT);
@@ -154,7 +154,7 @@ test('tinted text and tinted links stay apart', async ({ page }) => {
     // The mix is computed in OKLab, where equal distances look about equally large.
     const shown = (color: string): number[] => {
       document.querySelector<HTMLElement>('#en')!.style.color = color;
-      const { color: mixed } = getComputedStyle(word, '::after');
+      const { color: mixed } = getComputedStyle(word, '::before');
       if (!mixed.startsWith('oklab(')) throw new Error(mixed);
       return mixed.match(/-?[\d.]+(e-?\d+)?/g)!.slice(0, 3).map(Number);
     };
