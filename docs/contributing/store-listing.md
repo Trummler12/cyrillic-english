@@ -37,6 +37,7 @@ For the release notes of Firefox Add-ons. The Chrome Web Store has no field for 
 ```text
 Version 1.2.1
 - Copying a text no longer shows the original words for a moment, and is much faster on long pages
+- What was selected stays selected after copying, also on Wikipedia
 - Firefox: all of several selected places are copied, not only the first
 
 Version 1.2.0

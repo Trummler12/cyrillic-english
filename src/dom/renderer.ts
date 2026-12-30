@@ -235,37 +235,46 @@ export class Renderer {
 
   /** Runs a change to text nodes and puts a selection that touches them back in place. */
   keepSelection(change: () => void): void {
+    const selectAgain = this.#rememberSelection();
+    change();
+    selectAgain();
+  }
+
+  /** By its places in the original text, so that it can be found again however that is shown. */
+  #rememberSelection(): () => void {
     const selection = this.#doc.getSelection();
-    if (selection && selection.rangeCount > 1) return this.#keepRanges(selection, change);
+    if (selection && selection.rangeCount > 1) return this.#rememberRanges(selection);
     const ends = endsOf(this.#doc, this.#shadows);
-    if (!ends) return change();
+    if (!ends) return () => {};
     const from = this.#locate(...ends.anchor);
     const to = this.#locate(...ends.focus);
-    change();
-    const now = endsOf(this.#doc, this.#shadows);
-    const anchor = from ? this.#resolve(from) : (now?.anchor ?? ends.anchor);
-    const focus = to ? this.#resolve(to) : (now?.focus ?? ends.focus);
-    const moved = !now || [...anchor, ...focus].some((x, i) => x !== [...now.anchor, ...now.focus][i]);
-    if (moved && anchor[0].isConnected && focus[0].isConnected) this.#doc.getSelection()?.setBaseAndExtent(...anchor, ...focus);
+    return () => {
+      const now = endsOf(this.#doc, this.#shadows);
+      const anchor = from ? this.#resolve(from) : (now?.anchor ?? ends.anchor);
+      const focus = to ? this.#resolve(to) : (now?.focus ?? ends.focus);
+      const moved = !now || [...anchor, ...focus].some((x, i) => x !== [...now.anchor, ...now.focus][i]);
+      if (moved && anchor[0].isConnected && focus[0].isConnected) this.#doc.getSelection()?.setBaseAndExtent(...anchor, ...focus);
+    };
   }
 
   /** The same for several places, which only Firefox can have selected at once. */
-  #keepRanges(selection: Selection, change: () => void): void {
+  #rememberRanges(selection: Selection): () => void {
     const ranges = rangesOf(selection);
     const places = ranges.map((r) => [this.#locate(r.startContainer, r.startOffset), this.#locate(r.endContainer, r.endOffset)] as const);
-    change();
-    const now = ranges.map((range, i) => {
-      const [from, to] = places[i]!;
-      const kept = this.#doc.createRange();
-      kept.setStart(...(from ? this.#resolve(from) : [range.startContainer, range.startOffset] as const));
-      kept.setEnd(...(to ? this.#resolve(to) : [range.endContainer, range.endOffset] as const));
-      return kept;
-    });
-    const same = selection.rangeCount === now.length && rangesOf(selection).every((range, i) =>
-      range.compareBoundaryPoints(Range.START_TO_START, now[i]!) === 0 && range.compareBoundaryPoints(Range.END_TO_END, now[i]!) === 0);
-    if (same) return;
-    selection.removeAllRanges();
-    for (const range of now) selection.addRange(range);
+    return () => {
+      const now = ranges.map((range, i) => {
+        const [from, to] = places[i]!;
+        const kept = this.#doc.createRange();
+        kept.setStart(...(from ? this.#resolve(from) : [range.startContainer, range.startOffset] as const));
+        kept.setEnd(...(to ? this.#resolve(to) : [range.endContainer, range.endOffset] as const));
+        return kept;
+      });
+      const same = selection.rangeCount === now.length && rangesOf(selection).every((range, i) =>
+        range.compareBoundaryPoints(Range.START_TO_START, now[i]!) === 0 && range.compareBoundaryPoints(Range.END_TO_END, now[i]!) === 0);
+      if (same) return;
+      selection.removeAllRanges();
+      for (const range of now) selection.addRange(range);
+    };
   }
 
   /** The ends of each place that is selected. */
@@ -336,20 +345,34 @@ export class Renderer {
     }
     if (lent.size === 0) return;
     const change = (apply: () => void): void => this.#quietly(() => this.keepSelection(apply));
+    const selectAgain = this.#rememberSelection();
     this.#lending++;
     change(() => {
-      for (const [node] of lent) this.restore(node);
+      for (const node of lent.keys()) this.restore(node);
     });
-    this.#beforeNextPaint(() => {
+    const giveBack = (): void => change(() => {
+      for (const [node, rendering] of lent) {
+        // Not if the page has changed the text, or has split it to mark where the copy begins.
+        if (node.isConnected && node.data === rendering.original && !this.#anchors.has(node)) this.#attach(node, rendering);
+      }
+    });
+    let early = false;
+    const frame = requestAnimationFrame(() => {
+      // So that the browser does not paint the original.
+      if (this.#abort.signal.aborted) return;
+      early = true;
+      giveBack();
+    });
+    // The page may put things back after a copy as well, as Wikipedia does. Its timer started after the first one, and so comes before the second.
+    setTimeout(() => setTimeout(() => {
+      cancelAnimationFrame(frame);
       this.#lending--;
       if (this.#abort.signal.aborted) return;
-      change(() => {
-        for (const [node, rendering] of lent) {
-          if (node.isConnected && node.data === rendering.original) this.#attach(node, rendering);
-        }
-      });
+      giveBack();
+      // What the page kept of the selection did not fit any more. If there is none now, the page wanted that.
+      if (early && this.#doc.getSelection()?.isCollapsed === false) this.#quietly(selectAgain);
       this.#scheduleMarking();
-    });
+    }, 0), 0);
   }
 
   /** The element of the page that holds all that is selected. */

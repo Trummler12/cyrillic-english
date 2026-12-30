@@ -201,6 +201,47 @@ test('has the text of the page in place of what is selected while the browser co
   expect(seen.painted).toEqual(Array(4).fill(seen.before));
 });
 
+// As the editor of Wikipedia does: it marks where the copy begins, and puts the text and the selection back in a timer.
+for (const first of ['timer', 'frame']) {
+  test(`the selection stays whole if the page puts it back after a copy, with the ${first} first`, async ({ page }) => {
+    await expect(page.locator('#inline cyren-w').first()).toBeAttached();
+    const seen = await page.evaluate(async (first) => {
+      const selection = getSelection()!;
+      const later = window.setTimeout.bind(window);
+      if (first === 'frame') window.setTimeout = ((f: () => void, ms = 0) => later(f, ms + 60)) as typeof setTimeout;
+      else window.requestAnimationFrame = ((f: FrameRequestCallback) => later(() => f(0), 60)) as unknown as typeof requestAnimationFrame;
+      document.addEventListener('copy', () => {
+        const range = selection.getRangeAt(0).cloneRange();
+        const text = range.startContainer as Text;
+        const marker = document.createElement('span');
+        range.insertNode(marker);
+        selection.setBaseAndExtent(range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+        window.setTimeout(() => {
+          const rest = marker.nextSibling as Text;
+          marker.remove();
+          text.appendData(rest.data);
+          rest.remove();
+          selection.setBaseAndExtent(range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+        });
+      }, { once: true });
+      const texts = ['#en', '#inline'].map((id) => document.querySelector(id)!);
+      const lastWord = [...texts[1]!.querySelectorAll('cyren-o')].at(-1)!.firstChild!;
+      selection.setBaseAndExtent(texts[0]!.querySelector('cyren-o')!.firstChild!, 0, lastWord, 2);
+      const wait = (ms: number) => new Promise((resolve) => later(resolve, ms));
+      const state = () => [selection.toString(), texts.map((e) => e.querySelectorAll('cyren-w').length), document.querySelectorAll('cyren-w[data-selected]').length];
+      await wait(200);
+      const before = state();
+      document.dispatchEvent(new Event('copy'));
+      const during = texts.map((e) => e.querySelectorAll('cyren-w').length);
+      await wait(400);
+      return { before, during, after: state(), text: texts[0]!.textContent };
+    }, first);
+    expect(seen.during[0]).toBe(0);
+    expect(seen.after).toEqual(seen.before);
+    expect(seen.text).toBe(ORIGINAL);
+  });
+}
+
 test('several places that are selected at once in Firefox are all marked and copied', async ({ page, browserName }) => {
   test.skip(browserName !== 'firefox', 'only Firefox can select several places');
   await expect(page.locator('#inline cyren-w').first()).toBeAttached();
