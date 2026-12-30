@@ -76,7 +76,8 @@ export interface ScriptPack {
   distinctFor?: readonly Language[];
   /**
    * The only letters that may be favoured for being rare. Set where the place in a word decides between most of the others,
-   * so that any swap with them would be a spelling mistake. Without it, all may be.
+   * so that any swap with them would be a spelling mistake. Without it, all may be. One that is rare itself has to be named
+   * along with its rival: with щ alone, it would replace every ш.
    */
   favoured?: string;
   /** Shown for the script's colour, where its first letters would not do. */

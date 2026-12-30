@@ -76,5 +76,7 @@ const graphemes: Grapheme[] = [
 export const cyrillicKyrgyz: ScriptPack = {
   lang: 'ky-Cyrl',
   follows: ALL_LETTERS,
+  // The place in a word decides where й and э stand.
+  favoured: 'цыюяё',
   graphemes: graphemes.map((one) => (/^[аоэеиуүө]/.test(one.text) ? { ...one, notAfter: [...new Set([...(one.notAfter ?? []), after(one.text[0]!), ...(one.text[0] === 'у' ? [AFTER_W] : [])])] } : one)),
 };
