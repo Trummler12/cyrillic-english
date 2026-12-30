@@ -62,9 +62,13 @@ const scripts = {
   latin: [
     'latin-croatian',
     'latin-czech',
+    'latin-finnish',
     'latin-hungarian',
+    'latin-indonesian',
+    'latin-italian',
     'latin-polish',
     'latin-slovak',
+    'latin-spanish',
     'latin-turkish',
   ],
   malayalam: ['malayalam-standard'],
@@ -164,9 +168,13 @@ export type Pairs = Record<string, boolean>;
 const SPELLS_LIKE: Partial<Record<ScriptVariant, Language>> = {
   'latin-croatian': 'hr',
   'latin-czech': 'cs',
+  'latin-finnish': 'fi',
   'latin-hungarian': 'hu',
+  'latin-indonesian': 'id',
+  'latin-italian': 'it',
   'latin-polish': 'pl',
   'latin-slovak': 'sk',
+  'latin-spanish': 'es',
   'latin-turkish': 'tr',
 };
 

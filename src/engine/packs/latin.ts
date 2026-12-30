@@ -23,5 +23,9 @@ export const softBeforeI = (pairs: Readonly<Partial<Record<Soft, string>>>): Gra
 /** Letters for a soft consonant together with a vowel that marks it as one: "tě" for "ťe". */
 export const softWith = (sound: Soft, text: string, vowel: string): Grapheme[] => SOFT[sound].map((sounds) => ({ text, sounds: `${sounds} ${vowel}` }));
 
+/** A j or w at the beginning of a syllable, where the end of a diphthong has another letter: "laiva", but "laulaja". */
+export const glideBefore = (text: string, sound: string, vowels: readonly Grapheme[]): Grapheme[] =>
+  vowels.map((one) => ({ ...one, text: text + one.text, sounds: `${sound} ${one.sounds}`, after: ['vowel'] }));
+
 /** Names from Spain have the z of Latin America: "Saragosa". */
 export const zAs = (text: string): Grapheme[] => [{ text, sounds: 'θ', penalty: 0.15 }];

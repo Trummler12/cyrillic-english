@@ -53,3 +53,32 @@ it.each([
   ['it-it', 'faccia pizza italia', 'faccsa picca itálja'],
   ['hu-hu', 'magyar szép könyv barát idő mai', 'magyar szép könyv barát idő mai'],
 ] as const)('Hungarian spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-hungarian', words)).toBe(expected));
+
+it.each([
+  ['en-us', 'large water think young', 'larj woter tink yang'],
+  // An i or u ends a syllable, and a y or w begins one.
+  ['id-id', 'wilayah awal pulau mungkin', 'wilayah awal pulau mungkin'],
+  ['fr-fr', 'garçon', 'garson'],
+] as const)('Indonesian spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-indonesian', words)).toBe(expected));
+
+it.each([
+  ['en-us', 'large house show', 'laardž haus šou'],
+  ['de-de', 'schön', 'šöön'],
+  // Long sounds are written twice.
+  ['fi-fi', 'sijaitsee laulaja jääkiekkoilija', 'sijaitsee laulaja jääkiekkoilija'],
+] as const)('Finnish spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-finnish', words)).toBe(expected));
+
+it.each([
+  ['en-us', 'house winter question show', 'jaus winter cueschen shou'],
+  // A k and a g are spelled differently before an e or i.
+  ['fr-fr', 'qui guerre garçon', 'qui guer garson'],
+  ['es-es', 'ciudad zapato año agua', 'ciudad zapato año agua'],
+  ['es-419', 'zapato', 'sapato'],
+] as const)('Spanish spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-spanish', words)).toBe(expected));
+
+it.each([
+  ['en-us', 'jungle question show', 'giangel questchen sciou'],
+  ['fr-fr', 'qui guerre', 'chi gher'],
+  ['hr-hr', 'kuća njegov', 'cucia gnegov'],
+  ['it-it', 'chiesa famiglia luglio giugno maggio scuola squadra pizza', 'chiesa famiglia luglio giugno maggio scuola squadra pizza'],
+] as const)('Italian spelling of %s: %s', (dialect, words, expected) => expect(speakerOf(dialect).spell('latin-italian', words)).toBe(expected));

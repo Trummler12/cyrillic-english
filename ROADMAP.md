@@ -126,11 +126,14 @@ For whoever knows one spelling and wants to read another: "large" as "lardsch" i
 - [ ] Latin
   - [x] Croatian
   - [x] Czech
+  - [x] Finnish
   - [x] Hungarian
+  - [x] Indonesian
+  - [x] Italian
   - [x] Polish
   - [x] Slovak
+  - [x] Spanish
   - [x] Turkish
-  - [ ] Finnish, Indonesian, Italian, Spanish
   - [ ] Dutch, German, Portuguese, Romanian, Swedish
   - [ ] French
   - [ ] others, such as Catalan, Danish and Norwegian
