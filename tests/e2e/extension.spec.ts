@@ -1175,7 +1175,8 @@ test('the popup explains itself on demand, and by default where nothing can hove
   await expect(popup.locator('#scripts .below-control')).toBeHidden();
   // The warning of a similar script is otherwise only a tooltip.
   await popup.locator('#scripts .add').click();
-  await expect(popup.locator('#scripts .offers .help')).toContainText('Cyrillic');
+  // Greek and Latin have one.
+  await expect(popup.locator('#scripts .offers .help')).toContainText(['Cyrillic', 'Cyrillic']);
   expect(await popup.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await popup.reload();
   await expect(help).toBeVisible();
@@ -1437,4 +1438,15 @@ test('Latin letters respell words of the same letters, in a colour from the star
   await expect(word).toHaveAttribute('data-tinted', '');
   await popup.locator('#scripts li[data-id="latin"] select').selectOption('latin-turkish');
   await expect(word).toHaveAttribute('data-cyren', 'larc');
+});
+
+test('the introduction shows Latin letters in a colour', async ({ context, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/welcome.html`);
+  await page.locator('#more-scripts').click();
+  await page.locator('input[value="latin"]').check();
+  const word = page.locator('#sample cyren-w').first();
+  await expect(word).toHaveAttribute('data-script', 'latin');
+  await expect(word).toHaveAttribute('data-tinted', '');
+  await expect.poll(() => page.evaluate(() => chrome.storage.sync.get())).toMatchObject({ scripts: [{ id: 'latin', variant: 'latin-german', tint: { strength: 35 } }] });
 });
