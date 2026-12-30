@@ -235,6 +235,8 @@ export class Renderer {
 
   /** Runs a change to text nodes and puts a selection that touches them back in place. */
   keepSelection(change: () => void): void {
+    const selection = this.#doc.getSelection();
+    if (selection && selection.rangeCount > 1) return this.#keepRanges(selection, change);
     const ends = endsOf(this.#doc, this.#shadows);
     if (!ends) return change();
     const from = this.#locate(...ends.anchor);
@@ -245,6 +247,39 @@ export class Renderer {
     const focus = to ? this.#resolve(to) : (now?.focus ?? ends.focus);
     const moved = !now || [...anchor, ...focus].some((x, i) => x !== [...now.anchor, ...now.focus][i]);
     if (moved && anchor[0].isConnected && focus[0].isConnected) this.#doc.getSelection()?.setBaseAndExtent(...anchor, ...focus);
+  }
+
+  /** The same for several places, which only Firefox can have selected at once. */
+  #keepRanges(selection: Selection, change: () => void): void {
+    const ranges = rangesOf(selection);
+    const places = ranges.map((r) => [this.#locate(r.startContainer, r.startOffset), this.#locate(r.endContainer, r.endOffset)] as const);
+    change();
+    const now = ranges.map((range, i) => {
+      const [from, to] = places[i]!;
+      const kept = this.#doc.createRange();
+      kept.setStart(...(from ? this.#resolve(from) : [range.startContainer, range.startOffset] as const));
+      kept.setEnd(...(to ? this.#resolve(to) : [range.endContainer, range.endOffset] as const));
+      return kept;
+    });
+    const same = selection.rangeCount === now.length && rangesOf(selection).every((range, i) =>
+      range.compareBoundaryPoints(Range.START_TO_START, now[i]!) === 0 && range.compareBoundaryPoints(Range.END_TO_END, now[i]!) === 0);
+    if (same) return;
+    selection.removeAllRanges();
+    for (const range of now) selection.addRange(range);
+  }
+
+  /** The ends of each place that is selected. */
+  #allEnds(): Ends[] {
+    const selection = this.#doc.getSelection();
+    if (selection && selection.rangeCount > 1) {
+      return rangesOf(selection).map((range) => {
+        const start: Ends['start'] = [range.startContainer, range.startOffset];
+        const end: Ends['end'] = [range.endContainer, range.endOffset];
+        return { anchor: start, focus: end, start, end };
+      });
+    }
+    const ends = endsOf(this.#doc, this.#shadows);
+    return ends ? [ends] : [];
   }
 
   #attach(node: Text, rendering: Rendering): void {
@@ -291,15 +326,15 @@ export class Renderer {
    * Only what is selected, as a long page takes seconds to be laid out anew.
    */
   #handOver(): void {
-    const ends = endsOf(this.#doc, this.#shadows);
-    if (!ends) return;
-    const lent: [Text, Rendering][] = [];
-    for (const { container } of this.#selectedContainers(ends)) {
-      const node = this.#owners.get(container);
-      const rendering = node && this.#anchors.get(node);
-      if (rendering) lent.push([node, rendering]);
+    const lent = new Map<Text, Rendering>();
+    for (const ends of this.#allEnds()) {
+      for (const { container } of this.#selectedContainers(ends)) {
+        const node = this.#owners.get(container);
+        const rendering = node && this.#anchors.get(node);
+        if (rendering) lent.set(node, rendering);
+      }
     }
-    if (lent.length === 0) return;
+    if (lent.size === 0) return;
     const change = (apply: () => void): void => this.#quietly(() => this.keepSelection(apply));
     this.#lending++;
     change(() => {
@@ -408,8 +443,7 @@ export class Renderer {
   // Text at font size 0 has no visible selection highlight, so words get their own.
   #markSelection(): void {
     const now = new Set<Element>();
-    const ends = endsOf(this.#doc, this.#shadows);
-    if (ends) {
+    for (const ends of this.#allEnds()) {
       for (const { container, range } of this.#selectedContainers(ends)) {
         for (const word of container.querySelectorAll('cyren-w')) if (range.intersectsNode(word)) now.add(word);
       }
@@ -419,6 +453,8 @@ export class Renderer {
     this.#selected = now;
   }
 }
+
+const rangesOf = (selection: Selection): Range[] => Array.from({ length: selection.rangeCount }, (_, i) => selection.getRangeAt(i));
 
 function containersIn(root: Element | ShadowRoot): Element[] {
   return root instanceof Element && root.matches('cyren-t') ? [root] : [...root.querySelectorAll('cyren-t')];

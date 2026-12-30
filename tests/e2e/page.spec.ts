@@ -201,6 +201,32 @@ test('has the text of the page in place of what is selected while the browser co
   expect(seen.painted).toEqual(Array(4).fill(seen.before));
 });
 
+test('several places that are selected at once in Firefox are all marked and copied', async ({ page, browserName }) => {
+  test.skip(browserName !== 'firefox', 'only Firefox can select several places');
+  await expect(page.locator('#inline cyren-w').first()).toBeAttached();
+  const seen = await page.evaluate(async () => {
+    const selection = getSelection()!;
+    selection.removeAllRanges();
+    for (const id of ['#en', '#inline']) {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector(id)!);
+      selection.addRange(range);
+    }
+    const wait = () => new Promise((resolve) => setTimeout(resolve, 100));
+    const state = () => [selection.rangeCount, selection.toString(), document.querySelectorAll('cyren-w[data-selected]').length];
+    const own = () => ['#en', '#inline'].map((id) => document.querySelectorAll(`${id} cyren-w`).length);
+    await wait();
+    const [before, words] = [state(), own()];
+    document.dispatchEvent(new Event('copy'));
+    const during = [...state().slice(0, 2), ...own()];
+    await wait();
+    return { before, words, during, after: state() };
+  });
+  expect(seen.before).toEqual([2, expect.any(String), seen.words[0]! + seen.words[1]!]);
+  expect(seen.during).toEqual([2, seen.before[1], 0, 0]);
+  expect(seen.after).toEqual(seen.before);
+});
+
 test('shows the original word in a bubble on hover', async ({ page }) => {
   // Words let the pointer through to the page's element, which Playwright would wait on.
   await page.locator('#en cyren-w', { hasText: 'large' }).hover({ force: true });

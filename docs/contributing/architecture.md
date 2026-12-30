@@ -140,7 +140,7 @@ What a letter is worth is worked out by `src/engine/rarity.ts` from the word sam
 - A framework that takes over server HTML in parts, long after the page has loaded, can find it already respelled and render that part again.
 - A word split over two elements stays as it is, and so do links that only a margin keeps apart.
 - Words are only marked by the search if it was opened from the keyboard while the page or the frame with the words had the focus. A search for several words finds them in the original spelling only, as the originals stand between the respelled words in the text. On right-to-left pages the original is found, but not marked.
-- Firefox can have several places selected at once. The menu entry for the shown text copies one of them, and the others are no longer selected then.
+- Firefox can have several places selected at once. The menu entry for the shown text copies only the first of them.
 - The menu entry for the shown text is missing in frames without an address of their own, such as those with `srcdoc`, although their words are respelled.
 - The bubble needs a pointer; there is no way to reach it by keyboard yet.
 - Selecting tens of thousands of words at once takes the browser some tenths of a second.
