@@ -63,14 +63,14 @@ const graphemes: Grapheme[] = [
   ...joined('আ', 'া', 'ʌ', { penalty: 0.1 }), ...joined('আ', 'া', 'ə', { penalty: 0.19 }), ...joined('আ', 'া', 'ɜ', { penalty: 0.2 }),
   ...['i', 'ɪ'].flatMap((sounds) => vowel('ই', 'ি', sounds, { ...FULL, leaves: AFTER_I })),
   ...['u', 'ʊ'].flatMap((sounds) => vowel('উ', 'ু', sounds, FULL)),
-  ...joined('এ', 'ে', 'e'), ...joined('এ', 'ে', 'ɛ'), ...joined('এ', 'ে', 'e j', { full: false }),
+  ...joined('এ', 'ে', 'e'), ...joined('এ', 'ে', 'ɛ'), ...joined('এ', 'ে', 'e j', { full: false, only: ['en'] }),
   // As in "অ্যাপ" and "ব্যাংক".
   ...vowel('অ্যা', '্যা', 'æ', { ...FULL, notAfter: [AFTER_I], penalty: RATHER_NOT }), { text: 'য়া', sounds: 'æ', ...FULL, after: [AFTER_I], leaves: VOWEL, penalty: 0.15 }, { text: 'া', sounds: 'æ', ...FULL, after: [GLIDE], leaves: VOWEL, penalty: 0.15 },
   // After র, the sign needs a joiner, or the র would move above the next letter.
   { text: 'র\u200d্যা', sounds: 'r æ', ...FULL, after: ['start', ...AFTER_VOWEL, ...apartFrom('র')], leaves: VOWEL },
   // As in "স্টেশন" and "মিলিয়ন".
   { text: 'ন', sounds: 'ə n', after: ANY_BARE, leaves: after('ন'), penalty: 0.18 }, { text: 'য়ন', sounds: 'ə n', after: [AFTER_I], leaves: after('ন'), penalty: 0.18 },
-  ...vowel('ও', 'ো', 'o', FULL), ...vowel('ও', 'ো', 'o w'), ...vowel('ও', 'ো', 'ɞ w', { penalty: 0.1 }),
+  ...vowel('ও', 'ো', 'o', FULL), ...vowel('ও', 'ো', 'o w', { only: ['en', 'pt'] }), ...vowel('ও', 'ো', 'ɞ w', { penalty: 0.1 }),
 
   // The end of a diphthong, as in "টাইম", "হাউস" and "বয়".
   { text: 'ই', sounds: 'j', after: [VOWEL], leaves: VOWEL, penalty: RATHER_NOT }, { text: 'উ', sounds: 'w', after: [VOWEL], leaves: AFTER_W },
@@ -98,6 +98,7 @@ const graphemes: Grapheme[] = [
 
 export const bengaliStandard: ScriptPack = {
   lang: 'bn',
+  follows: ['a', 'ar', 'e', 'i', 'ir', 'i$', 'or'],
   doubled: 'single',
   // Signs for vowels follow any consonant, and also a য়, except the one of "ব্যাংক".
   graphemes: graphemes.map((one) => (one.after?.includes(ANY_BARE[1]!) ? { ...one, after: [...one.after.filter((position) => !ANY_BARE.includes(position)), BARE, ...INSIDE, ...(one.after === ANY_BARE && !one.text.startsWith('্') && one.leaves !== GLIDE ? [GLIDE] : [])] } : one)),

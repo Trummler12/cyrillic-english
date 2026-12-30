@@ -23,7 +23,13 @@ import { romanian } from './dict/ro.ts';
 import { slovak } from './dict/sk.ts';
 import { croatian } from './dict/hr.ts';
 import { indonesian } from './dict/id.ts';
+import { catalan } from './dict/ca.ts';
+import { swedish } from './dict/sv.ts';
+import { norwegian } from './dict/no.ts';
+import { macedonian } from './dict/mk.ts';
+import { serbian } from './dict/sr.ts';
 import type { Dictionaries } from './dict/sources.ts';
+import { WEAK, withWritten } from './dict/written.ts';
 
 const BUILDERS: Record<Language, () => Promise<Dictionaries>> = {
   en: english,
@@ -46,6 +52,11 @@ const BUILDERS: Record<Language, () => Promise<Dictionaries>> = {
   sk: slovak,
   hr: croatian,
   id: indonesian,
+  ca: catalan,
+  sv: swedish,
+  no: norwegian,
+  mk: macedonian,
+  sr: serbian,
 };
 
 const wanted = process.argv.slice(2);
@@ -55,7 +66,8 @@ if (unknown.length > 0) throw new Error(`Not in the catalog: ${unknown.join(', '
 for (const [language, build] of Object.entries(BUILDERS)) {
   if (wanted.length > 0 && !wanted.includes(language)) continue;
   for (const [name, dict] of Object.entries(await build())) {
-    const body = [...dict]
+    const weak = WEAK[language as Language];
+    const body = [...(weak ? withWritten(dict, weak) : dict)]
       .sort(([a], [b]) => (a < b ? -1 : 1))
       .map(([word, list]) => `${word}\t${list.join('|')}`)
       .join('\n');

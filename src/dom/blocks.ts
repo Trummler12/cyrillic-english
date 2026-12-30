@@ -1,3 +1,4 @@
+import { languageIn } from '../shared/catalog.ts';
 import { isSkipped, type Scope } from './parts.ts';
 import { closestAcross, type Holder, isShadowRoot, parentOf } from './trees.ts';
 
@@ -31,9 +32,6 @@ export interface Block {
   text: string;
   pieces: Piece[];
 }
-
-/** "en" for "en-GB"; empty where a page says that it does not know. */
-const languageIn = (lang: string): string => lang.toLowerCase().split(/[-_]/)[0]!;
 
 export function declaredLanguage(element: Holder): string | null {
   const lang = closestAcross(element, '[lang]')?.getAttribute('lang');

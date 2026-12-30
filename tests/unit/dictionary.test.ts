@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { americanToBritish, arpabetToIpa } from '../../scripts/dict/en-convert.ts';
-import { formatIpa, isPhoneme, parseIpa, stripStress } from '../../src/engine/phonemes.ts';
+import { formatIpa, isPhoneme, parseIpa, stripStress, withoutWritten } from '../../src/engine/phonemes.ts';
 import { isSound, toSegments } from '../../src/engine/phonetics.ts';
 import { commonRules } from '../../src/lang/common.ts';
 import { allReadings, lookUp as lookUpIn, parseDictionary, type Dictionary } from '../../src/lang/dictionary.ts';
@@ -43,8 +43,8 @@ describe.each(Object.entries(dictionaries))('%s dictionary', (_id, dict) => {
 it.each(Object.entries(dictionaries))('%s lists full forms before weak ones', (_id, dict) => {
   const first = (word: string) => lookUp(dict, word)![0]!;
   for (const word of ['you', 'your', 'to', 'for', 'are', 'at', 'and', 'have']) expect(first(word)).toContain('ˈ');
-  expect(first('a')).toBe('ə');
-  expect(first('the')).toBe('ð ə');
+  expect(withoutWritten(first('a'))).toBe('ə');
+  expect(withoutWritten(first('the'))).toBe('ð ə');
 });
 
 describe('conversion', () => {

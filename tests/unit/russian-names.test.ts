@@ -10,7 +10,7 @@ it('knows countries that Wiktionary also lists as common nouns', () => {
 
 it('leaves out the last sound of "-ий" and "-ый"', () => {
   expect(spell('georgian-mkhedruli', 'русский новый')).toBe('რუსკი ნოვი');
-  expect(spell('cyrillic-serbian', 'который')).toBe('катори');
+  expect(spell('cyrillic-serbian', 'который')).toBe('котори');
   // But not after another vowel.
   expect(say('мой')).toBe('mˈoj');
 });

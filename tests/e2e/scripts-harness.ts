@@ -54,7 +54,8 @@ window.showSettings = (samples, matches) => {
       const key = `${dialect}/${variant}`;
       if (!estimates.has(key)) {
         const sample = parseSample(samples[dialect]!);
-        const pack = { ...cyrillicRussian, graphemes: GRAPHEMES[variant]! };
+        // The scripts of these tests are only told apart by their letters.
+        const pack = { ...cyrillicRussian, follows: [], graphemes: GRAPHEMES[variant]! };
         estimates.set(key, Promise.resolve({ weights: sample.weights, matches: matchesOf(sample, createTransliterator(pack)) }));
       }
       return estimates.get(key)!;

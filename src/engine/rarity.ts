@@ -45,26 +45,39 @@ export interface Rarity {
 export const worthOf = (bonuses: Bonuses, strength: number): Worth =>
   Object.fromEntries(Object.entries(bonuses).map(([letter, bonus]) => [letter, strength * FULL * bonus]));
 
+/** The spelling without any favour, which every setting has to be compared with. */
+const known = new WeakMap<Speller, Transliterator>();
+function closestOf(speller: Speller): Transliterator {
+  let spell = known.get(speller);
+  if (!spell) known.set(speller, (spell = cached(speller())));
+  return spell;
+}
+
 /** The strength itself and every step of the slider below it, down to 0. */
 function stepsDown(strength: number): number[] {
   const below = Array.from({ length: Math.ceil(strength / RARE_STEP - 1e-9) }, (_, i) => Number((i * RARE_STEP).toFixed(9)));
   return [strength, ...below.reverse()];
 }
 
-/** A word that would fall below the minimum gets the spelling of the next lower step that keeps it above. */
-function firstAbove(steps: readonly Transliterator[], minMatch: number, ipa: string): Transliteration | null {
-  let result: Transliteration | null = null;
-  for (const step of steps) {
-    result = step(ipa);
-    if (!result || result.match >= minMatch / 100) break;
+/**
+ * A word that would fall below the minimum gets the spelling of the next lower step that keeps it above. So does one that
+ * would only get longer: a rare letter can take the place of others, but next to those that say the same it is a mistake,
+ * as in "майа" for "мая" or "тья" for "тя". The last step favours nothing.
+ */
+function firstAbove(steps: readonly Transliterator[], { lengthens }: Speller, minMatch: number, ipa: string): Transliteration | null {
+  const closest = steps.at(-1)!(ipa);
+  if (!closest) return null;
+  for (const step of steps.slice(0, -1)) {
+    const result = step(ipa)!;
+    if (result.match >= minMatch / 100 && (lengthens || result.text.length <= closest.text.length)) return result;
   }
-  return result;
+  return closest;
 }
 
 export function createRareTransliterator(speller: Speller, { bonuses, strength, minMatch }: Rarity): Transliterator {
   // Without anything to favour, all steps would give the same spelling.
-  const steps = (Object.keys(bonuses).length > 0 ? stepsDown(strength) : [0]).map((step) => speller(worthOf(bonuses, step)));
-  return cached((ipa) => firstAbove(steps, minMatch, ipa));
+  const steps = (Object.keys(bonuses).length > 0 ? stepsDown(strength) : [0]).map((step) => (step === 0 ? closestOf(speller) : speller(worthOf(bonuses, step))));
+  return cached((ipa) => firstAbove(steps, speller, minMatch, ipa));
 }
 
 export interface Example {
@@ -82,10 +95,10 @@ export interface Example {
 export function rareExamples(
   words: readonly { word: string; ipa: string }[], speller: Speller, { bonuses, strength, minMatch }: Rarity,
 ): Example[] {
-  const steps = stepsDown(strength).map((step) => cached(speller(worthOf(bonuses, step))));
+  const steps = stepsDown(strength).map((step) => (step === 0 ? closestOf(speller) : cached(speller(worthOf(bonuses, step)))));
   const examples = new Map<number, Example>();
   for (const { word, ipa } of words) {
-    const results = steps.map((_, i) => firstAbove(steps.slice(i), minMatch, ipa));
+    const results = steps.map((_, i) => firstAbove(steps.slice(i), speller, minMatch, ipa));
     const [now, closest] = [results[0], results.at(-1)];
     if (!now || !closest || now.match < minMatch / 100 || now.text === closest.text) continue;
     const age = results.findIndex((result) => result!.text !== now.text);
@@ -107,7 +120,7 @@ const bare = (letter: string): string => letter.normalize('NFD')[0]!.toUpperCase
 export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): Record<string, number> {
   if (pack.distinct) return {};
   const speller = createSpeller(pack);
-  const closest = speller();
+  const closest = closestOf(speller);
   // Letters for sounds that the language lacks can never come up. Counting them would lower the average share, and with it what all others are worth.
   const heard = new Set(sample.ipa.flatMap((ipa) => toSegments(parseIpa(ipa)).map(({ sound }) => sound)));
   const usable = pack.graphemes.filter(({ sounds }) => sounds.split(' ').every((sound) => !EXACT.has(sound) || heard.has(sound)));
@@ -138,7 +151,7 @@ export function bonusesFor(sample: Sample, pack: ScriptPack, minMatch: number): 
     const pace = round === 0 ? 1 : PACE;
     shares = new Map(letters.map((letter) => [letter, (1 - pace) * (shares.get(letter) ?? 0) + (pace * counts.get(letter)!) / total]));
     bonuses = Object.fromEntries(letters.map((letter) => (
-      [letter, Math.max(0, Math.log(1 / letters.length / Math.max(shares.get(letter)!, LEAST)))])));
+      [letter, pack.favoured?.includes(letter) === false ? 0 : Math.max(0, Math.log(1 / letters.length / Math.max(shares.get(letter)!, LEAST)))])));
     if (round >= ROUNDS - ROUNDS_TO_AVERAGE) for (const letter of letters) sums.set(letter, sums.get(letter)! + bonuses[letter]!);
   }
   return Object.fromEntries(letters.map((letter) => [letter, Number((sums.get(letter)! / ROUNDS_TO_AVERAGE).toFixed(2))]).filter(([, value]) => value !== 0));

@@ -21,12 +21,12 @@ Checked against the store documentation in December 2026.
 - A new permission needs a reason that fits in one sentence. An update that asks for more permissions can disable the extension until the user agrees.
 - Page text never leaves the browser. That keeps the privacy policy to a few lines.
 
-## Checked for version 1.0.0
+## Checked for version 1.1.0
 
-On 29 December 2026, from a fresh clone:
+On 30 December 2026, from a fresh clone:
 
 - Mozilla's own check, `npx addons-linter <package>.zip`, finds no errors, also not for the compressed dictionaries. Its one warning is about Firefox for Android, which knows `data_collection_permissions` from version 142 on. Raising the lowest version for it would shut out Firefox 140 ESR
-- The package is 22 MB. Built again from the source archive, it is the same in every file
+- The package is 28 MB, 6 MB more than for version 1.0.0. Built again from the source archive, it is the same in every file
 
 ## Before the first submission
 

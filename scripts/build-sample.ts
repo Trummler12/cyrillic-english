@@ -21,6 +21,8 @@ const PROSE = 0.4;
 const SHORTEST = 1500;
 /** What an article counts for at most, in characters, so that no topic stands out. */
 const LONGEST = 6000;
+/** What a program wrote by the thousands about one topic: half of the Macedonian articles are about stars and galaxies. */
+const SERIES: Partial<Record<Language, RegExp>> = { mk: /соѕвездие/ };
 
 // The most frequent words as they are, then evenly spaced picks that stand for the words around them.
 const HEAD = 500;
@@ -45,7 +47,7 @@ async function dumpOf(language: string): Promise<URL> {
 }
 
 /** The text of articles, without tables, captions and headings. */
-async function* articles(dump: URL): AsyncGenerator<string> {
+async function* articles(dump: URL, series?: RegExp): AsyncGenerator<string> {
   const unpack = spawn('bzip2', ['-dc'], { stdio: ['pipe', 'pipe', 'ignore'] });
   // It gives up where the part of the dump ends, which is in the middle of a line.
   unpack.stdin.on('error', () => {});
@@ -58,6 +60,7 @@ async function* articles(dump: URL): AsyncGenerator<string> {
     } catch {
       return;
     }
+    if (article.text && series?.test(article.text)) continue;
     if (article.page_type !== 'redirect' && (article.text?.length ?? 0) >= SHORTEST) yield article.text!.slice(0, Math.min(LONGEST, PROSE * article.text!.length));
   }
 }
@@ -75,7 +78,7 @@ for (const [language, dialects] of Object.entries(LANGUAGES) as [Language, reado
   }));
   const segmenter = new Intl.Segmenter(language, { granularity: 'sentence' });
   let running = 0;
-  for await (const text of articles(await dumpOf(language))) {
+  for await (const text of articles(await dumpOf(language), SERIES[language])) {
     for (const { segment: sentence } of segmenter.segment(text)) {
       const words = findWords(sentence, rules.letters);
       words.forEach((word, at) => {

@@ -1,3 +1,4 @@
+import { withoutWritten } from '../engine/phonemes.ts';
 import type { LanguageRules } from './rules.ts';
 
 export type Dictionary = Pick<ReadonlyMap<string, string>, 'get' | 'has'>;
@@ -10,7 +11,7 @@ export const withoutStress = (ipa: string): string => ipa.replace(/[ˈˌ]/g, '')
 /** The pronunciations if only the stress tells them apart, as in "Unterschied" and "unterschied"; otherwise null. */
 export function onlyStressDiffers(variants: readonly string[]): string[] | null {
   const plain = variants.map((ipa) => ipa.replace(CAPITAL, ''));
-  return new Set(plain.map(withoutStress)).size === 1 ? plain : null;
+  return new Set(plain.map((ipa) => withoutWritten(withoutStress(ipa)))).size === 1 ? plain : null;
 }
 
 /** What the bubble shows where it stays open which one is meant: without the stress if that tells them apart, otherwise all. */

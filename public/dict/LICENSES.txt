@@ -1,4 +1,4 @@
-en-us.tsv is derived from CMUdict, en-gb.tsv from Britfone and CMUdict,
+en-us.tsv is derived from CMUdict, all other en-*.tsv from Britfone, English Wiktionary and CMUdict,
 de-de.tsv from German Wiktionary, all others from English Wiktionary.
 
 === CMUdict ===

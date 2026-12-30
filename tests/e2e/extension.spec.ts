@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { type BrowserContext, chromium, expect, type Page, test as base } from '@playwright/test';
 import { FIXTURE, ORIGINAL } from './fixture.ts';
-import { type Dialect, defaultMatchOf, SCRIPTS, type ScriptVariant } from '../../src/shared/catalog.ts';
+import { type Dialect, defaultMatchOf, languageOf, LANGUAGES, SCRIPTS, type ScriptVariant } from '../../src/shared/catalog.ts';
 import { tooClose } from './targets.ts';
 
 // The clipboard API needs a secure origin, which plain http only is on localhost.
@@ -49,14 +49,18 @@ test('respells every language, also in paragraphs without a Latin letter', async
     'tr-tr': 'Kedi evde ve dışarı çıkmak istemiyor, çünkü orada hava çok soğuk.', 'bg-bg': 'Котката е в къщата и не иска да излезе, защото навън е студено.',
     'ro-ro': 'Pisica este în casă și nu vrea să iasă, pentru că afară este frig.', 'sk-sk': 'Mačka je v dome a nechce ísť von, pretože je tam zima.',
     'hr-hr': 'Mačka je u kući i ne želi izaći, jer je vani jako hladno.', 'id-id': 'Kucing itu ada di rumah dan tidak mau keluar karena dingin.',
+    'ca-es': 'El gat és a la casa i no vol sortir amb nosaltres.', 'sv-se': 'Katten är i huset och vill inte gå ut, för det är kallt.',
+    'sr-rs': 'Мачка је у кући и не жели да изађе, јер је напољу веома хладно.',
+    'mk-mk': 'Мачката е во куќата и не сака да излезе, бидејќи надвор е многу студено.',
+    'nb-no': 'Katten er i huset og vil ikke gå ut, fordi det er kaldt.',
   };
   await context.route(`${PAGE}all`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8',
     body: `<!doctype html><html><body>${Object.entries(texts).map(([id, text]) => `<p lang="${id.slice(0, 2)}">${text}</p>`).join('')}</body></html>` }));
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.evaluate((dialects) => chrome.storage.sync.set({
-    languages: dialects.map((variant) => ({ id: variant.slice(0, 2), variant, on: true })), scripts: [{ id: 'kana', variant: 'kana-katakana', on: true }],
-  }), Object.keys(texts));
+    languages: dialects.map(([id, variant]) => ({ id, variant, on: true })), scripts: [{ id: 'kana', variant: 'kana-katakana', on: true }],
+  }), Object.keys(texts).map((variant) => [languageOf(variant as Dialect), variant] as const));
   const page = await context.newPage();
   await page.goto(`${PAGE}all`);
   const without = () => page.locator('p').evaluateAll((all) => all.filter((p) => p.querySelectorAll('cyren-w').length < 3).map((p) => p.getAttribute('lang')));
@@ -84,7 +88,7 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   await match.click();
   await popup.locator('#scripts .slider:not(.rare-letters) input').fill('71');
   await expect(match).toHaveAttribute('aria-label', /≥ 71 %/);
-  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
+  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Де');
 
   await popup.locator('#languages .choice select').selectOption('en-gb');
   await expect(words.filter({ hasText: 'large' })).toHaveAttribute('data-cyren', 'ладж');
@@ -104,7 +108,7 @@ test('respells a page and reacts to the popup', async ({ context, extensionId })
   await expect(match).toHaveAttribute('aria-label', new RegExp(startOf('en-gb', 'cyrillic-russian')));
   await popup.locator('#languages .choice select').selectOption('en-us');
   await expect(match).toHaveAttribute('aria-label', /≥ 71 %/);
-  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
+  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Де');
 
   // What does not concern the page leaves it alone.
   await words.first().evaluate((w) => w.setAttribute('data-mark', ''));
@@ -325,7 +329,7 @@ test('languages and scripts on offer show their own names', async ({ context, ex
   await popup.locator('#languages .add').click();
   await expect(offer('#languages', 'de').locator('span')).toHaveText(['German', 'Deutsch']);
   // The same name twice would say nothing. The number of variants shows where there is a choice.
-  await expect(offer('#languages', 'en').locator('span')).toHaveText(['English (2)']);
+  await expect(offer('#languages', 'en').locator('span')).toHaveText([`English (${LANGUAGES.en!.length})`]);
   await expect(offer('#scripts', 'cyrillic').locator('span')).toHaveText([`Cyrillic (${SCRIPTS.cyrillic!.length})`, 'Кириллица']);
 });
 
@@ -522,7 +526,7 @@ test('a slider changes the spelling without going back to English in between', a
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.locator('#scripts .settings').click();
   await popup.locator('#scripts .slider:not(.rare-letters) input').fill('71');
-  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Ва');
+  await expect(words.filter({ hasText: 'The' })).toHaveAttribute('data-cyren', 'Де');
   expect(await page.evaluate(() => (window as unknown as { removed: string[] }).removed)).toEqual([]);
 });
 
@@ -542,7 +546,7 @@ test('German can be added next to English, sentence by sentence', async ({ conte
   await chooseMatches(context, { 'en-us/cyrillic-russian': 85, 'de-de/cyrillic-russian': 83 });
   await context.route(`${PAGE}de`, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<html lang="de">
     <p id="de">Die Schule in der Strasse ist für alle Kinder da, und der Weg über die Brücke ist nicht weit.</p>
-    <p id="start">Unterschied ist das keiner. Weg ist das nicht. Der Gerichtsmediziner ist nicht da.</p>
+    <p id="start">Unterschied ist das keiner. Fort ist das nicht. Der Gerichtsmediziner ist nicht da.</p>
     <p id="mixed">Er hat das nicht so gemeint. This is what they said to him about the school. <span lang="en">Weekend</span></p>
     <p id="quote">Das ist für mich ein <i lang="en">weekend</i> und nicht mehr.</p></html>` }));
   const page = await context.newPage();
@@ -565,7 +569,7 @@ test('German can be added next to English, sentence by sentence', async ({ conte
   await expect(word('mixed', 'school')).toBeAttached();
   // At the beginning, only the stress is open for the one, but the whole word for the other.
   await expect(word('start', 'Unterschied')).toHaveAttribute('data-ipa', 'ʊ n t ɐ ʃ iː t');
-  await expect(word('start', 'Weg')).toHaveCount(0);
+  await expect(word('start', 'Fort')).toHaveCount(0);
   await expect(word('start', 'Gerichtsmediziner')).toHaveAttribute('data-cyren', 'Герихцмедицина');
   // Declared to be English within a German sentence.
   await expect(word('quote', 'nicht')).toBeAttached();
@@ -814,7 +818,7 @@ test('examples of rare letters come from the next language where the first has n
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.evaluate(() => chrome.storage.sync.set({
-    languages: [{ id: 'de', variant: 'de-de', on: true }, { id: 'en', variant: 'en-us', on: true }],
+    languages: [{ id: 'fr', variant: 'fr-fr', on: true }, { id: 'en', variant: 'en-us', on: true }],
     scripts: [{ id: 'cyrillic', variant: 'cyrillic-russian', on: true }],
   }));
   await popup.reload();
@@ -825,13 +829,13 @@ test('examples of rare letters come from the next language where the first has n
 test('rare letters can be favoured more or less', async ({ context, extensionId }) => {
   await chooseMatches(context, { 'en-us/cyrillic-russian': 85 });
   await context.route('https://example.org/', (route) => route.fulfill({
-    contentType: 'text/html; charset=utf-8', body: '<p lang="en">They are making a great plan for all of the people in ten minutes.</p>',
+    contentType: 'text/html; charset=utf-8', body: '<p lang="en">They are making a local plan for all of the people in ten minutes.</p>',
   }));
   const page = await context.newPage();
   await page.goto('https://example.org/');
   const word = (text: string) => page.locator('cyren-w', { hasText: text });
-  await expect(word('minutes')).toHaveAttribute('data-cyren', 'минац');
-  await expect(word('great')).toHaveAttribute('data-cyren', 'грэйт');
+  await expect(word('minutes')).toHaveAttribute('data-cyren', 'минуц');
+  await expect(word('local')).toHaveAttribute('data-cyren', 'лоукал');
 
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
@@ -849,14 +853,14 @@ test('rare letters can be favoured more or less', async ({ context, extensionId 
   const before = await height();
   await slider.fill('1');
   await expect(examples).toHaveCount(3);
-  await expect(examples.first()).toHaveText('city: сыти instead of сити');
+  await expect(examples.first()).toHaveText('nature: нейчёр instead of нейчур');
   expect(Math.abs(await height() - before)).toBeLessThan(1);
-  await expect(word('great')).toHaveAttribute('data-cyren', 'грейт');
+  await expect(word('local')).toHaveAttribute('data-cyren', 'лоукял');
   await slider.fill('0');
   await expect(examples).toHaveText(['Every word gets the spelling that sounds closest.']);
   expect(Math.abs(await height() - before)).toBeLessThan(1);
-  await expect(word('great')).toHaveAttribute('data-cyren', 'грэйт');
-  await expect(word('minutes')).toHaveAttribute('data-cyren', 'минатс');
+  await expect(word('local')).toHaveAttribute('data-cyren', 'лоукал');
+  await expect(word('minutes')).toHaveAttribute('data-cyren', 'минутс');
   await popup.reload();
   await expect(slider).toHaveValue('0');
 });

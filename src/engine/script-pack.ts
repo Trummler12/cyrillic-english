@@ -50,6 +50,12 @@ export interface Grapheme {
   unusual?: number;
 }
 
+type Letter = 'a' | 'e' | 'i' | 'o' | 'u';
+export type Written = Letter | `${Letter}r` | `${Letter}$`;
+
+/** Whatever stands behind a schwa. */
+export const ALL_LETTERS: readonly Written[] = ['a', 'e', 'i', 'o', 'u'].flatMap((letter) => [letter, `${letter}r`, `${letter}$`] as Written[]);
+
 /** Marks the first consonant of a syllable in a script with `leading` vowels. It is never shown. */
 export const ONSET = '|';
 
@@ -66,6 +72,16 @@ export interface ScriptPack {
    * one are not up for choice. Favouring rare letters would then only make words wrong, so it is not offered.
    */
   distinct?: boolean;
+  /** Languages for which the pack is `distinct`, as they tell apart what others can swap. */
+  distinctFor?: readonly Language[];
+  /**
+   * The only letters that may be favoured for being rare. Set where the place in a word decides between most of the others,
+   * so that any swap with them would be a spelling mistake. Without it, all may be. One that is rare itself has to be named
+   * along with its rival: with щ alone, it would replace every ш.
+   */
+  favoured?: string;
+  /** Whether a word may get longer by that, as in Greek, where a γι tells a j that ι alone hides: "φιγι" for "fille". */
+  lengthens?: boolean;
   /** Shown for the script's colour, where its first letters would not do. */
   example?: string;
   /** Letters that look different at the end of a word. */
@@ -75,6 +91,14 @@ export interface ScriptPack {
    * `ONSET`, which tells where the vowel goes: "|ก" and "เ" become "เก".
    */
   leading?: string;
+  /**
+   * Where a schwa is spelled like the letter it is written with: "сизон" for "season". An r after it can make a difference, and
+   * so can the end of a word, for which "er" and "a$" stand. Other schwas get the letter that comes closest. Weak vowels
+   * with another sound, as in the Russian "Москва", always follow their letter.
+   */
+  follows?: readonly Written[];
+  /** Set where the dialect has only one e and one o. Dictionaries write them as e or as ɛ, which means nothing there. */
+  oneMid?: boolean;
   /** Which long consonants are written twice, as in "мамма". Without it, all are, and with "single" only those that are one sound, not ts or tʃ. */
   doubled?: 'none' | 'nasals' | 'single';
   /** Whether words with several vowels carry a mark on the stressed one. */
@@ -91,8 +115,11 @@ export const MALAY_W: Grapheme[] = [{ text: 'в', sounds: 'w', notAtEnd: true },
 /** A Ukrainian "в" is nearly a vowel before a consonant, and its "г" an h. Both keep their letter in other Cyrillic: "Шевченко", "Харків", "Гоголь". */
 export const UKRAINIAN: Grapheme[] = [{ text: 'в', sounds: 'w' }, { text: 'г', sounds: 'h' }];
 
+/** For Cyrillic, as in "Смит". An f and a v would sound closer, but names never have them there. */
+export const ENGLISH_TH: Grapheme[] = [{ text: 'т', sounds: 'θ', penalty: 0.25 }, { text: 'д', sounds: 'ð', penalty: 0.25 }];
+
 /** For Cyrillic, as in "Лукаш": a Polish ł sounds like the w, which would be the same letter as the u after it. */
 export const POLISH_L: Grapheme[] = [{ text: 'лу', sounds: 'w u' }];
 
 /** For Cyrillic, as in "Сарагоса": Spanish z is always given by its other pronunciation. */
-export const SPANISH_Z: ScriptPack['additions'] = { es: [{ text: 'с', sounds: 'θ', penalty: 0.15 }] };
+export const SPANISH_Z = { es: [{ text: 'с', sounds: 'θ', penalty: 0.15 }] } satisfies ScriptPack['additions'];

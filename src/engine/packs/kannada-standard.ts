@@ -8,6 +8,7 @@ const toKannada = (text: string): string => text.replace(/\p{Script=Telugu}/gu, 
 
 export const kannadaStandard: ScriptPack = {
   lang: 'kn',
+  follows: ['e', 'i', 'ir', 'i$'],
   doubled: 'single',
   graphemes: teluguStandard.graphemes.map((grapheme) => ({ ...grapheme, text: toKannada(grapheme.text) })),
   distinct: true,

@@ -3,7 +3,8 @@
 | File | Source | Licence |
 |---|---|---|
 | `public/dict/en-us.tsv` | [CMUdict](https://github.com/cmusphinx/cmudict) | BSD 2-Clause |
-| `public/dict/en-gb.tsv` | [Britfone](https://github.com/JoseLlarena/Britfone); words it lacks are derived from CMUdict | MIT, BSD 2-Clause |
+| `public/dict/en-gb.tsv` | [Britfone](https://github.com/JoseLlarena/Britfone); words it lacks are from the [English Wiktionary](https://en.wiktionary.org), as extracted by [kaikki.org](https://kaikki.org/dictionary/), or derived from CMUdict | MIT, CC BY-SA 4.0, BSD 2-Clause |
+| `public/dict/en-au.tsv`, `en-nz.tsv`, `en-sct.tsv` | Derived from the two above; words that the English Wiktionary has in the accent are from there | MIT, CC BY-SA 4.0, BSD 2-Clause |
 | `public/dict/de-de.tsv` | [German Wiktionary](https://de.wiktionary.org), as extracted by [german-ipa-dict](https://github.com/devio-at/german-ipa-dict); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
 | All others in `public/dict/` | [English Wiktionary](https://en.wiktionary.org), as extracted by [kaikki.org](https://kaikki.org/dictionary/); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
 | `public/sample/*.tsv` | Words of [Wikipedia](https://dumps.wikimedia.org/other/cirrus_search_index/) articles with the pronunciations from above | CC BY-SA 4.0 |
@@ -14,6 +15,8 @@ All files are generated: change the files of the language in `scripts/dict/` and
 
 Each line holds a word, a tab, and its pronunciations separated by `|`. Phonemes are separated by spaces and the stress mark sits on the vowel. Full forms come before weak ones, so "you" is "yoo" and not "yə"; only "a", "an" and "the" keep the weak form first.
 
+A weak vowel is followed by the letter it is written with: "season" is `s ˈiː z ə/o n`, and the Russian "Москва" `m a/o s k v ˈa`. No source has that. `scripts/dict/written.ts` works out which letters stand for which sounds, from nothing but all words and their pronunciations, and adds the letter where a vowel is weak in the language (`WEAK`): in English every schwa, in Russian an a or i without stress, in Catalan also a u. What the letters are for is told in [Matching sounds](architecture.md#matching-sounds); the bubble does not show them.
+
 ## Corrections to the sources
 
 The build changes a few things that the sources handle differently from a reader:
@@ -23,6 +26,33 @@ The build changes a few things that the sources handle differently from a reader
 - **The endings "-ed" and "-es"** get the same vowel in all words where they make a syllable. CMUdict has two ways to write it.
 
 An abbreviation that is a word itself, such as "no." and "fig.", is told on the page by its period if the text goes on after it. `src/lang/en/index.ts` lists these, as the same can be the end of a sentence where people write without capitals. "Am" is left out after a number.
+
+## British English
+
+Britfone has 15,000 words. For the other 109,000, the first of these that is there counts. The last column tells for how many words Britfone has the same pronunciation, among those that it has itself:
+
+| Source | Same as in Britfone | Derived from American instead |
+|---|---|---|
+| The word of Britfone that it is a form of, as "bath" for "baths" | 98.5 % | 86.4 % |
+| The English Wiktionary, entries for British English before those without an accent | 89.5 % | 74.4 % |
+| The word of Wiktionary that it is a form of | 93.2 % | 85.4 % |
+| Rules that derive it from American, for all others | | |
+
+About 10,500 words differ from what the rules make of them. The rules cannot know where British has a long vowel ("bath"), a weak i ("carpet") or another word altogether ("lieutenant"). Words with several American pronunciations are still derived, as the readings of a homograph have to come from one source. So are words of up to three letters, as those are often abbreviations in Wiktionary.
+
+## Australian, New Zealand and Scottish English
+
+No free dictionary has these accents, and Wiktionary has only a few thousand words of each. But their vowels differ from British ones in the same way in nearly all words, so `scripts/dict/en-accents.ts` has a table for each. Scottish also needs the r of American, and the spelling for the vowel before it, as "bird", "heard" and "word" do not rhyme there. Compared with the words that Wiktionary has:
+
+| Accent | Words compared | Right by the table | The same in British |
+|---|---|---|---|
+| Australian | 4020 | 82.9 % | 19.8 % |
+| New Zealand | 2738 | 87.9 % | 9.3 % |
+| Scottish | 1652 | 90.7 % | 4.5 % |
+
+Where Wiktionary has a word, it is taken from there, and so are its forms: "loch" keeps its last sound in Scottish. Most of the words that differ have another weak vowel, on which authors do not agree. The notations of diphthongs are evened out: the one of "go" is /əw/ in Australia, /ɐw/ in New Zealand and /o/ in Scotland.
+
+All of these are the broad accents that dictionaries describe. Speakers differ, above all in Scotland, where the end of "happy" is an /e/ for some and an /i/ for others.
 
 ## German
 
@@ -62,13 +92,18 @@ How much of the running words in the list each language covers, and what is spec
 - **Russian:** 95 %. Forms are read by rules from the marks for stress that Wiktionary gives them. The sounds are broader than there: an o without the stress is an a, and an e there an i, but the finer shades of both are left out, as no script shows them. Texts mostly write "е" for "ё", so that both spellings are in the dictionary
 - **Ukrainian:** 68 %, because a third of the word list is Russian. For the same reason the list lacks many forms, so all forms of all words are taken from Wiktionary, 360,000 of them. Of articles in Wikipedia they make up 90 % of the words. All words are read by rules of spelling from the marks for stress that Wiktionary gives them. `also` in the recipe asks for them, which also brings back words with an apostrophe, as the list cuts those in two
 - **Greek:** 96 %. The spelling shows the stress and nearly every sound, so the rules fill what Wiktionary has no pronunciation for. An i that is no syllable of its own ("σπίτια") is a glide. Other scripts write the two th sounds as they do in Greek names (`GREEK_NAMES` in `src/engine/packs/index.ts`)
-- **Finnish:** 95 %. Every letter has one sound and the stress is on the first syllable, so all words are read by rules. Joined words that are missing are put together from their parts on the page
+- **Finnish:** 95 %. Every letter has one sound and the stress is on the first syllable, so all words are read by rules. An i after another vowel closes the syllable and is stored as a j, as in "Heikki". Joined words that are missing are put together from their parts on the page
 - **Turkish:** 91 %. Every letter has one sound, so all words are read by rules, also those with one more ending than Wiktionary lists. "I" and "İ" are different letters, which `lower` in `src/lang/words.ts` takes care of
 - **Bulgarian:** 98 %. Forms are read by rules from their marks for the stress. Where Wiktionary only has the sounds, the stress is taken from them and the rest from the spelling, as it does not tell a weak "ъ" from "а"
 - **Romanian:** 89 %. Forms without a pronunciation are read by the rules of spelling. The word list mostly has the older letters "ş" and "ţ", so that words are looked up with either hook
 - **Slovak:** 94 %. Wiktionary only has about 10,000 words, but the spelling tells nearly every sound. Words with a letter or an ending that hardly any other language has are read by the rules as well
 - **Croatian:** 96 %. Every letter has one sound, so the rules come first. Words that Wiktionary lacks are read as well if a letter or an ending shows that they are Croatian. The stress is only given for words with one or two syllables
 - **Indonesian:** 91 %. The spelling tells all but whether an "e" is a schwa. Words with endings or beginnings that Wiktionary lacks have that from the word they come from
+- **Catalan:** 90 % for either accent. The rules read 85 % of the words as Wiktionary has them for the centre (Barcelona) and 95 % for Valencia, and fill the gaps (12 %). In the centre, weak vowels are a schwa or a u, and a last r is mostly silent; Valencia keeps both, and has a v of its own. A form takes the kind of its e or o from its base word, but the stress from the spelling. The Balearic Islands have too few entries for a variant of their own
+- **Swedish:** 96 %. The rules read 85 % of the words as Wiktionary has them and fill the gaps (26 %). They know which vowels are long, which endings of loanwords have the stress, and where k, g and sk are soft. The sound of "sju" is stored as ʂ, as it is said in the north and close to what other languages have; "rt" and "rn", which melt into one sound, stay two, and the e in front of an r, which is a little more open, stays an e, as every script writes them. The two melodies of Swedish are left out
+- **Norwegian (Bokmål):** 94 %. Bokmål has no standard pronunciation; the one here is that of the southeast, which most entries of Wiktionary have. The rules read 76 % of the words as Wiktionary has them and fill the gaps (30 %). Most differences are the length of vowels in the second part of compounds, and letters that may be silent. A noun with "the" ends in a silent t, unlike a verb: "huset", but "kastet". The e in front of an r and the two melodies are treated as in Swedish. Pages declare Norwegian as `no` or `nb`; Nynorsk (`nn`) is another written language and left alone
+- **Macedonian:** 99 %. Every letter has one sound and the stress is on the third syllable from the end, except in loanwords, so the rules read 99.9 % of the words as Wiktionary has them and fill the gaps (28 %). Where Wiktionary has two places for the stress, the rules decide. An "р" can be a syllable of its own ("држава"); where it has the stress, none is stored. "Сѐ" is mostly written with the è of another alphabet, so both are in the dictionary. Half of the articles in Wikipedia are about stars and galaxies and written by a program; `SERIES` in `scripts/build-sample.ts` leaves them out
+- **Serbian:** all words but abbreviations. Every letter has one sound, and consonants are written as they are spoken, so `src/lang/sr/read.ts` reads any word on the page. The dictionary only has the 50,000 most frequent ones, which tells short words from abbreviations. Its counts come from subtitles that are mostly in Latin letters and are spelled in Cyrillic first. The stress is only given for words with one or two syllables. Only Cyrillic texts count as Serbian; those in Latin letters are mostly taken for Croatian
 
 ## Sample
 

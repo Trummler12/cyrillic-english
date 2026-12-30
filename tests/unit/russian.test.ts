@@ -23,7 +23,7 @@ it('has both readings where the stress makes another word', () => expect(say('з
 
 it('is spelled as names are', () => {
   expect(spell('georgian-mkhedruli', 'привет')).toBe('პრივეტ');
-  expect(spell('kana-katakana', 'хорошо')).toBe('ハラショ');
+  expect(spell('kana-katakana', 'хорошо')).toBe('ホロショ');
   // Its own script is off at the beginning, but can be had.
   expect(spell('cyrillic-russian', 'щука')).toBe('щука');
 });

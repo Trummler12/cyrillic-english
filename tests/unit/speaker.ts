@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { packFor } from '../../src/engine/packs/index.ts';
-import { isPhoneme, parseIpa, stripStress } from '../../src/engine/phonemes.ts';
+import { isPhoneme, parseIpa, stripStress, withoutWritten } from '../../src/engine/phonemes.ts';
 import { createTransliterator } from '../../src/engine/transliterate.ts';
 import { judgeSentence } from '../../src/lang/detect.ts';
 import { lookUp, parseDictionary } from '../../src/lang/dictionary.ts';
@@ -16,7 +16,9 @@ export function speakerOf(dialect: Dialect) {
   return {
     dictionary,
     /** How words sound, without spaces; several readings of one are divided by "|". */
-    say: (words: string): string => words.split(' ').map((word) => readings(word).join('|').replaceAll(' ', '') || '-').join(' '),
+    say: (words: string): string => words.split(' ').map((word) => withoutWritten(readings(word).join('|')).replaceAll(' ', '') || '-').join(' '),
+    /** The same with the written letters of weak vowels. */
+    written: (words: string): string => words.split(' ').map((word) => readings(word)[0]!.replaceAll(' ', '')).join(' '),
     spell: (variant: ScriptVariant, words: string): string => {
       const spell = createTransliterator(packFor(variant, dialect));
       return words.split(' ').map((word) => spell(readings(word)[0]!)!.text).join(' ');

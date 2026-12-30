@@ -1,4 +1,4 @@
-import { type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
+import { ALL_LETTERS, ENGLISH_TH, type Grapheme, MALAY_W, POLISH_L, type Position, type ScriptPack, SPANISH_Z, UKRAINIAN } from '../script-pack.ts';
 
 /** After и, Serbian writes a ј before а, е and у, and Macedonian only before а: "пијано", but "радио". */
 const AFTER_I: Position = 'open';
@@ -16,6 +16,7 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   ...letters({
     п: 'p', б: 'b', т: 't', д: 'd', к: 'k', г: 'ɡ', ф: 'f', в: 'v', с: 's', з: 'z', х: 'x', ц: 't͡ s', м: 'm', н: 'n', л: 'l', р: 'r',
   }),
+  ...ENGLISH_TH,
   { text: 'љ', sounds: 'l j', strict: true, penalty: 0.05 },
   { text: 'њ', sounds: 'n j', strict: true, penalty: 0.05 },
   // The same before no vowel, as in "Коњ". Other consonants are never soft.
@@ -44,11 +45,11 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   { text: ie, sounds: 'ɛ', after: [AFTER_I], penalty: 0.02 },
   { text: iu, sounds: 'u', after: [AFTER_I], penalty: 0.02 },
   ...([['ја', 'j a'], ['је', 'j ɛ'], ['јо', 'j ɔ']] as const).flatMap(([text, sounds]): Grapheme[] => [
-    { text, sounds, after: NOT_CONSONANT }, { text, sounds, after: CONSONANT, only: ['en', 'hr'] },
+    { text, sounds, after: NOT_CONSONANT }, { text, sounds, after: CONSONANT, only: ['en', 'hr', 'mk', 'sr'] },
   ]),
   // Languages other than English and Croatian itself, as in "дјеца", have an i there: "милион", "идиот".
   ...([['ија', 'j a'], [`и${ie}`, 'j ɛ'], ['ио', 'j ɔ']] as const).map(([text, sounds]): Grapheme => (
-    { text, sounds, after: CONSONANT, except: ['en', 'hr'], strict: true, penalty: 0.03 })),
+    { text, sounds, after: CONSONANT, except: ['en', 'hr', 'mk', 'sr'], strict: true, penalty: 0.03 })),
   // As in "yourself".
   { text: 'је', sounds: 'j ɜ', strict: true, penalty: 0.2 },
   // As in "Јирген", and at the end "Надја".
@@ -70,10 +71,13 @@ export const southSlavic = (ie: string, iu: string): readonly Grapheme[] => [
   { text: 'е', sounds: 'ɘ', notAfter: [AFTER_I], except: ['en'], penalty: 0.1 },
 ];
 
+/** Letters that stay as they are before an и as well: "куќи". */
+export const beforeI = (pairs: Readonly<Record<string, string>>): Grapheme[] =>
+  Object.entries(pairs).map(([text, sound]) => ({ text: `${text}и`, sounds: `${sound} i`, leaves: AFTER_I, full: true }));
+
 /** Croatian is spelled letter by letter: "књига", and "иако" without a ј, as the Latin letters would have one too. */
 export const CROATIAN: readonly Grapheme[] = [
-  { text: 'њи', sounds: 'ɲ i', leaves: AFTER_I, full: true },
-  { text: 'љи', sounds: 'ʎ i', leaves: AFTER_I, full: true },
+  ...beforeI({ њ: 'ɲ', љ: 'ʎ' }),
   { text: 'а', sounds: 'a', after: [AFTER_I] },
   { text: 'е', sounds: 'ɛ', after: [AFTER_I] },
   { text: 'у', sounds: 'u', after: [AFTER_I] },
@@ -84,7 +88,8 @@ export const BULGARIAN_A: Grapheme[] = [{ text: 'а', sounds: 'ɤ', penalty: 0.1
 
 export const cyrillicSerbian: ScriptPack = {
   lang: 'sr-Cyrl',
-  additions: { ...SPANISH_Z, bg: BULGARIAN_A, pl: POLISH_L, hr: CROATIAN, id: MALAY_W, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
+  follows: ALL_LETTERS,
+  additions: { ...SPANISH_Z, bg: BULGARIAN_A, pl: POLISH_L, hr: CROATIAN, sr: CROATIAN, mk: [...CROATIAN, ...beforeI({ ћ: 'c', ђ: 'ɟ' })], id: MALAY_W, ro: [{ text: 'а', sounds: 'ə', penalty: 0.1 }], uk: UKRAINIAN },
   doubled: 'none',
   graphemes: [
     ...southSlavic('је', 'ју'),

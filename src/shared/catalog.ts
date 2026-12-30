@@ -3,7 +3,7 @@ import defaultMatches from './default-matches.json' with { type: 'json' };
 
 // One entry per line, so that branches which add different ones are easy to merge.
 const languages = {
-  en: ['en-us', 'en-gb'],
+  en: ['en-us', 'en-gb', 'en-au', 'en-nz', 'en-sct'],
   de: ['de-de'],
   it: ['it-it'],
   es: ['es-es', 'es-419'],
@@ -23,19 +23,28 @@ const languages = {
   sk: ['sk-sk'],
   hr: ['hr-hr'],
   id: ['id-id'],
+  ca: ['ca-es', 'ca-valencia'],
+  sv: ['sv-se'],
+  no: ['nb-no'],
+  mk: ['mk-mk'],
+  sr: ['sr-rs'],
 } as const;
 const scripts = {
   armenian: ['armenian-eastern'],
   bengali: ['bengali-standard'],
   cyrillic: [
     'cyrillic-russian',
+    'cyrillic-bashkir',
+    'cyrillic-belarusian',
     'cyrillic-bulgarian',
     'cyrillic-kazakh',
     'cyrillic-kyrgyz',
     'cyrillic-macedonian',
     'cyrillic-mongolian',
     'cyrillic-serbian',
+    'cyrillic-tajik',
     'cyrillic-ukrainian',
+    'cyrillic-uzbek',
   ],
   devanagari: ['devanagari-hindi'],
   georgian: ['georgian-mkhedruli'],
@@ -130,6 +139,11 @@ const WRITTEN_IN: Readonly<Record<Language, string>> = {
   sk: 'latin',
   hr: 'latin',
   id: 'latin',
+  ca: 'latin',
+  sv: 'latin',
+  no: 'latin',
+  mk: 'cyrillic',
+  sr: 'cyrillic',
 };
 
 /**
@@ -175,9 +189,13 @@ export function lookalikeOf(
 
 /** Regions that speak closer to another dialect than to the first one of the list. */
 const REGIONS: Partial<Record<Dialect, RegExp>> = {
-  'en-gb': /^en-(AU|GB|IE|IN|NZ|ZA)\b/i,
+  'en-au': /^en-AU\b/i,
+  'en-nz': /^en-NZ\b/i,
+  'en-gb': /^en-(GB|IE|IN|ZA)\b/i,
   'es-419': /^es-(?!ES\b)/i,
   'pt-pt': /^pt-(?!BR\b)/i,
+  // Firefox is available in Valencian as a language of its own.
+  'ca-valencia': /^ca-(?:ES-)?valencia\b/i,
 };
 
 /** Follows the language of the system, as far as it says something about the new entry. */
@@ -188,9 +206,12 @@ export function newLanguage(id: string, systemLanguage: string): LanguageChoice 
 
 export const newScript = (id: string): ScriptChoice => ({ id, on: true, variant: SCRIPTS[id]![0]! });
 
+/** "en" for "en-GB". Norwegian is declared as either "no" or "nb", by pages and by browsers. */
+export const languageIn = (tag: string): string => tag.toLowerCase().split(/[-_]/)[0]!.replace(/^nb$/, 'no');
+
 /** The list before anyone changed it: the system's language if it is on offer, and English, which much of the web is in. */
 export function defaultLanguages(systemLanguage: string): LanguageChoice[] {
-  const id = systemLanguage.split('-')[0]!.toLowerCase();
+  const id = languageIn(systemLanguage);
   return [...new Set([Object.hasOwn(LANGUAGES, id) ? id : 'en', 'en'])].map((one) => newLanguage(one, systemLanguage));
 }
 
