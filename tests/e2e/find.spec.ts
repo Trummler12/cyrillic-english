@@ -37,6 +37,11 @@ for (const key of ['F3', 'Control+f', 'Meta+g']) {
   });
 }
 
+test('Ctrl+F prepares the words on a Russian keyboard as well', async ({ page }) => {
+  await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'а', code: 'KeyF', ctrlKey: true })));
+  await expect(page.locator('#en cyren-w[data-findable]').first()).toBeAttached();
+});
+
 test('both spellings of a word are found', async ({ page }) => {
   await add(page, `<p id="sought">${TEXT}</p>`);
   await expect(page.locator('#sought cyren-w').first()).toBeAttached();

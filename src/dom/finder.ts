@@ -190,7 +190,10 @@ function widthOf(element: HTMLElement, word = element): number {
   return Math.abs(scale - 1) < 0.02 ? width : width / scale;
 }
 
-/** Ctrl+F, Ctrl+G and F3, on a Mac with the command key. */
-function isSearchKey({ key, ctrlKey, metaKey }: KeyboardEvent): boolean {
-  return key === 'F3' || ((ctrlKey || metaKey) && /^[fg]$/i.test(key));
+/**
+ * Ctrl+F, Ctrl+G and F3, on a Mac with the command key. By their place as well, as the key F is
+ * "а" on a Russian keyboard, which is needed to type the respelling.
+ */
+function isSearchKey({ key, code, ctrlKey, metaKey }: KeyboardEvent): boolean {
+  return key === 'F3' || ((ctrlKey || metaKey) && (/^[fg]$/i.test(key) || /^Key[FG]$/.test(code)));
 }
