@@ -1,4 +1,6 @@
 import { arpabetToIpa, americanToBritish, britfoneToIpa, isSpelledOut, withBothReadings, withEvenEnding } from './en-convert.ts';
+import { correct } from './corrections.ts';
+import { amended } from './en-american.ts';
 import { australian, inAccent, newZealand, scottish } from './en-accents.ts';
 import { accentWiktionary, type ACCENTS, britishWiktionary, likeItsBase } from './en-wiktionary.ts';
 import { type Dict, type Dictionaries, download } from './sources.ts';
@@ -71,6 +73,11 @@ export async function english(): Promise<Dictionaries> {
 
   for (const dict of [us, native]) for (const word of dropped) dict.delete(word);
 
+  // Before the other accents are derived, so that they get it right as well.
+  const { slips, names } = await amended(us, native);
+  for (const [word, list] of [...slips, ...names]) if (!dropped.has(word)) us.set(word, list);
+  correct('en-us', us);
+
   const written = withWritten(us, WEAK.en!);
   const wiktionary = await britishWiktionary(new Set(us.keys()));
   const gb: Dict = new Map(native);
@@ -88,6 +95,8 @@ export async function english(): Promise<Dictionaries> {
     gb.set(word, better ? [known] : derived);
   }
 
+  correct('en-gb', gb);
+
   // Dictionaries often list the weak form of a function word first ("you" as "yə").
   // Learners need the full one; only articles are hardly ever said that way.
   const ARTICLES = new Set(['a', 'an', 'the']);
@@ -98,6 +107,7 @@ export async function english(): Promise<Dictionaries> {
       dict.set(word, withBothReadings(word, [...new Set(ordered.map((ipa) => withEvenEnding(word, ipa)))]));
     }
   }
+  console.log(`en-us: ${slips.size} slips put right and ${names.size} names added by Wiktionary`);
   console.log(`en-gb: ${native.size} of Britfone, ${read} of Wiktionary or like a word they come from that differ from what is derived from en-us, as the rest is`);
 
   const accents = {
