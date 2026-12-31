@@ -4,6 +4,32 @@ import type { OwnName } from '../shared/own-names.ts';
 import { make } from './make.ts';
 import { reveal, unfold } from './unfold.ts';
 
+/** Lists that are arranged together, by the button of one of them. */
+export class Arranging {
+  on = false;
+  readonly #lists: { isSingle: () => boolean; draw: () => void; showButton: () => void }[] = [];
+
+  add(list: { isSingle: () => boolean; draw: () => void; showButton: () => void }): void {
+    this.#lists.push(list);
+  }
+
+  /** Whether any of the lists has something to arrange. */
+  isPossible(): boolean {
+    return this.#lists.some(({ isSingle }) => !isSingle());
+  }
+
+  toggle(): void {
+    this.on = !this.on;
+    for (const { draw } of this.#lists) draw();
+  }
+
+  /** To be called when a list has got longer or shorter. */
+  update(): void {
+    this.on &&= this.isPossible();
+    for (const { showButton } of this.#lists) showButton();
+  }
+}
+
 export interface ChoicesOptions<T extends Choice> {
   entries: readonly T[];
   /** Everything on offer, with its variants. */
@@ -22,8 +48,13 @@ export interface ChoicesOptions<T extends Choice> {
   settings?: (entry: T) => { button: HTMLButtonElement; panel: HTMLElement; onOpen: () => Promise<void> | void };
   /** Colour settings of an entry. They are part of its settings while it is the only one, and shown for all at once otherwise. */
   colors?: (entry: T, save: () => void) => HTMLElement;
-  /** Set where the order matters. */
-  arrange?: { button: string; hint: string; up: (name: string) => string; down: (name: string) => string };
+  arrange?: {
+    together: Arranging;
+    up: (name: string) => string;
+    down: (name: string) => string;
+    /** For the list that has the button, which is the one whose order matters. */
+    main?: { button: string; hint: string };
+  };
   /** An entry already in the list that a new one would be mistaken for. */
   lookalike?: (id: string, present: readonly string[]) => { id: string; degree: Lookalikes['degree'] } | null;
   texts: {
@@ -52,12 +83,12 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   /** The list is being drawn again, which must not scroll. */
   let drawing = false;
   let unfolded = false;
-  let arranging = false;
   let coloring = false;
+  const isArranging = (): boolean => Boolean(arrange?.together.on) && !isSingle();
 
   const list = make('ul', { className: 'choices' });
   const none = make('p', { className: 'hint', textContent: texts.none });
-  const order = arrange && make('p', { className: 'hint help', textContent: arrange.hint });
+  const order = arrange?.main && make('p', { className: 'hint help', textContent: arrange.main.hint });
   const help = make('p', { className: 'hint help below-control', textContent: texts.help ?? '' });
   const more = make('button', { type: 'button', className: 'more' });
   // A list of buttons rather than a <select>, whose options cannot explain themselves, and
@@ -89,9 +120,9 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   });
 
   const colorsButton = make('button', { type: 'button', className: 'plain', textContent: texts.colors ?? '' });
-  const arrangeButton = make('button', { type: 'button', className: 'plain', textContent: arrange?.button ?? '' });
+  const arrangeButton = make('button', { type: 'button', className: 'plain', textContent: arrange?.main?.button ?? '' });
   if (options.colors) tools.append(colorsButton);
-  if (arrange) tools.append(arrangeButton);
+  if (arrange?.main) tools.append(arrangeButton);
 
   const save = (): void => {
     none.hidden = shown().some(({ on }) => on);
@@ -142,7 +173,7 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     const variants = options.hidesSingle && catalog[entry.id]!.length === 1 ? [] : catalog[entry.id]!;
     // The colon announces the choice of a variant.
     const label = make('span', { className: 'name', title: name }, make('span', { textContent: name }), variants.length > 0 ? ':' : '');
-    const row = make('div', { className: 'choice' }, arranging ? moveButtons(entry, name) : removeButton(entry, name), box, label);
+    const row = make('div', { className: 'choice' }, isArranging() ? moveButtons(entry, name) : removeButton(entry, name), box, label);
     const item = make('li', {}, row);
     item.dataset.id = entry.id;
     item.classList.toggle('off', !entry.on);
@@ -232,7 +263,9 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
   }
 
   function draw(): void {
-    if (isSingle()) arranging = coloring = false;
+    if (isSingle()) coloring = false;
+    // Moving something out of the shown part would make it vanish.
+    unfolded ||= isArranging();
     // What was open stays open.
     const open = [...list.querySelectorAll<HTMLElement>('li:has([aria-expanded="true"])')].map((item) => item.dataset.id);
     list.replaceChildren(...shown().map(rowOf));
@@ -249,8 +282,12 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     // Buttons without any effect would only raise questions.
     const present = shown().map(({ id }) => id);
     add.hidden = Object.keys(catalog).every((id) => present.includes(id));
-    arrangeButton.hidden = isSingle();
-    arrangeButton.setAttribute('aria-pressed', String(arranging));
+    arrange?.together.update();
+  }
+
+  function showButton(): void {
+    arrangeButton.hidden = !arrange!.together.isPossible();
+    arrangeButton.setAttribute('aria-pressed', String(arrange!.together.on));
   }
 
   more.addEventListener('click', () => {
@@ -262,10 +299,11 @@ export function showChoices<T extends Choice>(root: HTMLElement, options: Choice
     draw();
   });
   arrangeButton.addEventListener('click', () => {
-    arranging = !arranging;
-    // Moving something out of the shown part would make it vanish.
-    unfolded ||= arranging;
-    draw();
+    const { top } = arrangeButton.getBoundingClientRect();
+    arrange!.together.toggle();
+    // A list above may have unfolded, but the button should stay under the pointer.
+    scrollBy(0, arrangeButton.getBoundingClientRect().top - top);
   });
+  arrange?.together.add({ isSingle, draw, showButton });
   draw();
 }

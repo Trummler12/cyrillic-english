@@ -301,6 +301,43 @@ test('a double click on an arrow moves a script by one place', async ({ page }) 
   expect(await page.evaluate(() => window.state.scripts.map(({ id }) => id))).toEqual(['Cyrillic', 'Kana', 'Greek']);
 });
 
+test('languages are put in another order by the button of the scripts', async ({ page }) => {
+  for (const id of ['Scots', 'Welsh']) await add(page, '#languages', id);
+  await row(page, 'Greek').locator('.settings').click();
+  const button = page.getByRole('button', { name: 'Rearrange' });
+  await expect(button).toHaveCount(1);
+  await button.click();
+  await expect(page.locator('#languages .remove, #scripts .remove')).toHaveCount(0);
+  const up = page.locator('#languages li[data-id="Welsh"] .up');
+  await up.click();
+  await expect(up).toBeFocused();
+  const order = () => page.evaluate(() => [window.state.languages, window.state.scripts].map((all) => all.map(({ id }) => id).join()));
+  expect(await order()).toEqual(['English,Welsh,Scots', 'Cyrillic,Greek,Kana']);
+  // The sliders of a script stand in the same order.
+  await expect(row(page, 'Greek').locator('.pair')).toHaveText(['English (en-us)', 'Welsh (en-gb)', 'Scots (en-gb)']);
+  await button.click();
+  await expect(page.locator('#languages .remove')).toHaveCount(3);
+});
+
+test('the button to rearrange is there as long as either list has something to arrange', async ({ page }) => {
+  const button = page.getByRole('button', { name: 'Rearrange' });
+  const hint = page.getByText('The topmost one wins.');
+  await page.evaluate(() => document.body.classList.add('hints'));
+  await expect(hint).toBeVisible();
+  for (const id of ['Greek', 'Kana']) {
+    await expect(button).toBeVisible();
+    await row(page, id).hover();
+    await row(page, id).locator('.remove').click();
+  }
+  await expect(button).toBeHidden();
+  await add(page, '#languages', 'Scots');
+  await button.click();
+  await expect(page.locator('#languages .move')).toHaveCount(2);
+  // A single script has no order, nor anything that would explain it.
+  await expect(page.locator('#scripts .move')).toHaveCount(0);
+  await expect(hint).toBeHidden();
+});
+
 test('the open sliders go away with the last language', async ({ page }) => {
   const greekRow = row(page, 'Greek');
   await greekRow.locator('.settings').click();

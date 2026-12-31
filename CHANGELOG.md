@@ -4,7 +4,7 @@ What is new in each version of Cyrillic English, for those who use it. The dates
 
 ## 1.3.0 (in preparation)
 
-Nothing yet.
+- The button "Rearrange" also puts the languages in another order
 
 ## 1.2.1 (2026-12-30)
 
