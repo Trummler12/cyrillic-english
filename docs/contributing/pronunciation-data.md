@@ -2,7 +2,7 @@
 
 | File | Source | Licence |
 |---|---|---|
-| `public/dict/en-us.tsv` | [CMUdict](https://github.com/cmusphinx/cmudict) | BSD 2-Clause |
+| `public/dict/en-us.tsv` | [CMUdict](https://github.com/cmusphinx/cmudict); slips are put right and missing names added from the [English Wiktionary](https://en.wiktionary.org), as extracted by [kaikki.org](https://kaikki.org/dictionary/) | BSD 2-Clause, CC BY-SA 4.0 |
 | `public/dict/en-gb.tsv` | [Britfone](https://github.com/JoseLlarena/Britfone); words it lacks are from the [English Wiktionary](https://en.wiktionary.org), as extracted by [kaikki.org](https://kaikki.org/dictionary/), or derived from CMUdict | MIT, CC BY-SA 4.0, BSD 2-Clause |
 | `public/dict/en-au.tsv`, `en-nz.tsv`, `en-sct.tsv` | Derived from the two above; words that the English Wiktionary has in the accent are from there | MIT, CC BY-SA 4.0, BSD 2-Clause |
 | `public/dict/de-de.tsv` | [German Wiktionary](https://de.wiktionary.org), as extracted by [german-ipa-dict](https://github.com/devio-at/german-ipa-dict); [FrequencyWords](https://github.com/hermitdave/FrequencyWords) for the choice of words | CC BY-SA 4.0 |
@@ -26,6 +26,20 @@ The build changes a few things that the sources handle differently from a reader
 - **The endings "-ed" and "-es"** get the same vowel in all words where they make a syllable. CMUdict has two ways to write it.
 
 An abbreviation that is a word itself, such as "no." and "fig.", is told on the page by its period if the text goes on after it. `src/lang/en/index.ts` lists these, as the same can be the end of a sentence where people write without capitals. "Am" is left out after a number.
+
+### Slips of CMUdict
+
+CMUdict has many names as someone read them who did not know them: "Kiribati" as it is spelled, or "Mauritius" without its "sh". Words have slips too, such as "cyclone" with the vowel of "sick". `scripts/dict/en-american.ts` replaces such an entry if two others agree against it: the American pronunciation of Wiktionary, and Britfone or, for a word that it lacks, the British one of Wiktionary. Consonants, the stressed syllable and its vowel count for that, but not where speakers of one country differ as well, as in "Harry". This puts about 500 words right. Some 4,800 names that CMUdict lacks are added from Wiktionary. All of this happens before the other accents are derived.
+
+### Tables of corrections
+
+What no source has right stands in `scripts/dict/corrections/`, a file for each dialect with a word, its pronunciation and, where it is not obvious, a reason. The build puts these in place of what the sources have, and reports those that have become needless. Never correct `public/dict/*.tsv` themselves, as the next build would undo it.
+
+Most entries are the names of countries and capitals, which each language should have. A few rules for them:
+
+- **The usual name in the language counts**, not the local one: "Paris" has its s in English.
+- **A name in the spelling of its own country is said as there**, with the sounds of the language, even if dictionaries also list what the letters suggest: "Kiribati" ends in an s, as "ti" is how its language writes that sound, and "Lesotho" is "le-soo-too". Languages with a spelling of their own, such as "Лесото", keep what they write.
+- **Names only**, or single words whose sources are wrong. If several words have the same mistake, the rules of the language are the place to put it right.
 
 ## British English
 

@@ -6,6 +6,11 @@ What is new in each version of Cyrillic English, for those who use it. The dates
 
 Nothing yet.
 
+## 1.2.3 (in preparation)
+
+- Names of countries and capitals sound right in all languages: "Kiribati" ends in an s, and "Lesotho" is "le-soo-too"
+- About 500 American pronunciations put right, such as "cyclone", and 4,800 more names in English
+
 ## 1.2.2 (2026-12-31)
 
 - The button "Rearrange" also puts the languages in another order
