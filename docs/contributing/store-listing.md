@@ -4,13 +4,13 @@ What goes into the forms of the [Chrome Web Store](https://chrome.google.com/web
 
 | Version | State | Texts |
 |---|---|---|
-| 1.0.0 | submitted on 29 December 2026 | [as submitted](https://github.com/Trummler12/cyrillic-english/blob/4ae0eb4/docs/contributing/store-listing.md) |
-| 1.2.2 | current, not submitted | [below](#current-version-122) |
+| 1.0.0 | submitted on 29 December 2026, replaced by 1.2.2 on Firefox | [as submitted](https://github.com/Trummler12/cyrillic-english/blob/4ae0eb4/docs/contributing/store-listing.md) |
+| 1.2.2 | current, submitted to Firefox on 31 December 2026 | [below](#current-version-122) |
 | 1.3.0 | next, being prepared | [below](#next-version-130) |
 
 A change that users notice adds its line to the [changelog](../../CHANGELOG.md) in the same PR, and changes the fields of the next version if need be. Once that version is defined, its texts take the place of the current ones, and a new next version begins.
 
-What differs from 1.0.0, and so has to be changed in the forms with the next upload: the description, the release notes and the privacy policy for Firefox, and the reason for `contextMenus` for Chrome.
+What differs from 1.0.0, and so has to be changed in the forms: the description, for Firefox the privacy policy, and for Chrome the reason for `contextMenus`.
 
 ## Current version: 1.2.2
 
@@ -26,7 +26,7 @@ Cyrillic English
 Respells words on web pages by sound in other scripts, such as Cyrillic, to practise reading them.
 ```
 
-**Description**
+**Description.** Firefox reads it as Markdown, where "_" and brackets would break the link to the first photo, so they are written as codes there.
 
 ```text
 Cyrillic English (Сирилик Инглиш) is the idea of respelling English words with the letters of the Cyrillic alphabet: "large" becomes "лардж", and "simple" becomes "симпал".
@@ -53,10 +53,10 @@ The source code is open, and wrong spellings can be reported there.
 
 What is new in each version: https://github.com/Trummler12/cyrillic-english/blob/main/CHANGELOG.md
 
-The first three screenshots show the article "Tree" from the English Wikipedia (https://en.wikipedia.org/wiki/Tree), respelled by the extension; its text, also as respelled, is under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Photos: "Usamljeni jasen" by menergo, CC BY-SA 3.0 (https://commons.wikimedia.org/wiki/File:Usamljeni_jasen_-_panoramio_(cropped).jpg), and "Larix decidua Aletschwald" by Sciadopitys, CC BY-SA 2.0 (https://commons.wikimedia.org/wiki/File:Larix_decidua_Aletschwald.jpg). This extension is not affiliated with Wikipedia.
+The first three screenshots show the article "Tree" from the English Wikipedia (https://en.wikipedia.org/wiki/Tree), respelled by the extension; its text, also as respelled, is under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Photos: "Usamljeni jasen" by menergo, CC BY-SA 3.0 (https://commons.wikimedia.org/wiki/File:Usamljeni%20jasen%20-%20panoramio%20%28cropped%29.jpg), and "Larix decidua Aletschwald" by Sciadopitys, CC BY-SA 2.0 (https://commons.wikimedia.org/wiki/File:Larix_decidua_Aletschwald.jpg). This extension is not affiliated with Wikipedia.
 ```
 
-**Homepage** (Chrome only)
+**Homepage**
 
 ```text
 https://github.com/Trummler12/cyrillic-english
@@ -79,28 +79,18 @@ https://github.com/Trummler12/cyrillic-english/issues
 
 ### Firefox Add-ons
 
-**Release notes.** Taken from the [changelog](../../CHANGELOG.md): every version since the last one that was submitted. Chrome has no such field, so the description links the changelog.
+**Release notes.** 1.2.2 is the first version that users of Firefox get, so they need no list of changes. Later ones are taken from the [changelog](../../CHANGELOG.md): every version since the last one that was published. Chrome has no such field, so the description links the changelog.
 
 ```text
-Version 1.2.2
-- The button "Rearrange" also puts the languages in another order
+First public release: respells words on web pages by their sound, with 25 languages and 18 scripts.
 
-Version 1.2.1
-- Copying a text no longer shows the original words for a moment, and is much faster on long pages
-- What was selected stays selected after copying, also on Wikipedia
-- Firefox: all of several selected places are copied, not only the first
+What is new in each version: https://github.com/Trummler12/cyrillic-english/blob/main/CHANGELOG.md
+```
 
-Version 1.2.0
-- Latin letters as a script, with the spellings of 16 languages: "large" as "lardsch" in German or "larc" in Turkish
-- Searching the page with Ctrl+F marks respelled words where they stand, whichever of the two spellings is searched for
-- A new entry in the menu of selected text copies it as it is shown, with the respelled words
+**Donations**
 
-Version 1.1.0
-- Five more languages: Catalan, Swedish, Norwegian, Macedonian and Serbian (in Cyrillic letters)
-- Four more kinds of Cyrillic: Belarusian, Tajik, Bashkir and Uzbek
-- Three more accents of English: Australian, New Zealand and Scottish
-- More accurate vowels in many languages, and more British pronunciations
-- Favouring rare letters no longer leads to spelling mistakes
+```text
+https://ko-fi.com/trummler
 ```
 
 **Privacy policy.** The same as [privacy.md](../privacy.md), without its table.
@@ -136,6 +126,7 @@ No account is needed for testing. Any page with English text will do, such as ht
 - Category: Language Support. Neither experimental nor in need of a payment
 - Licence: MIT for the code. The dictionaries have licences of their own, listed in `dict/LICENSES.txt`
 - E-mail for support: none, as it would be public
+- Tags: none, as none on offer fits. Developer comments: none
 
 ### Chrome Web Store
 
