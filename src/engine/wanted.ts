@@ -5,6 +5,8 @@ import type { createLetterStore } from './letters.ts';
 import { createRareTransliterator } from './rarity.ts';
 import { type Spelling, spellInFirst } from './transliterate.ts';
 
+const ORDER = Object.keys(LANGUAGES);
+
 export interface Wanted {
   dialects: ReadonlyMap<Language, Dialect>;
   scripts: {
@@ -18,7 +20,9 @@ export interface Wanted {
 
 /** What the settings ask for, without anything that is switched off or unknown to this version. */
 export function wantedOf({ languages, scripts, matches, pairs }: Pick<Settings, 'languages' | 'scripts' | 'matches' | 'pairs'>): Wanted {
-  const dialects = new Map(known(languages, LANGUAGES).filter(({ on }) => on).map(({ id, variant }) => [id as Language, variant]));
+  // The order in the popup is a matter of taste, and must not decide what language a sentence is taken for.
+  const inOrder = known(languages, LANGUAGES).filter(({ on }) => on).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  const dialects = new Map(inOrder.map(({ id, variant }) => [id as Language, variant]));
   return {
     dialects,
     scripts: known(scripts, SCRIPTS).filter(({ on }) => on).map(({ id, variant, rare = DEFAULT_RARE }) => ({

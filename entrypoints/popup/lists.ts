@@ -7,7 +7,7 @@ import {
 import { SUGGESTED_TINT, TINT_IN_SAME_LETTERS } from '../../src/shared/config.ts';
 import { OWN_LANGUAGE_NAMES, OWN_SCRIPT_NAMES } from '../../src/shared/own-names.ts';
 import type { Settings } from '../../src/shared/settings.ts';
-import { showChoices } from '../../src/ui/choices.ts';
+import { Arranging, showChoices } from '../../src/ui/choices.ts';
 import { byId, translate } from '../../src/ui/dom.ts';
 import { matchSettings } from '../../src/ui/match-settings.ts';
 import { languageName, scriptName, variantName } from '../../src/ui/names.ts';
@@ -39,7 +39,7 @@ export function showLists(settings: Settings): void {
   showNoPair();
 
   // An arrow key held down on a slider saves many times in a row.
-  let changes: Partial<Pick<Settings, 'scripts' | 'matches' | 'pairs'>> = {};
+  let changes: Partial<Pick<Settings, 'languages' | 'scripts' | 'matches' | 'pairs'>> = {};
   const saveChanges = limited(() => {
     save(changes);
     changes = {};
@@ -123,13 +123,20 @@ export function showLists(settings: Settings): void {
     },
   });
 
+  const arrange = {
+    together: new Arranging(),
+    up: (name: string) => translate('moveUp', name),
+    down: (name: string) => translate('moveDown', name),
+  };
+
   showChoices(byId('languages'), {
     entries: languages,
     catalog: LANGUAGES,
     create: (id) => newLanguage(id, browser.i18n.getUILanguage()),
     save: (entries) => {
       languages = entries;
-      save({ languages });
+      changes.languages = languages;
+      saveChanges();
       match.update();
       showNoPair();
     },
@@ -137,6 +144,8 @@ export function showLists(settings: Settings): void {
     ownNameOf: (id) => OWN_LANGUAGE_NAMES[id as Language],
     variantName,
     hidesSingle: true,
+    // Changes nothing but the lists of the popup.
+    arrange,
     texts: { ...texts, add: translate('addLanguage'), none: translate('noLanguage'), help: translate('helpLanguages') },
   });
 
@@ -172,12 +181,7 @@ export function showLists(settings: Settings): void {
     settings: match.of,
     colors: (script, save) => scriptColors(script, huesOf(scripts)[scripts.indexOf(script)]!, save),
     lookalike: lookalikeOf,
-    arrange: {
-      button: translate('arrange'),
-      hint: translate('arrangeHint'),
-      up: (name) => translate('moveUp', name),
-      down: (name) => translate('moveDown', name),
-    },
+    arrange: { ...arrange, main: { button: translate('arrange'), hint: translate('arrangeHint') } },
     texts: {
       ...texts,
       add: translate('addScript'),

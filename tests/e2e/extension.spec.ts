@@ -632,6 +632,43 @@ test('a script that suits few words is added at the top, others at the end', asy
   await expect.poll(order).toEqual(['cyrillic', 'kana', 'greek', 'georgian']);
 });
 
+test('languages can be rearranged, which leaves the page alone', async ({ context, extensionId }) => {
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 352, height: 420 });
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const ids = ['en', 'de', 'it', 'es', 'fr', 'pt', 'nl'] as const;
+  await popup.evaluate((languages) => chrome.storage.sync.set({ languages }), ids.map((id) => ({ id, variant: LANGUAGES[id]![0], on: true })));
+  await popup.reload();
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  await expect(page.locator('#en cyren-w').first()).toBeAttached();
+  await page.evaluate(() => document.querySelector('#en cyren-w')!.setAttribute('data-same', ''));
+
+  await popup.bringToFront();
+  const button = popup.getByRole('button', { name: 'Rearrange' });
+  const rows = popup.locator('#languages .choices li:visible');
+  await expect(rows).toHaveCount(3);
+  await button.scrollIntoViewIfNeeded();
+  const top = async () => Math.round((await button.boundingBox())!.y);
+  const before = await top();
+  await button.click();
+  // The list above gets longer, but the button stays under the pointer.
+  await expect(rows).toHaveCount(ids.length);
+  await popup.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  // It can only scroll by whole pixels.
+  expect(Math.abs(await top() - before)).toBeLessThanOrEqual(1);
+
+  await popup.locator('#languages li[data-id="nl"] .up').click();
+  const order = () => popup.locator('#languages .choices li').evaluateAll((all) => all.map((item) => (item as HTMLElement).dataset.id));
+  const wanted = ['en', 'de', 'it', 'es', 'fr', 'nl', 'pt'];
+  expect(await order()).toEqual(wanted);
+  await popup.reload();
+  await expect.poll(order).toEqual(wanted);
+  await page.bringToFront();
+  await page.waitForTimeout(500);
+  await expect(page.locator('[data-same]')).toBeAttached();
+});
+
 test('kana can be added, and its words do not break', async ({ context, extensionId }) => {
   await chooseMatches(context, { 'en-us/kana-hiragana': 80, 'en-us/kana-katakana': 80 });
   const popup = await context.newPage();

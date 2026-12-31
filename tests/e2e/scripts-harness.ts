@@ -4,7 +4,7 @@ import { cyrillicRussian } from '../../src/engine/packs/cyrillic-russian.ts';
 import type { Grapheme } from '../../src/engine/script-pack.ts';
 import { createTransliterator } from '../../src/engine/transliterate.ts';
 import { known, type LanguageChoice, lookalikeOf, type Matches, type ScriptChoice } from '../../src/shared/catalog.ts';
-import { showChoices } from '../../src/ui/choices.ts';
+import { Arranging, showChoices } from '../../src/ui/choices.ts';
 import { make } from '../../src/ui/make.ts';
 import { type Estimate, matchSettings } from '../../src/ui/match-settings.ts';
 import { huesOf, tintSettings } from '../../src/ui/tint-settings.ts';
@@ -79,10 +79,12 @@ window.showSettings = (samples, matches) => {
     document.body.append(root);
     return root;
   };
+  const arrange = { together: new Arranging(), up: (n: string) => `move ${n} up`, down: (n: string) => `move ${n} down` };
   showChoices<LanguageChoice>(section('languages'), {
     entries: state.languages, catalog: LANGUAGES, nameOf: (id) => id, variantName: (v) => v, texts,
     create: (id) => ({ id, on: true, variant: LANGUAGES[id]![0] as never }),
     save: (entries) => { state.languages = entries; match.update(); },
+    arrange,
   });
   showChoices<ScriptChoice>(section('scripts'), {
     entries: state.scripts, catalog: SCRIPTS, nameOf: (id) => id, variantName: (v) => v, texts,
@@ -93,6 +95,6 @@ window.showSettings = (samples, matches) => {
       name: script.id, example: 'абв', save, texts: { hue: 'Hue', strength: 'Strength', help: 'What it is for', label: (s, n) => `${s} for ${n}` },
     }),
     lookalike: (id, present) => lookalikeOf(id, present, LOOKALIKES),
-    arrange: { button: 'Rearrange', hint: 'The topmost one wins.', up: (n) => `move ${n} up`, down: (n) => `move ${n} down` },
+    arrange: { ...arrange, main: { button: 'Rearrange', hint: 'The topmost one wins.' } },
   });
 };
