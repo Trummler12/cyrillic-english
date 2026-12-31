@@ -145,6 +145,7 @@ For whoever knows one spelling and wants to read another: "large" as "lardsch" i
 
 - [x] 1.2.0: Latin, search and copying
 - [x] 1.2.1: copying no longer shows the original for a moment
+- [x] 1.2.2: languages can be rearranged as well
 - [ ] Submitted to Firefox Add-ons and the Chrome Web Store
 
 ## More Latin

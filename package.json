@@ -1,6 +1,6 @@
 {
   "name": "cyrillic-english",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Respells words on web pages by sound in other scripts, such as Cyrillic, to practise reading them.",
   "license": "MIT",
   "private": true,

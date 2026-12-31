@@ -5,14 +5,14 @@ What goes into the forms of the [Chrome Web Store](https://chrome.google.com/web
 | Version | State | Texts |
 |---|---|---|
 | 1.0.0 | submitted on 29 December 2026 | [as submitted](https://github.com/Trummler12/cyrillic-english/blob/4ae0eb4/docs/contributing/store-listing.md) |
-| 1.2.1 | current, not submitted | [below](#current-version-121) |
+| 1.2.2 | current, not submitted | [below](#current-version-122) |
 | 1.3.0 | next, being prepared | [below](#next-version-130) |
 
 A change that users notice adds its line to the [changelog](../../CHANGELOG.md) in the same PR, and changes the fields of the next version if need be. Once that version is defined, its texts take the place of the current ones, and a new next version begins.
 
 What differs from 1.0.0, and so has to be changed in the forms with the next upload: the description, the release notes and the privacy policy for Firefox, and the reason for `contextMenus` for Chrome.
 
-## Current version: 1.2.1
+## Current version: 1.2.2
 
 ### Both stores
 
@@ -82,6 +82,9 @@ https://github.com/Trummler12/cyrillic-english/issues
 **Release notes.** Taken from the [changelog](../../CHANGELOG.md): every version since the last one that was submitted. Chrome has no such field, so the description links the changelog.
 
 ```text
+Version 1.2.2
+- The button "Rearrange" also puts the languages in another order
+
 Version 1.2.1
 - Copying a text no longer shows the original words for a moment, and is much faster on long pages
 - What was selected stays selected after copying, also on Wikipedia
