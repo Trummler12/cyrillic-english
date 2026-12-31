@@ -21,7 +21,7 @@ Checked against the store documentation in December 2026.
 - A new permission needs a reason that fits in one sentence. An update that asks for more permissions can disable the extension until the user agrees.
 - Page text never leaves the browser. That keeps the privacy policy to a few lines.
 
-## Checked for version 1.2.1
+## Checked for version 1.2.2
 
 On 30 December 2026, from a fresh clone:
 
