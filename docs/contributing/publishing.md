@@ -23,7 +23,7 @@ Checked against the store documentation in December 2026.
 
 ## Checked for version 1.2.2
 
-On 30 December 2026, from a fresh clone:
+On 31 December 2026, from a fresh clone:
 
 - Mozilla's own check, `npx addons-linter <package>.zip`, finds no errors, also not for the compressed dictionaries. Its one warning is about Firefox for Android, which knows `data_collection_permissions` from version 142 on. Raising the lowest version for it would shut out Firefox 140 ESR
 - The package is 29 MB, 7 MB more than for version 1.0.0. Built again from the source archive, it is the same in every file
