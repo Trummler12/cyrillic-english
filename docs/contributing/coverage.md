@@ -7,7 +7,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | armenian-eastern | en-us | 85 % (86 %) | 100 % | 92 % | 90 % | 86 % | 57 % | 14 % |
 | armenian-eastern | en-gb | 80 % (86 %) | 100 % | 92 % | 90 % | 86 % | 53 % | 17 % |
 | armenian-eastern | en-au | 79 % (87 %) | 100 % | 92 % | 90 % | 86 % | 62 % | 18 % |
-| armenian-eastern | en-nz | 79 % (86 %) | 100 % | 92 % | 90 % | 86 % | 62 % | 23 % |
+| armenian-eastern | en-nz | 79 % (86 %) | 100 % | 92 % | 90 % | 86 % | 61 % | 23 % |
 | armenian-eastern | en-sct | 78 % (87 %) | 100 % | 92 % | 90 % | 86 % | 55 % | 19 % |
 | armenian-eastern | de-de | 89 % (88 %) | 100 % | 100 % | 100 % | 100 % | 70 % | 33 % |
 | armenian-eastern | it-it | 92 % (90 %) | 100 % | 100 % | 100 % | 97 % | 92 % | 45 % |
@@ -199,7 +199,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-kazakh | en-us | 81 % (88 %) | 100 % | 100 % | 92 % | 89 % | 77 % | 38 % |
 | cyrillic-kazakh | en-gb | 81 % (87 %) | 100 % | 100 % | 92 % | 84 % | 73 % | 41 % |
 | cyrillic-kazakh | en-au | 84 % (90 %) | 100 % | 100 % | 92 % | 89 % | 84 % | 42 % |
-| cyrillic-kazakh | en-nz | 81 % (87 %) | 100 % | 100 % | 92 % | 85 % | 74 % | 34 % |
+| cyrillic-kazakh | en-nz | 81 % (87 %) | 100 % | 100 % | 92 % | 85 % | 73 % | 34 % |
 | cyrillic-kazakh | en-sct | 82 % (89 %) | 100 % | 100 % | 92 % | 89 % | 78 % | 30 % |
 | cyrillic-kazakh | de-de | 93 % (92 %) | 100 % | 100 % | 100 % | 100 % | 99 % | 58 % |
 | cyrillic-kazakh | it-it | 98 % (95 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 98 % |
@@ -392,7 +392,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-ukrainian | en-gb | 79 % (86 %) | 100 % | 100 % | 92 % | 86 % | 57 % | 18 % |
 | cyrillic-ukrainian | en-au | 84 % (86 %) | 100 % | 100 % | 92 % | 86 % | 64 % | 18 % |
 | cyrillic-ukrainian | en-nz | 80 % (85 %) | 100 % | 100 % | 91 % | 80 % | 48 % | 12 % |
-| cyrillic-ukrainian | en-sct | 80 % (87 %) | 100 % | 100 % | 92 % | 88 % | 68 % | 23 % |
+| cyrillic-ukrainian | en-sct | 80 % (87 %) | 100 % | 100 % | 92 % | 88 % | 67 % | 23 % |
 | cyrillic-ukrainian | de-de | 83 % (90 %) | 100 % | 100 % | 100 % | 100 % | 83 % | 39 % |
 | cyrillic-ukrainian | it-it | 89 % (92 %) | 100 % | 100 % | 100 % | 97 % | 94 % | 77 % |
 | cyrillic-ukrainian | es-es | 94 % (94 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 84 % |
@@ -423,7 +423,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-uzbek | en-us | 86 % (86 %) | 100 % | 100 % | 92 % | 88 % | 62 % | 28 % |
 | cyrillic-uzbek | en-gb | 81 % (87 %) | 100 % | 100 % | 92 % | 88 % | 65 % | 35 % |
 | cyrillic-uzbek | en-au | 81 % (87 %) | 100 % | 100 % | 92 % | 88 % | 68 % | 33 % |
-| cyrillic-uzbek | en-nz | 83 % (89 %) | 100 % | 100 % | 92 % | 88 % | 79 % | 36 % |
+| cyrillic-uzbek | en-nz | 83 % (89 %) | 100 % | 100 % | 92 % | 88 % | 78 % | 36 % |
 | cyrillic-uzbek | en-sct | 81 % (87 %) | 100 % | 100 % | 92 % | 87 % | 63 % | 25 % |
 | cyrillic-uzbek | de-de | 85 % (89 %) | 100 % | 100 % | 100 % | 100 % | 81 % | 34 % |
 | cyrillic-uzbek | it-it | 100 % (95 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
@@ -615,7 +615,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | hangul-korean | en-us | 63 % (83 %) | 87 % | 81 % | 72 % | 49 % | 18 % | 8 % |
 | hangul-korean | en-gb | 65 % (83 %) | 87 % | 80 % | 71 % | 53 % | 20 % | 8 % |
 | hangul-korean | en-au | 65 % (83 %) | 87 % | 81 % | 70 % | 52 % | 19 % | 4 % |
-| hangul-korean | en-nz | 62 % (84 %) | 87 % | 81 % | 70 % | 56 % | 21 % | 4 % |
+| hangul-korean | en-nz | 62 % (84 %) | 87 % | 81 % | 70 % | 56 % | 22 % | 4 % |
 | hangul-korean | en-sct | 61 % (84 %) | 87 % | 81 % | 71 % | 54 % | 20 % | 7 % |
 | hangul-korean | de-de | 68 % (84 %) | 100 % | 94 % | 85 % | 64 % | 34 % | 11 % |
 | hangul-korean | it-it | 81 % (88 %) | 99 % | 99 % | 95 % | 88 % | 70 % | 40 % |
@@ -804,7 +804,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | lao-standard | nb-no | 79 % (86 %) | 100 % | 100 % | 95 % | 83 % | 57 % | 37 % |
 | lao-standard | mk-mk | 83 % (89 %) | 98 % | 97 % | 97 % | 94 % | 72 % | 51 % |
 | lao-standard | sr-rs | 85 % (88 %) | 97 % | 97 % | 95 % | 92 % | 74 % | 50 % |
-| latin-german | en-us | 86 % (86 %) | 100 % | 100 % | 100 % | 87 % | 64 % | 26 % |
+| latin-german | en-us | 86 % (86 %) | 100 % | 100 % | 100 % | 87 % | 63 % | 26 % |
 | latin-german | en-gb | 81 % (86 %) | 100 % | 100 % | 100 % | 88 % | 58 % | 24 % |
 | latin-german | en-au | 80 % (87 %) | 100 % | 100 % | 100 % | 88 % | 69 % | 30 % |
 | latin-german | en-nz | 81 % (87 %) | 100 % | 100 % | 100 % | 88 % | 69 % | 30 % |
@@ -967,7 +967,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | latin-french | en-us | 86 % (86 %) | 100 % | 100 % | 100 % | 87 % | 67 % | 25 % |
 | latin-french | en-gb | 81 % (86 %) | 100 % | 100 % | 100 % | 88 % | 61 % | 25 % |
 | latin-french | en-au | 81 % (87 %) | 100 % | 100 % | 100 % | 87 % | 72 % | 31 % |
-| latin-french | en-nz | 81 % (88 %) | 100 % | 100 % | 100 % | 89 % | 76 % | 45 % |
+| latin-french | en-nz | 81 % (88 %) | 100 % | 100 % | 100 % | 89 % | 75 % | 45 % |
 | latin-french | en-sct | 81 % (87 %) | 100 % | 100 % | 100 % | 87 % | 68 % | 31 % |
 | latin-french | de-de | 84 % (89 %) | 100 % | 100 % | 100 % | 100 % | 81 % | 32 % |
 | latin-french | it-it | 100 % (95 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
@@ -1124,10 +1124,10 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | latin-polish | nb-no | 92 % (88 %) | 100 % | 100 % | 100 % | 100 % | 72 % | 33 % |
 | latin-polish | mk-mk | 100 % (95 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
 | latin-polish | sr-rs | 100 % (95 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
-| latin-portuguese | en-us | 78 % (86 %) | 100 % | 100 % | 92 % | 84 % | 47 % | 13 % |
+| latin-portuguese | en-us | 78 % (86 %) | 100 % | 100 % | 92 % | 84 % | 46 % | 13 % |
 | latin-portuguese | en-gb | 79 % (84 %) | 100 % | 100 % | 87 % | 74 % | 39 % | 13 % |
 | latin-portuguese | en-au | 78 % (86 %) | 100 % | 100 % | 92 % | 84 % | 47 % | 9 % |
-| latin-portuguese | en-nz | 78 % (85 %) | 100 % | 100 % | 87 % | 78 % | 48 % | 9 % |
+| latin-portuguese | en-nz | 77 % (85 %) | 100 % | 100 % | 87 % | 77 % | 48 % | 9 % |
 | latin-portuguese | en-sct | 79 % (87 %) | 100 % | 100 % | 92 % | 87 % | 55 % | 12 % |
 | latin-portuguese | de-de | 88 % (88 %) | 100 % | 100 % | 100 % | 99 % | 72 % | 24 % |
 | latin-portuguese | it-it | 91 % (94 %) | 100 % | 100 % | 100 % | 99 % | 98 % | 88 % |

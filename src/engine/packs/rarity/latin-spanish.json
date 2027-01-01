@@ -1,11 +1,11 @@
 {
   "description": "What each letter is worth for being rare, by dialect; higher is rarer. A gap means that the letter is common enough there to be worth nothing. No letters at all mean that hardly any word would change. Built by `npm run build:rarity`.",
   "inputs": {
-    "en-us": "c8eb482e3495d531",
-    "en-gb": "1f3fbc4f7347b3dd",
-    "en-au": "e81fa01aef63b1e5",
-    "en-nz": "683e32370f74e3ec",
-    "en-sct": "8ca3621ba0cfce23",
+    "en-us": "6a05bbcd192f5f3d",
+    "en-gb": "f75cd0a16aa2d942",
+    "en-au": "0da86f8c0d38894a",
+    "en-nz": "c9edbc8e3c78949c",
+    "en-sct": "d4d9e6bd3fb799e8",
     "de-de": "432cc4268bad2016",
     "it-it": "04a4e4cc4c4031cc",
     "es-es": "2c92e525ddff7ac0",
@@ -29,7 +29,7 @@
     "id-id": "6e9caa4213e267bd",
     "ca-es": "0333238187362b8d",
     "ca-valencia": "20fee6ca71e6cc80",
-    "sv-se": "05d8df4f7100bca9",
+    "sv-se": "23ce41ad8999a0f8",
     "nb-no": "2544c06592f2f437",
     "mk-mk": "199707ce10ce281c",
     "sr-rs": "ad184a25a20851b4"

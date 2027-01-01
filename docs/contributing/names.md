@@ -9,22 +9,22 @@ Names have traditions and follow the English spelling more than other words do, 
 
 | Script | Names | The same | Letters wrong |
 |---|---|---|---|
-| hangul-korean | 1687 | 60 % | 9.2 |
-| cyrillic-serbian | 3288 | 53 % | 10.6 |
-| cyrillic-macedonian | 469 | 49 % | 12.4 |
-| cyrillic-belarusian | 1150 | 43 % | 14.0 |
-| greek-modern | 1352 | 40 % | 15.9 |
-| cyrillic-russian | 4511 | 35 % | 16.3 |
-| cyrillic-bulgarian | 1244 | 36 % | 16.5 |
-| bengali-standard | 965 | 38 % | 18.5 |
-| sinhala-standard | 384 | 30 % | 19.2 |
-| devanagari-hindi | 949 | 30 % | 19.7 |
-| cyrillic-ukrainian | 4081 | 29 % | 19.7 |
-| kannada-standard | 597 | 32 % | 20.5 |
-| kana-katakana | 4669 | 44 % | 21.3 |
-| gujarati-standard | 607 | 20 % | 22.1 |
-| georgian-mkhedruli | 542 | 9 % | 22.1 |
-| armenian-eastern | 681 | 29 % | 22.9 |
-| telugu-standard | 607 | 30 % | 23.6 |
-| malayalam-standard | 430 | 27 % | 24.3 |
-| thai-standard | 441 | 19 % | 26.6 |
+| hangul-korean | 1911 | 58 % | 10.1 |
+| cyrillic-serbian | 3421 | 53 % | 10.7 |
+| cyrillic-macedonian | 501 | 48 % | 12.5 |
+| cyrillic-belarusian | 1241 | 42 % | 14.4 |
+| greek-modern | 1450 | 40 % | 16.2 |
+| cyrillic-russian | 4816 | 34 % | 16.5 |
+| cyrillic-bulgarian | 1397 | 35 % | 16.7 |
+| sinhala-standard | 391 | 29 % | 19.2 |
+| cyrillic-ukrainian | 4311 | 28 % | 20.0 |
+| bengali-standard | 1123 | 35 % | 20.1 |
+| devanagari-hindi | 1170 | 28 % | 20.6 |
+| kana-katakana | 4978 | 43 % | 21.6 |
+| kannada-standard | 751 | 28 % | 21.7 |
+| georgian-mkhedruli | 578 | 10 % | 22.1 |
+| armenian-eastern | 765 | 28 % | 23.3 |
+| gujarati-standard | 764 | 18 % | 23.9 |
+| malayalam-standard | 446 | 27 % | 25.4 |
+| telugu-standard | 735 | 26 % | 25.7 |
+| thai-standard | 469 | 19 % | 26.2 |
