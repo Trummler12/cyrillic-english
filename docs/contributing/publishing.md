@@ -13,6 +13,7 @@ Checked against the store documentation in December 2026.
 
 - New extensions must declare [`data_collection_permissions`](https://blog.mozilla.org/addons/2025/10/23/data-collection-consent-changes-for-new-firefox-extensions/) in the manifest; an extension that collects nothing declares `"required": ["none"]`.
 - Bundled or minified code has to be submitted together with its [source and build instructions](https://extensionworkshop.com/documentation/publish/source-code-submission/), so the build must be reproducible from the lockfile. `npm run zip:firefox` packs both. It takes along any loose file in the folder of the project, so run it in a fresh clone.
+- A new version takes the place of one that still waits for its review, which is then [never published](https://github.com/mozilla/addons-server/blob/master/src/olympia/versions/models.py). Uploading versions in between is of no use.
 - The [add-on policies](https://extensionworkshop.com/documentation/publish/add-on-policies/) forbid remote code and unneeded permissions.
 
 ## What this means for the code
