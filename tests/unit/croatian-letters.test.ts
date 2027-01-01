@@ -1,5 +1,6 @@
 // Serbian Cyrillic is the other alphabet of the same language, so each Latin letter has exactly one there.
 import { expect, it } from 'vitest';
+import { correctionsOf } from '../../scripts/dict/corrections.ts';
 import { packFor } from '../../src/engine/packs/index.ts';
 import { createTransliterator } from '../../src/engine/transliterate.ts';
 import { speakerOf } from './speaker.ts';
@@ -20,7 +21,9 @@ it('keeps љ and њ before an и, and the order of и and ј', () => {
 
 it('spells nearly every word letter by letter', () => {
   const spellIpa = createTransliterator(packFor('cyrillic-serbian', 'hr-hr'));
-  const other = [...dictionary].filter(([word, ipa]) => spellIpa(ipa)!.text !== word.replaceAll(/lj|nj|dž|./gu, (one) => PAIRS[one] ?? one));
+  // Foreign names keep their spelling, such as "Kinshasa".
+  const foreign = correctionsOf('hr-hr');
+  const other = [...dictionary].filter(([word, ipa]) => !foreign.has(word) && spellIpa(ipa)!.text !== word.replaceAll(/lj|nj|dž|./gu, (one) => PAIRS[one] ?? one));
   expect(other.length).toBeLessThan(50);
   // All 150,000 words, which takes long while other tests run.
 }, 120_000);

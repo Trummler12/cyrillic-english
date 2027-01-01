@@ -4,7 +4,7 @@ import type { Dict } from './sources.ts';
 import { type Entry, wiktionary } from './wiktionary.ts';
 
 /** The notations of many authors, brought to the one of Britfone. */
-const CHANGES: Changes = [
+export const CHANGES: Changes = [
   // An r in brackets is only heard before a vowel of the next word. Other sounds in brackets are heard in careful speech.
   [/\([ɹr]\)/g, ''], [/[()\u0361\u200d]/g, ''],
   // Few tie the two halves of "ch", but a dot between them tells that they are apart, as in "nutshell".
