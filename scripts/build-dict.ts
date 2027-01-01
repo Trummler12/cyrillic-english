@@ -28,6 +28,7 @@ import { swedish } from './dict/sv.ts';
 import { norwegian } from './dict/no.ts';
 import { macedonian } from './dict/mk.ts';
 import { serbian } from './dict/sr.ts';
+import { correct } from './dict/corrections.ts';
 import type { Dictionaries } from './dict/sources.ts';
 import { WEAK, withWritten } from './dict/written.ts';
 
@@ -66,6 +67,8 @@ if (unknown.length > 0) throw new Error(`Not in the catalog: ${unknown.join(', '
 for (const [language, build] of Object.entries(BUILDERS)) {
   if (wanted.length > 0 && !wanted.includes(language)) continue;
   for (const [name, dict] of Object.entries(await build())) {
+    // English is corrected before its accents are derived from each other.
+    if (language !== 'en') correct(name, dict);
     const weak = WEAK[language as Language];
     const body = [...(weak ? withWritten(dict, weak) : dict)]
       .sort(([a], [b]) => (a < b ? -1 : 1))
