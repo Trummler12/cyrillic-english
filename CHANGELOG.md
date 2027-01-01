@@ -8,7 +8,7 @@ Nothing yet.
 
 ## 1.2.3 (2027-01-01)
 
-- Names of countries and capitals sound right in all languages: "Kiribati" ends in an s, and "Lesotho" is "le-soo-too"
+- Names of countries and capitals sound right in nearly all languages: "Kiribati" ends in an s, and "Lesotho" is "le-soo-too"
 - About 500 American pronunciations put right, such as "cyclone", and 4,800 more names in English
 
 ## 1.2.2 (2026-12-31)

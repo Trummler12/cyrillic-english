@@ -149,7 +149,8 @@ For whoever knows one spelling and wants to read another: "large" as "lardsch" i
 - [x] 1.2.3: wrong pronunciations put right, and countries and capitals in all languages
 - [x] 2026-12-31: 1.2.2 submitted for review to Firefox Add-ons
 - [ ] Approved on Firefox Add-ons
-- [ ] Submitted to the Chrome Web Store
+- [x] 2027-01-01: 1.2.2 public on the Chrome Web Store
+- [ ] 1.2.3 submitted to both stores
 
 ## More Latin
 
