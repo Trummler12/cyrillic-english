@@ -1,10 +1,10 @@
 {
   "description": "What each letter is worth for being rare, by dialect; higher is rarer. A gap means that the letter is common enough there to be worth nothing. No letters at all mean that hardly any word would change. Built by `npm run build:rarity`.",
   "inputs": {
-    "en-us": "1ea3d5d99f1b7901",
-    "en-gb": "bb95708d6019539e",
-    "en-au": "26f91290495b14ce",
-    "en-nz": "d2f660efeea77d97",
+    "en-us": "ae1925b9dbaa9788",
+    "en-gb": "f73e317e92ef3020",
+    "en-au": "bbfd33e2863acc53",
+    "en-nz": "8c9b7cdce54060bd",
     "en-sct": "192fcfbefa127ae4",
     "de-de": "49f0f025cd6b65c1",
     "it-it": "40b6fec3bb928397",
@@ -34,7 +34,7 @@
     "mk-mk": "cd633143df87e671",
     "sr-rs": "e69e577baee98c4a"
   },
-  "en-us":       {"ц": 3.01, "ч": 1.59, "ш": 1.16, "щ": 4.14, "ы": 3.13, "ь": 1.54, "ю": 1.77, "я": 2.41, "ё": 1.55},
+  "en-us":       {"ц": 3.01, "ч": 1.59, "ш": 1.16, "щ": 4.14, "ы": 3.14, "ь": 1.54, "ю": 1.77, "я": 2.41, "ё": 1.55},
   "en-gb":       {"ц": 3.01, "ч": 1.62, "ш": 1.12, "щ": 4.14, "ы": 3.89, "ь": 1.59, "ю": 1.47, "я": 2.63, "ё": 1.63},
   "en-au":       {"ц": 3.00, "ч": 1.67, "ш": 1.16, "щ": 4.14, "ы": 3.59, "ь": 1.58, "ю": 1.53, "я": 2.47, "ё": 0.88},
   "en-nz":       {"ц": 3.00, "ч": 1.61, "ш": 1.12, "щ": 4.14, "ы": 2.74, "ь": 1.56, "ю": 1.50, "я": 2.41, "ё": 0.33},

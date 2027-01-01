@@ -7,7 +7,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | armenian-eastern | en-us | 85 % (86 %) | 100 % | 92 % | 90 % | 86 % | 57 % | 14 % |
 | armenian-eastern | en-gb | 80 % (86 %) | 100 % | 92 % | 90 % | 86 % | 53 % | 17 % |
 | armenian-eastern | en-au | 79 % (87 %) | 100 % | 92 % | 90 % | 86 % | 62 % | 18 % |
-| armenian-eastern | en-nz | 79 % (86 %) | 100 % | 92 % | 90 % | 86 % | 61 % | 23 % |
+| armenian-eastern | en-nz | 79 % (86 %) | 100 % | 92 % | 90 % | 86 % | 62 % | 23 % |
 | armenian-eastern | en-sct | 78 % (87 %) | 100 % | 92 % | 90 % | 86 % | 55 % | 19 % |
 | armenian-eastern | de-de | 89 % (88 %) | 100 % | 100 % | 100 % | 100 % | 70 % | 33 % |
 | armenian-eastern | it-it | 92 % (90 %) | 100 % | 100 % | 100 % | 97 % | 92 % | 45 % |
@@ -198,7 +198,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-bulgarian | sr-rs | 100 % (95 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
 | cyrillic-kazakh | en-us | 81 % (88 %) | 100 % | 100 % | 92 % | 89 % | 77 % | 38 % |
 | cyrillic-kazakh | en-gb | 81 % (87 %) | 100 % | 100 % | 92 % | 84 % | 73 % | 41 % |
-| cyrillic-kazakh | en-au | 84 % (90 %) | 100 % | 100 % | 92 % | 89 % | 84 % | 42 % |
+| cyrillic-kazakh | en-au | 84 % (90 %) | 100 % | 100 % | 92 % | 89 % | 84 % | 43 % |
 | cyrillic-kazakh | en-nz | 81 % (87 %) | 100 % | 100 % | 92 % | 85 % | 73 % | 34 % |
 | cyrillic-kazakh | en-sct | 82 % (89 %) | 100 % | 100 % | 92 % | 89 % | 78 % | 30 % |
 | cyrillic-kazakh | de-de | 93 % (92 %) | 100 % | 100 % | 100 % | 100 % | 99 % | 58 % |
@@ -423,7 +423,7 @@ Share of running words respelled, by minimum match. Written by `npm run rate:cov
 | cyrillic-uzbek | en-us | 86 % (86 %) | 100 % | 100 % | 92 % | 88 % | 62 % | 28 % |
 | cyrillic-uzbek | en-gb | 81 % (87 %) | 100 % | 100 % | 92 % | 88 % | 65 % | 35 % |
 | cyrillic-uzbek | en-au | 81 % (87 %) | 100 % | 100 % | 92 % | 88 % | 68 % | 33 % |
-| cyrillic-uzbek | en-nz | 83 % (89 %) | 100 % | 100 % | 92 % | 88 % | 78 % | 36 % |
+| cyrillic-uzbek | en-nz | 83 % (89 %) | 100 % | 100 % | 92 % | 88 % | 79 % | 36 % |
 | cyrillic-uzbek | en-sct | 81 % (87 %) | 100 % | 100 % | 92 % | 87 % | 63 % | 25 % |
 | cyrillic-uzbek | de-de | 85 % (89 %) | 100 % | 100 % | 100 % | 100 % | 81 % | 34 % |
 | cyrillic-uzbek | it-it | 100 % (95 %) | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |

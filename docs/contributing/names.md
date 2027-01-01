@@ -15,13 +15,13 @@ Names have traditions and follow the English spelling more than other words do, 
 | cyrillic-belarusian | 1241 | 42 % | 14.4 |
 | greek-modern | 1450 | 40 % | 16.2 |
 | cyrillic-russian | 4816 | 34 % | 16.5 |
-| cyrillic-bulgarian | 1397 | 35 % | 16.7 |
-| sinhala-standard | 391 | 29 % | 19.2 |
+| cyrillic-bulgarian | 1397 | 35 % | 16.6 |
+| sinhala-standard | 391 | 29 % | 19.3 |
 | cyrillic-ukrainian | 4311 | 28 % | 20.0 |
 | bengali-standard | 1123 | 35 % | 20.1 |
 | devanagari-hindi | 1170 | 28 % | 20.6 |
 | kana-katakana | 4978 | 43 % | 21.6 |
-| kannada-standard | 751 | 28 % | 21.7 |
+| kannada-standard | 751 | 28 % | 21.8 |
 | georgian-mkhedruli | 578 | 10 % | 22.1 |
 | armenian-eastern | 765 | 28 % | 23.3 |
 | gujarati-standard | 764 | 18 % | 23.9 |
