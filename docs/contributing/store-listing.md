@@ -4,15 +4,16 @@ What goes into the forms of the [Chrome Web Store](https://chrome.google.com/web
 
 | Version | State | Texts |
 |---|---|---|
-| 1.0.0 | submitted on 29 December 2026, replaced by 1.2.2 on Firefox | [as submitted](https://github.com/Trummler12/cyrillic-english/blob/4ae0eb4/docs/contributing/store-listing.md) |
-| 1.2.2 | current, submitted to Firefox on 31 December 2026 | [below](#current-version-122) |
+| 1.0.0 | public on the Chrome Web Store since 31 December 2026, replaced by 1.2.2 on Firefox | [as submitted](https://github.com/Trummler12/cyrillic-english/blob/4ae0eb4/docs/contributing/store-listing.md) |
+| 1.2.2 | submitted to Firefox on 31 December 2026 | as below |
+| 1.2.3 | current, not submitted | [below](#current-version-123) |
 | 1.3.0 | next, being prepared | [below](#next-version-130) |
 
 A change that users notice adds its line to the [changelog](../../CHANGELOG.md) in the same PR, and changes the fields of the next version if need be. Once that version is defined, its texts take the place of the current ones, and a new next version begins.
 
 What differs from 1.0.0, and so has to be changed in the forms: the description, for Firefox the privacy policy, and for Chrome the reason for `contextMenus`.
 
-## Current version: 1.2.2
+## Current version: 1.2.3
 
 ### Both stores
 
@@ -79,7 +80,7 @@ https://github.com/Trummler12/cyrillic-english/issues
 
 ### Firefox Add-ons
 
-**Release notes.** 1.2.2 is the first version that users of Firefox get, so they need no list of changes. Later ones are taken from the [changelog](../../CHANGELOG.md): every version since the last one that was published. Chrome has no such field, so the description links the changelog.
+**Release notes.** The first version that users of Firefox get, be it 1.2.2 or 1.2.3, needs no list of changes. Later ones are taken from the [changelog](../../CHANGELOG.md): every version since the last one that was published. Chrome has no such field, so the description links the changelog.
 
 ```text
 First public release: respells words on web pages by their sound, with 25 languages and 18 scripts.

@@ -28,7 +28,7 @@ It pairs well with [Read Aloud](https://addons.mozilla.org/firefox/addon/read-al
 
 If you like it, you can [support its development on Ko-fi](https://ko-fi.com/trummler).
 
-**Status:** version 1.2, not in the browser stores yet. More languages and scripts are planned, see the [roadmap](ROADMAP.md); what is new in each version stands in the [changelog](CHANGELOG.md). See [development](docs/contributing/development.md) for how to install it until then.
+**Status:** version 1.2. The extension is in the [Chrome Web Store](https://chromewebstore.google.com/detail/cyrillic-english/mgjnlgpdcigjnbegoapbkahbjjeifgmd), where new versions arrive a little later, and waits for its review at Firefox Add-ons. More languages and scripts are planned, see the [roadmap](ROADMAP.md); what is new in each version stands in the [changelog](CHANGELOG.md). See [development](docs/contributing/development.md) for how to install the newest version by hand.
 
 Further reading: [privacy policy](docs/privacy.md), [architecture](docs/contributing/architecture.md), [pronunciation data](docs/contributing/pronunciation-data.md).
 

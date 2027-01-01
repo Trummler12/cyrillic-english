@@ -83,7 +83,7 @@ Wishes are welcome as an [issue](https://github.com/Trummler12/cyrillic-english/
 
 - [x] 2026-12-29: submitted for review to Firefox Add-ons and the Chrome Web Store
 - [x] Replaced by 1.2.2 on Firefox Add-ons before it was approved
-- [ ] Approved on the Chrome Web Store
+- [x] 2026-12-31: approved on the [Chrome Web Store](https://chromewebstore.google.com/detail/cyrillic-english/mgjnlgpdcigjnbegoapbkahbjjeifgmd)
 
 ## More Languages
 
@@ -146,6 +146,7 @@ For whoever knows one spelling and wants to read another: "large" as "lardsch" i
 - [x] 1.2.0: Latin, search and copying
 - [x] 1.2.1: copying no longer shows the original for a moment
 - [x] 1.2.2: languages can be rearranged as well
+- [x] 1.2.3: wrong pronunciations put right, and countries and capitals in all languages
 - [x] 2026-12-31: 1.2.2 submitted for review to Firefox Add-ons
 - [ ] Approved on Firefox Add-ons
 - [ ] Submitted to the Chrome Web Store
