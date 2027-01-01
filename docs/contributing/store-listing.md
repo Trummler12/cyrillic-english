@@ -4,14 +4,14 @@ What goes into the forms of the [Chrome Web Store](https://chrome.google.com/web
 
 | Version | State | Texts |
 |---|---|---|
-| 1.0.0 | public on the Chrome Web Store since 31 December 2026, replaced by 1.2.2 on Firefox | [as submitted](https://github.com/Trummler12/cyrillic-english/blob/4ae0eb4/docs/contributing/store-listing.md) |
-| 1.2.2 | submitted to Firefox on 31 December 2026 | as below |
-| 1.2.3 | current, not submitted | [below](#current-version-123) |
+| 1.0.0 | public on the Chrome Web Store from 31 December 2026 until 1.2.2, never on Firefox | [as submitted](https://github.com/Trummler12/cyrillic-english/blob/4ae0eb4/docs/contributing/store-listing.md) |
+| 1.2.2 | public on the Chrome Web Store from 1 January 2027 until 1.2.3, submitted to Firefox on 31 December 2026 | as below |
+| 1.2.3 | current, public on the Chrome Web Store since 1 January 2027, not submitted to Firefox | [below](#current-version-123) |
 | 1.3.0 | next, being prepared | [below](#next-version-130) |
 
 A change that users notice adds its line to the [changelog](../../CHANGELOG.md) in the same PR, and changes the fields of the next version if need be. Once that version is defined, its texts take the place of the current ones, and a new next version begins.
 
-What differs from 1.0.0, and so has to be changed in the forms: the description, for Firefox the privacy policy, and for Chrome the reason for `contextMenus`.
+Nothing in the forms has to be changed from 1.2.2 to 1.2.3, except for the release notes on Firefox once 1.2.2 is public there.
 
 ## Current version: 1.2.3
 
