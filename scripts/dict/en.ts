@@ -1,6 +1,6 @@
 import { arpabetToIpa, americanToBritish, britfoneToIpa, isSpelledOut, withBothReadings, withEvenEnding } from './en-convert.ts';
 import { correct } from './corrections.ts';
-import { amended } from './en-american.ts';
+import { amended, correctForms } from './en-american.ts';
 import { australian, inAccent, newZealand, scottish } from './en-accents.ts';
 import { accentWiktionary, type ACCENTS, britishWiktionary, likeItsBase } from './en-wiktionary.ts';
 import { type Dict, type Dictionaries, download } from './sources.ts';
@@ -74,9 +74,13 @@ export async function english(): Promise<Dictionaries> {
   for (const dict of [us, native]) for (const word of dropped) dict.delete(word);
 
   // Before the other accents are derived, so that they get it right as well.
+  const source = new Map(us);
   const { slips, names } = await amended(us, native);
   for (const [word, list] of [...slips, ...names]) if (!dropped.has(word)) us.set(word, list);
+  correctForms(us, source);
+  const amendedUs = new Map(us);
   correct('en-us', us);
+  correctForms(us, amendedUs);
 
   const written = withWritten(us, WEAK.en!);
   const wiktionary = await britishWiktionary(new Set(us.keys()));

@@ -17,7 +17,9 @@ const evened = (phonemes: string): string => phonemes
   .replaceAll(/([^aeiouɑɔɜɒæɪʊ])ː/g, '$1').replaceAll('əʊ', 'oʊ').replaceAll('ɑː ː', 'ɑː')
   .replaceAll(/([ɪɛʊ])ə(?= ɹ)/g, '$1').replaceAll(/([ˈˌ]?)([ɪʊ])ə/g, '$1$2 ə').replaceAll(/ɛə/g, 'ɛ')
   .replaceAll(/(?<=^| )iː/g, 'i').replaceAll(/(?<=^| )ɜː/g, 'ə').replaceAll(/(?<=^| )ʌ/g, 'ə').replaceAll(/(?<=^| )u(?= |$)/g, 'uː').replaceAll(/([ˈˌ][iu])(?= |$)/g, '$1ː').replace(/ ɪ$/, ' i')
-  .replace(/(?<= (?:[ʃʒszdtvf]|tʃ|dʒ)) n(?=(?: [zst])*$)/, ' ə n').replace(/(?<= [zð]) m(?=(?: z)?$)/, ' ə m');
+  .replace(/(?<= (?:[ʃʒszdtvf]|tʃ|dʒ)) n(?=(?: [zst])*$)/, ' ə n').replace(/(?<= [zð]) m(?=(?: z)?$)/, ' ə m')
+  // Some write the vowel of "bird" or "cut" with the sign of the weak one.
+  .replaceAll(/([ˈˌ])ə(?= ɹ)/g, '$1ɜː').replaceAll(/([ˈˌ])ə/g, '$1ʌ');
 
 /** The American pronunciation of an entry, or else one that is said to be for all accents. */
 export function readAmerican({ word, ipa }: Pick<Entry, 'word' | 'ipa'>): string | null {
@@ -106,3 +108,28 @@ export async function amended(us: Dict, native: Dict): Promise<Found> {
   }
   return found;
 }
+
+const ENDINGS = ['s', 'es', "'s", 'd', 'ed', 'ing'];
+
+/** Puts the forms of a word right that have the same slip, as in "cyclones" and "Ghana's". */
+export function correctForms(us: Dict, before: Dict): void {
+  for (const [word, old] of before) {
+    const now = us.get(word)?.[0];
+    if (!now || us.get(word) === old) continue;
+    const stems = word.endsWith('e') ? [word, word.slice(0, -1)] : [word];
+    for (const form of new Set(stems.flatMap((stem) => ENDINGS.map((ending) => stem + ending)))) {
+      const list = us.get(form);
+      // One that was corrected itself stays as it is.
+      if (!list || list !== before.get(form)) continue;
+      us.set(form, [...new Set(list.map((ipa) => {
+        const begins = old.find((one) => stripped(ipa).startsWith(`${stripped(one)} `));
+        if (!begins) return ipa;
+        const rest = ipa.split(' ').slice(begins.split(' ').length);
+        // The slip can be that the last sound was missing, as in "pirouette".
+        return [now, ...(now.endsWith(` ${rest[0]}`) ? rest.slice(1) : rest)].join(' ');
+      }))]);
+    }
+  }
+}
+
+const stripped = (ipa: string): string => ipa.replaceAll(/[ˈˌ]/g, '');

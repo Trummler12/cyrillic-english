@@ -29,7 +29,7 @@ An abbreviation that is a word itself, such as "no." and "fig.", is told on the 
 
 ### Slips of CMUdict
 
-CMUdict has many names as someone read them who did not know them: "Kiribati" as it is spelled, or "Mauritius" without its "sh". Words have slips too, such as "cyclone" with the vowel of "sick". `scripts/dict/en-american.ts` replaces such an entry if two others agree against it: the American pronunciation of Wiktionary, and Britfone or, for a word that it lacks, the British one of Wiktionary. Consonants, the stressed syllable and its vowel count for that, but not where speakers of one country differ as well, as in "Harry". This puts about 500 words right. Some 4,800 names that CMUdict lacks are added from Wiktionary. All of this happens before the other accents are derived.
+CMUdict has many names as someone read them who did not know them: "Kiribati" as it is spelled, or "Mauritius" without its "sh". Words have slips too, such as "cyclone" with the vowel of "sick". `scripts/dict/en-american.ts` replaces such an entry if two others agree against it: the American pronunciation of Wiktionary, and Britfone or, for a word that it lacks, the British one of Wiktionary. Consonants, the stressed syllable and its vowel count for that, but not where speakers of one country differ as well, as in "Harry". This puts about 500 words right, and their forms with them, such as "cyclones". Some 4,800 names that CMUdict lacks are added from Wiktionary. All of this happens before the other accents are derived.
 
 ### Tables of corrections
 
